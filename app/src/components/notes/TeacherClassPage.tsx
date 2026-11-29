@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { StickyNote } from 'lucide-react';
+import { ClipboardList, StickyNote } from 'lucide-react';
 import type { MaturaModule } from '../../types';
 import type { UserProfile } from '../../users';
 import { TeacherDashboardView } from '../TeacherDashboardView';
 import { StudentScheduleLines, TodayBlock } from '../schedule/TodayBlock';
+import { buttonClass } from '../ui';
 import { useSettings } from '../../useSettings';
 import { formatRelative } from '../../progressSummary';
 import { fetchSummary, SignedOutError, type NotesSummary } from './notesApi';
@@ -57,7 +58,14 @@ const TeacherClassPage: React.FC<TeacherClassPageProps> = ({ modules, students, 
     );
   };
 
-  return <TeacherDashboardView modules={modules} students={students} onOpenStudent={onOpenStudent} beforeList={students.length > 0 ? <TodayBlock onOpenLesson={onOpenLesson} /> : undefined} renderStudentExtra={extra} />;
+  const homeworkLink = (
+    <a href="#zadania" className={buttonClass('secondary', 'sm')}>
+      <ClipboardList className="h-4 w-4" />
+      {t('hwp.allStudents')}
+    </a>
+  );
+
+  return <TeacherDashboardView modules={modules} students={students} onOpenStudent={onOpenStudent} headerAction={students.length > 0 ? homeworkLink : undefined} beforeList={students.length > 0 ? <TodayBlock onOpenLesson={onOpenLesson} /> : undefined} renderStudentExtra={extra} />;
 };
 
 export default TeacherClassPage;

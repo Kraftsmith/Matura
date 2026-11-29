@@ -31,6 +31,8 @@ export interface Tick {
 export interface Homework {
   id: string;
   lessonId?: string;
+  /** When that lesson was; only in the homework panel's list. */
+  lessonStartsAt?: string;
   dueAt: string;
   createdAt: string;
   items: HomeworkItem[];

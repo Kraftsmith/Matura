@@ -1,9 +1,9 @@
 import React from 'react';
 import type { MaturaModule } from '../types';
-import { CalendarDays, Layers, LayoutDashboard, X } from 'lucide-react';
+import { CalendarDays, ClipboardList, Layers, LayoutDashboard, X, type LucideIcon } from 'lucide-react';
 import { useSettings } from '../useSettings';
 
-/** The "Kalendarz" row of the teacher, or the "Zajęcia" row of a learner with lessons or homework. */
+/** The "Kalendarz" and "Zadania domowe" rows of the teacher, or the "Zajęcia" row of a learner with lessons or homework. */
 export interface ScheduleRow {
   label: string;
   active: boolean;
@@ -32,10 +32,13 @@ interface SidebarProps {
   dashboardActive: boolean;
   /** Absent for a learner without lessons. */
   scheduleRow?: ScheduleRow;
+  /** The homework panel: the teacher only. */
+  homeworkRow?: ScheduleRow;
   onSelectModule: (moduleId: string) => void;
   onSelectDashboard: () => void;
   onSelectFiszki: () => void;
   onSelectSchedule: () => void;
+  onSelectHomework: () => void;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -66,14 +69,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
   showDashboard = true,
   dashboardActive,
   scheduleRow,
+  homeworkRow,
   onSelectModule,
   onSelectDashboard,
   onSelectFiszki,
   onSelectSchedule,
+  onSelectHomework,
   isOpen,
   onClose,
 }) => {
   const { t } = useSettings();
+
+  const planRow = (row: ScheduleRow, Icon: LucideIcon, onSelect: () => void) => (
+    <SideRow
+      active={row.active}
+      aria-current={row.active ? 'page' : undefined}
+      onClick={() => {
+        onSelect();
+        onClose();
+      }}
+    >
+      <span className="flex min-w-0 items-center gap-2">
+        <Icon className="h-5 w-5 shrink-0 text-side-muted" />
+        <span className="min-w-0">
+          <span className="flex items-center gap-2 truncate">
+            {row.label}
+            {row.alert && <span className="h-2 w-2 shrink-0 rounded-full bg-error" aria-label={t('hw.overdue')} />}
+          </span>
+          {row.hint && <span className="block truncate text-sm font-normal text-side-muted">{row.hint}</span>}
+        </span>
+      </span>
+    </SideRow>
+  );
+
   return (
     <>
       {isOpen && <div className="fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={onClose} aria-hidden />}
@@ -118,27 +146,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </SideRow>
           )}
 
-          {scheduleRow && (
-            <SideRow
-              active={scheduleRow.active}
-              aria-current={scheduleRow.active ? 'page' : undefined}
-              onClick={() => {
-                onSelectSchedule();
-                onClose();
-              }}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <CalendarDays className="h-5 w-5 shrink-0 text-side-muted" />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 truncate">
-                    {scheduleRow.label}
-                    {scheduleRow.alert && <span className="h-2 w-2 shrink-0 rounded-full bg-error" aria-label={t('hw.overdue')} />}
-                  </span>
-                  {scheduleRow.hint && <span className="block truncate text-sm font-normal text-side-muted">{scheduleRow.hint}</span>}
-                </span>
-              </span>
-            </SideRow>
-          )}
+          {scheduleRow && planRow(scheduleRow, CalendarDays, onSelectSchedule)}
+          {homeworkRow && planRow(homeworkRow, ClipboardList, onSelectHomework)}
 
           <SideRow
             active={fiszkiActive}

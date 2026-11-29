@@ -19,6 +19,7 @@ Every profile has its own link; the first segment of the hash is the user id:
 - `/#maria` or `/#maria/dashboard` — Maria's progress dashboard
 - `/#evgeny/czlowiek/slownictwo` — Evgeny, module "Człowiek", vocabulary tab
 - `/#teacher` — teacher panel; `/#teacher/dashboard/maria` — the teacher looking at Maria
+- `/#zadania` — the homework of all the teacher's students on one page; `/#zadania/maria` — of one student
 
 A link without a profile (`/#czlowiek/gramatyka`) opens with the profile last used in that browser.
 

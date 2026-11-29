@@ -177,3 +177,20 @@ export const defaultDueAt = (lesson: Lesson, lessons: Lesson[]): string => {
   const own = single ? lessons.filter((l) => l.id !== lesson.id && l.status === 'planned' && l.startsAt > lesson.startsAt && l.participants.some((q) => q.id === single)).sort(byStart)[0] : undefined;
   return own?.startsAt ?? fromWarsaw(addDays(dayOf(lesson.startsAt), 7), '23:59');
 };
+
+/** A deadline for homework given outside a lesson, and the lesson it was taken from. */
+export interface SuggestedDue {
+  dueAt: string;
+  lesson?: Lesson;
+}
+
+/**
+ * The deadline for homework given to these learners now: the nearest planned lesson all of them come to, else a week
+ * from today at 23:59 Warsaw time.
+ */
+export const suggestDue = (studentIds: string[], lessons: Lesson[], now = Date.now()): SuggestedDue => {
+  const lesson = studentIds.length
+    ? lessons.filter((l) => l.status === 'planned' && new Date(l.startsAt).getTime() > now && studentIds.every((id) => l.participants.some((p) => p.id === id))).sort(byStart)[0]
+    : undefined;
+  return lesson ? { dueAt: lesson.startsAt, lesson } : { dueAt: fromWarsaw(addDays(dayOf(new Date(now)), 7), '23:59') };
+};

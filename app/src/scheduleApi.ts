@@ -34,6 +34,8 @@ export const setLessonStatus = (id: string, body: { status: LessonStatus; cancel
   request<{ lesson: Lesson }>('POST', 'lesson-status', { id }, body).then((r) => r.lesson);
 export const moveLesson = (id: string, date: string, time: string) => request<{ lesson: Lesson; moved: Lesson }>('POST', 'lesson-move', { id }, { date, time });
 export const deleteLesson = (id: string) => request<{ ok: true }>('DELETE', 'lesson', { id });
+/** Everything the teacher has given, latest deadline first; the next page starts after the last homework of this one. */
+export const fetchHomework = (after?: Homework) => request<{ homework: Homework[]; more: boolean }>('GET', 'homework', { before: after?.dueAt, id: after?.id });
 export const createHomework = (draft: HomeworkDraft) => request<{ homework: Homework }>('POST', 'homework', {}, draft).then((r) => r.homework);
 export const patchHomework = (id: string, patch: Partial<HomeworkDraft>) => request<{ homework: Homework }>('PATCH', 'homework', { id }, patch).then((r) => r.homework);
 export const deleteHomework = (id: string) => request<{ ok: true }>('DELETE', 'homework', { id });

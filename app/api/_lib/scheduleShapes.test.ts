@@ -68,6 +68,8 @@ describe('what a learner is told about a homework', () => {
       ],
     );
     expect(full.students.map((s) => s.id)).toEqual(['maria', 'evgeny']);
+    expect(full.lessonStartsAt).toBeUndefined();
+    expect(toHomework({ ...hwRow, lesson_starts_at: at }, [], [], []).lessonStartsAt).toBe('2026-11-11T16:00:00.000Z');
     expect(full.ticks).toEqual({
       i2: { maria: { by: 'student', doneAt: '2026-11-11T16:00:00.000Z' } },
       i1: { evgeny: { by: 'teacher', doneAt: '2026-11-11T16:00:00.000Z' } },

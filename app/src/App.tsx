@@ -30,6 +30,7 @@ import { useSchedule } from './useSchedule';
 import { useTeacherCards } from './useTeacherCards';
 import { deckCounts, deckOf } from './decks';
 import { myHomeworkProgress } from './homework';
+import { boardCounts, boardEntries } from './homeworkBoard';
 import { useNow } from './useNow';
 import { DEFAULT_MODULE, DEFAULT_SECTION, REVIEW_ITEM, TEACHER_FILTER_ITEM, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
 
@@ -37,6 +38,7 @@ import { DEFAULT_MODULE, DEFAULT_SECTION, REVIEW_ITEM, TEACHER_FILTER_ITEM, isSt
 const TeacherStudentPage = lazy(() => import('./components/notes/TeacherStudentPage'));
 const TeacherClassPage = lazy(() => import('./components/notes/TeacherClassPage'));
 const CalendarPage = lazy(() => import('./components/schedule/CalendarPage'));
+const HomeworkPage = lazy(() => import('./components/schedule/HomeworkPage'));
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
 
 export function App() {
@@ -45,7 +47,7 @@ export function App() {
   const [handbookOpen, setHandbookOpen] = useState(false);
   const { user, students, classLoaded, markSignedOut } = useUser();
   const { t } = useSettings();
-  const { state: progress, setCardStatus, saveTestResult, saveExerciseResult, touchModule } = useProgress();
+  const { state: progress, allStates, setCardStatus, saveTestResult, saveExerciseResult, touchModule } = useProgress();
   const schedule = useSchedule();
   const now = useNow();
   const isTeacher = user.role === 'teacher';
@@ -79,6 +81,9 @@ export function App() {
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     if ((activeSection === 'kalendarz' && !isTeacher) || (activeSection === 'zajecia' && isTeacher)) navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
+    // A learner's own homework is on the lessons page.
+    // oxlint-disable-next-line react/set-state-in-effect
+    if (activeSection === 'zadania' && !isTeacher) navigate({ moduleId: DEFAULT_MODULE, section: 'zajecia' });
   }, [activeSection, isTeacher, navigate]);
 
   // Remember the module the learner worked in last, so the dashboard can offer "Kontynuuj".
@@ -101,6 +106,7 @@ export function App() {
   const handleBackToClass = () => navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
   const handleOpenLesson = useCallback((id: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', lessonId: id }), [navigate]);
   const handleCalendar = useCallback((day: string | undefined, lessonId?: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', item: day, lessonId }), [navigate]);
+  const handleOpenHomework = useCallback((studentId?: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'zadania', item: studentId }), [navigate]);
   const handleOpenSchedule = () => navigate({ moduleId: DEFAULT_MODULE, section: isTeacher ? 'kalendarz' : 'zajecia' });
 
   const currentModule = allModules.find((m) => m.id === currentModuleId) || allModules[0];
@@ -148,6 +154,14 @@ export function App() {
     }
     return { label: t('zaj.title'), active: activeSection === 'zajecia', hint: open > 0 ? t('hw.sidebarCount', { n: open }) : undefined, alert: overdue };
   }, [isTeacher, activeSection, schedule.myLessons, schedule.myHomework, progress, now, t]);
+
+  // The teacher's "Zadania domowe" row: what is under way and what is late, over the last month.
+  const homeworkRow = useMemo(() => {
+    if (!isTeacher) return undefined;
+    const counts = boardCounts(boardEntries(schedule.homework, students.map((s) => s.id), allStates, now));
+    const hint = [counts.open > 0 && t('hwp.sideOpen', { n: counts.open }), counts.overdue > 0 && t('hwp.sideOverdue', { n: counts.overdue })].filter(Boolean).join(' · ');
+    return { label: t('hw.titlePlural'), active: activeSection === 'zadania', hint: hint || undefined };
+  }, [isTeacher, activeSection, schedule.homework, students, allStates, now, t]);
 
   const handleScoreSave = (score: number) => saveTestResult(currentModule.id, score);
 
@@ -225,10 +239,12 @@ export function App() {
           showDashboard={!isTeacher}
           dashboardActive={activeSection === 'dashboard'}
           scheduleRow={scheduleRow}
+          homeworkRow={homeworkRow}
           onSelectModule={handleModuleChange}
           onSelectDashboard={handleBackToClass}
           onSelectFiszki={handleOpenHub}
           onSelectSchedule={handleOpenSchedule}
+          onSelectHomework={handleOpenHomework}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
@@ -269,6 +285,12 @@ export function App() {
           {activeSection === 'kalendarz' && isTeacher && (
             <Suspense fallback={null}>
               <CalendarPage day={route.item} lessonId={route.lessonId} onNavigate={handleCalendar} onSignedOut={markSignedOut} />
+            </Suspense>
+          )}
+
+          {activeSection === 'zadania' && isTeacher && classLoaded && (
+            <Suspense fallback={null}>
+              <HomeworkPage studentId={route.item} onFilter={handleOpenHomework} onSignedOut={markSignedOut} />
             </Suspense>
           )}
 

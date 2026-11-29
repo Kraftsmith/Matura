@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Layers, MessageSquare, Trash2, X } from 'lucide-react';
 import { ApiError } from '../../accountApi';
+import { defaultDueAt } from '../../homework';
 import type { Attendance, CancelledBy, Homework, Lesson } from '../../schedule';
 import { deleteLesson, fetchLesson, patchLesson, setLessonStatus } from '../../scheduleApi';
 import { dayOf, formatDayLong, formatMoment, formatSpan, weekdayNames, weekdayOf } from '../../time';
@@ -280,7 +281,7 @@ export const LessonPanel: React.FC<LessonPanelProps> = ({ lessonId, lessons, onC
               <h3 className="text-base leading-6 font-semibold">{t('hw.title')}</h3>
               {lesson.homework.map((hw) =>
                 editingHomework !== 'new' && editingHomework?.id === hw.id ? (
-                  <HomeworkEditor key={hw.id} lesson={lesson} homework={hw} lessons={lessons} onChanged={homeworkChanged} onCancel={() => setEditingHomework(undefined)} />
+                  <HomeworkEditor key={hw.id} people={lesson.participants} homework={hw} suggest={() => ({ dueAt: hw.dueAt })} onChanged={homeworkChanged} onCancel={() => setEditingHomework(undefined)} />
                 ) : (
                   <div key={hw.id} className="grid gap-2">
                     <p className="flex flex-wrap items-center justify-between gap-2 text-sm leading-5 text-ink-2">
@@ -294,7 +295,14 @@ export const LessonPanel: React.FC<LessonPanelProps> = ({ lessonId, lessons, onC
                 ),
               )}
               {editingHomework === 'new' ? (
-                <HomeworkEditor lesson={lesson} lessons={lessons} onChanged={homeworkChanged} onCancel={() => setEditingHomework(undefined)} />
+                <HomeworkEditor
+                  people={lesson.participants}
+                  initialStudents={lesson.participants.map((p) => p.id)}
+                  lessonId={lesson.id}
+                  suggest={() => ({ dueAt: defaultDueAt(lesson, lessons) })}
+                  onChanged={homeworkChanged}
+                  onCancel={() => setEditingHomework(undefined)}
+                />
               ) : (
                 lesson.homework.length === 0 && (
                   <>

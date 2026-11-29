@@ -19,6 +19,16 @@ describe('routes for the calendar and the lessons page', () => {
     expect(parseHash('#maria/zajecia')).toMatchObject({ section: 'zajecia' });
   });
 
+  it('parses the teacher\'s homework panel, whole or for one learner', () => {
+    expect(parseHash('#zadania')).toMatchObject({ section: 'zadania' });
+    expect(parseHash('#zadania').item).toBeUndefined();
+    expect(parseHash('#zadania/maria')).toMatchObject({ section: 'zadania', item: 'maria' });
+    expect(parseHash(`#zadania/${LESSON}`)).toMatchObject({ section: 'zadania', item: LESSON });
+    expect(parseHash('#zadania/not an id').item).toBeUndefined();
+    expect(siteUrl(parseHash('#zadania'))).toBe('/app/#zadania');
+    expect(pageTargets(parseHash('#zadania/maria'))).toEqual([]);
+  });
+
   it('parses the settings page', () => {
     expect(parseHash('#ustawienia')).toMatchObject({ section: 'ustawienia' });
     expect(toHash(parseHash('#ustawienia'))).toBe('ustawienia');
@@ -26,7 +36,7 @@ describe('routes for the calendar and the lessons page', () => {
   });
 
   it('writes the same addresses back', () => {
-    for (const hash of ['kalendarz', 'kalendarz/2026-11-16', `kalendarz/z/${LESSON}`, 'zajecia', 'czlowiek/slownictwo/czl-txt-1', 'fiszki/czlowiek']) {
+    for (const hash of ['kalendarz', 'kalendarz/2026-11-16', `kalendarz/z/${LESSON}`, 'zadania', 'zadania/maria', 'zajecia', 'czlowiek/slownictwo/czl-txt-1', 'fiszki/czlowiek']) {
       expect(toHash(parseHash(`#${hash}`))).toBe(hash);
     }
   });

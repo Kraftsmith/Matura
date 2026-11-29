@@ -12,14 +12,15 @@ import { routeOf } from './userRoute';
  * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework),
  * #powiadomienia (the notifications),
  * #fiszki (all decks), #fiszki/powtorka (review of all decks), #fiszki/<moduleId>[/<cardId>] (one deck),
- * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework).
+ * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework),
+ * #zadania[/<studentId>] (the teacher's homework panel, all the class or one learner).
  * An empty hash opens the dashboard.
  */
 
 export const moduleSections: SectionType[] = ['opis-foto', 'gramatyka', 'slownictwo', 'srodki', 'pisanie', 'fiszki'];
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
-export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zajecia', 'powiadomienia'];
+export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia'];
 const validSections: SectionType[] = [...moduleSections, ...standaloneSections];
 export const DEFAULT_MODULE = allModules[0].id;
 
@@ -34,6 +35,8 @@ export const TEACHER_FILTER_ITEM = 'od-nauczyciela';
 const LESSON_SEGMENT = 'z';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A learner's id in an address: a uuid, or a short word for the accounts made by hand. */
+const USER_ID = /^[\w-]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface Route {
@@ -41,7 +44,7 @@ export interface Route {
   section: SectionType;
   /** Dashboard only: a learner's id when the teacher opens that learner's page. */
   viewUserId?: string;
-  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id or a calendar date. */
+  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id, a calendar date, or the learner of the homework panel. */
   item?: string;
   /** The deck was opened inside the Fiszki module, not from its topic. */
   fromHub?: boolean;
@@ -90,6 +93,7 @@ export const parseHash = (hash: string): Route => {
     if (b === LESSON_SEGMENT && c && UUID.test(c)) return { moduleId: DEFAULT_MODULE, section: 'kalendarz', lessonId: c.toLowerCase() };
     return { moduleId: DEFAULT_MODULE, section: 'kalendarz', item: b && DATE.test(b) ? b : undefined };
   }
+  if (a === 'zadania') return { moduleId: DEFAULT_MODULE, section: 'zadania', item: b && USER_ID.test(b) ? b : undefined };
   if (a === 'zajecia') return { moduleId: DEFAULT_MODULE, section: 'zajecia' };
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
   if (a === 'profile') return { moduleId: DEFAULT_MODULE, section: 'profile' };
@@ -108,6 +112,7 @@ export const toHash = (r: Route): string => {
   if (r.section === 'dashboard') return r.viewUserId ? `dashboard/${r.viewUserId}${r.item ? `/${r.item}` : ''}` : 'dashboard';
   if (r.section === 'fiszki-hub') return r.item ? `fiszki/${r.item}` : 'fiszki';
   if (r.section === 'kalendarz') return r.lessonId ? `kalendarz/${LESSON_SEGMENT}/${r.lessonId}` : r.item ? `kalendarz/${r.item}` : 'kalendarz';
+  if (r.section === 'zadania') return r.item ? `zadania/${r.item}` : 'zadania';
   if (r.fromHub) return r.item ? `fiszki/${r.moduleId}/${r.item}` : `fiszki/${r.moduleId}`;
   if (isStandalone(r.section)) return r.section;
   if (!r.item) return `${r.moduleId}/${r.section}`;

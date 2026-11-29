@@ -5,16 +5,27 @@ import { describeTarget, moduleTargets, targetString } from '../../courseTargets
 import { Button, fieldClass } from '../ui';
 import { useSettings } from '../../useSettings';
 
+interface TargetPickerProps {
+  onPick: (target: string) => void;
+  /** Pages already in the homework: shown with a tick, not to be picked again. */
+  taken?: string[];
+}
+
 /** Topic → page of the course, for a homework item. */
-export const TargetPicker: React.FC<{ onPick: (target: string) => void }> = ({ onPick }) => {
+export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }) => {
   const { t } = useSettings();
   const [moduleId, setModuleId] = useState(allModules[0].id);
   const targets = moduleTargets(moduleId);
-  const [target, setTarget] = useState(targetString(targets[0]));
+  const ids = targets.map(targetString);
+  const [chosen, setChosen] = useState(ids[0]);
+
+  // Once a page is taken the choice moves on to the next free one, so several pages take one click each.
+  const free = ids.filter((id) => !taken.includes(id));
+  const target = free.includes(chosen) ? chosen : (free.find((id) => ids.indexOf(id) > ids.indexOf(chosen)) ?? free[0]);
 
   const changeModule = (id: string) => {
     setModuleId(id);
-    setTarget(targetString(moduleTargets(id)[0]));
+    setChosen(targetString(moduleTargets(id)[0]));
   };
 
   const pageLabel = (value: string) => {
@@ -27,7 +38,7 @@ export const TargetPicker: React.FC<{ onPick: (target: string) => void }> = ({ o
 
   return (
     <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
-      <label className="grid gap-1.5">
+      <label className="grid min-w-0 gap-1.5">
         <span className="text-sm leading-5 font-semibold text-ink">{t('hw.topic')}</span>
         <select className={fieldClass} value={moduleId} onChange={(e) => changeModule(e.target.value)}>
           {allModules.map((m) => (
@@ -37,22 +48,21 @@ export const TargetPicker: React.FC<{ onPick: (target: string) => void }> = ({ o
           ))}
         </select>
       </label>
-      <label className="grid gap-1.5">
+      <label className="grid min-w-0 gap-1.5">
         <span className="text-sm leading-5 font-semibold text-ink">{t('hw.page')}</span>
-        <select className={fieldClass} value={target} onChange={(e) => setTarget(e.target.value)}>
-          {targets.map((x) => {
-            const value = targetString(x);
-            return (
-              <option key={value} value={value}>
-                {pageLabel(value)}
-              </option>
-            );
-          })}
+        <select className={fieldClass} value={target ?? ''} onChange={(e) => setChosen(e.target.value)}>
+          {!target && <option value="">{t('hw.allTaken')}</option>}
+          {ids.map((value) => (
+            <option key={value} value={value} disabled={taken.includes(value)}>
+              {pageLabel(value)}
+              {taken.includes(value) ? ' ✓' : ''}
+            </option>
+          ))}
         </select>
       </label>
-      <Button size="sm" variant="secondary" onClick={() => onPick(target)}>
+      <Button size="sm" variant="secondary" disabled={!target} onClick={() => target && onPick(target)}>
         <Plus className="h-4 w-4" />
-        {t('hw.fromCourse')}
+        {t('hw.addItem')}
       </Button>
     </div>
   );

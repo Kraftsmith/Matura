@@ -24,18 +24,20 @@ interface ItemLineProps {
   href?: string;
   /** Buttons at the end of the line. */
   action?: React.ReactNode;
+  /** Last words of the state line: when it was done, or that it was started (the teacher's view). */
+  note?: string;
   /** The learner's work, folded under the line (the teacher's view). */
   details?: React.ReactNode;
 }
 
 /** One homework item with its state: the same line for the learner and for the teacher. */
-export const ItemLine: React.FC<ItemLineProps> = ({ item, status, href, action, details }) => {
+export const ItemLine: React.FC<ItemLineProps> = ({ item, status, href, action, note, details }) => {
   const { t } = useSettings();
   const label = useItemLabel();
   const evidence = useEvidenceText();
   const text = label(item);
   const comment = item.kind === 'link' && item.text ? item.text : undefined;
-  const bits = evidence(status);
+  const bits = [...evidence(status), ...(note ? [note] : [])];
   const icon =
     status.state === 'done' ? (
       status.tick?.by === 'teacher' ? <Lock className="h-5 w-5 shrink-0 text-success" aria-label={t('hw.teacherTick')} /> : <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-label={t('hw.done')} />

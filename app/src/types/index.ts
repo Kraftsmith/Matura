@@ -15,6 +15,8 @@ export type SectionType =
   | 'ustawienia'
   /** The teacher's calendar of lessons. */
   | 'kalendarz'
+  /** The teacher's homework panel. */
+  | 'zadania'
   /** A learner's lessons and homework. */
   | 'zajecia'
   /** The bell's full list. */

@@ -64,9 +64,13 @@ export const StudentScheduleLines: React.FC<{ studentId: string }> = ({ studentI
     <div className="grid gap-1 border-t border-line-soft pt-3 text-sm leading-5 text-ink-2">
       <p>{next ? t('cal.studentNext', { when: formatMoment(next.startsAt, locale) }) : t('cal.studentNoNext')}</p>
       {overdue > 0 ? (
-        <p className="font-semibold text-error">{t('teacher.hwOverdue', { n: overdue })}</p>
+        <a href={`#zadania/${studentId}`} className="justify-self-start font-semibold text-error hover:underline">
+          {t('teacher.hwOverdue', { n: overdue })}
+        </a>
       ) : open ? (
-        <p>{t('teacher.hwLine', { done: open.p.done, total: open.p.total, date: formatDate(dayOf(open.h.dueAt), locale) })}</p>
+        <a href={`#zadania/${studentId}`} className="justify-self-start hover:text-primary hover:underline">
+          {t('teacher.hwLine', { done: open.p.done, total: open.p.total, date: formatDate(dayOf(open.h.dueAt), locale) })}
+        </a>
       ) : (
         <p>{t('teacher.hwNone')}</p>
       )}

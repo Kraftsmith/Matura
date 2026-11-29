@@ -41,7 +41,7 @@ import {
 import { toMyHomework, toMyLesson, type Row } from './_lib/scheduleShapes.js';
 
 // The twelfth and last function of the Hobby plan: everything about lessons and homework, picked by ?resource=.
-// Teacher: GET lessons|overview|lesson|student, POST lessons|lesson-status|lesson-move|homework|tick|assign, PATCH lesson|homework, DELETE lesson|homework|tick.
+// Teacher: GET lessons|overview|lesson|student|homework, POST lessons|lesson-status|lesson-move|homework|tick|assign, PATCH lesson|homework, DELETE lesson|homework|tick.
 // Learner: GET my-lessons|my-homework, POST/DELETE my-tick, POST my-done.
 
 /** New lessons a teacher may create in a day; stops a loop in a client from filling the table. */
@@ -52,6 +52,8 @@ const BACK_DAYS = 10;
 const STUDENT_BACK_DAYS = 90;
 const STUDENT_AHEAD_DAYS = 60;
 const DEFAULT_DUE_DAYS = 7;
+/** Homework in one page of the homework panel. */
+const HOMEWORK_PAGE = 60;
 
 type Handler = (req: Request, user: SessionUser, params: URLSearchParams) => Promise<Response>;
 
@@ -263,6 +265,29 @@ const deleteLesson: Handler = async (_req, teacher, params) => {
 
 // ---- Teacher: homework
 
+/**
+ * Everything the teacher has given, latest deadline first, a page at a time: the homework panel. Homework whose
+ * learners have all left the class is not listed; the next page starts after the last row of this one.
+ */
+const listHomework: Handler = async (_req, teacher, params) => {
+  const before = params.get('before');
+  const id = params.get('id');
+  if (before !== null && (!validInstant(before) || !isUuid(id))) return badRequest();
+  const rows = await db()`
+    select h.*, l.starts_at as lesson_starts_at
+    from homework h left join lessons l on l.id = h.lesson_id
+    where h.teacher_id = ${teacher.id}
+      and exists (
+        select 1 from homework_students s
+        join teacher_students ts on ts.teacher_id = h.teacher_id and ts.student_id = s.student_id
+        where s.homework_id = h.id)
+      and (${before}::timestamptz is null or (h.due_at, h.id) < (${before}::timestamptz, ${id}::uuid))
+    order by h.due_at desc, h.id desc
+    limit ${HOMEWORK_PAGE + 1}`;
+  const page = rows.slice(0, HOMEWORK_PAGE);
+  return json({ homework: await loadHomework(page), more: rows.length > HOMEWORK_PAGE });
+};
+
 const createHomework: Handler = async (req, teacher) => {
   const { lessonId, studentIds, dueAt, items } = await readBody(req);
   const klass = await classStudentIds(teacher.id);
@@ -295,12 +320,13 @@ const patchHomework: Handler = async (req, teacher, params) => {
   const studentsBefore = (await sql`select student_id from homework_students where homework_id = ${id}`).map((r) => r.student_id as string);
   if ('dueAt' in body) await sql`update homework set due_at = ${body.dueAt as string}, updated_at = now() where id = ${id}`;
   if (parsed) await writeItems(id, parsed);
-  if ('studentIds' in body) await syncHomeworkStudents(id, body.studentIds as string[]);
+  // Someone who left the class cannot be chosen any more, so leaving them out is not a choice: their record stays.
+  if ('studentIds' in body) await syncHomeworkStudents(id, [...(body.studentIds as string[]), ...studentsBefore.filter((s) => !klass.has(s))]);
   await sql`update homework set updated_at = now() where id = ${id}`;
   const [homework] = await loadHomework(await sql`select * from homework where id = ${id}`);
   // More items: everyone hears. New learners: they hear even if nothing else changed. Fewer items or a new deadline: nobody.
   const grew = homework.items.length > (itemsBefore as number);
-  const told = homework.students.map((s) => s.id).filter((s) => grew || !studentsBefore.includes(s));
+  const told = homework.students.map((s) => s.id).filter((s) => klass.has(s) && (grew || !studentsBefore.includes(s)));
   if (homework.items.length > 0) await notify(told, 'homework_assigned', { homeworkId: id, data: { dueAt: homework.dueAt, itemCount: homework.items.length }, coalesce: true });
   return json({ homework });
 };
@@ -521,6 +547,7 @@ const teacherHandlers: Record<string, Handler> = {
   'GET overview': getOverview,
   'GET lesson': getLesson,
   'GET student': getStudent,
+  'GET homework': listHomework,
   'POST lessons': createLesson,
   'PATCH lesson': patchLesson,
   'POST lesson-status': setStatus,

@@ -24,6 +24,8 @@ export const toHomework = (r: Row, items: Row[], students: Row[], ticks: Row[]) 
   return {
     id: r.id as string,
     lessonId: orUndefined(r.lesson_id as string | null),
+    // Only where the query joined the lesson: the homework panel.
+    lessonStartsAt: r.lesson_starts_at ? iso(r.lesson_starts_at) : undefined,
     dueAt: iso(r.due_at),
     createdAt: iso(r.created_at),
     items: items.map(toItem),

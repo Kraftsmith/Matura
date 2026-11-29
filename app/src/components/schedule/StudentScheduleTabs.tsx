@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ClipboardList, Plus } from 'lucide-react';
 import { ApiError } from '../../accountApi';
 import { homeworkProgress } from '../../homework';
 import type { Homework, Lesson } from '../../schedule';
@@ -11,7 +11,7 @@ import { useProgress } from '../../useProgress';
 import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
 import type { ClassStudent } from '../../users';
-import { Button, Card, Chip, SectionTitle } from '../ui';
+import { Button, Card, Chip, SectionTitle, buttonClass } from '../ui';
 import { HomeworkStatusTable } from './HomeworkEditor';
 import { LessonFormDialog } from './LessonFormDialog';
 import { StatusChip } from './common';
@@ -98,7 +98,15 @@ export const StudentScheduleTabs: React.FC<Props> = ({ student, tab, onOpenLesso
   if (tab === 'homework') {
     return (
       <section className="grid gap-4">
-        <SectionTitle title={`${t('hw.titlePlural')}: ${student.name}`} />
+        <SectionTitle
+          title={`${t('hw.titlePlural')}: ${student.name}`}
+          action={
+            <a href="#zadania" className={buttonClass('secondary', 'sm')}>
+              <ClipboardList className="h-4 w-4" />
+              {t('hwp.allStudents')}
+            </a>
+          }
+        />
         {status === 'ready' && homework.length === 0 && <p className="card p-8 text-center text-base leading-6 text-ink-2">{t('hw.none')}</p>}
         {homework.map((hw) => {
           const p = homeworkProgress(hw, student.id, allStates[student.id]);
