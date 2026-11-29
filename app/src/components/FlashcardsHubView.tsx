@@ -6,6 +6,7 @@ import { deckCounts, deckOf, isOwnCard } from '../decks';
 import { pluralForm } from '../i18n';
 import { Button, Card, Chip, Meter, SectionTitle, buttonClass } from './ui';
 import { CopyLinkButton } from './CopyLinkButton';
+import { AssignButton } from './schedule/AssignButton';
 import { FlashcardsView } from './FlashcardsView';
 import { useFlashcardDialog } from '../useAddFlashcard';
 import { useProgress } from '../useProgress';
@@ -250,10 +251,13 @@ export const DeckTabActions: React.FC<{ moduleId: string }> = ({ moduleId }) => 
         {t('fiszki.allDecks')}
         <ArrowRight className="h-4 w-4" />
       </a>
-      <Button size="sm" variant="secondary" onClick={() => open({ moduleId })}>
-        <Plus className="h-4 w-4" />
-        {t('fiszki.addCard')}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <AssignButton target={`fiszki/${moduleId}`} />
+        <Button size="sm" variant="secondary" onClick={() => open({ moduleId })}>
+          <Plus className="h-4 w-4" />
+          {t('fiszki.addCard')}
+        </Button>
+      </div>
     </div>
   );
 };

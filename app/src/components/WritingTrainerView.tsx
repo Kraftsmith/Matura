@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { WritingPrompt } from '../types';
 import { CheckCircle2, Sparkles, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react';
 import { SaveWork } from './SaveWork';
+import { AssignButton } from './schedule/AssignButton';
 import { useProgress } from '../useProgress';
 import { countWords } from '../progressSummary';
 
@@ -76,23 +77,26 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
 
       {/* Editor & Word Counter */}
       <div className="bg-surface rounded-2xl border border-line p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-line-soft pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-soft pb-3">
           <h3 className="text-sm font-semibold text-ink">Pole edycji wypracowania</h3>
 
-          {/* Word Count Pill */}
-          <div className="flex items-center space-x-2">
-            <span className="text-xs text-ink-2 font-medium">Liczba słów:</span>
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
-                isWithinLimit
-                  ? 'bg-success-tint text-success border border-success'
-                  : isOverMax
-                    ? 'bg-error-tint text-error border border-error'
-                    : 'bg-warning-tint text-warning border border-warning'
-              }`}
-            >
-              {wordCount} / {prompt.wordLimit.min}–{prompt.wordLimit.max}
-            </span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <AssignButton target={`${moduleId}/pisanie`} />
+            {/* Word Count Pill */}
+            <div className="flex items-center space-x-2">
+              <span className="text-xs text-ink-2 font-medium">Liczba słów:</span>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
+                  isWithinLimit
+                    ? 'bg-success-tint text-success border border-success'
+                    : isOverMax
+                      ? 'bg-error-tint text-error border border-error'
+                      : 'bg-warning-tint text-warning border border-warning'
+                }`}
+              >
+                {wordCount} / {prompt.wordLimit.min}–{prompt.wordLimit.max}
+              </span>
+            </div>
           </div>
         </div>
 

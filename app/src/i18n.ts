@@ -609,6 +609,7 @@ const pl = {
   'hw.testTaskN': 'Test, zadanie {n}',
   'hw.questionN': 'Pytanie {n}',
   'hw.wholeSection': 'Cała strona',
+  'hw.wordsOf': '{n} z min. {min} słów',
 
   // The teacher's homework panel
   'hwp.intro': 'Co jest zadane, komu i co uczniowie już zrobili.',
@@ -1316,6 +1317,7 @@ const en: Record<I18nKey, string> = {
   'hw.testTaskN': 'Test, task {n}',
   'hw.questionN': 'Question {n}',
   'hw.wholeSection': 'The whole page',
+  'hw.wordsOf': '{n} of at least {min} words',
 
   // The teacher's homework panel
   'hwp.intro': 'What was given, to whom, and what the students have done.',

@@ -58,6 +58,11 @@ describe('a learner on the homework panel', () => {
     expect(boardLearner(hw('a'), 'maria', undefined, NOW)).toMatchObject({ done: 0, started: 0, earlier: 0 });
   });
 
+  it('shows an essay under way as started: the teacher can read it, it is not done', () => {
+    const l = boardLearner(hw('a', { items: [link('czlowiek/pisanie')] }), 'maria', work({ essay: { text: 'In today', at: AFTER } }), NOW);
+    expect(l).toMatchObject({ done: 0, started: 1, complete: false });
+  });
+
   it('does not take the teacher\'s tick for something the learner did', () => {
     expect(boardLearner(hw('a', { items: [READ], ticks: tick('teacher', LATER) }), 'maria', undefined, NOW).lastAt).toBeUndefined();
   });

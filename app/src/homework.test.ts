@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { allModules } from './data/modulesData';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { assignedAtOf, defaultDueAt, homeworkItemStatus, homeworkProgress, myHomeworkProgress, selfTickable } from './homework';
 import { emptyModuleProgress, type ModuleProgress, type ProgressState } from './progress-context';
@@ -81,12 +82,18 @@ describe('homeworkItemStatus', () => {
     expect(homeworkItemStatus(task, state({ test: { best: 80, last: 80, attempts: 1, lastAt: AFTER } }), GIVEN).state).toBe('todo');
   });
 
-  it('the essay counts when there is text saved after it was given', () => {
+  it('the essay counts from the lower word limit of its task, not from the first letter', () => {
     const task = item('czlowiek/pisanie');
-    expect(homeworkItemStatus(task, state({ essay: { text: '   ', at: AFTER } }), GIVEN).state).toBe('todo');
-    const status = homeworkItemStatus(task, state({ essay: { text: 'Dear Sir, I am writing', at: AFTER } }), GIVEN);
-    expect(status.state).toBe('done');
-    expect(status.evidence.score).toEqual({ value: 5, unit: 'words' });
+    const { min, max } = allModules.find((m) => m.id === 'czlowiek')!.writingPrompt.wordLimit;
+    const essay = (words: number, at = AFTER) => homeworkItemStatus(task, state({ essay: { text: Array(words).fill('word').join(' '), at } }), GIVEN);
+    expect(homeworkItemStatus(task, state({ essay: { text: '   ', at: AFTER } }), GIVEN)).toMatchObject({ state: 'todo', evidence: { kind: 'essay' } });
+    expect(essay(1)).toMatchObject({ state: 'todo', evidence: { score: { value: 1, of: min, unit: 'words' } } });
+    expect(essay(min - 1).state).toBe('todo');
+    expect(essay(min)).toMatchObject({ state: 'done', evidence: { at: AFTER, score: { value: min, unit: 'words' }, warn: false } });
+    expect(essay(min).evidence.score?.of).toBeUndefined();
+    expect(essay(max + 1)).toMatchObject({ state: 'done', evidence: { warn: true } });
+    expect(essay(min, BEFORE).state).toBe('earlier');
+    expect(homeworkItemStatus(task, state({ essay: { text: 'too short', at: AFTER } }), GIVEN, { by: 'teacher', doneAt: AFTER }).state).toBe('done');
     expect(selfTickable(task)).toBe(false);
   });
 

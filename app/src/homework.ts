@@ -17,9 +17,9 @@ export interface ItemEvidence {
   kind: 'gap' | 'exercise' | 'test' | 'task' | 'essay' | 'deck' | 'none';
   /** When the work was saved. */
   at?: string;
-  /** "8/10", "72%", "140 słów" — built by the component from these parts. */
+  /** "8/10", "72%", "240 słów", "45 z min. 200 słów" — built by the component from these parts. */
   score?: { value: number; of?: number; unit: 'count' | 'percent' | 'words' };
-  /** Below the pass mark. */
+  /** Below the pass mark, or over the word limit. */
   warn?: boolean;
   /** The key was shown, so the answers are not the learner's own. */
   revealed?: boolean;
@@ -61,8 +61,12 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
     }
     case 'essay': {
       const essay = p?.essay;
-      if (!essay?.text.trim()) return { kind: 'essay' };
-      return { kind: 'essay', at: essay.at, score: { value: countWords(essay.text), unit: 'words' } };
+      const words = countWords(essay?.text ?? '');
+      if (!essay || words === 0) return { kind: 'essay' };
+      const { min, max } = allModules.find((m) => m.id === target.moduleId)!.writingPrompt.wordLimit;
+      // It saves itself with every letter, so it counts only from the lower limit of the task; until then it is just started.
+      if (words < min) return { kind: 'essay', score: { value: words, of: min, unit: 'words' } };
+      return { kind: 'essay', at: essay.at, score: { value: words, unit: 'words' }, warn: words > max };
     }
     case 'deck': {
       const module = allModules.find((m) => m.id === target.moduleId);

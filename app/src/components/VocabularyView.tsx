@@ -10,6 +10,7 @@ import type { GapWork } from '../progress-context';
 import { isGapCorrect } from '../languageUse';
 import { SaveWork } from './SaveWork';
 import { CopyLinkButton } from './CopyLinkButton';
+import { AssignButton } from './schedule/AssignButton';
 import { LessonBar } from './LessonBar';
 import { SelectionCardBar } from './SelectionCardBar';
 import { speak } from '../speech';
@@ -50,12 +51,15 @@ const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFi
           <PenLine className="h-5 w-5 text-primary" />
           {t('vocab.practice')}
         </h4>
-        {checked && (
-          <Chip tone={correctCount === items.length ? 'success' : 'primary'}>
-            {correctCount === items.length && <CheckCircle2 className="h-4 w-4" />}
-            {correctCount} / {items.length}
-          </Chip>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {checked && (
+            <Chip tone={correctCount === items.length ? 'success' : 'primary'}>
+              {correctCount === items.length && <CheckCircle2 className="h-4 w-4" />}
+              {correctCount} / {items.length}
+            </Chip>
+          )}
+          <AssignButton target={`${moduleId}/slownictwo/${textId}`} />
+        </div>
       </div>
       <p className="text-sm leading-5 text-ink-2">{t('vocab.practiceHint')}</p>
 

@@ -173,11 +173,14 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
 
         {/* 6-Step Interactive Guide */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h3 className="text-sm font-semibold text-ink">6 Kroków Konstrukcji Opisu (Formuła CKE)</h3>
-            <span className="text-xs text-primary font-semibold">
-              Krok {activeStepIndex + 1} z {data.steps.length}
-            </span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <AssignButton target={`${moduleId}/opis-foto`} />
+              <span className="text-xs text-primary font-semibold">
+                Krok {activeStepIndex + 1} z {data.steps.length}
+              </span>
+            </div>
           </div>
 
           {/* Steps Horizontal Tabs */}
