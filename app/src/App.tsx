@@ -315,7 +315,7 @@ export function App() {
             ))}
 
           {activeSection === 'opis-foto' && (
-            <PictureDescriptionView key={currentModule.id} moduleId={currentModule.id} data={currentModule.pictureDescription} moduleTitle={currentModule.titlePl} />
+            <PictureDescriptionView key={currentModule.id} moduleId={currentModule.id} data={currentModule.pictureDescription} moduleTitle={currentModule.titlePl} focusItem={route.item} />
           )}
 
           {activeSection === 'gramatyka' && (

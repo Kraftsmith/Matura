@@ -20,6 +20,7 @@ import {
   ownLesson,
   parseItems,
   parseTarget,
+  planAssign,
   removeLesson,
   replaceParticipants,
   studentLessons,
@@ -51,7 +52,6 @@ const AHEAD_DAYS = 31;
 const BACK_DAYS = 10;
 const STUDENT_BACK_DAYS = 90;
 const STUDENT_AHEAD_DAYS = 60;
-const DEFAULT_DUE_DAYS = 7;
 /** Homework in one page of the homework panel. */
 const HOMEWORK_PAGE = 60;
 
@@ -61,9 +61,6 @@ const readBody = async (req: Request) => ((await req.json().catch(() => null)) ?
 const conflict = () => json({ error: 'conflict' }, 409);
 
 const inClass = (ids: unknown, klass: Set<string>): ids is string[] => validIds(ids) && ids.every((id) => klass.has(id));
-
-/** The moment of a Warsaw day and clock. */
-const startsAt = (day: string, clock: string) => db()`select (${day}::date + ${clock}::time) at time zone ${TIME_ZONE} as at`.then(([r]) => r.at as Date);
 
 // ---- Teacher: lessons
 
@@ -363,67 +360,52 @@ const removeTick: Handler = async (_req, teacher, params) => {
   return json({ ok: true });
 };
 
+/** A lesson this fresh is the one the teacher is giving the homework on. */
+const LESSON_FRESH = '1 day';
+
 /**
- * "Zadaj" from a course page. For every learner: the homework of their last lesson if it is still open, otherwise the
- * homework due at their next lesson (created if needed; without a next lesson, due in a week).
+ * "Zadaj" next to an exercise: this page, for these learners, for this date. It joins the homework they already have
+ * for that date, or starts a new one (see planAssign). A learner who has the page for that date already gets nothing twice.
  */
 const assign: Handler = async (req, teacher) => {
-  const { studentIds, target, text, where } = await readBody(req);
+  const { studentIds, target, text, dueAt } = await readBody(req);
   const klass = await classStudentIds(teacher.id);
-  if (!inClass(studentIds, klass) || (where !== 'last' && where !== 'next')) return badRequest();
+  if (!inClass(studentIds, klass) || !validInstant(dueAt) || Date.parse(dueAt) <= Date.now()) return badRequest();
   const [item] = parseItems([target ? { kind: 'link', target, text } : { kind: 'text', text }]) ?? [];
   if (!item) return badRequest();
 
   const sql = db();
-  const today = todayInWarsaw();
-  await ensureSeriesLessons(teacher.id, today, addDays(today, MAX_RANGE_DAYS));
-  const touched = new Map<string, string[]>();
-  const newcomers = new Set<string>();
-  // One new homework per due moment and lesson, shared by the learners who land on it.
-  const created = new Map<string, string>();
+  const due = new Date(dueAt).toISOString();
+  const have = await sql`
+    select distinct s.student_id from homework h join homework_students s on s.homework_id = h.id join homework_items i on i.homework_id = h.id
+    where h.teacher_id = ${teacher.id} and h.due_at = ${due} and i.kind = 'link' and i.target = ${item.target}`;
+  const having = new Set(have.map((r) => r.student_id as string));
+  const chosen = [...new Set(studentIds)].filter((s) => !having.has(s));
+  const rows = await sql`
+    select h.id, array_agg(s.student_id) as students, (select count(*)::int from homework_items i where i.homework_id = h.id) as items
+    from homework h join homework_students s on s.homework_id = h.id
+    where h.teacher_id = ${teacher.id} and h.due_at = ${due}
+    group by h.id order by h.created_at desc`;
+  const sameDue = rows.map((r) => ({ id: r.id as string, students: (r.students as string[]).filter((s) => klass.has(s)), items: r.items as number }));
+  const { reuse, rest } = planAssign(chosen, sameDue);
+  const touched = reuse.map((h) => ({ ...h, position: sameDue.find((x) => x.id === h.id)!.items }));
 
-  for (const studentId of studentIds) {
-    const [last] = await sql`
-      select l.id from lessons l join lesson_participants p on p.lesson_id = l.id and p.student_id = ${studentId}
-      where l.teacher_id = ${teacher.id} and l.status in ('planned', 'held') and l.starts_at <= now() order by l.starts_at desc limit 1`;
-    const [next] = await sql`
-      select l.id, l.starts_at from lessons l join lesson_participants p on p.lesson_id = l.id and p.student_id = ${studentId}
-      where l.teacher_id = ${teacher.id} and l.status = 'planned' and l.starts_at > now() order by l.starts_at asc limit 1`;
-
-    let homeworkId: string | undefined;
-    if (where === 'last' && last) {
-      const [open] = await sql`select id from homework where lesson_id = ${last.id as string} and due_at > now() order by created_at desc limit 1`;
-      homeworkId = open?.id as string | undefined;
-    }
-    if (!homeworkId) {
-      const lessonId = (last?.id as string | undefined) ?? null;
-      const dueAt = next ? (next.starts_at as Date).toISOString() : (await startsAt(addDays(today, DEFAULT_DUE_DAYS), '23:59')).toISOString();
-      const [open] = await sql`
-        select h.id from homework h join homework_students s on s.homework_id = h.id and s.student_id = ${studentId}
-        where h.teacher_id = ${teacher.id} and h.lesson_id is not distinct from ${lessonId} and h.due_at = ${dueAt} limit 1`;
-      const key = `${lessonId ?? ''}|${dueAt}`;
-      homeworkId = (open?.id as string | undefined) ?? created.get(key);
-      if (!homeworkId) {
-        const [row] = await sql`insert into homework (teacher_id, lesson_id, due_at) values (${teacher.id}, ${lessonId}, ${dueAt}) returning id`;
-        homeworkId = row.id as string;
-        created.set(key, homeworkId);
-      }
-    }
-    const added = await sql`insert into homework_students (homework_id, student_id) values (${homeworkId}, ${studentId}) on conflict do nothing returning 1`;
-    touched.set(homeworkId, [...(touched.get(homeworkId) ?? []), studentId]);
-    if (added.length > 0) newcomers.add(`${homeworkId}|${studentId}`);
+  if (rest.length > 0) {
+    const [lesson] = await sql`
+      select l.id from lessons l
+      where l.teacher_id = ${teacher.id} and l.status in ('planned', 'held') and l.starts_at <= now() and l.starts_at > now() - ${LESSON_FRESH}::interval
+        and (select count(*)::int from lesson_participants p where p.lesson_id = l.id and p.student_id = any(${rest})) = ${rest.length}
+      order by l.starts_at desc limit 1`;
+    const [row] = await sql`insert into homework (teacher_id, lesson_id, due_at) values (${teacher.id}, ${(lesson?.id as string | undefined) ?? null}, ${due}) returning id`;
+    await syncHomeworkStudents(row.id as string, rest);
+    touched.push({ id: row.id as string, students: rest, position: 0 });
   }
 
-  for (const homeworkId of touched.keys()) {
-    const [{ n }] = await sql`select count(*)::int as n from homework_items where homework_id = ${homeworkId}`;
-    const same = await sql`select 1 from homework_items where homework_id = ${homeworkId} and kind = ${item.kind} and target is not distinct from ${item.target} and text = ${item.text}`;
-    if (same.length === 0) await sql`insert into homework_items (homework_id, position, kind, target, text) values (${homeworkId}, ${n as number}, ${item.kind}, ${item.target}, ${item.text})`;
-    // The same item given twice is one notification; a learner just added to the homework hears about it anyway.
-    const told = (touched.get(homeworkId) ?? []).filter((s) => same.length === 0 || newcomers.has(`${homeworkId}|${s}`));
-    const [h] = await sql`select due_at from homework where id = ${homeworkId}`;
-    await notify(told, 'homework_assigned', { homeworkId, data: { dueAt: (h.due_at as Date).toISOString(), itemCount: (n as number) + (same.length === 0 ? 1 : 0) }, coalesce: true });
+  for (const h of touched) {
+    await sql`insert into homework_items (homework_id, position, kind, target, text) values (${h.id}, ${h.position}, ${item.kind}, ${item.target}, ${item.text})`;
+    await notify(h.students, 'homework_assigned', { homeworkId: h.id, data: { dueAt: due, itemCount: h.position + 1 }, coalesce: true });
   }
-  const homework = await loadHomework(await sql`select * from homework where id = any(${uuidArray([...touched.keys()])}::uuid[]) order by due_at`);
+  const homework = await loadHomework(await sql`select * from homework where id = any(${uuidArray(touched.map((h) => h.id))}::uuid[]) order by due_at`);
   return json({ homework });
 };
 

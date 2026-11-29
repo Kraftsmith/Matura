@@ -29,6 +29,25 @@ describe('workForItem', () => {
     expect(workForItem(item('czlowiek/srodki/czl-sj-1'), undefined)).toBeUndefined();
   });
 
+  it('shows the answer to one task of the test, from the test or from the last check', () => {
+    const task = item('czlowiek/gramatyka/test/test-4');
+    const typed = workForItem(task, state({ testWork: { answers: { 'test-4': 'zzz', 'test-5': 'other' }, checked: {} } }));
+    expect(typed?.answers).toHaveLength(1);
+    expect(typed?.answers?.[0]).toMatchObject({ answer: 'zzz', correct: undefined });
+    expect(workForItem(task, state({ testWork: { answers: { 'test-4': 'zzz' }, checked: { 'test-4': true } } }))?.answers?.[0].correct).toBe(false);
+    // The test was started over: the answer of the last check is still there for the teacher.
+    const kept = workForItem(task, state({ testTasks: { 'test-4': { answer: 'zzz', correct: false, attempts: 1, lastAt: '2026-11-02T10:00:00Z' } } }));
+    expect(kept?.answers?.[0]).toMatchObject({ answer: 'zzz', correct: false });
+    expect(workForItem(task, state({}))).toBeUndefined();
+  });
+
+  it('shows the notes to the question of the examiner, or to all of them', () => {
+    const s = state({ pictureNotes: { 1: 'first', 2: ' second ', 3: '  ' } });
+    expect(workForItem(item('czlowiek/opis-foto/pytanie-2'), s)?.answers?.map((a) => a.answer)).toEqual(['second']);
+    expect(workForItem(item('czlowiek/opis-foto'), s)?.answers?.map((a) => a.answer)).toEqual(['first', 'second']);
+    expect(workForItem(item('czlowiek/opis-foto/pytanie-3'), s)).toBeUndefined();
+  });
+
   it('returns the essay text', () => {
     const s = state({ essay: { text: 'Dear Sir,\nI am writing…', at: '2026-11-02T10:00:00Z' } });
     expect(workForItem(item('czlowiek/pisanie'), s)).toEqual({ text: 'Dear Sir,\nI am writing…' });

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { autoCounted, describeTarget, moduleTargets, parseTarget, targetKind, targetString } from './courseTargets';
+import { allModules } from './data/modulesData';
+import { orderedTasks } from './testOrder';
 
 describe('course targets', () => {
   it('accepts real pages and rejects everything else', () => {
@@ -13,16 +15,25 @@ describe('course targets', () => {
     expect(parseTarget('czlowiek/fiszki')).toBeUndefined();
     expect(parseTarget('fiszki/czlowiek/extra')).toBeUndefined();
     expect(parseTarget('czlowiek/slownictwo/czl-txt-2/more')).toBeUndefined();
+    expect(parseTarget('czlowiek/gramatyka/test/test-4')).toEqual({ moduleId: 'czlowiek', section: 'gramatyka', item: 'test', task: 'test-4' });
+    expect(parseTarget('czlowiek/gramatyka/test/edu-t1')).toBeUndefined();
+    expect(parseTarget('czlowiek/gramatyka/gram-1/test-4')).toBeUndefined();
+    expect(parseTarget('czlowiek/gramatyka/test/test-4/more')).toBeUndefined();
+    expect(parseTarget('czlowiek/opis-foto/pytanie-2')).toEqual({ moduleId: 'czlowiek', section: 'opis-foto', item: 'pytanie-2' });
+    expect(parseTarget('czlowiek/opis-foto/pytanie-9')).toBeUndefined();
   });
 
   it('writes a target back as the same route', () => {
-    for (const route of ['czlowiek/slownictwo/czl-txt-2', 'czlowiek/pisanie', 'fiszki/czlowiek']) expect(targetString(parseTarget(route)!)).toBe(route);
+    for (const route of ['czlowiek/slownictwo/czl-txt-2', 'czlowiek/gramatyka/test/test-4', 'czlowiek/opis-foto/pytanie-2', 'czlowiek/pisanie', 'fiszki/czlowiek']) expect(targetString(parseTarget(route)!)).toBe(route);
   });
 
   it('knows which pages count by themselves', () => {
     expect(targetKind(parseTarget('czlowiek/slownictwo/czl-txt-1')!)).toBe('gap');
     expect(targetKind(parseTarget('czlowiek/srodki/czl-sj-1')!)).toBe('exercise');
     expect(targetKind(parseTarget('czlowiek/gramatyka/test')!)).toBe('test');
+    expect(targetKind(parseTarget('czlowiek/gramatyka/test/test-4')!)).toBe('task');
+    expect(targetKind(parseTarget('czlowiek/opis-foto/pytanie-2')!)).toBe('manual');
+    expect(autoCounted(parseTarget('czlowiek/gramatyka/test/test-4')!)).toBe(true);
     expect(targetKind(parseTarget('czlowiek/pisanie')!)).toBe('essay');
     expect(targetKind(parseTarget('fiszki/czlowiek')!)).toBe('deck');
     expect(targetKind(parseTarget('czlowiek/gramatyka/gram-1')!)).toBe('manual');
@@ -40,6 +51,12 @@ describe('course targets', () => {
     const exercise = describeTarget(parseTarget('czlowiek/srodki/czl-sj-2')!)!;
     expect(exercise.item).toMatchObject({ key: 'hw.exerciseN', n: 2 });
     expect(describeTarget(parseTarget('czlowiek/gramatyka/test')!)!.item).toEqual({ text: '', key: 'hdr.test' });
+    const question = describeTarget(parseTarget('czlowiek/opis-foto/pytanie-2')!)!;
+    expect(question.item).toMatchObject({ key: 'hw.questionN', n: 2 });
+    expect(question.item?.text.length).toBeGreaterThan(0);
+    // The number is the one the test shows: the tasks of the first rule come first, whatever their ids.
+    const czlowiek = allModules.find((m) => m.id === 'czlowiek')!;
+    orderedTasks(czlowiek).forEach((q, i) => expect(describeTarget({ moduleId: 'czlowiek', section: 'gramatyka', item: 'test', task: q.id })!.item).toMatchObject({ key: 'hw.testTaskN', n: i + 1 }));
     expect(describeTarget({ moduleId: 'nope', section: 'pisanie' })).toBeUndefined();
   });
 
@@ -52,6 +69,13 @@ describe('course targets', () => {
     expect(list.at(-2)).toBe('czlowiek/pisanie');
     expect(list.at(-1)).toBe('fiszki/czlowiek');
     expect(new Set(list).size).toBe(list.length);
+    expect(list).toContain('czlowiek/opis-foto/pytanie-3');
+    expect(list.filter((x) => x.startsWith('czlowiek/gramatyka/test/'))).toHaveLength(allModules.find((m) => m.id === 'czlowiek')!.testQuestions.length);
+    // Every page of every topic is one parseTarget accepts, and the server's shape check too.
+    for (const m of allModules) for (const x of moduleTargets(m.id)) expect(parseTarget(targetString(x))).toEqual(x.item ? x : expect.objectContaining({ moduleId: m.id, section: x.section }));
+    // A test of one task is listed once, as the test.
+    const single = allModules.find((m) => m.testQuestions.length === 1)!;
+    expect(moduleTargets(single.id).some((x) => x.task)).toBe(false);
     expect(moduleTargets('nope')).toEqual([]);
   });
 });

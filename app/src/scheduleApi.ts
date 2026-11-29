@@ -41,8 +41,8 @@ export const patchHomework = (id: string, patch: Partial<HomeworkDraft>) => requ
 export const deleteHomework = (id: string) => request<{ ok: true }>('DELETE', 'homework', { id });
 export const addTick = (itemId: string, studentId: string) => request<{ ok: true }>('POST', 'tick', { item: itemId, student: studentId });
 export const removeTick = (itemId: string, studentId: string) => request<{ ok: true }>('DELETE', 'tick', { item: itemId, student: studentId });
-/** "Zadaj" from a course page: the server picks or creates the homework for each learner. */
-export const assignFromCourse = (body: { studentIds: string[]; target?: string; text: string; where: 'last' | 'next' }) =>
+/** "Zadaj" next to an exercise: it joins the homework these learners have for that date, or starts a new one. */
+export const assignFromCourse = (body: { studentIds: string[]; target?: string; text: string; dueAt: string }) =>
   request<{ homework: Homework[] }>('POST', 'assign', {}, body).then((r) => r.homework);
 
 // Learner

@@ -57,6 +57,15 @@ export const opSaveExerciseResult = (s: ProgressState, moduleId: string, exercis
   });
 };
 
+/** Files the answers of the tasks just checked, each with its own time. A task checked empty was not attempted. */
+export const withTaskResults = (m: ModuleProgress, tasks: { id: string; answer: string; correct: boolean }[], at = new Date().toISOString()): ModuleProgress => {
+  const attempted = tasks.filter((x) => x.answer.trim());
+  if (attempted.length === 0) return m;
+  const testTasks = { ...m.testTasks };
+  for (const { id, answer, correct } of attempted) testTasks[id] = { answer: answer.trim(), correct, attempts: (testTasks[id]?.attempts ?? 0) + 1, lastAt: at };
+  return { ...m, testTasks };
+};
+
 export const opTouchModule = (s: ProgressState, moduleId: string) => (s.lastModuleId === moduleId ? s : { ...s, lastModuleId: moduleId });
 export const opTouchDeck = (s: ProgressState, moduleId: string) => (s.lastDeckId === moduleId ? s : { ...s, lastDeckId: moduleId });
 
@@ -123,6 +132,7 @@ const mergeModule = (account: ModuleProgress, guest: ModuleProgress): ModuleProg
     gapWork: { ...guest.gapWork, ...account.gapWork },
     exerciseWork: { ...guest.exerciseWork, ...account.exerciseWork },
     exercises: { ...guest.exercises, ...account.exercises },
+    testTasks: { ...guest.testTasks, ...account.testTasks },
   };
   if (guest.test && (!account.test || guest.test.best > account.test.best)) merged.test = guest.test;
   if (!account.testWork && guest.testWork) merged.testWork = guest.testWork;

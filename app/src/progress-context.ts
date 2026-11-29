@@ -5,6 +5,18 @@ import type { UserFlashcard } from './types';
 export interface TestWork {
   answers: Record<string, string>;
   checked: Record<string, boolean>;
+  /** How each task came out the first time in this run: trying one again does not change the score of the test. */
+  first?: Record<string, boolean>;
+  /** Every task of this run was checked and its score saved; what follows is practice until the test is started over. */
+  finished?: boolean;
+}
+
+/** The last check of one task of the test. Survives starting the test over, so homework for one task stays done. */
+export interface TaskResult {
+  answer: string;
+  correct: boolean;
+  attempts: number;
+  lastAt: string; // ISO date
 }
 
 /** One gap-fill exercise under a vocabulary text. */
@@ -50,6 +62,8 @@ export interface ModuleProgress {
     lastAt: string; // ISO date
   };
   testWork?: TestWork;
+  /** Tasks of the test one by one, keyed by task id. */
+  testTasks?: Record<string, TaskResult>;
   /** Gap-fill exercises, keyed by vocabulary text id. */
   gapWork?: Record<string, GapWork>;
   /** Results of the "Środki językowe" exercises, keyed by exercise id. Saved every time an exercise is checked. */

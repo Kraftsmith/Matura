@@ -45,9 +45,9 @@ describe('routes for the calendar and the lessons page', () => {
     const task = parseHash('#czlowiek/gramatyka/test/test-4');
     expect(task).toMatchObject({ moduleId: 'czlowiek', section: 'gramatyka', item: 'test', task: 'test-4' });
     expect(toHash(task)).toBe('czlowiek/gramatyka/test/test-4');
-    // The public site has a page for the test, not for one task; homework for the test shows on the task too.
+    // The public site has a page for the test, not for one task; homework for the task or for the whole test shows here.
     expect(siteUrl(task)).toBe('/tematy/czlowiek/gramatyka/test');
-    expect(pageTargets(task)).toEqual(['czlowiek/gramatyka/test', 'czlowiek/gramatyka']);
+    expect(pageTargets(task)).toEqual(['czlowiek/gramatyka/test/test-4', 'czlowiek/gramatyka/test', 'czlowiek/gramatyka']);
 
     expect(parseHash('#czlowiek/gramatyka/test').task).toBeUndefined();
     expect(parseHash('#czlowiek/gramatyka/test/no-such-task').task).toBeUndefined();
@@ -55,6 +55,15 @@ describe('routes for the calendar and the lessons page', () => {
     expect(parseHash('#czlowiek/gramatyka/test/edu-t1').task).toBeUndefined();
     expect(parseHash('#czlowiek/gramatyka/gram-2/test-4').task).toBeUndefined();
     expect(parseHash('#czlowiek/slownictwo/czl-txt-1/test-4').task).toBeUndefined();
+  });
+
+  it('gives every question of the examiner its own address', () => {
+    const question = parseHash('#czlowiek/opis-foto/pytanie-2');
+    expect(question).toMatchObject({ moduleId: 'czlowiek', section: 'opis-foto', item: 'pytanie-2' });
+    expect(toHash(question)).toBe('czlowiek/opis-foto/pytanie-2');
+    expect(siteUrl(question)).toBe('/tematy/czlowiek');
+    expect(pageTargets(question)).toEqual(['czlowiek/opis-foto/pytanie-2', 'czlowiek/opis-foto']);
+    expect(parseHash('#czlowiek/opis-foto/pytanie-9').item).toBeUndefined();
   });
 
   it('still parses the old addresses', () => {

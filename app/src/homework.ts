@@ -7,13 +7,14 @@ import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, type ProgressState } from './p
 import { countWords, isTestAnswerCorrect, languageAnswers, type WorkAnswer } from './progressSummary';
 import type { Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
 import { byStart } from './schedule';
+import { questionItem } from './pictureAnchors';
 import { addDays, dayOf, fromWarsaw } from './time';
 
 export type ItemState = 'todo' | 'done' | 'earlier';
 
 /** What the site found for the item: the saved work, or nothing. */
 export interface ItemEvidence {
-  kind: 'gap' | 'exercise' | 'test' | 'essay' | 'deck' | 'none';
+  kind: 'gap' | 'exercise' | 'test' | 'task' | 'essay' | 'deck' | 'none';
   /** When the work was saved. */
   at?: string;
   /** "8/10", "72%", "140 słów" — built by the component from these parts. */
@@ -50,6 +51,13 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
       const test = p?.test;
       if (!test) return { kind: 'test' };
       return { kind: 'test', at: test.lastAt, score: { value: test.last, unit: 'percent' }, warn: test.last < GRAMMAR_PASS_SCORE };
+    }
+    case 'task': {
+      const id = target.task as string;
+      const result = p?.testTasks?.[id];
+      if (result) return { kind: 'task', at: result.lastAt, score: { value: result.correct ? 1 : 0, of: 1, unit: 'count' }, warn: !result.correct };
+      // Checked before tasks kept a time of their own: the finished test is the only date there is.
+      return p?.testWork?.checked[id] && p.testWork.answers[id]?.trim() ? { kind: 'task', at: p.test?.lastAt } : { kind: 'task' };
     }
     case 'essay': {
       const essay = p?.essay;
@@ -107,6 +115,29 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
         if (!answer) return [];
         const label = [q.sentencePrefix, '___', q.sentenceSuffix].filter(Boolean).join(' ');
         return [{ label, answer, correct: p.testWork?.checked[q.id] ? isTestAnswerCorrect(q, answer) : undefined }];
+      });
+      return answers.length ? { answers } : undefined;
+    }
+    case 'task': {
+      const module = allModules.find((m) => m.id === target.moduleId);
+      const q = module?.testQuestions.find((x) => x.id === target.task);
+      if (!q) return undefined;
+      // What is in the test now, else the answer kept from the last check.
+      const typed = p.testWork?.answers[q.id]?.trim();
+      const answer = typed || p.testTasks?.[q.id]?.answer;
+      if (!answer) return undefined;
+      const checked = typed ? p.testWork?.checked[q.id] : true;
+      const label = [q.sentencePrefix, '___', q.sentenceSuffix].filter(Boolean).join(' ');
+      return { answers: [{ label, answer, correct: checked ? isTestAnswerCorrect(q, answer) : undefined }] };
+    }
+    case 'manual': {
+      // The examiner's questions: the answer is spoken, the notes for it are written.
+      if (target.section !== 'opis-foto') return undefined;
+      const questions = allModules.find((m) => m.id === target.moduleId)?.pictureDescription.examQuestions ?? [];
+      const answers = questions.flatMap((q): WorkAnswer[] => {
+        if (target.item && questionItem(q.questionNumber) !== target.item) return [];
+        const answer = p.pictureNotes?.[q.questionNumber]?.trim();
+        return answer ? [{ label: q.questionText, answer, correct: undefined }] : [];
       });
       return answers.length ? { answers } : undefined;
     }

@@ -61,6 +61,26 @@ describe('homeworkItemStatus', () => {
     expect(selfTickable(task)).toBe(false);
   });
 
+  it('one task of the test counts from its own last check, right or wrong', () => {
+    const task = item('czlowiek/gramatyka/test/test-4');
+    const result = (correct: boolean, lastAt: string) => state({ testTasks: { 'test-4': { answer: 'x', correct, attempts: 1, lastAt } } });
+    expect(homeworkItemStatus(task, state({ testTasks: { 'test-5': { answer: 'x', correct: true, attempts: 1, lastAt: AFTER } } }), GIVEN).state).toBe('todo');
+    const right = homeworkItemStatus(task, result(true, AFTER), GIVEN);
+    expect(right.state).toBe('done');
+    expect(right.evidence).toMatchObject({ kind: 'task', at: AFTER, score: { value: 1, of: 1 }, warn: false });
+    expect(homeworkItemStatus(task, result(false, AFTER), GIVEN)).toMatchObject({ state: 'done', evidence: { score: { value: 0 }, warn: true } });
+    expect(homeworkItemStatus(task, result(true, BEFORE), GIVEN).state).toBe('earlier');
+    expect(selfTickable(task)).toBe(false);
+  });
+
+  it('a task checked before tasks kept their own time is dated by the finished test', () => {
+    const task = item('czlowiek/gramatyka/test/test-4');
+    const testWork = { answers: { 'test-4': 'x' }, checked: { 'test-4': true } };
+    expect(homeworkItemStatus(task, state({ testWork, test: { best: 80, last: 80, attempts: 1, lastAt: BEFORE } }), GIVEN).state).toBe('earlier');
+    expect(homeworkItemStatus(task, state({ testWork }), GIVEN).state).toBe('todo');
+    expect(homeworkItemStatus(task, state({ test: { best: 80, last: 80, attempts: 1, lastAt: AFTER } }), GIVEN).state).toBe('todo');
+  });
+
   it('the essay counts when there is text saved after it was given', () => {
     const task = item('czlowiek/pisanie');
     expect(homeworkItemStatus(task, state({ essay: { text: '   ', at: AFTER } }), GIVEN).state).toBe('todo');
@@ -71,7 +91,7 @@ describe('homeworkItemStatus', () => {
   });
 
   it('a grammar rule, the picture page and a deck are ticked by hand', () => {
-    for (const target of ['czlowiek/gramatyka/gram-1', 'czlowiek/opis-foto', 'czlowiek/slownictwo', 'fiszki/czlowiek']) {
+    for (const target of ['czlowiek/gramatyka/gram-1', 'czlowiek/opis-foto', 'czlowiek/opis-foto/pytanie-2', 'czlowiek/slownictwo', 'fiszki/czlowiek']) {
       const task = item(target);
       expect(homeworkItemStatus(task, state({ mastered: ['a', 'b'], test: { best: 100, last: 100, attempts: 1, lastAt: AFTER } }), GIVEN).state).toBe('todo');
       expect(selfTickable(task)).toBe(true);

@@ -4,37 +4,47 @@ import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import type { I18nKey } from './i18n';
+import { questionItem } from './pictureAnchors';
 import { isModuleId, moduleSections, validItem } from './routing';
+import { orderedTasks } from './testOrder';
 
 /**
  * A homework target is a page of the course written as its route: "czlowiek/slownictwo/czl-txt-2",
- * "czlowiek/gramatyka/test", "czlowiek/pisanie", "fiszki/czlowiek" (a deck). The same string opens the page.
+ * "czlowiek/gramatyka/test", "czlowiek/gramatyka/test/test-4" (one task of it), "czlowiek/opis-foto/pytanie-2",
+ * "czlowiek/pisanie", "fiszki/czlowiek" (a deck). The same string opens the page.
  */
 export interface CourseTarget {
   moduleId: string;
   section: SectionType;
   item?: string;
+  /** One task of the grammar test: the item is "test". */
+  task?: string;
 }
 
 /** What the site can tell about the work: counted by itself, or only by hand. */
-export type TargetKind = 'gap' | 'exercise' | 'test' | 'essay' | 'deck' | 'manual';
+export type TargetKind = 'gap' | 'exercise' | 'test' | 'task' | 'essay' | 'deck' | 'manual';
 
 export const parseTarget = (target: string): CourseTarget | undefined => {
-  const [a, b, c, d] = target.split('/');
-  if (d !== undefined) return undefined;
+  const [a, b, c, d, e] = target.split('/');
+  if (e !== undefined) return undefined;
   if (a === 'fiszki') return b && isModuleId(b) && c === undefined ? { moduleId: b, section: 'fiszki' } : undefined;
   if (!isModuleId(a) || !b || !moduleSections.includes(b as SectionType) || b === 'fiszki') return undefined;
   const section = b as SectionType;
   if (c !== undefined && validItem(a, section, c) !== c) return undefined;
-  return { moduleId: a, section, item: c };
+  if (d === undefined) return { moduleId: a, section, item: c };
+  const isTask = section === 'gramatyka' && c === 'test' && allModules.some((m) => m.id === a && m.testQuestions.some((q) => q.id === d));
+  return isTask ? { moduleId: a, section, item: c, task: d } : undefined;
 };
 
-export const targetString = (t: CourseTarget): string => (t.section === 'fiszki' ? `fiszki/${t.moduleId}` : t.item ? `${t.moduleId}/${t.section}/${t.item}` : `${t.moduleId}/${t.section}`);
+export const targetString = (t: CourseTarget): string => {
+  if (t.section === 'fiszki') return `fiszki/${t.moduleId}`;
+  return [t.moduleId, t.section, t.item, t.task].filter(Boolean).join('/');
+};
 
 export const targetKind = (t: CourseTarget): TargetKind => {
   if (t.section === 'slownictwo' && t.item) return vocabularyExercisesByText[t.item] ? 'gap' : 'manual';
   if (t.section === 'srodki' && t.item) return 'exercise';
-  if (t.section === 'gramatyka' && t.item === 'test') return 'test';
+  if (t.section === 'gramatyka' && t.item === 'test') return t.task ? 'task' : 'test';
   if (t.section === 'pisanie') return 'essay';
   if (t.section === 'fiszki') return 'deck';
   return 'manual';
@@ -73,11 +83,19 @@ export const describeTarget = (t: CourseTarget): TargetLabel | undefined => {
     const i = list.findIndex((e) => e.id === t.item);
     if (i >= 0) label.item = { text: list[i].functionLabel, key: 'hw.exerciseN', n: i + 1 };
   } else if (t.section === 'gramatyka') {
-    if (t.item === 'test') label.item = { text: '', key: 'hdr.test' };
+    if (t.task) {
+      const tasks = orderedTasks(module);
+      const i = tasks.findIndex((q) => q.id === t.task);
+      const ref = tasks[i]?.grammarRef;
+      if (i >= 0) label.item = { text: module.grammarRules.find((r) => r.id === ref?.ruleId)?.title ?? ref?.topic ?? '', key: 'hw.testTaskN', n: i + 1 };
+    } else if (t.item === 'test') label.item = { text: '', key: 'hdr.test' };
     else {
       const rule = module.grammarRules.find((r) => r.id === t.item);
       if (rule) label.item = { text: rule.title };
     }
+  } else if (t.section === 'opis-foto') {
+    const question = module.pictureDescription.examQuestions.find((q) => questionItem(q.questionNumber) === t.item);
+    if (question) label.item = { text: question.questionText, key: 'hw.questionN', n: question.questionNumber };
   }
   return label;
 };
@@ -88,8 +106,11 @@ export const moduleTargets = (moduleId: string): CourseTarget[] => {
   if (!module) return [];
   return [
     { moduleId, section: 'opis-foto' },
+    ...module.pictureDescription.examQuestions.map((q): CourseTarget => ({ moduleId, section: 'opis-foto', item: questionItem(q.questionNumber) })),
     ...module.grammarRules.map((r): CourseTarget => ({ moduleId, section: 'gramatyka', item: r.id })),
     { moduleId, section: 'gramatyka', item: 'test' },
+    // A test of one task is that task.
+    ...(module.testQuestions.length > 1 ? orderedTasks(module).map((q): CourseTarget => ({ moduleId, section: 'gramatyka', item: 'test', task: q.id })) : []),
     ...(vocabularyTextsByModule[moduleId] ?? []).map((x): CourseTarget => ({ moduleId, section: 'slownictwo', item: x.id })),
     ...(languageUseExercisesByModule[moduleId] ?? []).map((e): CourseTarget => ({ moduleId, section: 'srodki', item: e.id })),
     { moduleId, section: 'pisanie' },

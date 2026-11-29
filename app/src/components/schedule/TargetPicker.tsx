@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { allModules } from '../../data/modulesData';
-import { describeTarget, moduleTargets, targetString } from '../../courseTargets';
+import { describeTarget, moduleTargets, targetString, type CourseTarget } from '../../courseTargets';
 import { Button, fieldClass } from '../ui';
 import { useSettings } from '../../useSettings';
 
@@ -11,7 +11,7 @@ interface TargetPickerProps {
   taken?: string[];
 }
 
-/** Topic → page of the course, for a homework item. */
+/** Topic → page or exercise of the course, for a homework item. */
 export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }) => {
   const { t } = useSettings();
   const [moduleId, setModuleId] = useState(allModules[0].id);
@@ -28,12 +28,18 @@ export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }
     setChosen(targetString(moduleTargets(id)[0]));
   };
 
-  const pageLabel = (value: string) => {
-    const label = describeTarget(targets.find((x) => targetString(x) === value)!);
-    if (!label) return value;
-    const section = t(label.section);
-    if (!label.item) return section;
-    return `${section}: ${label.item.key ? `${t(label.item.key, { n: label.item.n ?? '' })}${label.item.text ? ` · ${label.item.text}` : ''}` : label.item.text}`;
+  // One group per section, in the order of the tabs: a topic has dozens of exercises.
+  const sections = [...new Set(targets.map((x) => x.section))].map((section) => targets.filter((x) => x.section === section));
+
+  const sectionLabel = (x: CourseTarget) => {
+    const label = describeTarget(x);
+    return label ? t(label.section) : '';
+  };
+
+  const pageLabel = (x: CourseTarget, alone: boolean) => {
+    const item = describeTarget(x)?.item;
+    if (!item) return alone ? sectionLabel(x) : t('hw.wholeSection');
+    return item.key ? `${t(item.key, { n: item.n ?? '' })}${item.text ? ` · ${item.text}` : ''}` : item.text;
   };
 
   return (
@@ -52,11 +58,18 @@ export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }
         <span className="text-sm leading-5 font-semibold text-ink">{t('hw.page')}</span>
         <select className={fieldClass} value={target ?? ''} onChange={(e) => setChosen(e.target.value)}>
           {!target && <option value="">{t('hw.allTaken')}</option>}
-          {ids.map((value) => (
-            <option key={value} value={value} disabled={taken.includes(value)}>
-              {pageLabel(value)}
-              {taken.includes(value) ? ' ✓' : ''}
-            </option>
+          {sections.map((list) => (
+            <optgroup key={list[0].section} label={sectionLabel(list[0])}>
+              {list.map((x) => {
+                const value = targetString(x);
+                return (
+                  <option key={value} value={value} disabled={taken.includes(value)}>
+                    {pageLabel(x, list.length === 1)}
+                    {taken.includes(value) ? ' ✓' : ''}
+                  </option>
+                );
+              })}
+            </optgroup>
           ))}
         </select>
       </label>

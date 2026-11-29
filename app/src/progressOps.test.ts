@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emptyProgressState, type ProgressState } from './progress-context';
-import { countGuestWork, mergeGuestProgress, opSetCardStatus } from './progressOps';
+import { emptyModuleProgress, emptyProgressState, type ProgressState } from './progress-context';
+import { countGuestWork, mergeGuestProgress, opSetCardStatus, withTaskResults } from './progressOps';
 import type { UserFlashcard } from './types';
 
 const card = (front: string): UserFlashcard => ({
@@ -68,5 +68,33 @@ describe('guest progress moving into an account', () => {
   it('card statuses move a card between the lists', () => {
     const s = opSetCardStatus(opSetCardStatus(emptyProgressState(), 'czlowiek', 'c1', 'review'), 'czlowiek', 'c1', 'mastered');
     expect(s.modules.czlowiek).toMatchObject({ mastered: ['c1'], review: [] });
+  });
+});
+
+describe('results of single tasks of the test', () => {
+  const at = '2026-11-29T10:00:00.000Z';
+
+  it('keeps the last answer of each task, its time and the number of attempts', () => {
+    const once = withTaskResults(emptyModuleProgress(), [{ id: 't1', answer: ' looks ', correct: false }], at);
+    expect(once.testTasks).toEqual({ t1: { answer: 'looks', correct: false, attempts: 1, lastAt: at } });
+    const twice = withTaskResults(once, [{ id: 't1', answer: 'look', correct: true }, { id: 't2', answer: 'is', correct: true }], '2026-11-30T10:00:00.000Z');
+    expect(twice.testTasks).toEqual({
+      t1: { answer: 'look', correct: true, attempts: 2, lastAt: '2026-11-30T10:00:00.000Z' },
+      t2: { answer: 'is', correct: true, attempts: 1, lastAt: '2026-11-30T10:00:00.000Z' },
+    });
+    expect(once.testTasks?.t1.attempts).toBe(1);
+  });
+
+  it('a task checked empty was not attempted', () => {
+    const m = emptyModuleProgress();
+    expect(withTaskResults(m, [{ id: 't1', answer: '  ', correct: false }], at)).toBe(m);
+  });
+
+  it('come over from the guest, the account\'s own first', () => {
+    const account: ProgressState = { ...emptyProgressState(), modules: { czlowiek: { ...emptyModuleProgress(), testTasks: { t1: { answer: 'mine', correct: true, attempts: 1, lastAt: at } } } } };
+    const guest: ProgressState = { ...emptyProgressState(), modules: { czlowiek: withTaskResults(emptyModuleProgress(), [{ id: 't1', answer: 'guest', correct: false }, { id: 't2', answer: 'guest', correct: true }], at) } };
+    const merged = mergeGuestProgress(account, guest).modules.czlowiek.testTasks;
+    expect(merged?.t1.answer).toBe('mine');
+    expect(merged?.t2.answer).toBe('guest');
   });
 });

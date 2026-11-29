@@ -53,6 +53,7 @@ export const useEvidenceText = () => {
       const { evidence } = s;
       if (evidence.score) {
         if (evidence.kind === 'deck') bits.push(t('hw.mastered', { k: evidence.score.value, n: evidence.score.of ?? 0 }));
+        else if (evidence.kind === 'task') bits.push(t(evidence.score.value > 0 ? 'work.correct' : 'work.wrong'));
         else if (evidence.score.unit === 'percent') bits.push(`${evidence.score.value}%`);
         else if (evidence.score.unit === 'words') bits.push(t('work.words', { n: evidence.score.value }));
         else bits.push(`${evidence.score.value}/${evidence.score.of ?? 0}`);

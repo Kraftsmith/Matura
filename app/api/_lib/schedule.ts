@@ -44,20 +44,24 @@ export interface Target {
   moduleId: string;
   section: string;
   item?: string;
+  /** One task of the grammar test. */
+  task?: string;
 }
 
 /**
- * The route of a course page: "czlowiek/slownictwo/czl-txt-2", "czlowiek/pisanie", "fiszki/czlowiek".
+ * The route of a course page: "czlowiek/slownictwo/czl-txt-2", "czlowiek/gramatyka/test/test-4", "czlowiek/pisanie", "fiszki/czlowiek".
  * Only the shape is checked here; the module data is too heavy for a function, and the client offers real pages only.
  */
 export const parseTarget = (v: unknown): Target | null => {
   if (typeof v !== 'string' || v.length > 120) return null;
-  const [a, b, c, d] = v.split('/');
-  if (d !== undefined) return null;
+  const [a, b, c, d, e] = v.split('/');
+  if (e !== undefined) return null;
   if (a === 'fiszki') return b && isModuleId(b) && c === undefined ? { moduleId: b, section: 'fiszki' } : null;
   if (!isModuleId(a) || !b || !SECTIONS.includes(b) || b === 'fiszki') return null;
   if (c !== undefined && !ITEM_ID.test(c)) return null;
-  return { moduleId: a, section: b, item: c };
+  if (d === undefined) return { moduleId: a, section: b, item: c };
+  // Only a task of the grammar test has a fourth part.
+  return b === 'gramatyka' && c === 'test' && ITEM_ID.test(d) ? { moduleId: a, section: b, item: c, task: d } : null;
 };
 
 /** The same rule as autoCounted in src/courseTargets.ts: these pages the site checks off by itself, so a learner cannot tick them. */
@@ -241,6 +245,28 @@ export const writeItems = async (homeworkId: string, items: ItemInput[]): Promis
       await sql`insert into homework_items (homework_id, position, kind, target, text) values (${homeworkId}, ${position}, ${item.kind}, ${item.target}, ${item.text})`;
     }
   }
+};
+
+/** A homework with the deadline a page is being given for: its learners still in the class and how many items it has. */
+export interface SameDue {
+  id: string;
+  students: string[];
+  items: number;
+}
+
+/**
+ * Where a page given to these learners goes. Homework with the same deadline takes it only when every one of its
+ * learners was chosen: a page given to one must not reach the rest of the group. The others get a homework of their own.
+ */
+export const planAssign = (chosen: string[], sameDue: SameDue[]): { reuse: { id: string; students: string[] }[]; rest: string[] } => {
+  const left = new Set(chosen);
+  const reuse: { id: string; students: string[] }[] = [];
+  for (const h of sameDue) {
+    if (h.students.length === 0 || h.items >= MAX_ITEMS || !h.students.every((s) => left.has(s))) continue;
+    reuse.push({ id: h.id, students: h.students });
+    for (const s of h.students) left.delete(s);
+  }
+  return { reuse, rest: chosen.filter((s) => left.has(s)) };
 };
 
 export const syncHomeworkStudents = async (homeworkId: string, studentIds: string[]): Promise<void> => {

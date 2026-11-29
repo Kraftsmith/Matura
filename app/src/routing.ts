@@ -2,12 +2,14 @@ import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { questionItem } from './pictureAnchors';
 import { routeOf } from './userRoute';
 
 /**
  * URL scheme: #<moduleId>/<section>[/<item>], e.g. #praca/opis-foto,
  * #czlowiek/slownictwo/czl-txt-2 (one text), #czlowiek/srodki/czl-sj-2 (one exercise), #czlowiek/gramatyka/test,
- * #czlowiek/gramatyka/gram-2 (one rule), #czlowiek/gramatyka/test/test-4 (one task of the test).
+ * #czlowiek/gramatyka/gram-2 (one rule), #czlowiek/gramatyka/test/test-4 (one task of the test),
+ * #czlowiek/opis-foto/pytanie-2 (one question of the examiner).
  * Also accepted: #<section> (default module), #<moduleId> (first tab), #design-system, #profile, #ustawienia (languages),
  * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework),
  * #powiadomienia (the notifications),
@@ -44,7 +46,7 @@ export interface Route {
   section: SectionType;
   /** Dashboard only: a learner's id when the teacher opens that learner's page. */
   viewUserId?: string;
-  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id, a calendar date, or the learner of the homework panel. */
+  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id, a question of the examiner, a calendar date, or the learner of the homework panel. */
   item?: string;
   /** The deck was opened inside the Fiszki module, not from its topic. */
   fromHub?: boolean;
@@ -62,6 +64,7 @@ export const validItem = (moduleId: string, section: SectionType, item?: string)
   if (!item) return undefined;
   if (section === 'slownictwo') return (vocabularyTextsByModule[moduleId] ?? []).some((t) => t.id === item) ? item : undefined;
   if (section === 'srodki') return (languageUseExercisesByModule[moduleId] ?? []).some((e) => e.id === item) ? item : undefined;
+  if (section === 'opis-foto') return allModules.find((m) => m.id === moduleId)?.pictureDescription.examQuestions.some((q) => questionItem(q.questionNumber) === item) ? item : undefined;
   if (section === 'gramatyka') {
     const module = allModules.find((m) => m.id === moduleId);
     return item === 'test' || module?.grammarRules.some((r) => r.id === item) ? item : undefined;
@@ -143,7 +146,8 @@ export const siteUrl = (r: Route): string => {
   if (r.section === 'fiszki' && r.fromHub) return `/tematy/${r.moduleId}/fiszki`;
   if (isStandalone(r.section)) return appUrl(r);
   const base = `/tematy/${r.moduleId}`;
-  if (r.section === DEFAULT_SECTION && !r.item) return base;
+  // The site has one page for the picture section, its questions included.
+  if (r.section === DEFAULT_SECTION) return base;
   const item = r.item && r.item !== TEACHER_FILTER_ITEM ? `/${r.item}` : '';
   return `${base}/${siteSectionSlug(r.section)}${item}`;
 };
@@ -157,5 +161,7 @@ export const pageTargets = (r: Route): string[] => {
   if (isStandalone(r.section)) return [];
   const section = `${r.moduleId}/${r.section}`;
   if (r.section === 'fiszki') return [`fiszki/${r.moduleId}`, section];
-  return r.item && r.item !== TEACHER_FILTER_ITEM ? [`${section}/${r.item}`, section] : [section];
+  if (!r.item || r.item === TEACHER_FILTER_ITEM) return [section];
+  const item = `${section}/${r.item}`;
+  return r.task ? [`${item}/${r.task}`, item, section] : [item, section];
 };

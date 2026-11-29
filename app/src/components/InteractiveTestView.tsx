@@ -4,10 +4,13 @@ import { CheckCircle2, XCircle, RotateCcw, BookOpen } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Button, Chip, KeyTag, OptionCard, InlineInput } from './ui';
 import { SaveWork } from './SaveWork';
+import { AssignButton } from './schedule/AssignButton';
 import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
 import type { TestWork } from '../progress-context';
 import { isTestAnswerCorrect } from '../progressSummary';
+import { withTaskResults } from '../progressOps';
+import { groupTasks } from '../testOrder';
 import { pluralForm } from '../i18n';
 import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
 
@@ -20,13 +23,6 @@ interface InteractiveTestViewProps {
   onScoreSave?: (score: number) => void;
   /** Inside the grammar section: no own page header. */
   embedded?: boolean;
-}
-
-interface TaskGroup {
-  id: string;
-  title: string;
-  ruleId?: string;
-  questions: TestQuestion[];
 }
 
 export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ moduleId, questions, rules = [], moduleTitle, onScoreSave, embedded = false }) => {
@@ -45,30 +41,34 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
   const isQuestionCorrect = (q: TestQuestion): boolean => isTestAnswerCorrect(q, answers[q.id]);
 
-  /** Called once every question has been checked, whether in one go or one by one: the attempt is complete. */
-  const finishAttempt = () => {
-    const correctCount = questions.filter((q) => isQuestionCorrect(q)).length;
-    const scorePercent = Math.round((correctCount / questions.length) * 100);
-    onScoreSave?.(scorePercent);
-    return scorePercent;
-  };
-
-  const checkSingleQuestion = (id: string) => {
-    const next = { ...checkedIds, [id]: true };
-    saveWork({ checked: next });
-    if (questions.every((q) => next[q.id])) finishAttempt();
+  /**
+   * Checks the tasks that are not checked yet. Each keeps a result of its own, so one task can be homework. Once every
+   * task has been checked, in one go or one by one, the run is complete and its score is saved, once: it counts how
+   * each task came out the first time, so trying one again is practice and does not change it.
+   */
+  const check = (tasks: TestQuestion[]): number | undefined => {
+    const fresh = tasks.filter((q) => !checkedIds[q.id]);
+    if (fresh.length === 0) return undefined;
+    const checked = { ...checkedIds, ...Object.fromEntries(fresh.map((q) => [q.id, true])) };
+    const first = { ...Object.fromEntries(fresh.map((q) => [q.id, isQuestionCorrect(q)])), ...work?.first };
+    const complete = !work?.finished && questions.every((q) => checked[q.id]);
+    const results = fresh.map((q) => ({ id: q.id, answer: answers[q.id] ?? '', correct: isQuestionCorrect(q) }));
+    updateModule(moduleId, (m) => withTaskResults({ ...m, testWork: { answers: {}, ...m.testWork, checked, first, finished: complete || m.testWork?.finished } }, results));
+    if (!complete) return undefined;
+    const score = Math.round((questions.filter((q) => first[q.id] ?? isQuestionCorrect(q)).length / questions.length) * 100);
+    onScoreSave?.(score);
+    return score;
   };
 
   const checkAllQuestions = () => {
-    // Pressing the button again on an already finished test must not count as another attempt.
-    if (questions.every((q) => checkedIds[q.id])) return;
-    const allChecked: Record<string, boolean> = {};
-    questions.forEach((q) => {
-      allChecked[q.id] = true;
-    });
-    saveWork({ checked: allChecked });
-    const scorePercent = finishAttempt();
-    if (scorePercent >= 80) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+    const score = check(questions);
+    if (score !== undefined && score >= 80) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+  };
+
+  /** One task again, the rest of the test as it was. */
+  const tryAgain = (id: string) => {
+    const without = <T,>(map: Record<string, T>) => Object.fromEntries(Object.entries(map).filter(([key]) => key !== id)) as Record<string, T>;
+    saveWork({ answers: without(answers), checked: without(checkedIds), finished: work?.finished || questions.every((q) => checkedIds[q.id]) });
   };
 
   const resetTest = () => {
@@ -82,17 +82,12 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   const wrongCount = questions.filter((q) => checkedIds[q.id] && !isQuestionCorrect(q)).length;
 
   // Tasks grouped by the rule they check, in the order of the rules; the rest go into one trailing group.
-  const groups: TaskGroup[] = [];
-  if (rules.length > 0) {
-    for (const r of rules) {
-      const qs = questions.filter((q) => q.grammarRef?.ruleId === r.id);
-      if (qs.length) groups.push({ id: r.id, title: r.title, ruleId: r.id, questions: qs });
-    }
-    const rest = questions.filter((q) => !rules.some((r) => r.id === q.grammarRef?.ruleId));
-    if (rest.length) groups.push({ id: 'other', title: t('gram.otherGroup'), questions: rest });
-  } else {
-    groups.push({ id: 'all', title: '', questions });
-  }
+  const groups = groupTasks(questions, rules).map((g) => ({
+    id: g.rule?.id ?? 'other',
+    title: g.rule?.title ?? (rules.length > 0 ? t('gram.otherGroup') : ''),
+    ruleId: g.rule?.id,
+    questions: g.questions,
+  }));
 
   // Global task numbers follow the grouped order.
   const numberOf = new Map<string, number>();
@@ -178,8 +173,8 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
                 return (
                   <div key={q.id} id={taskAnchor(q.id)} className={`card scroll-mt-24 border p-6 ${isChecked ? (isCorrect ? 'border-success' : 'border-error') : 'border-line'}`}>
-                    <div className="mb-4 flex items-start justify-between gap-4">
-                      <div className="space-y-1">
+                    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                      <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
                           <span className="font-semibold text-ink">
                             {t('test.task')} {numberOf.get(q.id)}
@@ -191,9 +186,9 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                         </div>
                         <h4 className="pt-1 text-base font-semibold text-ink">{q.prompt}</h4>
                       </div>
-                      {isChecked && (
-                        <div>
-                          {isCorrect ? (
+                      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-end">
+                        {isChecked &&
+                          (isCorrect ? (
                             <Chip tone="success">
                               <CheckCircle2 className="h-4 w-4" /> {t('test.correct')}
                             </Chip>
@@ -201,9 +196,9 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                             <Chip tone="error">
                               <XCircle className="h-4 w-4" /> {t('test.wrong')}
                             </Chip>
-                          )}
-                        </div>
-                      )}
+                          ))}
+                        <AssignButton target={`${moduleId}/gramatyka/test/${q.id}`} />
+                      </div>
                     </div>
 
                     {q.targetWord && (
@@ -248,7 +243,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                             value={currentAnswer}
                             onChange={(e) => handleInputChange(q.id, e.target.value)}
                             onKeyDown={(e) => {
-                              if (e.key === 'Enter') checkSingleQuestion(q.id);
+                              if (e.key === 'Enter') check([q]);
                             }}
                             disabled={isChecked}
                             placeholder={t('test.placeholder')}
@@ -263,7 +258,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
                     {!isChecked && (
                       <div className="flex justify-end">
-                        <Button size="sm" variant="secondary" onClick={() => checkSingleQuestion(q.id)} disabled={!currentAnswer.trim()}>
+                        <Button size="sm" variant="secondary" onClick={() => check([q])} disabled={!currentAnswer.trim()}>
                           {t('test.check')}
                         </Button>
                       </div>
@@ -296,6 +291,10 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                             )}
                           </p>
                         )}
+                        <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => tryAgain(q.id)}>
+                          <RotateCcw className="h-4 w-4" />
+                          {t('srodki.tryAgain')}
+                        </Button>
                       </div>
                     )}
                   </div>

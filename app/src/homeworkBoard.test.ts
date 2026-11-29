@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { suggestDue } from './homework';
-import { boardCounts, boardEntries, boardLearner, boardStudents, boardTab } from './homeworkBoard';
+import { assignmentsOf, boardCounts, boardEntries, boardLearner, boardStudents, boardTab } from './homeworkBoard';
 import { emptyModuleProgress, type ModuleProgress, type ProgressState } from './progress-context';
 import type { Homework, HomeworkItem, Lesson, LessonStatus } from './schedule';
 
@@ -123,6 +123,36 @@ describe('the list on the homework panel', () => {
     const entries = boardEntries(list, ['maria', 'evgeny'], states, NOW);
     boardTab(entries, 'open');
     expect(entries.map((e) => e.homework.id)).toEqual(['far', 'soon', 'done', 'overdue']);
+  });
+});
+
+describe('the mark on an exercise', () => {
+  const target = 'czlowiek/gramatyka/test';
+  const states = { maria: testAt(AFTER), evgeny: undefined };
+  const ids = ['maria', 'evgeny'];
+
+  it('lists where the exercise is homework, nearest deadline first, with who has done it', () => {
+    const list = [hw('far', { dueAt: '2026-11-20T16:00:00.000Z', students: [{ id: 'evgeny', assignedAt: GIVEN }] }), hw('soon')];
+    expect(assignmentsOf(target, list, ids, states, NOW)).toEqual([
+      { homeworkId: 'soon', dueAt: DUE, learners: [{ id: 'maria', done: true }, { id: 'evgeny', done: false }] },
+      { homeworkId: 'far', dueAt: '2026-11-20T16:00:00.000Z', learners: [{ id: 'evgeny', done: false }] },
+    ]);
+  });
+
+  it('is about this exercise only', () => {
+    expect(assignmentsOf('czlowiek/gramatyka/test/test-4', [hw('a')], ids, states, NOW)).toEqual([]);
+    expect(assignmentsOf('czlowiek/pisanie', [hw('a')], ids, states, NOW)).toEqual([]);
+  });
+
+  it('goes once the deadline is over and everyone has done it', () => {
+    const maria = hw('a', { students: [{ id: 'maria', assignedAt: GIVEN }] });
+    expect(assignmentsOf(target, [maria], ids, states, NOW)).toHaveLength(1);
+    expect(assignmentsOf(target, [maria], ids, states, PAST_DUE)).toEqual([]);
+    expect(assignmentsOf(target, [hw('b')], ids, states, PAST_DUE)).toHaveLength(1);
+  });
+
+  it('does not count learners who left the class', () => {
+    expect(assignmentsOf(target, [hw('gone', { students: [{ id: 'anna', assignedAt: GIVEN }] })], ids, states, NOW)).toEqual([]);
   });
 });
 

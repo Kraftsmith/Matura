@@ -67,6 +67,30 @@ export const boardEntries = (homework: Homework[], studentIds: string[], states:
     .filter((e) => e.learners.length > 0)
     .sort((a, b) => b.homework.dueAt.localeCompare(a.homework.dueAt) || b.homework.createdAt.localeCompare(a.homework.createdAt));
 
+/** A page of the course as homework: who has it for this date and who has done it. */
+export interface Assignment {
+  homeworkId: string;
+  dueAt: string;
+  learners: { id: string; done: boolean }[];
+}
+
+/**
+ * Where this exercise is homework now, nearest deadline first: everything still ahead, and what is late as long as
+ * someone has not done it. Homework that is over and done leaves no mark.
+ */
+export const assignmentsOf = (target: string, homework: Homework[], studentIds: string[], states: Record<string, ProgressState | undefined>, now: number): Assignment[] =>
+  homework
+    .flatMap((hw): Assignment[] => {
+      const item = hw.items.find((i) => i.kind === 'link' && i.target === target);
+      if (!item) return [];
+      const learners = studentIds
+        .filter((id) => hw.students.some((s) => s.id === id))
+        .map((id) => ({ id, done: homeworkItemStatus(item, states[id], assignedAtOf(hw, item, id), hw.ticks[item.id]?.[id]).state === 'done' }));
+      const live = learners.length > 0 && (new Date(hw.dueAt).getTime() >= now || learners.some((l) => !l.done));
+      return live ? [{ homeworkId: hw.id, dueAt: hw.dueAt, learners }] : [];
+    })
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+
 export type BoardCounts = Record<BoardState, number> & { all: number };
 
 export const boardCounts = (entries: BoardEntry[]): BoardCounts => {

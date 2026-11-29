@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import type { PictureDescriptionData } from '../types';
 import { Volume2, ChevronDown, ChevronUp, Copy, Check, Clock, Lightbulb, Maximize2 } from 'lucide-react';
 import { Button } from './ui';
@@ -6,14 +6,18 @@ import { ImageLightbox } from './ImageLightbox';
 import { SaveWork } from './SaveWork';
 import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
+import { questionItem } from '../pictureAnchors';
+import { AssignButton } from './schedule/AssignButton';
 
 interface PictureDescriptionViewProps {
   moduleId: string;
   data: PictureDescriptionData;
   moduleTitle: string;
+  /** A question of the examiner from the address: the page opens scrolled to it. */
+  focusItem?: string;
 }
 
-export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ moduleId, data, moduleTitle }) => {
+export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ moduleId, data, moduleTitle, focusItem }) => {
   const { tr } = useSettings();
   const { getModule, updateModule } = useProgress();
   const userNotes = getModule(moduleId).pictureNotes ?? {};
@@ -24,6 +28,10 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
   const [timerActive, setTimerActive] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const closeLightbox = useCallback(() => setLightboxOpen(false), []);
+
+  useEffect(() => {
+    if (focusItem) document.getElementById(focusItem)?.scrollIntoView({ block: 'start' });
+  }, [focusItem]);
 
   const toggleRevealAnswer = (qNum: number) => {
     setRevealedAnswers((prev) => ({ ...prev, [qNum]: !prev[qNum] }));
@@ -263,23 +271,26 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
           {data.examQuestions.map((q) => {
             const isRevealed = !!revealedAnswers[q.questionNumber];
             return (
-              <div key={q.questionNumber} className="bg-surface rounded-2xl border border-line p-6 space-y-4">
+              <div key={q.questionNumber} id={questionItem(q.questionNumber)} className="bg-surface rounded-2xl border border-line p-6 space-y-4 scroll-mt-24">
                 {/* Question Header */}
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-1">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                  <div className="min-w-0 space-y-1">
                     <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-primary-tint text-primary-hover border border-primary-tint">
                       Pytanie {q.questionNumber}
                     </span>
                     <h4 className="text-base sm:text-lg font-semibold text-ink">{q.questionText}</h4>
                   </div>
 
-                  <button
-                    onClick={() => speakText(q.questionText)}
-                    className="p-2 rounded-lg text-ink-2 hover:text-primary hover:bg-primary-tint transition shrink-0"
-                    title="Posłuchaj pytania"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-2 sm:shrink-0 sm:justify-end">
+                    <AssignButton target={`${moduleId}/opis-foto/${questionItem(q.questionNumber)}`} />
+                    <button
+                      onClick={() => speakText(q.questionText)}
+                      className="p-2 rounded-lg text-ink-2 hover:text-primary hover:bg-primary-tint transition shrink-0"
+                      title="Posłuchaj pytania"
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Hints and Useful Phrases */}

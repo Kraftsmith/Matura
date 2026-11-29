@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, autoCounted, daysBetween, parseItems, parseTarget, validClock, validDay, validDuration, validInstant } from './schedule.js';
+import { MAX_ITEMS, addDays, autoCounted, daysBetween, parseItems, parseTarget, planAssign, validClock, validDay, validDuration, validInstant } from './schedule.js';
 
 describe('target syntax on the server', () => {
   it('accepts the shapes the client produces', () => {
     expect(parseTarget('czlowiek/slownictwo/czl-txt-2')).toEqual({ moduleId: 'czlowiek', section: 'slownictwo', item: 'czl-txt-2' });
     expect(parseTarget('czlowiek/pisanie')).toEqual({ moduleId: 'czlowiek', section: 'pisanie', item: undefined });
     expect(parseTarget('fiszki/praca')).toEqual({ moduleId: 'praca', section: 'fiszki' });
+    expect(parseTarget('czlowiek/gramatyka/test/test-4')).toEqual({ moduleId: 'czlowiek', section: 'gramatyka', item: 'test', task: 'test-4' });
+    expect(parseTarget('czlowiek/opis-foto/pytanie-2')).toEqual({ moduleId: 'czlowiek', section: 'opis-foto', item: 'pytanie-2' });
   });
 
   it('rejects unknown modules, sections and odd items', () => {
@@ -14,6 +16,10 @@ describe('target syntax on the server', () => {
     expect(parseTarget('czlowiek/fiszki')).toBeNull();
     expect(parseTarget('czlowiek/slownictwo/Has Spaces')).toBeNull();
     expect(parseTarget('czlowiek/slownictwo/a/b')).toBeNull();
+    expect(parseTarget('czlowiek/gramatyka/gram-1/test-4')).toBeNull();
+    expect(parseTarget('czlowiek/gramatyka/test/Test 4')).toBeNull();
+    expect(parseTarget('czlowiek/gramatyka/test/test-4/more')).toBeNull();
+    expect(parseTarget('fiszki/praca/a/b')).toBeNull();
     expect(parseTarget(42)).toBeNull();
     expect(parseTarget('x'.repeat(121))).toBeNull();
   });
@@ -22,7 +28,9 @@ describe('target syntax on the server', () => {
     expect(autoCounted(parseTarget('czlowiek/slownictwo/czl-txt-1')!)).toBe(true);
     expect(autoCounted(parseTarget('czlowiek/srodki/czl-sj-1')!)).toBe(true);
     expect(autoCounted(parseTarget('czlowiek/gramatyka/test')!)).toBe(true);
+    expect(autoCounted(parseTarget('czlowiek/gramatyka/test/test-4')!)).toBe(true);
     expect(autoCounted(parseTarget('czlowiek/pisanie')!)).toBe(true);
+    expect(autoCounted(parseTarget('czlowiek/opis-foto/pytanie-1')!)).toBe(false);
     expect(autoCounted(parseTarget('czlowiek/gramatyka/gram-1')!)).toBe(false);
     expect(autoCounted(parseTarget('czlowiek/opis-foto')!)).toBe(false);
     expect(autoCounted(parseTarget('fiszki/czlowiek')!)).toBe(false);
@@ -47,6 +55,28 @@ describe('homework items from the body', () => {
     expect(parseItems([{ kind: 'audio', text: 'x' }])).toBeNull();
     expect(parseItems([{ id: 'not-a-uuid', kind: 'text', text: 'x' }])).toBeNull();
     expect(parseItems(Array.from({ length: 31 }, () => ({ kind: 'text', text: 'x' })))).toBeNull();
+  });
+});
+
+describe('where a page given from the course goes', () => {
+  const hw = (id: string, students: string[], items = 2) => ({ id, students, items });
+
+  it('joins the homework with the same deadline when all of its learners were chosen', () => {
+    expect(planAssign(['maria'], [hw('a', ['maria'])])).toEqual({ reuse: [{ id: 'a', students: ['maria'] }], rest: [] });
+    expect(planAssign(['maria', 'ola', 'jan'], [hw('a', ['maria', 'ola'])])).toEqual({ reuse: [{ id: 'a', students: ['maria', 'ola'] }], rest: ['jan'] });
+  });
+
+  it('never reaches a learner who was not chosen', () => {
+    expect(planAssign(['maria'], [hw('group', ['maria', 'ola'])])).toEqual({ reuse: [], rest: ['maria'] });
+    expect(planAssign(['maria'], [hw('group', ['maria', 'ola']), hw('own', ['maria'])])).toEqual({ reuse: [{ id: 'own', students: ['maria'] }], rest: [] });
+  });
+
+  it('gives it to nobody twice', () => {
+    expect(planAssign(['maria', 'ola'], [hw('new', ['maria']), hw('old', ['maria', 'ola'])])).toEqual({ reuse: [{ id: 'new', students: ['maria'] }], rest: ['ola'] });
+  });
+
+  it('leaves full homework and homework nobody is in any more alone', () => {
+    expect(planAssign(['maria'], [hw('full', ['maria'], MAX_ITEMS), hw('gone', [])])).toEqual({ reuse: [], rest: ['maria'] });
   });
 });
 

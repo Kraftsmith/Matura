@@ -4,7 +4,8 @@ import { ApiError } from '../../accountApi';
 import { assignedAtOf, homeworkItemStatus, homeworkProgress, workForItem, type SuggestedDue } from '../../homework';
 import type { Homework, HomeworkItem, ItemDraft } from '../../schedule';
 import { addTick, createHomework, deleteHomework, patchHomework, removeTick } from '../../scheduleApi';
-import { formatMoment, fromWarsaw, toLocalInput } from '../../time';
+import { formatMoment } from '../../time';
+import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
@@ -12,6 +13,7 @@ import { WorkAnswers } from '../CompletedTasks';
 import { MessageDialog } from '../messages/MessageDialog';
 import { Button, Chip, TextField, fieldClass } from '../ui';
 import { ItemLine } from './common';
+import { DueField } from './DueField';
 import { useItemLabel, useLocale } from './scheduleFormat';
 import { TargetPicker } from './TargetPicker';
 
@@ -125,6 +127,9 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   const [ownDue, setOwnDue] = useState(homework?.dueAt);
   const suggested = suggest(studentIds);
   const dueAt = ownDue ?? suggested.dueAt;
+  const now = useNow();
+  // Homework already given may be late; new homework cannot be.
+  const past = !homework && new Date(dueAt).getTime() <= now;
   const [items, setItems] = useState<ItemDraft[]>(() => draftsOf(homework));
   const [adding, setAdding] = useState<'course' | 'text' | undefined>(homework ? undefined : 'course');
   const [text, setText] = useState('');
@@ -132,7 +137,7 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   const [error, setError] = useState<string>();
   // A text typed and not yet added belongs to the homework all the same.
   const all: ItemDraft[] = text.trim() ? [...items, { kind: 'text', text: text.trim() }] : items;
-  const ready = all.length > 0 && studentIds.length > 0;
+  const ready = all.length > 0 && studentIds.length > 0 && !past;
 
   const dirty =
     JSON.stringify(all) !== JSON.stringify(draftsOf(homework)) ||
@@ -212,13 +217,7 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
         {studentIds.length === 0 && <p className="text-sm leading-5 text-ink-2">{t('cal.pickStudents')}</p>}
       </div>
 
-      <TextField
-        label={t('hw.deadline')}
-        hint={!ownDue && suggested.lesson ? t('hw.dueNextLesson') : undefined}
-        type="datetime-local"
-        value={toLocalInput(dueAt)}
-        onChange={(e) => e.target.value && setOwnDue(fromWarsaw(e.target.value.slice(0, 10), e.target.value.slice(11, 16)))}
-      />
+      <DueField value={dueAt} onChange={setOwnDue} suggested={suggested} now={now} error={past ? t('hw.duePast') : undefined} />
 
       <div className="grid gap-2">
         <span className="text-sm leading-5 font-semibold text-ink">{t('hw.items')}</span>

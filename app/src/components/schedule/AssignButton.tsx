@@ -1,31 +1,24 @@
-import React, { lazy, Suspense, useState } from 'react';
-import { ClipboardList } from 'lucide-react';
-import { useFlashcardDialog } from '../../useAddFlashcard';
-import { useSettings } from '../../useSettings';
-import { useUser } from '../../useUser';
-import { Button, type ButtonVariant } from '../ui';
+import React, { lazy, Suspense, useContext } from 'react';
+import { ScheduleContext } from '../../schedule-context';
+import type { ButtonVariant } from '../ui';
 
-// The dialog reaches only the teacher's browser.
-const AssignDialog = lazy(() => import('./AssignDialog'));
+// The marks need the whole course to read a learner's work; the sections they stand on are also pages of the public site.
+const AssignMarks = lazy(() => import('./AssignMarks'));
 
-/** Next to "Kopiuj link" for the teacher: set this page as homework. Renders nothing for a learner. */
+/** A deck has one address as homework, whichever page it is given from: the tab of its topic or the Fiszki module. */
+const pageOf = (route: string) => route.replace(/^([^/]+)\/fiszki$/, 'fiszki/$1');
+
+/**
+ * Next to every exercise and page that can be homework. The teacher gets "Zadaj", or the mark that it is given;
+ * a learner gets the mark once it is their homework. A guest of the public site has no schedule and gets nothing,
+ * not even the code.
+ */
 export const AssignButton: React.FC<{ target: string; variant?: ButtonVariant }> = ({ target, variant = 'ghost' }) => {
-  const { t } = useSettings();
-  const { user } = useUser();
-  const { lessonStudent } = useFlashcardDialog();
-  const [open, setOpen] = useState(false);
-  if (user.role !== 'teacher') return null;
+  const schedule = useContext(ScheduleContext);
+  if (!schedule) return null;
   return (
-    <>
-      <Button variant={variant} size="sm" onClick={() => setOpen(true)} title={t('hw.assignTitle')}>
-        <ClipboardList className="h-4 w-4" />
-        {t('hw.assign')}
-      </Button>
-      {open && (
-        <Suspense fallback={null}>
-          <AssignDialog target={target} initialStudent={lessonStudent} onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
-    </>
+    <Suspense fallback={null}>
+      <AssignMarks target={pageOf(target)} variant={variant} schedule={schedule} />
+    </Suspense>
   );
 };

@@ -249,13 +249,13 @@ const TextCard: React.FC<TextCardProps> = ({ moduleId, text, route, showTranslat
             <Chip size="sm" tone="primary">{text.subtopic}</Chip>
             <span>Level {text.level === 'R' ? 'B2 (rozszerzony)' : 'B1+ (podstawowy)'}</span>
           </div>
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <h3 className="text-2xl leading-8 font-semibold">
               <a href={`#${route}`} className="hover:text-primary hover:underline">
                 {text.title}
               </a>
             </h3>
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex flex-wrap gap-2 sm:justify-end">
               <CopyLinkButton rest={route} />
               <Button variant="secondary" size="sm" onClick={() => speak(text.paragraphs.join(' '))} title="Listen to the text">
                 <Volume2 className="h-4 w-4" />
