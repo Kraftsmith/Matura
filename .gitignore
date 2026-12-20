@@ -12,5 +12,6 @@ Thumbs.db
 .env
 .env.*
 
-# Claude Code local session files
-.claude/
+# Claude Code local session files; project skills are shared
+.claude/*
+!.claude/skills/

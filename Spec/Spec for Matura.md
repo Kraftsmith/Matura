@@ -41,7 +41,7 @@
 * **Аудирование и чтение (Słuchanie i Czytanie):**
   * Аудиозаписи и тексты уровней P и R с экзаменационными заданиями (сопоставление, множественный выбор, вставка пропущенных предложений).
 * **Письменная речь (Wypowiedź pisemna):**
-  * Базовый уровень (P): e-mail / письмо / пост в блоге (80–130 слов).
+  * Базовый уровень (P): e-mail или пост в блоге / на форуме (100–150 слов, Informator 2024/2025, s. 17).
   * Расширенный уровень (R): эссе (*rozprawka*), статья (*artykuł*) или формальное письмо (200–250 слов).
   * Асинхронная проверка по 4 критериям CKE: раскрытие темы, композиция и связность, лексико-грамматический диапазон, корректность.
 
@@ -213,8 +213,8 @@
   * *Подтемы CKE:* Naukowcy i dziedziny nauki, odkrycia i wynalazki, obsługa urządzeń, technologie informacyjno-komunikacyjne, szanse i zagrożenia technologiczne, idiomy techniczne (*re-invent the wheel, blow a fuse*).
   * *Словообразование:* `innovate $\rightarrow$ innovation, invent $\rightarrow$ invention, artificial $\rightarrow$ artificially`.
 * **Грамматический фокус (Gramatyka):**
-  * *Уровень P:* Формы будущего времени (*will, be going to, Future Continuous*); пассивный залог в описании принципа работы устройств.
-  * *Уровень R:* Future Perfect Simple & Continuous (*By 2040, quantum computers will have transformed cybersecurity*); расщепленные предложения (*It was the invention of AI that revolutionized industry*).
+  * *Уровень P:* Формы будущего времени (*will, be going to*, Present Continuous и Present Simple в значении будущего); пассивный залог в описании принципа работы устройств.
+  * *Уровень R:* Future Continuous (по Informatorowi 2024/2025, s. 38, только poziom rozszerzony); Future Perfect Simple & Continuous (*By 2040, quantum computers will have transformed cybersecurity*); расщепленные предложения (*It was the invention of AI that revolutionized industry*).
   * *Справочник:* [Будущие времена](file:///c:/Users/User/Documents/Projects/Matura%20Angelski/%D0%93%D1%80%D0%B0%D0%BC%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B0%20%D0%B8%20%D0%BB%D0%B5%D0%BA%D1%81%D0%B8%D0%BA%D0%B0%20(Znajomo%C5%9B%C4%87%20%C5%9Brodk%C3%B3w%20j%C4%99zykowych)/grammaticheskiy_spravochnik_rozszerzona.md#budushchie-vremena-i-sposoby-vyrazheniya-budushchego-future-forms), [Расщепленные предложения](file:///c:/Users/User/Documents/Projects/Matura%20Angelski/%D0%93%D1%80%D0%B0%D0%BC%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B0%20%D0%B8%20%D0%BB%D0%B5%D0%BA%D1%81%D0%B8%D0%BA%D0%B0%20(Znajomo%C5%9B%C4%87%20%C5%9Brodk%C3%B3w%20j%C4%99zykowych)/grammaticheskiy_spravochnik_rozszerzona.md#rasshcheplennye-predlozheniya-cleft-sentences-for-emphasis).
 * **Описание фотографии (Opis ilustracji):**
   * *Сюжет:* [matura_08_technology.jpg](file:///c:/Users/User/Documents/Projects/Matura%20Angelski/%D0%A3%D1%81%D1%82%D0%BD%D0%B0%D1%8F%20%D1%87%D0%B0%D1%81%D1%82%D1%8C%20(Cz%C4%99%C5%9B%C4%87%20ustna)/images/matura_08_technology.jpg) — исследователь в лаборатории настраивает роботизированную руку с дисплеями данных.

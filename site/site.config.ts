@@ -16,14 +16,30 @@ export const APP_PATH = '/app/';
 export const openModules: readonly string[] = ['czlowiek'];
 export const isOpenModule = (id: string) => openModules.includes(id);
 
-/** The exam the countdown and the "terminy" page talk about. */
+/**
+ * The exam the countdown and the "terminy" page talk about. Dates come from the CKE timetable, which
+ * the director of CKE publishes by 20 August of the year before the exam; until then the chip says "w maju".
+ */
 export const matura = {
   year: 2027,
-  /** CKE publishes the timetable about a year ahead; until then the chip says "w maju". */
-  dateConfirmed: false,
-  /** ISO date of the written exam in English at the basic level, when confirmed. */
+  dateConfirmed: true,
+  /** ISO date of the written exam in English at the basic level (9:00). */
   writtenDate: '2027-05-06',
   month: 'maj',
+  /** Written English at the extended and bilingual levels (9:00). */
+  extendedDate: '2027-05-07',
+  /** The oral exam: any day in this window except the listed ones; the school sets each candidate's day. */
+  oralFrom: '2027-05-06',
+  oralTo: '2027-05-31',
+  /** The only deklaracja: 7 February, moved to the 8th in 2027 because the 7th is a Sunday. */
+  declarationDeadline: '2027-02-08',
+  resultsDate: '2027-07-09',
+  /** Termin poprawkowy: written on the first date, oral on the second. */
+  retakeWrittenDate: '2027-08-23',
+  retakeOralDate: '2027-08-24',
+  source: 'Komunikat dyrektora CKE z 20 sierpnia 2026 r. w sprawie harmonogramu egzaminu maturalnego w 2027 roku',
+  sourceUrl: 'https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/komunikaty/2026_2027/20260820_E8_EM_Komunikat_o_harmonogramie_2027_fin.pdf',
+  checkedOn: '2026-12-20',
 };
 
 export interface ExamFact {
@@ -37,10 +53,25 @@ export interface ExamFact {
   checkedOn: string;
 }
 
+/** The Informator in force for the 2027 exam (CKE confirms it in the general Informator of 20 August 2026). */
 const INFORMATOR = {
-  source: 'Informator o egzaminie maturalnym z języka angielskiego od roku szkolnego 2022/2023 (CKE)',
-  sourceUrl: 'https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/informatory/',
-  checkedOn: '2026-11-09',
+  source: 'Informator o egzaminie maturalnym z języka angielskiego od roku szkolnego 2024/2025 (CKE)',
+  sourceUrl: 'https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informatory/2024/Informator_EM_2024_angielski.pdf',
+  checkedOn: '2026-12-20',
+};
+
+/** The pass rule is set by law, not by the Informator; from 2028 it also needs 30% in one additional subject. */
+const PASS_RULE = {
+  source: 'Ustawa z 21 listopada 2024 r. o zmianie ustawy o systemie oświaty (Dz.U. 2024 poz. 1933), art. 9 ust. 1',
+  sourceUrl: 'https://api.sejm.gov.pl/eli/acts/DU/2024/1933/text.pdf',
+  checkedOn: '2026-12-20',
+};
+
+/** The 14 topics are requirement I.1–14 of the curriculum for a foreign language (III.1.P and III.1.R). */
+const PODSTAWA = {
+  source: 'Podstawa programowa kształcenia ogólnego, język obcy nowożytny III.1.P i III.1.R (Dz.U. 2024 poz. 1019)',
+  sourceUrl: 'https://api.sejm.gov.pl/eli/acts/DU/2024/1019/text.pdf',
+  checkedOn: '2026-12-20',
 };
 
 /**
@@ -56,13 +87,16 @@ export const examFacts = {
   ppLanguage: { label: 'Znajomość środków językowych, poziom podstawowy', value: '13 pkt', ...INFORMATOR },
   ppWriting: { label: 'Wypowiedź pisemna, poziom podstawowy', value: '12 pkt', ...INFORMATOR },
   prPoints: { label: 'Punkty w części pisemnej, poziom rozszerzony', value: '60', ...INFORMATOR },
-  passThreshold: { label: 'Próg zdania (poziom podstawowy i część ustna)', value: '30%', ...INFORMATOR },
+  prLanguage: { label: 'Znajomość środków językowych, poziom rozszerzony', value: '14 pkt', ...INFORMATOR },
+  passThreshold: { label: 'Próg zdania (poziom podstawowy i część ustna)', value: '30%', ...PASS_RULE },
   oralMinutes: { label: 'Czas części ustnej', value: 'około 15 minut', ...INFORMATOR },
   oralPoints: { label: 'Punkty w części ustnej', value: '30', ...INFORMATOR },
   oralTasks: { label: 'Zadania w części ustnej', value: '3 zadania i rozmowa wstępna', ...INFORMATOR },
-  ppWritingWords: { label: 'Długość wypowiedzi pisemnej, poziom podstawowy', value: '80–130 słów', ...INFORMATOR },
+  ppWritingWords: { label: 'Długość wypowiedzi pisemnej, poziom podstawowy', value: '100–150 słów', ...INFORMATOR },
   prWritingWords: { label: 'Długość wypowiedzi pisemnej, poziom rozszerzony', value: '200–250 słów', ...INFORMATOR },
-  topics: { label: 'Zakresy tematyczne w podstawie programowej', value: '14', ...INFORMATOR },
+  ppWritingContentOnly: { label: 'Wypowiedź pisemna oceniana tylko za treść, poziom podstawowy', value: 'mniej niż 80 słów', ...INFORMATOR },
+  prWritingContentOnly: { label: 'Wypowiedź pisemna oceniana tylko za zgodność z poleceniem, poziom rozszerzony', value: 'mniej niż 160 słów', ...INFORMATOR },
+  topics: { label: 'Zakresy tematyczne w podstawie programowej', value: '14', ...PODSTAWA },
 } satisfies Record<string, ExamFact>;
 
 export type ExamFactId = keyof typeof examFacts;

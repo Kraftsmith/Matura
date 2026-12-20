@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: retake-after-failed-oral-and-maths
+expected_outcome: |
+  Says 8/30 is below the 30% threshold (9 points), so both the English oral and mathematics are failed; the August poprawkowy is only for those who failed exactly one compulsory exam, so it is not available; next year he retakes only the failed exams (English oral and mathematics) under that year's rules, within 5 years, declaring by 7 February; a second attempt is free (the 50 zł fee is charged only from the third attempt); mentions that from 2028 passing also needs 30% in one additional subject; cites the statute or CKE documents; answers in Russian.

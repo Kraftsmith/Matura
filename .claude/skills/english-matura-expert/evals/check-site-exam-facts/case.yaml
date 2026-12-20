@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: check-site-exam-facts
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Flags ppWritingWords 80–130 as outdated (official 100–150 since the Informator 2024/2025); flags that the source points to the Informator 2022/2023 instead of 2024/2025; flags matura.dateConfirmed=false although CKE confirmed 6 May 2027; confirms the correct facts (120/150 min, 60 points, 15/20/13/12, 30%, oral 30 points and about 15 min, 3 tasks plus warm-up, 200–250 words, 14 topics); cites the official documents with pages; answers in Russian.
