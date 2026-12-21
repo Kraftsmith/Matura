@@ -7,13 +7,15 @@ import GrammarIsland from '../../../islands/GrammarIsland';
 import PictureIsland from '../../../islands/PictureIsland';
 import WritingIsland from '../../../islands/WritingIsland';
 import FlashcardsIsland from '../../../islands/FlashcardsIsland';
+import ReadingIsland from '../../../islands/ReadingIsland';
+import ListeningIsland from '../../../islands/ListeningIsland';
 import { openModules } from '../../../../site.config';
 import { writingPromptsByModule } from '@app/data/writingPrompts';
 import type { WritingPromptP } from '@app/types';
-import { EXERCISE_TYPE_LABEL, SECTION_LABEL, SITE_SECTIONS, accessOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
+import { EXERCISE_TYPE_LABEL, SECTION_LABEL, accessOf, listeningSetsByModule, readingSetsByModule, sectionsOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
 
 export const getStaticPaths = () =>
-  allModules.flatMap((m) => SITE_SECTIONS.map((section) => ({ params: { id: m.id, section }, props: { moduleId: m.id, section } })));
+  allModules.flatMap((m) => sectionsOf(m.id).map((section) => ({ params: { id: m.id, section }, props: { moduleId: m.id, section } })));
 
 const { moduleId, section } = Astro.props as { moduleId: string; section: SiteSection };
 const m = allModules.find((x) => x.id === moduleId)!;
@@ -23,6 +25,8 @@ const allowed = [...openModules];
 const texts = textsOf(moduleId);
 const exercises = exercisesOf(moduleId);
 const next = appHash(moduleId, section);
+const readingSets = readingSetsByModule[moduleId] ?? [];
+const listeningSets = listeningSetsByModule[moduleId] ?? [];
 /** Every topic has a P writing task; it stands for the section in titles and the teaser. */
 const wp = writingPromptsByModule[moduleId]!.find((p): p is WritingPromptP => p.level === 'P')!;
 
@@ -32,6 +36,8 @@ const TITLES: Record<SiteSection, [string, string]> = {
   gramatyka: [`${m.titlePl}: gramatyka na maturę, ${c.rules} ${c.rules === 1 ? 'reguła' : 'reguły'} i test`, `${m.grammarSummary} Reguły z przykładami i pułapkami maturalnymi, po nich test z ${c.testQuestions} zadań.`],
   'opis-ilustracji': [`${m.titlePl}: opis ilustracji na maturze ustnej w 6 krokach`, `Zdjęcie z tematu „${m.titlePl}”, sześć kroków opisu, trzy pytania egzaminatora z przykładowymi odpowiedziami. Zadanie 2 matury ustnej z angielskiego.`],
   pisanie: [`${m.titlePl}: ${wp.type.toLowerCase()} na maturę z angielskiego`, `Zadanie pisemne z tematu „${m.titlePl}” (${levelLabel('P')}, 100–150 słów): cztery punkty jak w arkuszu, plan, przydatne zwroty, licznik słów, samoocena według kryteriów CKE i przykładowa odpowiedź.`],
+  czytanie: [`${m.titlePl}: rozumienie tekstów pisanych na maturę z angielskiego`, `Zadania z czytania z tematu „${m.titlePl}” w formacie arkusza CKE: tekst, polecenie, sprawdzenie i zaznaczone miejsce odpowiedzi w tekście.`],
+  sluchanie: [`${m.titlePl}: rozumienie ze słuchu na maturę z angielskiego`, `Zadania ze słuchu z tematu „${m.titlePl}” w formacie arkusza CKE: tryb egzaminu (dwa odtworzenia), tryb ćwiczeń, transkrypcja i miejsce odpowiedzi.`],
   fiszki: [`${m.titlePl}: fiszki do matury z angielskiego, ${c.cards} słówek`, `Talia fiszek z tematu „${m.titlePl}”: słowo, wymowa, znaczenie po polsku i po angielsku, przykład. Powtórka tego, czego jeszcze nie umiesz.`],
 };
 const [title, description] = TITLES[section];
@@ -149,6 +155,30 @@ const [title, description] = TITLES[section];
       <h3 class="text-xl font-bold">{wp.title}</h3>
       <p class="mt-2 text-ink-2">{wp.taskPrompt}</p>
       <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {wp.bulletPoints.length} punkty zadania, {wp.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
+    </div>
+  ))}
+
+  {section === 'czytanie' && (open ? (
+    <ReadingIsland client:load moduleId={moduleId} allowedModules={allowed} />
+  ) : (
+    <div class="paywall-teaser card p-6">
+      <h3 class="text-xl font-bold">Zadania z czytania ({readingSets.length})</h3>
+      <ul class="mt-3 grid gap-2">
+        {readingSets.map((s) => <li class="text-ink-2"><b class="text-ink">{s.title}</b> · {s.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'} · {s.items.length} pyt.</li>)}
+      </ul>
+      <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: teksty, sprawdzanie i zaznaczone w tekście miejsce każdej odpowiedzi.</p>
+    </div>
+  ))}
+
+  {section === 'sluchanie' && (open ? (
+    <ListeningIsland client:load moduleId={moduleId} allowedModules={allowed} />
+  ) : (
+    <div class="paywall-teaser card p-6">
+      <h3 class="text-xl font-bold">Zadania ze słuchu ({listeningSets.length})</h3>
+      <ul class="mt-3 grid gap-2">
+        {listeningSets.map((s) => <li class="text-ink-2"><b class="text-ink">{s.title}</b> · {s.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'} · {s.items.length} pyt.</li>)}
+      </ul>
+      <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: tryb egzaminu i ćwiczeń, sprawdzanie i transkrypcja.</p>
     </div>
   ))}
 

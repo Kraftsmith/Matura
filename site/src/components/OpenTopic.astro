@@ -1,5 +1,7 @@
 ---
 import { writingPromptsByModule } from '@app/data/writingPrompts';
+import { readingSetsByModule } from '@app/data/reading';
+import { listeningSetsByModule } from '@app/data/listening';
 /**
  * Landing §6.5: the topic that is open in full, section by section, with counts from the data.
  * A contained dark block, like the first screen of home.pl: white text, a white button, the list on a white card.
@@ -17,6 +19,8 @@ const rows = [
   { section: 'srodki', label: 'Środki językowe', text: `${c.exercises} ${plural(c.exercises, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}: dopasowanie, bank słów, minidialogi` },
   { section: 'gramatyka', label: 'Gramatyka', text: `${c.rules} ${plural(c.rules, 'reguła', 'reguły', 'reguł')} i test na koniec (${c.testQuestions} ${plural(c.testQuestions, 'zadanie', 'zadania', 'zadań')})` },
   { section: 'opis-ilustracji', label: 'Opis ilustracji', text: 'zdjęcie, 6 kroków, 3 pytania egzaminatora' },
+  ...(readingSetsByModule[m.id]?.length ? [{ section: 'czytanie', label: 'Czytanie', text: `${readingSetsByModule[m.id]!.length} ${plural(readingSetsByModule[m.id]!.length, 'zadanie', 'zadania', 'zadań')} jak w arkuszu, z miejscem odpowiedzi w tekście` }] : []),
+  ...(listeningSetsByModule[m.id]?.length ? [{ section: 'sluchanie', label: 'Słuchanie', text: `${listeningSetsByModule[m.id]!.length} ${plural(listeningSetsByModule[m.id]!.length, 'zadanie', 'zadania', 'zadań')}: tryb egzaminu i ćwiczeń, transkrypcja` }] : []),
   { section: 'pisanie', label: 'Pisanie', text: `${writingPromptsByModule[m.id]!.length > 1 ? 'zadanie na poziom podstawowy i rozszerzony' : 'zadanie jak w arkuszu'}, licznik słów, samoocena według kryteriów CKE` },
   { section: 'fiszki', label: 'Fiszki', text: `talia ${c.cards} ${plural(c.cards, 'fiszki', 'fiszek', 'fiszek')}, powtórka tego, czego nie umiesz` },
 ] as const;

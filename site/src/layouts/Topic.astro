@@ -6,7 +6,7 @@
 import Base from './Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import GuestBar from '../islands/GuestBar';
-import { SECTION_LABEL, SITE_SECTIONS, accessOf, allModules, appHash, appLink, countsOf, loginLink, moduleById, neighbours, plural, registerLink, topicPath, type SiteSection } from '../lib/content';
+import { SECTION_LABEL, accessOf, sectionsOf, allModules, appHash, appLink, countsOf, loginLink, moduleById, neighbours, plural, registerLink, topicPath, type SiteSection } from '../lib/content';
 import { breadcrumbList, learningResource, type Crumb } from '../lib/seo';
 
 interface Props {
@@ -76,7 +76,7 @@ const ld = [breadcrumbList(crumbs), learningResource({ title, description, url: 
           <span class="rounded-full bg-chip px-3 py-1 text-sm font-bold text-ink-2">{m.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'}</span>
         </div>
         <nav class="mt-5 -mb-2 flex gap-1 overflow-x-auto no-scrollbar" aria-label="Działy tematu">
-          {SITE_SECTIONS.map((s) => (
+          {sectionsOf(moduleId).map((s) => (
             <a
               href={topicPath(moduleId, s)}
               class:list={['whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold', s === section ? 'bg-primary text-white' : 'text-ink-2 hover:bg-hero']}
