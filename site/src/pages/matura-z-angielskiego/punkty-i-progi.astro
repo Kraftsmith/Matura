@@ -11,11 +11,17 @@ const crumbs = [
 const rule = passRule(matura.year);
 const title = `Ile punktów trzeba na maturze z angielskiego: próg ${examFacts.passThreshold.value} i jak liczy się wynik`;
 const learnablePoints = parseInt(examFacts.ppLanguage.value, 10) + parseInt(examFacts.ppWriting.value, 10);
+/** The threshold in points (threshold × maximum): our arithmetic on the facts. */
+const pointsAt = (total: string) => Math.ceil((parseInt(total, 10) * parseInt(examFacts.passThreshold.value, 10)) / 100);
+const pass = examFacts.passThreshold.value;
+const extra = rule.additionalSubjectMin === null
+  ? 'przystąpić do jednego przedmiotu dodatkowego'
+  : `z jednego przedmiotu dodatkowego mieć ${examFacts.passRule2028.value}`;
 ---
 
-<Page title={title} heading="Ile punktów trzeba na maturze z angielskiego" description="Próg zdawalności, liczba punktów w każdej części, wynik procentowy i czym różni się poziom rozszerzony. Liczby z Informatora CKE." crumbs={crumbs} updated="2026-12-21" lead={`Najkrótsza odpowiedź: na poziomie podstawowym trzeba zdobyć co najmniej ${examFacts.passThreshold.value} punktów w części pisemnej i osobno ${examFacts.passThreshold.value} w części ustnej. Poniżej, co to znaczy w praktyce.`}>
+<Page title={title} heading="Ile punktów trzeba na maturze z angielskiego" description="Próg zdawalności, liczba punktów w każdej części, wynik procentowy i czym różni się poziom rozszerzony. Liczby z Informatora CKE." crumbs={crumbs} updated="2026-12-21" lead={`Najkrótsza odpowiedź: trzeba zdobyć co najmniej ${pass} punktów z części pisemnej na poziomie podstawowym, osobno ${pass} z części ustnej, a do tego ${extra}. Poniżej, co to znaczy w praktyce.`}>
   <h2>Próg zdania</h2>
-  <p>Część pisemna na poziomie podstawowym ma <Fact id="ppPoints" /> punktów. Próg to <Fact id="passThreshold" />, czyli 18 punktów. Część ustna ma <Fact id="oralPoints" /> punktów i własny próg <Fact id="passThreshold" />, czyli 9 punktów. Obie części trzeba zdać osobno: świetny wynik pisemny nie ratuje niezdanej części ustnej.</p>
+  <p>Część pisemna na poziomie podstawowym ma <Fact id="ppPoints" /> punktów. Próg to <Fact id="passThreshold" />, czyli {pointsAt(examFacts.ppPoints.value)} punktów. Część ustna nie ma poziomu, ma <Fact id="oralPoints" /> punktów i własny próg <Fact id="passThreshold" />, czyli {pointsAt(examFacts.oralPoints.value)} punktów. Obie części trzeba zdać osobno: świetny wynik pisemny nie ratuje niezdanej części ustnej.</p>
 
   <h2>Skąd biorą się punkty</h2>
   <table>
@@ -30,12 +36,12 @@ const learnablePoints = parseInt(examFacts.ppLanguage.value, 10) + parseInt(exam
   <p>Wniosek dla planu nauki: słuchanie i czytanie dają ponad połowę punktów, ale to one najczęściej „same się robią” u osób, które mają kontakt z angielskim. Środki językowe i wypowiedź pisemna to {learnablePoints} punktów, które zależą od konkretnych, wyuczalnych rzeczy: typów zadań, zwrotów, kryteriów. Tam najłatwiej zyskać.</p>
 
   <h2>Wynik procentowy</h2>
-  <p>Na świadectwie jest wynik w procentach i na skali centylowej. Procent to punkty podzielone przez maksimum; centyl mówi, jaki odsetek zdających miał wynik taki sam lub niższy. Uczelnie przeliczają procenty według własnych zasad, zwykle z większą wagą dla poziomu rozszerzonego.</p>
+  <p>Jak podaje się wynik: <Fact id="resultScale" />. Wynik procentowy pokazuje, jaką część wszystkich punktów udało się zdobyć.</p>
 
   <h2>Poziom rozszerzony</h2>
   <p>Arkusz rozszerzony ma <Fact id="prPoints" /> punktów i <Fact id="prMinutes" /> czasu.</p>
   {rule.additionalSubjectMin === null ? (
-    <p>W {matura.year} roku nie ma progu na poziomie rozszerzonym: wynik 10% nie oznacza niezdanej matury, tylko niski wynik na świadectwie. Trzeba jednak przystąpić do co najmniej jednego przedmiotu dodatkowego na poziomie rozszerzonym, choćby bez progu. Od matury 2028 to się zmienia: z jednego przedmiotu dodatkowego trzeba będzie zdobyć <Fact id="passRule2028" />.</p>
+    <p>W {matura.year} roku nie ma progu na poziomie rozszerzonym: wynik 10% nie oznacza niezdanej matury, tylko niski wynik na świadectwie. Warunek z przedmiotem dodatkowym w tym roku: <Fact id="passRuleAdditional" />. Od matury 2028 to się zmienia: z jednego przedmiotu dodatkowego trzeba będzie zdobyć <Fact id="passRule2028" />.</p>
   ) : (
     <p>Od matury 2028 z co najmniej jednego przedmiotu dodatkowego trzeba zdobyć <Fact id="passRule2028" />. Z pozostałych przedmiotów dodatkowych progu nie ma.</p>
   )}
@@ -49,6 +55,6 @@ const learnablePoints = parseInt(examFacts.ppLanguage.value, 10) + parseInt(exam
   </ol>
   <p>W naszych tematach każde ćwiczenie środków językowych i każdy test pokazuje wynik procentowy i zapisuje go na koncie, więc po kilku tygodniach widać, czy jest postęp. <a href="/dla-rodzicow">Jak to wygląda z perspektywy rodzica →</a></p>
 
-  <Sources ids={['ppPoints', 'passThreshold', 'oralPoints', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting', 'prPoints', 'prMinutes', 'passRule2028']} />
-  <p class="text-sm text-ink-3">Rok egzaminu: {matura.year}. Udziały procentowe policzyliśmy z liczby punktów.</p>
+  <Sources ids={['ppPoints', 'passThreshold', 'oralPoints', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting', 'prPoints', 'prMinutes', 'passRule2028', 'passRuleAdditional', 'resultScale']} />
+  <p class="text-sm text-ink-3">Rok egzaminu: {matura.year}. Udziały procentowe i progi w punktach policzyliśmy sami z liczby punktów.</p>
 </Page>

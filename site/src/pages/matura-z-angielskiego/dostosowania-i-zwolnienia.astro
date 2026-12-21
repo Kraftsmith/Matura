@@ -13,7 +13,7 @@ const crumbs = [
 const title = 'Dysleksja na maturze z angielskiego, dostosowania i zwolnienia: czy certyfikat zwalnia z matury';
 ---
 
-<Page title={title} heading="Dostosowania i zwolnienia na maturze z angielskiego" description="Co daje dysleksja na maturze z angielskiego, jakie są inne dostosowania i do kiedy złożyć dokumenty, kto jest zwolniony z części ustnej, czy certyfikat Cambridge zwalnia z matury i co daje olimpiada." crumbs={crumbs} updated="2026-12-21" lead="Dostosowania nie zmieniają egzaminu, tylko warunki, w których się go pisze. Trzeba o nie zadbać zimą, razem z deklaracją. Zwolnień jest mało, a certyfikat językowy do nich nie należy.">
+<Page title={title} heading="Dostosowania i zwolnienia na maturze z angielskiego" description="Co daje dysleksja na maturze z angielskiego, jakie są inne dostosowania i do kiedy złożyć dokumenty, kto jest zwolniony z części ustnej, czy certyfikat Cambridge zwalnia z matury i co daje olimpiada." crumbs={crumbs} updated="2026-12-21" lead="Dostosowania zmieniają warunki albo formę egzaminu, na przykład czas, nagranie albo sposób oceniania. Trzeba o nie zadbać zimą, razem z deklaracją. Zwolnień jest mało, a certyfikat językowy do nich nie należy.">
   <h2>Co komu przysługuje?</h2>
   <table>
     <thead><tr><th>Sytuacja</th><th>Co przysługuje</th></tr></thead>
@@ -29,7 +29,7 @@ const title = 'Dysleksja na maturze z angielskiego, dostosowania i zwolnienia: c
   </table>
 
   <h2>Jak dostać dostosowania na maturze?</h2>
-  <p>Dostosowania trzeba zgłosić z wyprzedzeniem. Podstawą jest dokument: <Fact id="adaptationDocs" />. Dokument składa się w szkole.</p>
+  <p>Dostosowania trzeba zgłosić z wyprzedzeniem. Podstawą jest dokument: <Fact id="adaptationDocs" />. Składa się go tam, gdzie deklarację: <Fact id="declarationWhere" />.</p>
   <p>Potem jest drugi krok, o którym łatwo zapomnieć: <Fact id="adaptationAccept" />. Warto pilnować tych dat razem z rodzicem.</p>
   <p>Kto ma opinię z poradni sprzed kilku lat, powinien sprawdzić w szkole, czy jest wystarczająca. Lepiej zrobić to jesienią niż w lutym.</p>
 
@@ -64,5 +64,5 @@ const title = 'Dysleksja na maturze z angielskiego, dostosowania i zwolnienia: c
   <h2>Jak to ćwiczyć u nas</h2>
   <p>Zadania ze słuchu w temacie „{open.titlePl}” mają tryb egzaminu, jak na maturze, i tryb ćwiczeń z pauzą, cofaniem i wolniejszym tempem. W ustawieniach jest przełącznik „Pokaż transkrypcję od razu” dla osób z wadą słuchu. Tryb ćwiczeń nie zastępuje dostosowania na egzaminie, ale pozwala oswoić się z nagraniem krok po kroku. <a href={appLink(`${open.id}/sluchanie`)}>Otwórz zadania ze słuchu w temacie „{open.titlePl}”</a>.</p>
 
-  <Sources ids={['dyslexiaCriteria', 'listeningExtraTime', 'hardOfHearingNoListening', 'oralExtraTime', 'deafOralExempt', 'noCertificateExemption', 'olympiad100', 'adaptationDocs', 'adaptationAccept', 'olympiadList', 'declarationOnly']} />
+  <Sources ids={['dyslexiaCriteria', 'listeningExtraTime', 'hardOfHearingNoListening', 'oralExtraTime', 'deafOralExempt', 'noCertificateExemption', 'olympiad100', 'adaptationDocs', 'adaptationAccept', 'olympiadList', 'declarationOnly', 'declarationWhere']} />
 </Page>

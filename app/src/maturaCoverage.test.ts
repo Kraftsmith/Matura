@@ -1,3 +1,4 @@
+import { readingSetsByModule } from './data/reading';
 import { describe, expect, it } from 'vitest';
 import { courseCoverage, daysTo } from './maturaCoverage';
 import { emptyModuleProgress, emptyProgressState } from './progress-context';
@@ -19,7 +20,8 @@ describe('the Matura section', () => {
   });
 
   it('counts reading sets and writing tasks at the level', () => {
-    expect(courseCoverage('P', undefined).find((c) => c.part === 'reading')).toEqual({ part: 'reading', total: 2, done: 0, next: 'czlowiek/czytanie/czl-czyt-1' });
+    const pReading = Object.values(readingSetsByModule).flat().filter((s) => s.level === 'P').length;
+    expect(courseCoverage('P', undefined).find((c) => c.part === 'reading')).toEqual({ part: 'reading', total: pReading, done: 0, next: 'czlowiek/czytanie/czl-czyt-1' });
     expect(courseCoverage('R', undefined).find((c) => c.part === 'writing')).toMatchObject({ total: 1, next: 'czlowiek/pisanie/czlowiek-r' });
     expect(courseCoverage('P', undefined).find((c) => c.part === 'writing')!.total).toBe(14);
   });

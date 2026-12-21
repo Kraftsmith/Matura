@@ -2,11 +2,12 @@
 import Page from '../../layouts/Page.astro';
 import Fact from '../../components/Fact.astro';
 import Sources from '../../components/Sources.astro';
-import { matura } from '../../../site.config';
+import { matura, passRule } from '../../../site.config';
 import { allModules, appLink, topicPath } from '../../lib/content';
 import { openModules } from '../../../site.config';
 
 const crumbs = [{ name: 'Matura z angielskiego', href: '/matura-z-angielskiego' }];
+const rule = passRule(matura.year);
 const title = `Jak wygląda matura z angielskiego ${matura.year}: części, punkty, progi`;
 const description = 'Poziom podstawowy i rozszerzony, część pisemna i ustna, ile punktów za co i co znaczy „zdana”. Na podstawie Informatora CKE.';
 const sub = [
@@ -27,7 +28,7 @@ const sub = [
 <Page title={title} description={description} crumbs={crumbs} updated="2026-12-21" lead="Matura z języka angielskiego w Formule 2023 to egzamin obowiązkowy na poziomie podstawowym i, do wyboru, dodatkowy na poziomie rozszerzonym. Oto, z czego się składa i co w każdej części jest naprawdę sprawdzane.">
   <h2>Dwa poziomy</h2>
   <p><strong>Poziom podstawowy</strong> zdaje każdy maturzysta, który wybrał angielski jako język obowiązkowy. Część pisemna trwa <Fact id="ppMinutes" />, można zdobyć <Fact id="ppPoints" /> punktów, a do zdania potrzeba <Fact id="passThreshold" />. Do tego dochodzi część ustna, bez określania poziomu, też z progiem <Fact id="passThreshold" />.</p>
-  <p><strong>Poziom rozszerzony</strong> jest dodatkowy: część pisemna trwa <Fact id="prMinutes" />, daje <Fact id="prPoints" /> punktów i nie ma progu zdawalności. Wynik liczy się do rekrutacji na studia.</p>
+  <p><strong>Poziom rozszerzony</strong> jest dodatkowy: część pisemna trwa <Fact id="prMinutes" />, daje <Fact id="prPoints" /> punktów. {rule.additionalSubjectMin === null ? <>W {matura.year} roku nie ma na nim progu zdawalności. Od matury 2028 z jednego przedmiotu dodatkowego trzeba będzie mieć <Fact id="passRule2028" />.</> : <>Z jednego przedmiotu dodatkowego trzeba mieć <Fact id="passRule2028" />.</>} Wynik liczy się do rekrutacji na studia.</p>
   <p>Jest jeszcze <strong>poziom dwujęzyczny</strong>: <Fact id="djLevel" />. Nasz kurs przygotowuje do poziomu podstawowego i rozszerzonego, nie do dwujęzycznego.</p>
 
   <h2>Cztery części arkusza</h2>
@@ -56,5 +57,5 @@ const sub = [
   <h2>Jak to ćwiczyć u nas</h2>
   <p>Zacznij od tematu <a href={topicPath(openModules[0]!)}>„Człowiek”</a>, otwartego w całości bez logowania. Potem <a href={appLink('register?src=matura-hub')}>załóż darmowe konto</a>, żeby postęp zapisywał się na koncie.</p>
 
-  <Sources ids={['ppMinutes', 'ppPoints', 'passThreshold', 'prMinutes', 'prPoints', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting', 'ppWritingWords', 'prWritingWords', 'oralMinutes', 'oralPoints', 'topics', 'djLevel']} />
+  <Sources ids={['ppMinutes', 'ppPoints', 'passThreshold', 'prMinutes', 'prPoints', 'passRule2028', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting', 'ppWritingWords', 'prWritingWords', 'oralMinutes', 'oralPoints', 'topics', 'djLevel']} />
 </Page>

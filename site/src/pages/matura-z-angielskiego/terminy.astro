@@ -1,6 +1,8 @@
 ---
 import Page from '../../layouts/Page.astro';
 import LeadForm from '../../components/LeadForm';
+import Fact from '../../components/Fact.astro';
+import Sources from '../../components/Sources.astro';
 import { matura } from '../../../site.config';
 
 const crumbs = [
@@ -9,15 +11,20 @@ const crumbs = [
 ];
 const formatDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
 const formatDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+const dayOnly = (iso: string) => String(new Date(`${iso}T00:00:00`).getDate());
+/** "9, 16, 23, 27 i 30 maja": the days in the oral window with no oral exams. */
+const oralExcluded = matura.oralExcluded.length > 0
+  ? `${matura.oralExcluded.slice(0, -1).map(dayOnly).join(', ')}${matura.oralExcluded.length > 1 ? ' i ' : ''}${formatDay(matura.oralExcluded.at(-1)!)}`
+  : '';
 ---
 
-<Page title={`Matura ${matura.year} z angielskiego: terminy egzaminu pisemnego i ustnego`} heading={`Terminy matury ${matura.year} z języka angielskiego`} description={`Kiedy jest matura z angielskiego w ${matura.year} roku, gdzie sprawdzić harmonogram CKE i jak rozłożyć naukę do egzaminu.`} crumbs={crumbs} updated={matura.checkedOn}>
+<Page title={`Matura ${matura.year} z angielskiego: terminy egzaminu pisemnego i ustnego`} heading={`Terminy matury ${matura.year} z języka angielskiego`} description={`Kiedy jest matura z angielskiego w ${matura.year} roku, gdzie sprawdzić harmonogram CKE i jak rozłożyć naukę do egzaminu.`} crumbs={crumbs} updated="2026-12-21">
   <h2>Kiedy jest egzamin</h2>
   {matura.dateConfirmed ? (
     <ul>
-      <li><strong>Poziom podstawowy</strong> (część pisemna): <strong>{formatDate(matura.writtenDate)}</strong>, godz. 9:00.</li>
-      <li><strong>Poziom rozszerzony i dwujęzyczny</strong>: {formatDate(matura.extendedDate)}, godz. 9:00.</li>
-      <li><strong>Część ustna</strong>: między {formatDay(matura.oralFrom)} a {formatDate(matura.oralTo)}. Dzień i godzinę egzaminu ustnego wyznacza szkoła.</li>
+      <li><strong>Poziom podstawowy</strong> (część pisemna): <strong>{formatDate(matura.writtenDate)}</strong>, godz. {matura.writtenTime}.</li>
+      <li><strong>Poziom rozszerzony i dwujęzyczny</strong>: {formatDate(matura.extendedDate)}, godz. {matura.writtenTime}.</li>
+      <li><strong>Część ustna</strong>: między {formatDay(matura.oralFrom)} a {formatDate(matura.oralTo)}{oralExcluded && <>, z wyjątkiem {oralExcluded}</>}. Dzień i godzinę egzaminu ustnego wyznacza szkoła.</li>
     </ul>
   ) : (
     <p>Egzaminy maturalne odbywają się w <strong>maju {matura.year}</strong>; język angielski na poziomie podstawowym zwykle w pierwszym tygodniu sesji. Dokładny harmonogram ogłasza dyrektor CKE w komunikacie publikowanym do 20 sierpnia roku poprzedzającego egzamin. Gdy tylko się ukaże, wpiszemy tu konkretną datę i uruchomimy odliczanie na stronie głównej.</p>
@@ -28,9 +35,9 @@ const formatDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateStrin
 
   <h2>Co jeszcze ma termin</h2>
   <ul>
-    <li><strong>Deklaracja</strong>: jedna, do 7 lutego roku, w którym zdajesz{matura.dateConfirmed && <> (w {matura.year} r. do {formatDay(matura.declarationDeadline)}, bo 7 lutego wypada w niedzielę)</>}. Wpisujesz w niej przedmioty i poziomy, także rozszerzony. Po tym terminie zmiana nie jest możliwa.</li>
-    <li><strong>Wyniki</strong>: {matura.dateConfirmed ? formatDate(matura.resultsDate) : 'na początku lipca'}, w systemie ZIU i w szkole.</li>
-    <li><strong>Termin poprawkowy</strong>: {matura.dateConfirmed ? `${formatDay(matura.retakeWrittenDate)} (część pisemna) i ${formatDay(matura.retakeOralDate)} (część ustna)` : 'w sierpniu'}, tylko dla osób, które nie zdały dokładnie jednego egzaminu obowiązkowego.</li>
+    <li><strong>Deklaracja</strong>: <Fact id="declarationOnly" />. Gdzie ją złożyć: <Fact id="declarationWhere" />. Wpisujesz w niej przedmioty i poziomy, także rozszerzony.</li>
+    <li><strong>Wyniki</strong>: {matura.dateConfirmed ? formatDate(matura.resultsDate) : 'na początku lipca'}.</li>
+    <li><strong>Termin poprawkowy</strong>: {matura.dateConfirmed ? `${formatDay(matura.retakeWrittenDate)} (część pisemna) i ${formatDay(matura.retakeOralDate)} (część ustna)` : 'w sierpniu'}. Może do niego przystąpić <Fact id="retakeWho" />. Oświadczenie: <Fact id="retakeStatement" />.</li>
   </ul>
 
   <h2>Jak rozłożyć naukę</h2>
@@ -44,4 +51,6 @@ const formatDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateStrin
   <h2>Powiadomienie</h2>
   <p>{matura.dateConfirmed ? 'Zostaw adres, a napiszemy, gdy wystartuje pełny dostęp.' : 'Zostaw adres, a napiszemy, gdy CKE ogłosi daty i gdy wystartuje pełny dostęp.'}</p>
   <LeadForm client:visible source="terminy" defaultRole="parent" compact />
+
+  <Sources ids={['declarationOnly', 'declarationWhere', 'retakeWho', 'retakeStatement']} />
 </Page>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, CalendarDays, ExternalLink, GraduationCap } from 'lucide-react';
-import { examFacts, matura, type ExamFactId } from '../data/exam';
+import { examFacts, matura, passRule, type ExamFactId } from '../data/exam';
 import { courseCoverage, daysTo, type CoveragePart } from '../maturaCoverage';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
@@ -15,6 +15,9 @@ type Level = 'P' | 'R';
 const site = (slug: string) => `/matura-z-angielskiego/${slug}`;
 
 const fact = (id: ExamFactId) => examFacts[id].value;
+
+/** A percentage threshold in points (threshold × maximum): our arithmetic on two facts. */
+const pointsAt = (pct: string, total: string) => Math.ceil((parseInt(total, 10) * parseInt(pct, 10)) / 100);
 
 /** Formuła 2023 papers on the CKE site, one index page a year (arkusz, MP3, transcript, zasady). Links only (§19, decision 3). */
 const PAPER_YEARS = [2026, 2025, 2024, 2023];
@@ -73,16 +76,16 @@ const PART_KEY: Record<CoveragePart, I18nKey> = {
 /** Rows of the exam map: points, time is per level, formats in short. */
 const MAP: Record<Level, { part: CoveragePart; points: ExamFactId; formats: string }[]> = {
   P: [
-    { part: 'listening', points: 'ppListening', formats: 'dobieranie, wybór wielokrotny, luki w notatce; każdy tekst dwa razy' },
+    { part: 'listening', points: 'ppListening', formats: `dobieranie, wybór wielokrotny, luki otwarte; ${fact('listeningTwice')}` },
     { part: 'reading', points: 'ppReading', formats: 'dobieranie, wybór wielokrotny, luki, odpowiedzi po polsku i po angielsku' },
     { part: 'language', points: 'ppLanguage', formats: 'wybór, luki, transformacje, słowotwórstwo, tłumaczenie' },
-    { part: 'writing', points: 'ppWriting', formats: 'e-mail, wpis na blogu lub forum; 100–150 słów' },
+    { part: 'writing', points: 'ppWriting', formats: `e-mail, wpis na blogu lub forum; ${fact('ppWritingWords')}` },
   ],
   R: [
     { part: 'listening', points: 'prListening', formats: 'wybór wielokrotny, dobieranie, uzupełnianie zdań' },
-    { part: 'reading', points: 'prReading', formats: 'dobieranie, luki w tekście, wybór wielokrotny' },
+    { part: 'reading', points: 'prReading', formats: 'dobieranie, luki w tekście, wybór wielokrotny, luki otwarte' },
     { part: 'language', points: 'prLanguage', formats: 'wybór, słowotwórstwo, transformacje, tłumaczenie' },
-    { part: 'writing', points: 'prWriting', formats: 'rozprawka, artykuł publicystyczny, list formalny; 200–250 słów' },
+    { part: 'writing', points: 'prWriting', formats: `rozprawka, artykuł publicystyczny, list formalny; ${fact('prWritingWords')}` },
   ],
 };
 
@@ -149,14 +152,18 @@ export const MaturaView: React.FC = () => {
           <div className="grid gap-0.5">
             <dt className="text-sm leading-5 text-ink-2">{t('matura.written')}</dt>
             <dd className="text-base leading-6 font-semibold text-ink">
-              {longDate(writtenDate)}, 9:00
+              {longDate(writtenDate)}, {matura.writtenTime}
               {!isTeacher && days !== undefined && <Chip size="sm" tone="primary" className="ml-2">{t('matura.daysLeft', { n: days })}</Chip>}
             </dd>
           </div>
           <div className="grid gap-0.5">
             <dt className="text-sm leading-5 text-ink-2">{t('matura.oral')}</dt>
             <dd className="text-base leading-6 font-semibold text-ink">
-              {t('matura.oralWindow', { from: longDate(matura.oralFrom, false).replace(` ${matura.year}`, ''), to: longDate(matura.oralTo, false) })}
+              {t('matura.oralWindow', {
+                from: longDate(matura.oralFrom, false).replace(` ${matura.year}`, ''),
+                to: longDate(matura.oralTo, false),
+                except: matura.oralExcluded.map((d) => new Date(`${d}T12:00:00`).getDate()).join(', '),
+              })}
             </dd>
           </div>
           <div className="grid gap-0.5">
@@ -176,13 +183,13 @@ export const MaturaView: React.FC = () => {
         <div className="grid gap-1.5">
           <h3 className="text-base leading-6 font-semibold text-ink">{t('matura.toPass')}</h3>
           <ul className="grid list-disc gap-1 pl-5 text-base leading-6 text-ink">
-            <li>{t('matura.passWritten', { p: fact('passThreshold') })}</li>
-            <li>{t('matura.passOral', { p: fact('passThreshold') })}</li>
-            <li>{matura.year >= 2028 ? t('matura.passExtra2028') : t('matura.passExtra')}</li>
+            <li>{t('matura.passWritten', { p: fact('passThreshold'), k: pointsAt(fact('passThreshold'), fact('ppPoints')), n: fact('ppPoints') })}</li>
+            <li>{t('matura.passOral', { p: fact('passThreshold'), k: pointsAt(fact('passThreshold'), fact('oralPoints')), n: fact('oralPoints') })}</li>
+            <li>{passRule(matura.year).additionalSubjectMin ? t('matura.passExtra2028', { p: passRule(matura.year).additionalSubjectMin ?? '' }) : t('matura.passExtra', { year: matura.year })}</li>
           </ul>
         </div>
         {declarationOpen && <Callout>{t('matura.declaration', { date: longDate(matura.declarationDeadline, false) })}</Callout>}
-        <SourceLine ids={['passThreshold', 'passRule2028', 'declarationOnly']} withTimetable />
+        <SourceLine ids={['passThreshold', 'passRuleAdditional', 'passRule2028', 'declarationOnly', 'declarationWhere']} withTimetable />
       </Block>
 
       <Block title={t('matura.map')} more={{ href: site(''), label: t('matura.more') }}>
@@ -225,7 +232,9 @@ export const MaturaView: React.FC = () => {
           </table>
         </div>
         <p className="text-sm leading-5 text-ink-2">{t('matura.time', { min: fact(level === 'R' ? 'prMinutes' : 'ppMinutes'), pts: fact(level === 'R' ? 'prPoints' : 'ppPoints') })}</p>
-        <SourceLine ids={level === 'R' ? ['prMinutes', 'prListening', 'prReading', 'prLanguage', 'prWriting'] : ['ppMinutes', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting']} />
+        <SourceLine
+          ids={level === 'R' ? ['prMinutes', 'prListening', 'prReading', 'prLanguage', 'prWriting', 'prWritingWords'] : ['ppMinutes', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting', 'ppWritingWords', 'listeningTwice']}
+        />
       </Block>
 
       <Block title={t('matura.oralTitle')} more={{ href: site('czesc-ustna'), label: t('matura.more') }}>
@@ -234,7 +243,7 @@ export const MaturaView: React.FC = () => {
           <li>{t('matura.oralTask2', { t: fact('oralTask2') })}</li>
           <li>{t('matura.oralTask3', { t: fact('oralTask3') })}</li>
         </ul>
-        <p className="text-base leading-6 text-ink">{t('matura.oralPoints', { pts: fact('oralPoints'), p: fact('passThreshold') })}</p>
+        <p className="text-base leading-6 text-ink">{t('matura.oralPoints', { pts: fact('oralPoints'), p: fact('passThreshold'), k: pointsAt(fact('passThreshold'), fact('oralPoints')) })}</p>
         <div className="flex flex-wrap items-center gap-3">
           <Button size="sm" variant="secondary" disabled title={t('matura.soon')}>
             {t('matura.oralMock')} · {t('matura.soon')}

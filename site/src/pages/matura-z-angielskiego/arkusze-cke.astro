@@ -55,7 +55,7 @@ const title = 'Arkusze maturalne z angielskiego CKE: gdzie je znaleźć i jak je
   <h2>Czym arkusze z 2023 i 2024 roku różnią się od nowszych?</h2>
   <p>Od matury 2025 obowiązuje <a href={informatorUrl} rel="noopener" target="_blank">Informator o egzaminie maturalnym z języka angielskiego od roku szkolnego 2024/2025</a>. Arkusze z 2023 i 2024 roku były układane według wcześniejszego Informatora i <a href={ANEKS} rel="noopener" target="_blank">Aneksu na lata 2023 i 2024</a>. Na poziomie podstawowym różnice są widoczne:</p>
   <table>
-    <thead><tr><th>Poziom podstawowy</th><th>Arkusze 2023 i 2024</th><th>Arkusze od 2025</th></tr></thead>
+    <thead><tr><th>Poziom podstawowy</th><th>Arkusze 2023 i 2024</th><th>Arkusze 2025 i 2026</th></tr></thead>
     <tbody>
       <tr><td>Długość wypowiedzi pisemnej</td><td><Fact id="ppWritingWords2023" /></td><td><Fact id="ppWritingWords" /></td></tr>
       <tr><td>Wypowiedź oceniana tylko za treść</td><td><Fact id="ppWritingContentOnly2023" /></td><td><Fact id="ppWritingContentOnly" /></td></tr>
@@ -66,7 +66,7 @@ const title = 'Arkusze maturalne z angielskiego CKE: gdzie je znaleźć i jak je
   <ul>
     <li>Arkusze z 2023 i 2024 roku nadal są dobrym materiałem do czytania, środków językowych i słuchania.</li>
     <li>Wypowiedź pisemną z tych lat pisz według obecnego limitu, czyli <Fact id="ppWritingWords" />, a nie według limitu podanego w starym arkuszu.</li>
-    <li>Zadania ze słuchu z 2023 i 2024 roku traktuj jako trening słuchania, a nie jako dokładną próbę formatu. Format, który czeka Cię na egzaminie, pokazują arkusze z 2025 i 2026 roku.</li>
+    <li>Zadania ze słuchu z 2023 i 2024 roku traktuj jako trening słuchania, a nie jako dokładną próbę formatu. Od 2025 roku na poziomie podstawowym w części ze słuchu jest <Fact id="ppListeningOpen" />, więc bliżej egzaminu są arkusze z 2025 i 2026 roku. Typy zadań mogą się jednak zmieniać z roku na rok.</li>
   </ul>
   <p>Na poziomie rozszerzonym też zdarzają się zmiany typów zadań między latami, zwłaszcza w środkach językowych. Dlatego warto rozwiązać co najmniej po jednym arkuszu z każdego roku.</p>
 
@@ -89,5 +89,5 @@ const title = 'Arkusze maturalne z angielskiego CKE: gdzie je znaleźć i jak je
   <h2>Jak to ćwiczyć u nas</h2>
   <p>Zanim usiądziesz do pełnego arkusza, poćwicz zadania ze słuchu w trybie egzaminu: czas na przeczytanie zadań, potem każde nagranie dwa razy, bez zatrzymywania. <a href={appLink(`${open.id}/sluchanie`)}>Otwórz zadania ze słuchu w temacie „{open.titlePl}”</a>.</p>
 
-  <Sources ids={['ppWritingWords', 'ppWritingContentOnly', 'ppMinutes', 'prMinutes', 'listeningTwice', 'answerSheet', 'noDictionary', 'openTaskSpelling', 'passThreshold', 'ppWritingWords2023', 'ppWritingContentOnly2023', 'ppListening2023', 'ppListening2025']} />
+  <Sources ids={['ppWritingWords', 'ppWritingContentOnly', 'ppMinutes', 'prMinutes', 'listeningTwice', 'answerSheet', 'noDictionary', 'openTaskSpelling', 'passThreshold', 'ppWritingWords2023', 'ppWritingContentOnly2023', 'ppListening2023', 'ppListening2025', 'ppListeningOpen']} />
 </Page>
