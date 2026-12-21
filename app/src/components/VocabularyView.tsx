@@ -251,7 +251,7 @@ const TextCard: React.FC<TextCardProps> = ({ moduleId, text, route, showTranslat
         <div className="grid gap-2">
           <div className="flex flex-wrap items-center gap-2 text-sm leading-5 text-ink-2">
             <Chip size="sm" tone="primary">{text.subtopic}</Chip>
-            <span>Level {text.level === 'R' ? 'B2 (rozszerzony)' : 'B1+ (podstawowy)'}</span>
+            <span>{text.level === 'R' ? 'Poziom rozszerzony' : 'Poziom podstawowy'}</span>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <h3 className="text-2xl leading-8 font-semibold">

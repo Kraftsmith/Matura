@@ -357,7 +357,7 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
                     <div className="mt-3 p-4 rounded-lg bg-primary border border-success-tint text-xs sm:text-sm text-ink space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-success uppercase text-xs">
-                          Model Answer (Band 100% CKE):
+                          Przykładowa odpowiedź (nasza, nie CKE):
                         </span>
                         <button
                           onClick={() => speakText(q.modelAnswer)}

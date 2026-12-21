@@ -4,7 +4,7 @@ import Fact from '../components/Fact.astro';
 import Sources from '../components/Sources.astro';
 import LeadForm from '../components/LeadForm';
 import Faq from '../components/Faq.astro';
-import { openModules } from '../../site.config';
+import { examFacts, openModules } from '../../site.config';
 import { allModules, appLink, moduleById, topicPath } from '../lib/content';
 import { faqPage } from '../lib/seo';
 import { PAYMENT_METHODS, formatPrice, planById } from '@app/data/access';
@@ -19,12 +19,13 @@ const faq = [
   { q: 'Czy dziecko musi mieć 16 lat?', a: 'Tak, regulamin wymaga ukończonych 16 lat przy zakładaniu konta. Maturzyści spełniają ten warunek.' },
   { q: 'Co z danymi dziecka?', a: 'Imię, e-mail, postępy i odpowiedzi w zadaniach. Konto można usunąć jednym przyciskiem w profilu; dane są wtedy usuwane od razu. Szczegóły w polityce prywatności.' },
 ];
+const learnablePoints = parseInt(examFacts.ppLanguage.value, 10) + parseInt(examFacts.ppWriting.value, 10);
 ---
 
 <Page title="Jak pomóc dziecku przygotować się do matury z angielskiego" heading="Jak pomóc dziecku zdać maturę z angielskiego, nie znając angielskiego" description="Jak sprawdzić, czy dziecko jest gotowe, czym systematyczna nauka różni się od korepetycji i co widać w postępie." crumbs={crumbs} updated="2026-11-09" jsonLd={[faqPage(faq)]} lead="Nie trzeba znać angielskiego, żeby wiedzieć, czy przygotowania idą dobrze. Trzeba wiedzieć, co egzamin sprawdza, i widzieć, co dziecko zrobiło.">
   <h2>Czym matura różni się od „znania angielskiego”</h2>
   <p>Dziecko może swobodnie oglądać seriale po angielsku i stracić punkty na maturze, bo egzamin sprawdza konkretne rzeczy w konkretnych formatach. Część pisemna na poziomie podstawowym to <Fact id="ppPoints" /> punktów w czterech częściach, próg to <Fact id="passThreshold" />. Osobno jest część ustna z własnym progiem. <a href="/matura-z-angielskiego">Jak wygląda egzamin →</a></p>
-  <p>Dwie części, w których najłatwiej zyskać i najłatwiej stracić, to <a href="/matura-z-angielskiego/srodki-jezykowe">znajomość środków językowych</a> i <a href="/matura-z-angielskiego/wypowiedz-pisemna">wypowiedź pisemna</a>: razem 25 punktów za rzeczy, których można się nauczyć w kilka miesięcy, jeśli ćwiczy się właściwe typy zadań.</p>
+  <p>Dwie części, w których najłatwiej zyskać i najłatwiej stracić, to <a href="/matura-z-angielskiego/srodki-jezykowe">znajomość środków językowych</a> i <a href="/matura-z-angielskiego/wypowiedz-pisemna">wypowiedź pisemna</a>: razem {learnablePoints} punktów za rzeczy, których można się nauczyć w kilka miesięcy, jeśli ćwiczy się właściwe typy zadań.</p>
 
   <h2>Jak sprawdzić, czy dziecko jest gotowe</h2>
   <ol>

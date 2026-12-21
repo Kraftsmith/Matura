@@ -7,9 +7,6 @@ const FORMATS: ReadingFormat[] = ['headings', 'matching', 'multiple-choice', 'ga
 /** How many options a set gives beyond its items, as in the paper (PP 2026: headings two extra, gapped text one). */
 const EXTRA_OPTIONS: Partial<Record<ReadingFormat, number>> = { headings: 2, 'gapped-text': 1 };
 
-/** Topics whose reading is finished: from then on the build checks the minimum of §5 for them (2 P sets, 1 R set). */
-export const readingCoverageComplete: string[] = [];
-
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** A gap in a gapped text: `[[3]]` stands where item 3's sentence was removed. */
@@ -52,10 +49,6 @@ export const validateReadingSets = (sets: Record<string, ReadingSet[]> = reading
         if (gaps.join() !== set.items.map((i) => i.id).join()) problems.push(`${where}: the gaps [[n]] do not match the items in order`);
       }
     }
-  }
-  for (const moduleId of readingCoverageComplete) {
-    const list = sets[moduleId] ?? [];
-    if (list.filter((s) => s.level === 'P').length < 2 || list.filter((s) => s.level === 'R').length < 1) problems.push(`${moduleId}: needs 2 P and 1 R reading sets`);
   }
   return problems;
 };

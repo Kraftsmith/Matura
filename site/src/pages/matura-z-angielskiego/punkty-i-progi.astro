@@ -2,17 +2,18 @@
 import Page from '../../layouts/Page.astro';
 import Fact from '../../components/Fact.astro';
 import Sources from '../../components/Sources.astro';
-import { matura, passRule } from '../../../site.config';
+import { examFacts, matura, passRule } from '../../../site.config';
 
 const crumbs = [
   { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
   { name: 'Punkty i progi', href: '/matura-z-angielskiego/punkty-i-progi' },
 ];
 const rule = passRule(matura.year);
-const title = 'Ile punktów trzeba na maturze z angielskiego: próg 30% i jak liczy się wynik';
+const title = `Ile punktów trzeba na maturze z angielskiego: próg ${examFacts.passThreshold.value} i jak liczy się wynik`;
+const learnablePoints = parseInt(examFacts.ppLanguage.value, 10) + parseInt(examFacts.ppWriting.value, 10);
 ---
 
-<Page title={title} heading="Ile punktów trzeba na maturze z angielskiego" description="Próg zdawalności, liczba punktów w każdej części, wynik procentowy i czym różni się poziom rozszerzony. Liczby z Informatora CKE." crumbs={crumbs} updated="2026-12-21" lead="Najkrótsza odpowiedź: na poziomie podstawowym trzeba zdobyć co najmniej 30% punktów w części pisemnej i osobno 30% w części ustnej. Poniżej, co to znaczy w praktyce.">
+<Page title={title} heading="Ile punktów trzeba na maturze z angielskiego" description="Próg zdawalności, liczba punktów w każdej części, wynik procentowy i czym różni się poziom rozszerzony. Liczby z Informatora CKE." crumbs={crumbs} updated="2026-12-21" lead={`Najkrótsza odpowiedź: na poziomie podstawowym trzeba zdobyć co najmniej ${examFacts.passThreshold.value} punktów w części pisemnej i osobno ${examFacts.passThreshold.value} w części ustnej. Poniżej, co to znaczy w praktyce.`}>
   <h2>Próg zdania</h2>
   <p>Część pisemna na poziomie podstawowym ma <Fact id="ppPoints" /> punktów. Próg to <Fact id="passThreshold" />, czyli 18 punktów. Część ustna ma <Fact id="oralPoints" /> punktów i własny próg <Fact id="passThreshold" />, czyli 9 punktów. Obie części trzeba zdać osobno: świetny wynik pisemny nie ratuje niezdanej części ustnej.</p>
 
@@ -26,7 +27,7 @@ const title = 'Ile punktów trzeba na maturze z angielskiego: próg 30% i jak li
       <tr><td>Wypowiedź pisemna</td><td><Fact id="ppWriting" /></td><td>20%</td></tr>
     </tbody>
   </table>
-  <p>Wniosek dla planu nauki: słuchanie i czytanie dają ponad połowę punktów, ale to one najczęściej „same się robią” u osób, które mają kontakt z angielskim. Środki językowe i wypowiedź pisemna to 25 punktów, które zależą od konkretnych, wyuczalnych rzeczy: typów zadań, zwrotów, kryteriów. Tam najłatwiej zyskać.</p>
+  <p>Wniosek dla planu nauki: słuchanie i czytanie dają ponad połowę punktów, ale to one najczęściej „same się robią” u osób, które mają kontakt z angielskim. Środki językowe i wypowiedź pisemna to {learnablePoints} punktów, które zależą od konkretnych, wyuczalnych rzeczy: typów zadań, zwrotów, kryteriów. Tam najłatwiej zyskać.</p>
 
   <h2>Wynik procentowy</h2>
   <p>Na świadectwie jest wynik w procentach i na skali centylowej. Procent to punkty podzielone przez maksimum; centyl mówi, jaki odsetek zdających miał wynik taki sam lub niższy. Uczelnie przeliczają procenty według własnych zasad, zwykle z większą wagą dla poziomu rozszerzonego.</p>
