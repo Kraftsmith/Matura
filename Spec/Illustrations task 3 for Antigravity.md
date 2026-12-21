@@ -1,6 +1,6 @@
 # Images for oral task 3 (materiał stymulujący): brief for Antigravity
 
-The Matura Angielski app is getting oral exam task 3 in every topic (Spec - Egzamin i luki w kursie.md §7.4). In the exam the candidate sees **three photos** and a task in Polish, chooses the option that fits the situation best, explains the choice and why the other two were rejected, then answers two questions. Each of the 14 topics needs one such task, so **42 photos**.
+The Matura Angielski app is getting oral exam task 3 in every topic (Spec - Egzamin i luki w kursie.md §7.4). In the exam the candidate sees **three photos** and a task in Polish, chooses the option that fits the situation best, explains the choice and why the other two were rejected, then answers two questions. Each of the 14 topics needs one such task, so **42 pictures**. Done: Człowiek, Miejsce zamieszkania, Edukacja, Praca (12 of 42).
 
 The app does not use these files yet. Deliver them in any order; the task screens will be built against the names below.
 
@@ -13,7 +13,8 @@ The app does not use these files yet. Deliver them in any order; the task screen
 
 ## Style (one set for all 42)
 
-- **Photographic**, like the photos the app already uses for oral task 2 (`app/public/images/matura_*.jpg`): natural light, real places, candid moments, not posed stock-photo grins. Not illustration, not 3D render.
+- **Drawn illustration**, the same style as the 12 pictures already in the folder (`czlowiek-*`, `miejsce-zamieszkania-*`, `edukacja-*`, `praca-*`) and the Słownictwo illustrations (`app/public/images/vocab/`): hand-drawn look with soft ink outlines, flat watercolour-like fills, a light muted palette with pale blue-grey skies and walls, friendly faces. Not a photo, not 3D render. (The owner chose drawings over photos on 2026-12-21.)
+- The picture fills the whole frame: no light margin or rounded vignette around the scene.
 - The three photos of one task have the **same look**: similar brightness, colour temperature and distance to the subject, so none of them wins just by being the nicer picture.
 - People: teenagers and young adults by default (the learners are 18–19), older people where the task is about them; diverse, everyday clothing, realistic proportions and hands.
 - Setting: contemporary Poland / Central Europe (trams, blocks of flats, school buildings, Baltic coast, Tatra-like mountains) unless the scene says otherwise.
