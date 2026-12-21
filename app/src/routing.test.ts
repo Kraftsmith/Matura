@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { appUrl, pageTargets, parseHash, sectionFromSiteSlug, siteSectionSlug, siteUrl, toHash } from './routing';
+import { allModules } from './data/modulesData';
+import { listeningSetsByModule } from './data/listening';
+import { readingSetsByModule } from './data/reading';
 
 const LESSON = '3f2504e0-4f89-11d3-9a0c-0305e82c3301';
 
@@ -86,6 +89,21 @@ describe('routes for the calendar and the lessons page', () => {
     expect(siteUrl(parseHash('#dashboard'))).toBe('/app/#dashboard');
     expect(siteUrl(parseHash('#kalendarz'))).toBe('/app/#kalendarz');
     expect(appUrl(parseHash('#czlowiek/srodki/czl-sj-2'))).toBe('/app/#czlowiek/srodki/czl-sj-2');
+  });
+
+  it('gives only public addresses the site builds', () => {
+    expect(siteUrl(parseHash('#czlowiek/gramatyka/gram-2'))).toBe('/tematy/czlowiek/gramatyka/gram-2');
+    // Writing tasks, sets and single cards have no page of their own on the site: their section stands for them.
+    expect(siteUrl(parseHash('#czlowiek/pisanie/czlowiek-p'))).toBe('/tematy/czlowiek/pisanie');
+    expect(siteUrl(parseHash('#czlowiek/czytanie/czl-czyt-1'))).toBe('/tematy/czlowiek/czytanie/czl-czyt-1');
+    expect(siteUrl(parseHash('#czlowiek/sluchanie/czl-sl-1'))).toBe('/tematy/czlowiek/sluchanie/czl-sl-1');
+    expect(siteUrl({ moduleId: 'czlowiek', section: 'fiszki', item: 'czl-1' })).toBe('/tematy/czlowiek/fiszki');
+    expect(siteUrl({ moduleId: 'czlowiek', section: 'fiszki', item: 'czl-1', fromHub: true })).toBe('/tematy/czlowiek/fiszki');
+    // A topic without sets has no Czytanie or Słuchanie page on the site: the topic overview instead.
+    const noListening = allModules.find((m) => !listeningSetsByModule[m.id]?.length);
+    if (noListening) expect(siteUrl(parseHash(`#${noListening.id}/sluchanie`))).toBe(`/tematy/${noListening.id}`);
+    const noReading = allModules.find((m) => !readingSetsByModule[m.id]?.length);
+    if (noReading) expect(siteUrl(parseHash(`#${noReading.id}/czytanie`))).toBe(`/tematy/${noReading.id}`);
   });
 
   it('spells the picture section the way people search for it', () => {

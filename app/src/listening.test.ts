@@ -44,15 +44,15 @@ describe('checking listening answers', () => {
 
   it('accepts any listed form of an open answer, whatever the case and spaces', () => {
     const s = set('czl-sl-3');
-    expect(openVerdict(s.items[0], 'Half past  two')).toBe('right');
-    expect(openVerdict(s.items[0], '2:30')).toBe('right');
-    expect(openVerdict(s.items[0], '')).toBe('empty');
+    expect(openVerdict(s, s.items[0], 'Half past  two')).toBe('right');
+    expect(openVerdict(s, s.items[0], '2:30')).toBe('right');
+    expect(openVerdict(s, s.items[0], '')).toBe('empty');
   });
 
   it('does not let the learner accept a misspelt number, time or frequent word', () => {
     const s = set('czl-sl-3');
     const twice = s.items[2];
-    expect(openVerdict(twice, 'twise')).toBe('wrong');
+    expect(openVerdict(s, twice, 'twise')).toBe('wrong');
     expect(canSelfAccept(s, twice, 'twise')).toBe(false);
     expect(isItemCorrect(s, twice, 'twise', [twice.id])).toBe(false);
   });

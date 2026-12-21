@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { workForItem } from './homework';
 import { emptyModuleProgress, type ProgressState } from './progress-context';
 import type { HomeworkItem } from './schedule';
+import { listeningSetsByModule } from './data/listening';
+import { readingSetsByModule } from './data/reading';
+import { isOpen } from './listeningCheck';
+import { allModules } from './data/modulesData';
 
 const item = (target: string): HomeworkItem => ({ id: `item-${target}`, position: 0, kind: 'link', target, text: '', createdAt: '2026-11-01T10:00:00Z' });
 
@@ -57,4 +61,36 @@ describe('workForItem', () => {
     expect(workForItem(item('fiszki/czlowiek'), state({}))).toBeUndefined();
     expect(workForItem({ id: 't', position: 0, kind: 'text', text: 'Read chapter 3', createdAt: '2026-11-01T10:00:00Z' }, state({}))).toBeUndefined();
   });
+
+  it('marks for the teacher an open answer the learner counted as right themselves', () => {
+    for (const [section, sets] of [['sluchanie', listeningSetsByModule.czlowiek], ['czytanie', readingSetsByModule.czlowiek]] as const) {
+      const set = sets?.find((x) => x.items.some((i) => isOpen(x, i) && !i.strict));
+      if (!set) continue;
+      const open = set.items.find((i) => isOpen(set, i) && !i.strict)!;
+      const right = Array.isArray(open.answer) ? open.answer[0] : open.answer;
+      const at = '2026-11-02T10:00:00Z';
+      const work = { answers: { [open.id]: 'zzqx' }, checked: true, selfAccepted: [open.id], at };
+      const s = state(section === 'sluchanie' ? { listeningWork: { [set.id]: work } } : { readingWork: { [set.id]: work } });
+      expect(workForItem(item(`czlowiek/${section}/${set.id}`), s)?.answers?.[0]).toMatchObject({ answer: 'zzqx', correct: true, selfAccepted: true });
+      // The key's own answer is right by the key, whatever the learner pressed.
+      const keyed = state(section === 'sluchanie' ? { listeningWork: { [set.id]: { ...work, answers: { [open.id]: right } } } } : { readingWork: { [set.id]: { ...work, answers: { [open.id]: right } } } });
+      expect(workForItem(item(`czlowiek/${section}/${set.id}`), keyed)?.answers?.[0].selfAccepted).toBeUndefined();
+    }
+    expect(listeningSetsByModule.czlowiek?.some((x) => x.items.some((i) => isOpen(x, i) && !i.strict))).toBe(true);
+  });
+
+  it('shows the teacher the sentences of a one-word task and the highlighted fragment of a closest-meaning task', () => {
+    const found = (pick: (q: (typeof allModules)[number]['testQuestions'][number]) => boolean) =>
+      allModules.flatMap((m) => m.testQuestions.filter(pick).map((q) => ({ moduleId: m.id, q })))[0];
+    const labelOf = ({ moduleId, q }: NonNullable<ReturnType<typeof found>>) => {
+      const s: ProgressState = { version: 1, modules: { [moduleId]: { ...emptyModuleProgress(), testTasks: { [q.id]: { answer: 'x', correct: false, attempts: 1, lastAt: '2026-11-02T10:00:00Z' } } } }, cards: {} };
+      return workForItem(item(`${moduleId}/gramatyka/test/${q.id}`), s)?.answers?.[0].label;
+    };
+    const oneWord = found((q) => !!q.sentences?.length);
+    expect(oneWord).toBeDefined();
+    expect(labelOf(oneWord!)).toBe(oneWord!.q.sentences!.map((x, i) => `${i + 1}. ${x}`).join('\n'));
+    const closest = found((q) => q.type === 'closest-meaning' && !!q.highlight);
+    if (closest) expect(labelOf(closest)).toContain(`„${closest.q.highlight}”`);
+  });
 });
+

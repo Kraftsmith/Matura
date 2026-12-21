@@ -4,11 +4,13 @@ import AccessWall from '../../../../components/AccessWall.astro';
 import VocabularyIsland from '../../../../islands/VocabularyIsland';
 import LanguageUseIsland from '../../../../islands/LanguageUseIsland';
 import GrammarIsland from '../../../../islands/GrammarIsland';
+import ReadingIsland from '../../../../islands/ReadingIsland';
+import ListeningIsland from '../../../../islands/ListeningIsland';
 import { openModules } from '../../../../../site.config';
-import { EXERCISE_TYPE_LABEL, accessOf, allModules, appHash, exerciseItemCount, exercisesOf, paragraphHtml, stripMarks, textsOf, topicPath, vocabularyExercisesByText, type SiteSection } from '../../../../lib/content';
-import type { GrammarRule, LanguageUseExercise, VocabularyText } from '@app/types';
+import { EXERCISE_TYPE_LABEL, accessOf, allModules, appHash, exerciseItemCount, exercisesOf, levelLabel, listeningSetsByModule, paragraphHtml, readingSetsByModule, stripMarks, testTypesOf, textsOf, topicPath, vocabularyExercisesByText, type SiteSection } from '../../../../lib/content';
+import type { GrammarRule, LanguageUseExercise, ListeningSet, ReadingSet, VocabularyText } from '@app/types';
 
-type ItemKind = 'text' | 'exercise' | 'rule' | 'test';
+type ItemKind = 'text' | 'exercise' | 'rule' | 'test' | 'reading' | 'listening';
 interface Props {
   moduleId: string;
   section: SiteSection;
@@ -22,6 +24,8 @@ export const getStaticPaths = () =>
     ...exercisesOf(m.id).map((e) => ({ params: { id: m.id, section: 'srodki', item: e.id }, props: { moduleId: m.id, section: 'srodki', item: e.id, kind: 'exercise' } })),
     ...m.grammarRules.map((r) => ({ params: { id: m.id, section: 'gramatyka', item: r.id }, props: { moduleId: m.id, section: 'gramatyka', item: r.id, kind: 'rule' } })),
     { params: { id: m.id, section: 'gramatyka', item: 'test' }, props: { moduleId: m.id, section: 'gramatyka', item: 'test', kind: 'test' } },
+    ...(readingSetsByModule[m.id] ?? []).map((s) => ({ params: { id: m.id, section: 'czytanie', item: s.id }, props: { moduleId: m.id, section: 'czytanie', item: s.id, kind: 'reading' } })),
+    ...(listeningSetsByModule[m.id] ?? []).map((s) => ({ params: { id: m.id, section: 'sluchanie', item: s.id }, props: { moduleId: m.id, section: 'sluchanie', item: s.id, kind: 'listening' } })),
   ]);
 
 const { moduleId, section, item, kind } = Astro.props as Props;
@@ -37,6 +41,9 @@ let text: VocabularyText | undefined;
 let exercise: LanguageUseExercise | undefined;
 let exerciseIndex = 0;
 let rule: GrammarRule | undefined;
+/** A reading or listening set on its own page (Spec - Egzamin i luki §13.3). */
+let set: ReadingSet | ListeningSet | undefined;
+let setIndex = 0;
 
 if (kind === 'text') {
   text = textsOf(moduleId).find((t) => t.id === item)!;
@@ -55,6 +62,14 @@ if (kind === 'text') {
   itemName = rule.title;
   title = `${rule.title}: reguła z przykładami na maturę z angielskiego`;
   description = `${rule.ruleSummary.slice(0, 120)} Przykłady z tłumaczeniem i pułapka maturalna. Gramatyka tematu „${m.titlePl}”.`;
+} else if (kind === 'reading' || kind === 'listening') {
+  const list: (ReadingSet | ListeningSet)[] = (kind === 'reading' ? readingSetsByModule : listeningSetsByModule)[moduleId] ?? [];
+  setIndex = list.findIndex((x) => x.id === item);
+  set = list[setIndex]!;
+  itemName = `Zadanie ${setIndex + 1}`;
+  const part = kind === 'reading' ? 'rozumienie tekstów pisanych' : 'rozumienie ze słuchu';
+  title = `${set.title}: ${part} na maturę z angielskiego (${m.titlePl})`;
+  description = `Zadanie ${setIndex + 1} z tematu „${m.titlePl}” w formacie arkusza CKE, ${levelLabel(set.level)}: ${set.items.length} pytań, sprawdzenie i miejsce odpowiedzi w ${kind === 'reading' ? 'tekście' : 'transkrypcji'}.`;
 } else {
   itemName = 'Test';
   title = `${m.titlePl}: test gramatyczny, ${m.testQuestions.length} zadań jak w arkuszu`;
@@ -133,9 +148,20 @@ const gap = text ? vocabularyExercisesByText[text.id] : undefined;
   ) : (
     <div class="paywall-teaser card p-6">
       <h2 class="text-xl font-bold">Test: {m.titlePl}</h2>
-      <p class="mt-2 text-ink-2">{m.testQuestions.length} zadań. Typy: {[...new Set(m.testQuestions.map((q) => q.type))].map((t) => ({ 'multiple-choice': 'wybór wielokrotny', 'word-formation': 'słowotwórstwo', 'key-word-transformation': 'transformacje ze słowem kluczem', translation: 'tłumaczenie fragmentów' })[t]).join(', ')}.</p>
+      <p class="mt-2 text-ink-2">{m.testQuestions.length} zadań. Typy: {testTypesOf(m)}.</p>
       <p class="mt-2 text-ink-2">Sprawdzane reguły: {m.grammarRules.map((r) => r.title).join('; ')}.</p>
       <p class="mt-3 text-sm text-ink-3">Po sprawdzeniu każde zadanie ma wyjaśnienie i odsyłacz do reguły.</p>
+    </div>
+  ))}
+
+  {(kind === 'reading' || kind === 'listening') && set && (open ? (
+    kind === 'reading' ? <ReadingIsland client:load moduleId={moduleId} setId={set.id} allowedModules={allowed} /> : <ListeningIsland client:load moduleId={moduleId} setId={set.id} allowedModules={allowed} />
+  ) : (
+    <div class="paywall-teaser card p-6">
+      <p class="text-xs font-bold uppercase text-ink-3">Zadanie {setIndex + 1} · {levelLabel(set.level)} · {set.items.length} pyt.</p>
+      <h2 class="text-xl font-bold">{set.title}</h2>
+      <p class="mt-2 text-ink-2">{set.instructionPl}</p>
+      <p class="mt-3 text-sm text-ink-3">{kind === 'reading' ? 'W pełnym dostępie: teksty, sprawdzanie i zaznaczone w tekście miejsce każdej odpowiedzi.' : 'W pełnym dostępie: nagrania w trybie egzaminu i ćwiczeń, sprawdzanie i transkrypcja.'}</p>
     </div>
   ))}
 

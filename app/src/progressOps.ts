@@ -1,5 +1,6 @@
 import type { UserFlashcard } from './types';
-import { emptyModuleProgress, emptyProgressState, type CardStatus, type ModuleProgress, type ProgressState } from './progress-context';
+import { emptyModuleProgress, emptyProgressState, type CardStatus, type ModuleProgress, type ProgressState, type SetResult } from './progress-context';
+import { essaysOf } from './writing';
 import { normalise } from './text';
 
 /**
@@ -44,20 +45,26 @@ export const opSaveTestResult = (s: ProgressState, moduleId: string, scorePercen
 };
 
 /** A checked listening set: best of all checks, and the last one. `attempt: false` when the learner only counted an answer of theirs. */
-/** A listening or reading set's result: the best stays, attempts grow only on a real check (not on "Uznaję"). */
-export const withSetResult = (m: ModuleProgress, part: 'listening' | 'reading', setId: string, scorePercent: number, attempt = true): ModuleProgress => {
+/**
+ * A listening or reading set's result: the best stays, attempts grow only on a real check (not on "Uznaję").
+ * `selfAccepted` are the items the learner counted themselves in this check; they stay with the best result they
+ * raised, so "Spróbuj ponownie" does not leave a best without its marks (Spec - Egzamin i luki §8.3).
+ */
+export const withSetResult = (m: ModuleProgress, part: 'listening' | 'reading', setId: string, scorePercent: number, attempt = true, selfAccepted: string[] = []): ModuleProgress => {
   const score = clampScore(scorePercent);
   const previous = m[part]?.[setId];
+  const newBest = score >= (previous?.best ?? 0);
+  const marks = newBest ? selfAccepted : (previous?.selfAccepted ?? []);
   return {
     ...m,
     [part]: {
       ...m[part],
-      [setId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + (attempt ? 1 : 0), lastAt: new Date().toISOString() },
+      [setId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + (attempt ? 1 : 0), lastAt: new Date().toISOString(), ...(marks.length ? { selfAccepted: marks } : {}) },
     },
   };
 };
 
-export const withListeningResult = (m: ModuleProgress, setId: string, scorePercent: number, attempt = true) => withSetResult(m, 'listening', setId, scorePercent, attempt);
+export const withListeningResult = (m: ModuleProgress, setId: string, scorePercent: number, attempt = true, selfAccepted: string[] = []) => withSetResult(m, 'listening', setId, scorePercent, attempt, selfAccepted);
 
 export const opSaveExerciseResult = (s: ProgressState, moduleId: string, exerciseId: string, scorePercent: number) => {
   const score = clampScore(scorePercent);
@@ -127,40 +134,78 @@ export const opReset = (s: ProgressState): ProgressState => (s.cards ? { ...empt
 
 /* ---------- Guest progress: counting and merging into an account ---------- */
 
-/** What the guest did: checked gap-fills and exercises, finished tests; and how many cards they wrote. */
+/**
+ * What the guest did: checked gap-fills, exercises and sets, the test (finished or checked task by task), every essay
+ * with text and the notes to the oral questions; and how many cards they wrote. Anything here is offered to the
+ * account, so nothing the guest wrote is dropped unasked.
+ */
 export const countGuestWork = (guest: ProgressState): { exercises: number; cards: number } => {
   let exercises = 0;
-  for (const m of Object.values(guest.modules)) {
+  for (const [id, m] of Object.entries(guest.modules)) {
     exercises += Object.values(m.gapWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     exercises += Object.values(m.exerciseWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     exercises += Object.values(m.listeningWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     exercises += Object.values(m.readingWork ?? {}).filter((w) => w.checked && !w.revealed).length;
-    if (m.test?.attempts) exercises += 1;
+    const taskChecked = Object.keys(m.testTasks ?? {}).length > 0 || Object.entries(m.testWork?.checked ?? {}).some(([q, c]) => c && m.testWork?.answers[q]?.trim());
+    if (m.test?.attempts || taskChecked) exercises += 1;
+    exercises += Object.values(essaysOf(m, id)).filter((e) => e.text.trim()).length;
+    if (Object.values(m.pictureNotes ?? {}).some((n) => n.trim())) exercises += 1;
   }
   const cards = Object.values(guest.cards ?? {}).reduce((n, list) => n + list.length, 0);
   return { exercises, cards };
 };
 
-const mergeModule = (account: ModuleProgress, guest: ModuleProgress): ModuleProgress => {
+/**
+ * Results of the same exercise or set on both sides: the later check, the better best with the marks of the check that
+ * gave it ("Uznaję", §8.3), the attempts of both.
+ */
+const mergeResults = <T extends SetResult>(account: Record<string, T> | undefined, guest: Record<string, T> | undefined): Record<string, T> => {
+  const merged: Record<string, T> = { ...guest, ...account };
+  for (const [id, g] of Object.entries(guest ?? {})) {
+    const a = account?.[id];
+    if (!a) continue;
+    const { selfAccepted: _marks, ...newer } = g.lastAt > a.lastAt ? g : a;
+    const better = g.best > a.best ? g : a;
+    merged[id] = { ...newer, best: better.best, attempts: a.attempts + g.attempts, ...(better.selfAccepted?.length ? { selfAccepted: better.selfAccepted } : {}) } as T;
+  }
+  return merged;
+};
+
+const mergeModule = (moduleId: string, account: ModuleProgress, guest: ModuleProgress): ModuleProgress => {
   const known = new Set([...account.mastered, ...account.review]);
+  const gapWork = { ...guest.gapWork, ...account.gapWork };
+  for (const [id, g] of Object.entries(guest.gapWork ?? {})) {
+    const a = account.gapWork?.[id];
+    if (a && g.best !== undefined && g.best > (a.best ?? 0)) gapWork[id] = { ...a, best: g.best };
+  }
   const merged: ModuleProgress = {
     ...account,
     mastered: [...account.mastered, ...guest.mastered.filter((id) => !known.has(id))],
     review: [...account.review, ...guest.review.filter((id) => !known.has(id))],
-    gapWork: { ...guest.gapWork, ...account.gapWork },
+    gapWork,
     exerciseWork: { ...guest.exerciseWork, ...account.exerciseWork },
-    exercises: { ...guest.exercises, ...account.exercises },
+    exercises: mergeResults(account.exercises, guest.exercises),
     listeningWork: { ...guest.listeningWork, ...account.listeningWork },
-    listening: { ...guest.listening, ...account.listening },
+    listening: mergeResults(account.listening, guest.listening),
     readingWork: { ...guest.readingWork, ...account.readingWork },
-    reading: { ...guest.reading, ...account.reading },
+    reading: mergeResults(account.reading, guest.reading),
     testTasks: { ...guest.testTasks, ...account.testTasks },
   };
   if (guest.test && (!account.test || guest.test.best > account.test.best)) merged.test = guest.test;
   if (!account.testWork && guest.testWork) merged.testWork = guest.testWork;
-  if (!account.essay && guest.essay) merged.essay = guest.essay;
-  if (guest.essays) merged.essays = { ...guest.essays, ...account.essays };
-  if (!account.pictureNotes && guest.pictureNotes) merged.pictureNotes = guest.pictureNotes;
+  // Both sides read through essaysOf, so the account's old single essay is not hidden behind a guest's text of the same
+  // task. The account's essay wins unless it has no text and the guest's has.
+  if (guest.essays || guest.essay) {
+    const essays = essaysOf(guest, moduleId);
+    for (const [id, e] of Object.entries(essaysOf(account, moduleId))) if (e.text.trim() || !essays[id]?.text.trim()) essays[id] = e;
+    delete merged.essay;
+    merged.essays = essays;
+  }
+  if (guest.pictureNotes) {
+    const notes = { ...guest.pictureNotes };
+    for (const [q, text] of Object.entries(account.pictureNotes ?? {})) if (text.trim() || !notes[Number(q)]?.trim()) notes[Number(q)] = text;
+    merged.pictureNotes = notes;
+  }
   return merged;
 };
 
@@ -170,7 +215,7 @@ const mergeModule = (account: ModuleProgress, guest: ModuleProgress): ModuleProg
  */
 export const mergeGuestProgress = (account: ProgressState, guest: ProgressState): ProgressState => {
   const modules = { ...account.modules };
-  for (const [id, m] of Object.entries(guest.modules)) modules[id] = modules[id] ? mergeModule(modules[id], m) : m;
+  for (const [id, m] of Object.entries(guest.modules)) modules[id] = modules[id] ? mergeModule(id, modules[id], m) : m;
   const cards = { ...account.cards };
   for (const [id, list] of Object.entries(guest.cards ?? {})) {
     const existing = cards[id] ?? [];

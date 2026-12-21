@@ -53,13 +53,13 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
   const typed = Object.values(answers).some((v) => v.trim());
   const transcriptAllowed = locked || transcriptEarly;
 
-  const saveWork = (patch: Partial<ListeningWork> | undefined, scoreToSave?: { percent: number; attempt: boolean }) =>
+  const saveWork = (patch: Partial<ListeningWork> | undefined, scoreToSave?: { percent: number; attempt: boolean; selfAccepted?: string[] }) =>
     updateModule(moduleId, (m) => {
       const next = { ...m.listeningWork };
       if (patch) next[set.id] = { ...(next[set.id] ?? { answers: {}, checked: false }), ...patch, at: new Date().toISOString() };
       else delete next[set.id];
       const withWork = { ...m, listeningWork: next };
-      return scoreToSave ? withListeningResult(withWork, set.id, scoreToSave.percent, scoreToSave.attempt) : withWork;
+      return scoreToSave ? withListeningResult(withWork, set.id, scoreToSave.percent, scoreToSave.attempt, scoreToSave.selfAccepted) : withWork;
     });
 
   const setAnswer = (itemId: string, value: string) => saveWork({ answers: { ...answers, [itemId]: value } });
@@ -73,7 +73,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
   const reveal = () => saveWork({ answers: solvedAnswers(set), checked: true, revealed: true, selfAccepted: [] });
   const accept = (itemId: string) => {
     const nextAccepted = [...selfAccepted, itemId];
-    saveWork({ selfAccepted: nextAccepted }, { percent: scoreOfSet(set, answers, nextAccepted).percent, attempt: false });
+    saveWork({ selfAccepted: nextAccepted }, { percent: scoreOfSet(set, answers, nextAccepted).percent, attempt: false, selfAccepted: nextAccepted });
   };
   const switchMode = (next: ListeningMode) => {
     setMode(next);

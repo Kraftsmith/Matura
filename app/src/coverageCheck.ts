@@ -3,6 +3,8 @@ import { allModules } from './data/modulesData';
 import { listeningSetsByModule } from './data/listening';
 import { readingSetsByModule } from './data/reading';
 import { writingPromptsByModule } from './data/writingPrompts';
+import { PASSAGE_GAP } from './testOrder';
+import { validateWritingPrompts } from './writing';
 
 /**
  * Topics whose content is finished and read by Antigravity. From then on a topic below the minimum of
@@ -94,6 +96,40 @@ export const coverageReport = (complete: readonly string[] = coverageComplete, d
   for (const id of complete) if (!data.modules.some((m) => m.id === id)) errors.push(`coverageComplete: unknown topic ${id}`);
   const formats = formatShortfalls(data);
   const allComplete = data.modules.every((m) => complete.includes(m.id));
-  if (formats.length) (allComplete ? errors : warnings).push(`formaty poniżej ${FORMAT_MIN} razy: ${formats.join('; ')}`);
+  if (formats.length) (allComplete ? errors : warnings).push(`formaty poniżej minimum (§5): ${formats.join('; ')}`);
   return { errors, warnings };
 };
+
+/** Broken topic-test tasks: no key, a key off the options or over the word limit, a passage whose gaps do not match its tasks. They stop the build always (§17, criterion 1). */
+export const validateTopicTests = (modules: MaturaModule[] = allModules): string[] => {
+  const problems: string[] = [];
+  for (const m of modules) {
+    const ids = new Set<string>();
+    for (const t of m.testQuestions) {
+      const where = `${m.id}/${t.id}`;
+      if (ids.has(t.id)) problems.push(`${where}: duplicate id`);
+      ids.add(t.id);
+      if (!t.correctAnswers.length || t.correctAnswers.some((a) => !a.trim())) problems.push(`${where}: no answer key`);
+      if (t.options?.length && !t.correctAnswers.every((a) => t.options!.includes(a))) problems.push(`${where}: key not among the options`);
+      if (['multiple-choice', 'closest-meaning', 'cloze-abcd'].includes(t.type) && !t.options?.length) problems.push(`${where}: a closed task without options`);
+      if (t.type === 'closest-meaning' && !t.highlight) problems.push(`${where}: no highlighted fragment`);
+      if (t.type === 'one-word-two-sentences' && t.sentences?.length !== 2) problems.push(`${where}: needs two sentences`);
+      if (t.type === 'lexical-set' && t.sentences?.length !== 3) problems.push(`${where}: needs three sentences`);
+      if ((t.type === 'words-in-brackets' || t.type === 'grammaticalisation') && !t.words?.length) problems.push(`${where}: no words to use`);
+      if (t.passageId && !m.testPassages?.some((p) => p.id === t.passageId)) problems.push(`${where}: unknown passage ${t.passageId}`);
+      if (['open-cloze', 'word-bank-form', 'cloze-abcd'].includes(t.type) && !t.passageId) problems.push(`${where}: a text task without a passage`);
+      if (t.maxWords && t.correctAnswers.some((a) => a.trim().split(/\s+/).length > t.maxWords!)) problems.push(`${where}: a key longer than the word limit`);
+    }
+    for (const p of m.testPassages ?? []) {
+      const gaps = [...p.body.matchAll(PASSAGE_GAP)].map((g) => g[1]);
+      const tasks = m.testQuestions.filter((t) => t.passageId === p.id).map((t) => t.id);
+      if (gaps.join() !== tasks.join()) problems.push(`${m.id}/${p.id}: gaps ${gaps.join()} do not match tasks ${tasks.join()}`);
+      if (p.words && p.words.length <= tasks.length) problems.push(`${m.id}/${p.id}: the word box needs an extra word`);
+    }
+  }
+  return problems;
+};
+
+/** Writing tasks checked against the list of all 14 topics, so a misspelt or missing topic stops the build. */
+export const validateWriting = (byModule: Record<string, WritingPrompt[]> = writingPromptsByModule, modules: MaturaModule[] = allModules): string[] =>
+  validateWritingPrompts(byModule, modules.map((m) => m.id));

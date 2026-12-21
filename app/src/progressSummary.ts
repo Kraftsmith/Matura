@@ -21,13 +21,24 @@ export const grammarStatusOf = (best: number | undefined): GrammarStatus => {
 /**
  * Open answers need full spelling and grammar, as in the exam; case, curly apostrophes and spaces do not count
  * (Zasady oceniania PP 2026, s. 2). The whole string is compared, so an extra word makes it wrong (Sprawozdanie 2026,
- * s. 47: „rather you sent me”). Over the word limit is wrong too.
+ * s. 47: „rather you sent me”). Over the word limit is wrong too; words are counted as the CKE counts them, before
+ * `normalise` turns hyphens into spaces, so „well-known” is one word (Zasady oceniania PP 2026, s. 36).
  */
 export const isTestAnswerCorrect = (q: TestQuestion, answer = ''): boolean => {
   const a = normalise(answer);
   if (!a) return false;
-  if (q.maxWords && a.split(' ').length > q.maxWords) return false;
+  if (q.maxWords && countWords(answer.trim()) > q.maxWords) return false;
   return q.correctAnswers.some((c) => normalise(c) === a);
+};
+
+/**
+ * A topic-test task as a summary of answers names it: the numbered sentences of a one-word task, else the sentence with
+ * its gap, or with the highlighted fragment of a closest-meaning task in quotes; the instruction if it has no sentence.
+ */
+export const testTaskLabel = (q: TestQuestion): string => {
+  if (q.sentences?.length) return q.sentences.map((sentence, i) => `${i + 1}. ${sentence}`).join('\n');
+  const middle = q.type === 'closest-meaning' && q.highlight ? `„${q.highlight}”` : '___';
+  return q.sentencePrefix || q.sentenceSuffix ? [q.sentencePrefix, middle, q.sentenceSuffix].filter(Boolean).join(' ') : q.prompt;
 };
 
 export { countWords };
@@ -37,6 +48,8 @@ export interface WorkAnswer {
   label: string;
   answer: string;
   correct?: boolean;
+  /** Right only because the learner counted it themselves ("Uznaję swoją odpowiedź"); the teacher sees it marked. */
+  selfAccepted?: boolean;
 }
 
 export interface ExerciseWork {
@@ -104,8 +117,7 @@ const summarizeWork = (module: MaturaModule, p: ModuleProgress): ModuleWork => {
   const testAnswers = module.testQuestions.flatMap((q): WorkAnswer[] => {
     const answer = p.testWork?.answers[q.id]?.trim();
     if (!answer) return [];
-    const label = [q.sentencePrefix, '___', q.sentenceSuffix].filter(Boolean).join(' ');
-    return [{ label, answer, correct: p.testWork?.checked[q.id] ? isTestAnswerCorrect(q, answer) : undefined }];
+    return [{ label: testTaskLabel(q), answer, correct: p.testWork?.checked[q.id] ? isTestAnswerCorrect(q, answer) : undefined }];
   });
   const test = testAnswers.length
     ? {

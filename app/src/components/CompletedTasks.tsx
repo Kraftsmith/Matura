@@ -36,6 +36,7 @@ export const WorkAnswers: React.FC<{ answers: WorkAnswer[] }> = ({ answers }) =>
           <div className="min-w-0">
             <p className="whitespace-pre-line text-ink-2">{a.label}</p>
             <p className="font-semibold text-ink">{a.answer}</p>
+            {a.selfAccepted && <p className="text-xs leading-4 font-semibold text-success">{t('read.selfAccepted')}</p>}
           </div>
         </li>
       ))}

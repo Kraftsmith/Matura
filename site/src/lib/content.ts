@@ -8,7 +8,8 @@ import { languageUseExercisesByModule } from '@app/data/languageUseExercises';
 import { vocabularyExercisesByText } from '@app/data/vocabularyExercises';
 import { readingSetsByModule } from '@app/data/reading';
 import { listeningSetsByModule } from '@app/data/listening';
-import type { LanguageUseExercise, MaturaModule, VocabularyText } from '@app/types';
+import { dictionaries, type I18nKey } from '@app/i18n';
+import type { LanguageUseExercise, MaturaModule, QuestionType, VocabularyText } from '@app/types';
 import { APP_PATH, isOpenModule, pricing } from '../../site.config';
 
 export { allModules, vocabularyTextsByModule, languageUseExercisesByModule, vocabularyExercisesByText, readingSetsByModule, listeningSetsByModule };
@@ -93,6 +94,15 @@ export const EXERCISE_TYPE_LABEL: Record<LanguageUseExercise['type'], string> = 
   'word-bank': 'Bank słów',
   'mini-dialogue': 'Minidialogi',
 };
+
+/** Every task type of the topic test, named as in the app: "słowotwórstwo", "set leksykalny". */
+export const testTypeLabel = (t: QuestionType): string => {
+  const label = dictionaries.pl[`type.${t}` satisfies I18nKey];
+  return label.charAt(0).toLowerCase() + label.slice(1);
+};
+
+/** The task types of a topic's test, each once, in order: "wybór wielokrotny, słowotwórstwo". */
+export const testTypesOf = (m: MaturaModule): string => [...new Set(m.testQuestions.map((q) => q.type))].map(testTypeLabel).join(', ');
 
 export const exerciseItemCount = (e: LanguageUseExercise): number => (e.type === 'matching' ? e.prompts.length : e.items.length);
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { emptyModuleProgress, emptyProgressState, type ProgressState } from './progress-context';
+import { emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState } from './progress-context';
 import { countGuestWork, mergeGuestProgress, opSetCardStatus, withTaskResults } from './progressOps';
 import type { UserFlashcard } from './types';
+import { essaysOf, legacyPromptId } from './writing';
 
 const card = (front: string): UserFlashcard => ({
   id: `u-${front}`,
@@ -98,3 +99,85 @@ describe('results of single tasks of the test', () => {
     expect(merged?.t2.answer).toBe('guest');
   });
 });
+
+describe('guest work that is not an exercise', () => {
+  const only = (m: Partial<ModuleProgress>): ProgressState => ({ ...emptyProgressState(), modules: { czlowiek: { ...emptyModuleProgress(), ...m } } });
+  const at = '2026-12-01T10:00:00.000Z';
+
+  it('counts an essay, a test checked task by task and the oral notes, so they are offered and not dropped', () => {
+    expect(countGuestWork(only({ essays: { 'czlowiek-p': { text: 'My friend is kind.', at } } }))).toEqual({ exercises: 1, cards: 0 });
+    expect(countGuestWork(only({ essay: { text: 'An old essay.', at } }))).toEqual({ exercises: 1, cards: 0 });
+    expect(countGuestWork(only({ testTasks: { t1: { answer: 'is', correct: true, attempts: 1, lastAt: at } } }))).toEqual({ exercises: 1, cards: 0 });
+    expect(countGuestWork(only({ testWork: { answers: { t1: 'is' }, checked: { t1: true } } }))).toEqual({ exercises: 1, cards: 0 });
+    expect(countGuestWork(only({ pictureNotes: { 1: 'a girl in a park', 2: 'she smiles' } }))).toEqual({ exercises: 1, cards: 0 });
+    // The finished test and its tasks are one test.
+    expect(countGuestWork(only({ test: { best: 50, last: 50, attempts: 1, lastAt: at }, testTasks: { t1: { answer: 'is', correct: true, attempts: 1, lastAt: at } } })).exercises).toBe(1);
+  });
+
+  it('does not count what holds no text', () => {
+    expect(countGuestWork(only({ essays: { 'czlowiek-r': { text: '  ', at, topicIndex: 1 } }, pictureNotes: { 1: ' ' }, testWork: { answers: { t1: 'is' }, checked: {} } }))).toEqual({ exercises: 0, cards: 0 });
+  });
+});
+
+describe('merging guest work into an account, nothing lost', () => {
+  const at = '2026-12-01T10:00:00.000Z';
+  const later = '2026-12-02T10:00:00.000Z';
+  const state = (m: Partial<ModuleProgress>): ProgressState => ({ ...emptyProgressState(), modules: { czlowiek: { ...emptyModuleProgress(), ...m } } });
+  const merge = (account: Partial<ModuleProgress>, guest: Partial<ModuleProgress>) => mergeGuestProgress(state(account), state(guest)).modules.czlowiek;
+  const legacy = legacyPromptId('czlowiek');
+  const other = legacy === 'czlowiek-p' ? 'czlowiek-r' : 'czlowiek-p';
+
+  it('keeps the account\'s old single essay when the guest wrote the same task, and adds the guest\'s other essays', () => {
+    const m = merge({ essay: { text: 'The account wrote this long ago.', at } }, { essays: { [legacy]: { text: 'A guest draft.', at: later }, [other]: { text: 'The guest wrote this.', at: later } } });
+    expect(m.essay).toBeUndefined();
+    expect(essaysOf(m, 'czlowiek')[legacy].text).toBe('The account wrote this long ago.');
+    expect(essaysOf(m, 'czlowiek')[other].text).toBe('The guest wrote this.');
+  });
+
+  it('keeps the account\'s essay of a task over the guest\'s, unless the account\'s has no text', () => {
+    const m = merge(
+      { essays: { [legacy]: { text: 'Mine.', at }, [other]: { text: '', at, topicIndex: 1 } } },
+      { essays: { [legacy]: { text: 'Guest.', at: later }, [other]: { text: 'Guest text.', at: later } } },
+    );
+    expect(m.essays?.[legacy].text).toBe('Mine.');
+    expect(m.essays?.[other].text).toBe('Guest text.');
+  });
+
+  it('brings the guest\'s old single essay to an account without one, and leaves the account\'s alone when the guest wrote none', () => {
+    expect(essaysOf(merge({}, { essay: { text: 'Guest essay.', at } }), 'czlowiek')[legacy].text).toBe('Guest essay.');
+    const untouched = merge({ essay: { text: 'Mine.', at } }, { gapWork: {} });
+    expect(untouched.essay?.text).toBe('Mine.');
+    expect(untouched.essays).toBeUndefined();
+  });
+
+  it('keeps the better best of an exercise, a reading and a listening set, the later check and every attempt', () => {
+    const result = (best: number, last: number, attempts: number, lastAt: string) => ({ best, last, attempts, lastAt });
+    const m = merge(
+      { exercises: { e1: result(60, 60, 2, at) }, reading: { r1: result(90, 70, 1, later) }, listening: { l1: result(40, 40, 1, at) } },
+      { exercises: { e1: result(100, 100, 1, later), e2: result(50, 50, 1, at) }, reading: { r1: result(80, 80, 1, at) }, listening: { l1: result(75, 75, 3, later) } },
+    );
+    expect(m.exercises).toEqual({ e1: result(100, 100, 3, later), e2: result(50, 50, 1, at) });
+    expect(m.reading).toEqual({ r1: result(90, 70, 2, later) });
+    expect(m.listening).toEqual({ l1: result(75, 75, 4, later) });
+  });
+
+  it('keeps the learner\'s own marks ("Uznaję") with the best result they belong to', () => {
+    const result = (best: number, lastAt: string, selfAccepted?: string[]) => ({ best, last: best, attempts: 1, lastAt, ...(selfAccepted ? { selfAccepted } : {}) });
+    const guestBetter = merge({ reading: { r1: result(50, later, ['2']) } }, { reading: { r1: result(100, at, ['4']) } });
+    expect(guestBetter.reading?.r1).toEqual({ best: 100, last: 50, attempts: 2, lastAt: later, selfAccepted: ['4'] });
+    const accountBetter = merge({ listening: { l1: result(90, at) } }, { listening: { l1: result(60, later, ['1']) } });
+    expect(accountBetter.listening?.l1).toEqual({ best: 90, last: 60, attempts: 2, lastAt: later });
+  });
+
+  it('keeps the better best of a gap-fill, with the account\'s answers', () => {
+    const m = merge({ gapWork: { g1: { values: ['mine'], checked: true, best: 2, at } } }, { gapWork: { g1: { values: ['guest'], checked: true, best: 5, at: later } } });
+    expect(m.gapWork?.g1).toEqual({ values: ['mine'], checked: true, best: 5, at });
+  });
+
+  it('joins the oral notes question by question; the account\'s note wins unless it is empty', () => {
+    const m = merge({ pictureNotes: { 1: 'mine', 2: '' } }, { pictureNotes: { 1: 'guest', 2: 'guest two', 3: 'guest three' } });
+    expect(m.pictureNotes).toEqual({ 1: 'mine', 2: 'guest two', 3: 'guest three' });
+    expect(merge({ pictureNotes: { 1: 'mine' } }, {}).pictureNotes).toEqual({ 1: 'mine' });
+  });
+});
+

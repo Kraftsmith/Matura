@@ -21,7 +21,14 @@ interface GrammarSectionViewProps {
   onScoreSave?: (score: number) => void;
 }
 
-const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+/** An element of the page, with the folded block of R tasks it sits in opened, so it can be scrolled to (§6.2). */
+const revealed = (id: string) => {
+  const el = document.getElementById(id);
+  el?.closest('details')?.setAttribute('open', '');
+  return el;
+};
+
+const scrollTo = (id: string) => revealed(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /**
  * One section for grammar: the rules of the module first, then the test that checks them.
@@ -35,7 +42,7 @@ export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId
   useEffect(() => {
     if (!focusId) return;
     // A task hidden by the "only wrong" filter: the top of the test.
-    const target = focusId === 'test' ? (focusTask && document.getElementById(taskAnchor(focusTask))) || document.getElementById(TEST_ANCHOR) : document.getElementById(ruleAnchor(focusId));
+    const target = focusId === 'test' ? (focusTask && revealed(taskAnchor(focusTask))) || document.getElementById(TEST_ANCHOR) : document.getElementById(ruleAnchor(focusId));
     target?.scrollIntoView({ block: 'start' });
   }, [focusId, focusTask]);
 
@@ -87,7 +94,8 @@ export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId
                     {n > 0 ? (
                       <button
                         type="button"
-                        onClick={() => scrollTo(tasksAnchor(rule.id))}
+                        // A rule whose tasks all stand under a text has no group of its own: its first task, then.
+                        onClick={() => scrollTo(document.getElementById(tasksAnchor(rule.id)) ? tasksAnchor(rule.id) : taskAnchor(questions.find((q) => q.grammarRef?.ruleId === rule.id)!.id))}
                         className="cursor-pointer"
                         title={t('gram.showTasks')}
                       >

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { allModules } from './data/modulesData';
-import { coverageReport, formatShortfalls, missingInTopic } from './coverageCheck';
+import { writingPromptsByModule } from './data/writingPrompts';
+import { coverageReport, formatShortfalls, missingInTopic, validateTopicTests, validateWriting } from './coverageCheck';
+import type { MaturaModule, TestQuestion } from './types';
 
 describe('course coverage (Spec - Egzamin i luki §17, criteria 1 and 2)', () => {
   it('only warns while no topic is marked finished', () => {
@@ -28,5 +30,33 @@ describe('course coverage (Spec - Egzamin i luki §17, criteria 1 and 2)', () =>
   it('counts what Człowiek already has', () => {
     const missing = missingInTopic(allModules.find((m) => m.id === 'czlowiek')!).join(', ');
     expect(missing).not.toMatch(/test P|czytanie P|pisanie P|pisanie R|słuchanie P/);
+  });
+
+  it('names the minimum of each format, not three for every line', () => {
+    const report = coverageReport([]);
+    expect(report.warnings.some((w) => w.startsWith('formaty poniżej 3 razy'))).toBe(false);
+  });
+});
+
+describe('data errors that stop the build always (§17, criterion 1)', () => {
+  it('checks writing tasks against all 14 topics: a missing or misspelt topic is an error', () => {
+    expect(validateWriting()).toEqual([]);
+    const { zdrowie, ...rest } = writingPromptsByModule;
+    expect(validateWriting(rest)).toContain('zdrowie: no P writing task');
+    expect(validateWriting({ ...rest, zdrowia: zdrowie })).toContain('zdrowia: no such topic');
+  });
+
+  it('finds a test task without a key, a key off the options and a gap that matches no task', () => {
+    const m = allModules.find((x) => x.id === 'czlowiek')!;
+    const task = (over: Partial<TestQuestion>): TestQuestion => ({ id: 'x', type: 'translation', prompt: '', correctAnswers: ['a'], explanation: '', level: 'P', ...over });
+    const broken: MaturaModule = {
+      ...m,
+      testQuestions: [task({ id: 'no-key', correctAnswers: [] }), task({ id: 'off', type: 'multiple-choice', options: ['a', 'b'], correctAnswers: ['c'] })],
+      testPassages: [{ id: 'p1', body: 'Text {{test-99}}.' }],
+    };
+    const problems = validateTopicTests([broken]).join('\n');
+    expect(problems).toContain('czlowiek/no-key: no answer key');
+    expect(problems).toContain('czlowiek/off: key not among the options');
+    expect(problems).toContain('czlowiek/p1: gaps test-99 do not match tasks');
   });
 });

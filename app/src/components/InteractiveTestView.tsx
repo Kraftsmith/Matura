@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import type { GrammarRule, TestPassage, TestQuestion } from '../types';
 import { CheckCircle2, XCircle, RotateCcw, BookOpen } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Button, Chip, KeyTag, OptionCard, InlineInput } from './ui';
+import { Button, Chip, KeyTag, OptionCard, InlineInput, onRadioGroupKeyDown, radioTabIndex } from './ui';
 import { SaveWork } from './SaveWork';
 import { AssignButton } from './schedule/AssignButton';
 import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
 import type { TestWork } from '../progress-context';
 import { isTestAnswerCorrect } from '../progressSummary';
+import { normalise } from '../text';
 import { withTaskResults } from '../progressOps';
 import { PASSAGE_GAP, groupTasks } from '../testOrder';
 import { pluralForm } from '../i18n';
@@ -48,6 +49,14 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
   const isQuestionCorrect = (q: TestQuestion): boolean => isTestAnswerCorrect(q, answers[q.id]);
 
+  // Tasks grouped by the rule they check, in the order of the rules; the rest go into one trailing group.
+  const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
+  /**
+   * The tasks the run is made of: for a basic-level learner the P tasks, the R ones being folded away as extra
+   * (Spec - Egzamin i luki §6.2); for the others all of them.
+   */
+  const runTasks = foldedTasks.length ? mainTasks : questions;
+
   /**
    * Checks the tasks that are not checked yet. Each keeps a result of its own, so one task can be homework. Once every
    * task has been checked, in one go or one by one, the run is complete and its score is saved, once: it counts how
@@ -58,24 +67,24 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
     if (fresh.length === 0) return undefined;
     const checked = { ...checkedIds, ...Object.fromEntries(fresh.map((q) => [q.id, true])) };
     const first = { ...Object.fromEntries(fresh.map((q) => [q.id, isQuestionCorrect(q)])), ...work?.first };
-    const complete = !work?.finished && questions.every((q) => checked[q.id]);
+    const complete = !work?.finished && runTasks.every((q) => checked[q.id]);
     const results = fresh.map((q) => ({ id: q.id, answer: answers[q.id] ?? '', correct: isQuestionCorrect(q) }));
     updateModule(moduleId, (m) => withTaskResults({ ...m, testWork: { answers: {}, ...m.testWork, checked, first, finished: complete || m.testWork?.finished } }, results));
     if (!complete) return undefined;
-    const score = Math.round((questions.filter((q) => first[q.id] ?? isQuestionCorrect(q)).length / questions.length) * 100);
+    const score = Math.round((runTasks.filter((q) => first[q.id] ?? isQuestionCorrect(q)).length / runTasks.length) * 100);
     onScoreSave?.(score);
     return score;
   };
 
   const checkAllQuestions = () => {
-    const score = check(questions);
+    const score = check(runTasks);
     if (score !== undefined && score >= 80) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
   };
 
   /** One task again, the rest of the test as it was. */
   const tryAgain = (id: string) => {
     const without = <T,>(map: Record<string, T>) => Object.fromEntries(Object.entries(map).filter(([key]) => key !== id)) as Record<string, T>;
-    saveWork({ answers: without(answers), checked: without(checkedIds), finished: work?.finished || questions.every((q) => checkedIds[q.id]) });
+    saveWork({ answers: without(answers), checked: without(checkedIds), finished: work?.finished || runTasks.every((q) => checkedIds[q.id]) });
   };
 
   const resetTest = () => {
@@ -83,13 +92,12 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
     setOnlyIncorrectFilter(false);
   };
 
-  const checkedCount = questions.filter((q) => checkedIds[q.id]).length;
-  const correctCount = questions.filter((q) => checkedIds[q.id] && isQuestionCorrect(q)).length;
-  const scorePercent = checkedCount > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
+  // The score shown is the score the run saves: of the run's tasks.
+  const checkedCount = runTasks.filter((q) => checkedIds[q.id]).length;
+  const correctCount = runTasks.filter((q) => checkedIds[q.id] && isQuestionCorrect(q)).length;
+  const scorePercent = checkedCount > 0 ? Math.round((correctCount / runTasks.length) * 100) : 0;
   const wrongCount = questions.filter((q) => checkedIds[q.id] && !isQuestionCorrect(q)).length;
 
-  // Tasks grouped by the rule they check, in the order of the rules; the rest go into one trailing group.
-  const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
   const groupsOf = (tasks: TestQuestion[]) => groupTasks(tasks, rules, passages).map((g) => ({
     id: g.rule?.id ?? g.passage?.id ?? 'other',
     title: g.rule?.title ?? g.passage?.title ?? (g.passage ? t('test.passage') : rules.length > 0 ? t('gram.otherGroup') : ''),
@@ -99,6 +107,8 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   }));
   const groups = groupsOf(mainTasks);
   const foldedGroups = groupsOf(foldedTasks);
+  // A rule with tasks of both levels has a group in each part; the address of its tasks goes to the first one only.
+  const anchoredRules = new Set(groups.map((g) => g.ruleId));
 
   // Task numbers follow the full test order, whatever the level switch folds away: the homework names use them too.
   const numberOf = new Map<string, number>();
@@ -128,7 +138,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
           <div className="mr-2">
             <div className="text-sm text-ink-2">{t('test.score')}</div>
             <div className="text-2xl leading-8 font-semibold tabular-nums text-ink">
-              {correctCount} / {questions.length}
+              {correctCount} / {runTasks.length}
               <span className={`ml-2 text-base font-normal ${checkedCount > 0 && scorePercent >= 80 ? 'text-success' : 'text-ink-2'}`}>{scorePercent}%</span>
             </div>
           </div>
@@ -139,7 +149,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
         </div>
       </div>
 
-      {checkedCount > 0 && (
+      {questions.some((q) => checkedIds[q.id]) && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="flex items-center gap-2">
             <Button size="sm" variant={!onlyIncorrectFilter ? 'primary' : 'secondary'} onClick={() => setOnlyIncorrectFilter(false)}>
@@ -150,24 +160,24 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
             </Button>
           </div>
           <span className="text-ink-2">
-            {t('test.checked')}: {checkedCount} / {questions.length}
+            {t('test.checked')}: {checkedCount} / {runTasks.length}
           </span>
         </div>
       )}
 
       {hasBothLevels && <LevelFilter value={levelFilter} onChange={setLevelFilter} />}
 
-      {renderGroups(groups)}
-      {foldedGroups.length > 0 && <FoldedLevel count={foldedTasks.length}>{renderGroups(foldedGroups)}</FoldedLevel>}
+      {renderGroups(groups, true)}
+      {foldedGroups.length > 0 && <FoldedLevel count={foldedTasks.length}>{renderGroups(foldedGroups, false)}</FoldedLevel>}
     </div>
   );
 
-  function renderGroups(list: typeof groups) {
+  function renderGroups(list: typeof groups, main: boolean) {
     return list.map((g) => {
         const shown = g.questions.filter(visible);
         if (shown.length === 0) return null;
         return (
-          <section key={g.id} id={g.ruleId ? tasksAnchor(g.ruleId) : undefined} className="grid gap-4 scroll-mt-24">
+          <section key={g.id} id={g.ruleId && (main || !anchoredRules.has(g.ruleId)) ? tasksAnchor(g.ruleId) : undefined} className="grid gap-4 scroll-mt-24">
             {g.title && (
               <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
                 <h3 className="text-lg leading-7 font-semibold text-ink">{g.title}</h3>
@@ -329,13 +339,14 @@ const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; 
           )}
           {q.sentenceSuffix}
         </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={q.prompt} onKeyDown={onRadioGroupKeyDown}>
           {q.options!.map((option, i) => {
             const selected = answer === option;
-            const right = q.correctAnswers.some((a) => a.trim().toLowerCase() === option.trim().toLowerCase());
+            // The same comparison as the check (isTestAnswerCorrect), so the card and the verdict agree.
+            const right = q.correctAnswers.some((a) => normalise(a) === normalise(option));
             const state = !isChecked ? (selected ? 'selected' : 'idle') : right ? 'correct' : selected ? 'wrong' : 'idle';
             return (
-              <OptionCard key={i} letter={String.fromCharCode(65 + i)} state={state} disabled={isChecked} onSelect={() => onAnswer(option)}>
+              <OptionCard key={i} letter={String.fromCharCode(65 + i)} state={state} checked={selected} tabIndex={radioTabIndex(selected, i, q.options!.includes(answer))} disabled={isChecked} onSelect={() => onAnswer(option)}>
                 {option}
               </OptionCard>
             );

@@ -7,6 +7,7 @@ import {
   contentOnlyBelow,
   emptySelfCheckP,
   emptySelfCheckR,
+  formMarksR,
   maxScore,
   scoreP,
   scoreR,
@@ -25,24 +26,42 @@ interface SelfCheckProps {
   onChange: (v: SelfCheckP | SelfCheckR) => void;
 }
 
-/** A row of point buttons, 0..max, with an optional label per value. */
-const Points: React.FC<{ label: string; max: number; value: number; onChange: (v: number) => void; names?: string[]; hint?: string }> = ({ label, max, value, onChange, names, hint }) => (
+/** Arrow keys move the choice and the focus within a radio group; Tab enters it only at the chosen button. */
+const radioKeys = (e: React.KeyboardEvent<HTMLElement>, value: number, count: number, onChange: (v: number) => void) => {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : step === undefined ? undefined : (value + step + count) % count;
+  if (next === undefined) return;
+  e.preventDefault();
+  onChange(next);
+  e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+};
+
+/** A row of point buttons, 0..max, with an optional label per value. `locked`: set by the app, shown but not changed. */
+const Points: React.FC<{ label: string; max: number; value: number; onChange: (v: number) => void; names?: string[]; hint?: string; locked?: boolean }> = ({ label, max, value, onChange, names, hint, locked }) => (
   <div className="grid gap-1.5 border-b border-line-soft py-3 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
     <div className="grid gap-0.5">
       <span className="text-base leading-6 text-ink">{label}</span>
       {hint && <span className="text-sm leading-5 text-ink-2">{hint}</span>}
     </div>
-    <div className="inline-flex flex-wrap gap-1 justify-self-start rounded-lg bg-chip p-1" role="radiogroup" aria-label={label}>
+    <div
+      className="inline-flex flex-wrap gap-1 justify-self-start rounded-lg bg-chip p-1"
+      role="radiogroup"
+      aria-label={label}
+      aria-disabled={locked || undefined}
+      onKeyDown={locked ? undefined : (e) => radioKeys(e, value, max + 1, onChange)}
+    >
       {Array.from({ length: max + 1 }, (_, v) => (
         <button
           key={v}
           type="button"
           role="radio"
           aria-checked={value === v}
+          tabIndex={value === v ? 0 : -1}
+          disabled={locked}
           onClick={() => onChange(v)}
-          className={`min-w-9 cursor-pointer rounded-md px-2.5 py-1 text-sm leading-5 font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
-            value === v ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
-          }`}
+          className={`min-w-9 rounded-md px-2.5 py-1 text-sm leading-5 font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
+            value === v ? 'bg-surface text-ink' : locked ? 'text-ink-2' : 'text-ink-2 hover:text-ink'
+          } ${locked ? 'cursor-default' : 'cursor-pointer'}`}
         >
           {names?.[v] ?? v}
         </button>
@@ -64,10 +83,12 @@ const Group: React.FC<{ title: string; result?: string; children: React.ReactNod
 /** "Sprawdź się jak egzaminator": the learner marks their own text against the CKE criteria (Spec - Egzamin i luki §11.3). */
 export const SelfCheck: React.FC<SelfCheckProps> = ({ prompt, topicIndex, words, value, onChange }) => {
   const { t } = useSettings();
-  const [open, setOpen] = useState(!!value);
+  // Open by default once there are marks, also when they arrive from the server after the first render.
+  const [toggled, setToggled] = useState<boolean>();
+  const open = toggled ?? !!value;
 
   const header = (
-    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full cursor-pointer items-center gap-2 text-left text-base leading-6 font-semibold text-primary hover:text-primary-hover">
+    <button type="button" onClick={() => setToggled(!open)} aria-expanded={open} className="flex w-full cursor-pointer items-center gap-2 text-left text-base leading-6 font-semibold text-primary hover:text-primary-hover">
       <ClipboardCheck className="h-5 w-5" aria-hidden />
       {t('write.selfCheck')}
       <ChevronDown className={`ml-auto h-5 w-5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
@@ -117,8 +138,9 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ prompt, topicIndex, words,
   const set = (patch: Partial<SelfCheckR>) => onChange({ ...c, ...patch });
   const contentLabels: string[] = [t(`write.introR.${topic.type}` as I18nKey), `${t('write.element')} 1: ${topic.elements[0]}`, `${t('write.element')} 2: ${topic.elements[1]}`, t('write.conclusion'), t('write.onTopic')];
   const formLabels: string[] = [t(`write.featuresR.${topic.type}` as I18nKey), t('write.composition'), t('write.paragraphs'), t('write.length280')];
+  const form = formMarksR(c, words);
   const contentSum = c.content.reduce((a, b) => a + b, 0);
-  const formSum = c.form.reduce((a, b) => a + b, 0);
+  const formSum = form.reduce((a, b) => a + b, 0);
   return (
     <section className="card grid gap-5 p-6">
       {header}
@@ -130,7 +152,15 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ prompt, topicIndex, words,
       </Group>
       <Group title={t('write.critFormR')} result={`${formSum}/4`}>
         {formLabels.map((label, i) => (
-          <Points key={i} label={label} max={1} value={c.form[i] ?? 0} onChange={(v) => set({ form: c.form.map((x, j) => (j === i ? v : x)) })} />
+          <Points
+            key={i}
+            label={label}
+            max={1}
+            value={form[i] ?? 0}
+            locked={i === 3 && words > 0}
+            hint={i === 3 && words > 0 ? t('write.lengthAuto') : undefined}
+            onChange={(v) => set({ form: c.form.map((x, j) => (j === i ? v : x)) })}
+          />
         ))}
         <p className="pt-2 text-sm leading-5 text-ink-2">{t('write.formHint')}</p>
       </Group>

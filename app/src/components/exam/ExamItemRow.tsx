@@ -4,7 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 import type { ExamSetItem } from '../../types';
 import { canSelfAccept, isItemCorrect, isOpen, keyText, openVerdict, optionsOf, type ExamSet } from '../../listeningCheck';
 import { useSettings } from '../../useSettings';
-import { Button, InlineInput, OptionCard, type OptionState } from '../ui';
+import { Button, InlineInput, OptionCard, onRadioGroupKeyDown, radioTabIndex, type OptionState } from '../ui';
 import { Explanation } from '../language-use/Explanation';
 
 /** Before checking, after checking, after "Pokaż odpowiedzi". */
@@ -32,6 +32,8 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
   const open = isOpen(set, item);
   const options = optionsOf(set, item);
   const showKey = locked && (!correct || phase === 'revealed');
+  const verdict = open ? openVerdict(set, item, value) : undefined;
+  const anyChosen = options.some((o) => o.letter === value);
 
   return (
     <li className="grid gap-2">
@@ -49,8 +51,8 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
           <p className="text-base leading-6 font-semibold text-ink">
             {item.id}. {item.prompt}
           </p>
-          <div role="radiogroup" aria-label={`${item.id}. ${item.prompt ?? ''}`} className="flex flex-wrap gap-1.5">
-            {options.map((o) => {
+          <div role="radiogroup" aria-label={`${item.id}. ${item.prompt ?? ''}`} onKeyDown={onRadioGroupKeyDown} className="flex flex-wrap gap-1.5">
+            {options.map((o, i) => {
               const chosen = value === o.letter;
               const tone = locked
                 ? chosen
@@ -68,6 +70,7 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
                   role="radio"
                   aria-checked={chosen}
                   aria-label={`${o.letter}. ${o.text}`}
+                  tabIndex={radioTabIndex(chosen, i, anyChosen)}
                   disabled={locked}
                   onClick={() => onChange(chosen ? '' : o.letter)}
                   className={`${chipBase} ${tone}`}
@@ -83,12 +86,12 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
           <p className="text-base leading-6 font-semibold text-ink">
             {item.id}. {item.prompt}
           </p>
-          <div role="radiogroup" aria-label={`${item.id}. ${item.prompt ?? ''}`} className="grid gap-2">
-            {options.map((o) => {
+          <div role="radiogroup" aria-label={`${item.id}. ${item.prompt ?? ''}`} onKeyDown={onRadioGroupKeyDown} className="grid gap-2">
+            {options.map((o, i) => {
               const chosen = value === o.letter;
               const state: OptionState = locked ? (o.letter === item.answer ? (chosen || phase === 'revealed' ? 'correct' : 'idle') : chosen ? 'wrong' : 'idle') : chosen ? 'selected' : 'idle';
               return (
-                <OptionCard key={o.letter} letter={o.letter} state={state} disabled={locked} onSelect={() => onChange(o.letter)}>
+                <OptionCard key={o.letter} letter={o.letter} state={state} checked={chosen} tabIndex={radioTabIndex(chosen, i, anyChosen)} disabled={locked} onSelect={() => onChange(o.letter)}>
                   {o.text}
                 </OptionCard>
               );
@@ -99,10 +102,11 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
 
       {locked && (
         <div className="grid gap-1.5">
+          {phase === 'checked' && <p className="sr-only">{t(correct ? 'test.correct' : 'test.wrong')}</p>}
           {showKey && (
             <p className="text-sm leading-5 font-semibold text-success">
               {!value.trim() && phase === 'checked' && <span className="font-normal text-error">{t('srodki.noAnswer')}. </span>}
-              {open && phase === 'checked' && openVerdict(item, value) === 'tooLong' && <span className="font-normal text-error">{t('read.tooLong', { n: item.maxWords ?? 0 })}. </span>}
+              {phase === 'checked' && verdict === 'tooLong' && <span className="font-normal text-error">{t('read.tooLong', { n: item.maxWords ?? 0 })}. </span>}
               {t('srodki.answer')}: {keyText(set, item)}
             </p>
           )}
@@ -112,7 +116,7 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
           </p>
           {showKey && <Explanation text={item.explanation} showTranslations={showTranslations} />}
           {phase === 'checked' && open && item.strict && !correct && value.trim() && <p className="text-sm leading-5 text-ink-2">{t('listen.strict')}</p>}
-          {phase === 'checked' && open && item.answerLanguage && !correct && value.trim() && <p className="text-sm leading-5 text-ink-2">{t('read.wrongLanguage', { lang: t(item.answerLanguage === 'pl' ? 'read.langPl' : 'read.langEn') })}</p>}
+          {phase === 'checked' && verdict === 'wrongLanguage' && item.answerLanguage && <p className="text-sm leading-5 text-ink-2">{t('read.wrongLanguage', { lang: t(item.answerLanguage === 'pl' ? 'read.langPl' : 'read.langEn') })}</p>}
           {phase === 'checked' && !accepted && canSelfAccept(set, item, value) && (
             <Button size="sm" variant="secondary" className="justify-self-start" onClick={onAccept}>
               <CheckCircle2 className="h-4 w-4" />

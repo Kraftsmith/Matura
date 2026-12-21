@@ -145,9 +145,14 @@ export const sectionFromSiteSlug = (slug: string): SectionType | undefined => mo
 /** The same page inside the app: `/app/#czlowiek/srodki/czl-sj-2`. */
 export const appUrl = (r: Route): string => `${APP_BASE}#${toHash(r)}`;
 
+/** Sections whose items have pages of their own on the site (site/src/pages/tematy/[id]/[section]/[item].astro). */
+const SITE_ITEM_SECTIONS: SectionType[] = ['slownictwo', 'srodki', 'gramatyka', 'czytanie', 'sluchanie'];
+
 /**
  * The same page on the public site: `/tematy/czlowiek/srodki/czl-sj-2`. A module opened without a section
  * is the topic overview. Pages that exist only in the app (dashboard, calendar, profile) point into the app.
+ * Only addresses the site builds: an item without a page of its own gives its section, and Czytanie or Słuchanie
+ * of a topic with no sets yet (the site leaves that section out) gives the topic overview.
  */
 export const siteUrl = (r: Route): string => {
   if (r.section === 'fiszki' && r.fromHub) return `/tematy/${r.moduleId}/fiszki`;
@@ -155,7 +160,9 @@ export const siteUrl = (r: Route): string => {
   const base = `/tematy/${r.moduleId}`;
   // The site has one page for the picture section, its questions included.
   if (r.section === DEFAULT_SECTION) return base;
-  const item = r.item && r.item !== TEACHER_FILTER_ITEM ? `/${r.item}` : '';
+  const sets = r.section === 'czytanie' ? readingSetsByModule : r.section === 'sluchanie' ? listeningSetsByModule : undefined;
+  if (sets && !sets[r.moduleId]?.length) return base;
+  const item = r.item && SITE_ITEM_SECTIONS.includes(r.section) ? `/${r.item}` : '';
   return `${base}/${siteSectionSlug(r.section)}${item}`;
 };
 

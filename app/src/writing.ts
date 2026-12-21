@@ -1,11 +1,13 @@
 import type { WritingPrompt, WritingPromptP, WritingPromptR } from './types/index.ts';
 import type { ModuleProgress, EssayWork } from './progress-context.ts';
+import { writingPromptsByModule } from './data/writingPrompts.ts';
 
 /**
  * Words as the CKE counts them: separated by spaces; a contraction, a hyphenated word, an address or a number is one
- * word (Zasady oceniania PP 2026, s. 36). The signature and a given opening do not count: the learner leaves them out.
+ * word (Zasady oceniania PP 2026, s. 36). A dash standing between spaces is punctuation, not a word. The signature and
+ * a given opening do not count: the learner leaves them out.
  */
-export const countWords = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
+export const countWords = (text: string): number => text.split(/\s+/).filter((w) => w && !/^[-‐‑‒–—―]+$/.test(w)).length;
 
 /** The length the instruction asks for (Informator 2024/2025, s. 17). */
 export const writingLimits = { P: { min: 100, max: 150 }, R: { min: 200, max: 250 } } as const;
@@ -114,12 +116,18 @@ const capOthers = (first: number, others: number[], contentOnly: boolean): numbe
   return first + others.reduce((sum, v) => sum + (first === 1 ? Math.min(v, 1) : v), 0);
 };
 
-export const scoreP = (c: SelfCheckP, words: number): number =>
-  capOthers(trescP(c.bullets), [c.spojnosc, c.zakres, c.poprawnosc], words < contentOnlyBelow.P);
+/** No text in the box (written on paper): the length is unknown, so no content-only cap. */
+const contentOnly = (level: 'P' | 'R', words: number): boolean => words > 0 && words < contentOnlyBelow[level];
+
+export const scoreP = (c: SelfCheckP, words: number): number => capOthers(trescP(c.bullets), [c.spojnosc, c.zakres, c.poprawnosc], contentOnly('P', words));
+
+/** The form marks at R; with text in the box the length point comes from the counter, not from the learner. */
+export const formMarksR = (c: SelfCheckR, words: number): number[] =>
+  words > 0 ? c.form.map((v, i) => (i === 3 ? (words >= lengthPointRange.min && words <= lengthPointRange.max ? 1 : 0) : v)) : c.form;
 
 export const scoreR = (c: SelfCheckR, words: number): number => {
-  const z = zgodnoscR(c.content.reduce((a, b) => a + b, 0), c.form.reduce((a, b) => a + b, 0));
-  return capOthers(z, [c.spojnosc, c.zakres, c.poprawnosc], words < contentOnlyBelow.R);
+  const z = zgodnoscR(c.content.reduce((a, b) => a + b, 0), formMarksR(c, words).reduce((a, b) => a + b, 0));
+  return capOthers(z, [c.spojnosc, c.zakres, c.poprawnosc], contentOnly('R', words));
 };
 
 export const emptySelfCheckP = (): SelfCheckP => ({ bullets: [0, 0, 0, 0], spojnosc: 0, zakres: 0, poprawnosc: 0 });
@@ -130,8 +138,14 @@ export const emptySelfCheckR = (): SelfCheckR => ({ content: [0, 0, 0, 0, 0], fo
 /** Topics whose single old task was at P; in every other topic it was at R (the data before 21.12.2026). */
 const LEGACY_P = new Set(['miejsce-zamieszkania', 'zycie-prywatne', 'zywienie', 'zakupy']);
 
-/** Where the old single `essay` of a topic belongs now. */
-export const legacyPromptId = (moduleId: string): string => `${moduleId}-${LEGACY_P.has(moduleId) ? 'p' : 'r'}`;
+/**
+ * Where the old single `essay` of a topic belongs now: the task of the level it was written for, or, while the topic
+ * has no task of that level yet (R comes topic by topic), the topic's other task, so the text stays in view.
+ */
+export const legacyPromptId = (moduleId: string, prompts: WritingPrompt[] = writingPromptsByModule[moduleId] ?? []): string => {
+  const own = `${moduleId}-${LEGACY_P.has(moduleId) ? 'p' : 'r'}`;
+  return prompts.some((p) => p.id === own) || !prompts.length ? own : prompts[0].id;
+};
 
 /** The learner's essays by task id, the old single essay included under its task (§11.1). */
 export const essaysOf = (m: ModuleProgress | undefined, moduleId: string): Record<string, EssayWork> => {
@@ -145,7 +159,9 @@ export const essaysOf = (m: ModuleProgress | undefined, moduleId: string): Recor
 export const withEssay = (m: ModuleProgress, moduleId: string, promptId: string, patch: Partial<EssayWork> | undefined): ModuleProgress => {
   const essays = essaysOf(m, moduleId);
   const current = essays[promptId];
-  const next = patch === undefined ? undefined : { ...(current ?? { text: '' }), ...patch, at: new Date().toISOString() };
+  // The time is when the text was written: marking the self-check or picking a topic does not make an old text new.
+  const at = current && (patch?.text === undefined || patch.text === current.text) ? current.at : new Date().toISOString();
+  const next = patch === undefined ? undefined : { ...(current ?? { text: '' }), ...patch, at };
   if (next && next.text === '' && !next.selfCheck && next.topicIndex === undefined) delete essays[promptId];
   else if (next) essays[promptId] = next;
   else delete essays[promptId];
@@ -173,14 +189,17 @@ export const validateWritingPrompts = (byModule: Record<string, WritingPrompt[]>
       if (ids.has(p.id)) errors.push(`${where}: duplicate id`);
       ids.add(p.id);
       if (p.id !== `${moduleId}-${p.level.toLowerCase()}`) errors.push(`${where}: id must be ${moduleId}-${p.level.toLowerCase()}`);
+      if (!p.taskPrompt.trim()) errors.push(`${where}: empty task prompt`);
       const { min, max } = writingLimits[p.level];
       if (p.level === 'P') {
         if (p.bulletPoints.length !== 4) errors.push(`${where}: ${p.bulletPoints.length} bullets, the exam gives 4`);
+        if (p.bulletPoints.some((b) => !b.trim())) errors.push(`${where}: empty bullet`);
         const n = countWords(p.modelAnswer);
         if (n < min || n > max) errors.push(`${where}: model answer has ${n} words, needs ${min}–${max}`);
       } else {
         if (p.topics.length !== 2) errors.push(`${where}: ${p.topics.length} topics, the exam gives 2`);
         p.topics.forEach((t, i) => {
+          if (!t.title.trim()) errors.push(`${where}: topic ${i + 1} has no title`);
           if (t.elements.length !== 2 || t.elements.some((e) => !e.trim())) errors.push(`${where}: topic ${i + 1} needs two elements`);
           const n = countWords(t.modelAnswer);
           if (n < min || n > max) errors.push(`${where}: topic ${i + 1} model answer has ${n} words, needs ${min}–${max}`);

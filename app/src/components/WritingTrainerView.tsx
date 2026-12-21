@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Sparkles } from 'lucide-react';
 import type { WritingPrompt } from '../types';
 import { LevelChip } from './LevelFilter';
@@ -43,10 +43,35 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
   const type = prompt.level === 'P' ? prompt.type : topic!.type;
   const plan = prompt.level === 'P' ? prompt.samplePlan : topic!.samplePlan;
 
-  const copyModel = () => {
-    void navigator.clipboard.writeText(model);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+
+  const copyModel = async () => {
+    try {
+      await navigator.clipboard.writeText(model);
+      setCopied(true);
+    } catch {
+      // Clipboard refused or unavailable: nothing was copied, so no tick.
+    }
+  };
+
+  // The self-check marks the elements and the form of one topic, so a new topic starts it afresh.
+  const pickTopic = (i: number) => {
+    if (i !== topicIndex) save({ topicIndex: i, selfCheck: undefined });
+  };
+
+  /** Arrow keys move the choice and the focus between the two topics; Tab enters at the chosen one. */
+  const topicKeys = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (prompt.level !== 'R') return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const next = (topicIndex + step + prompt.topics.length) % prompt.topics.length;
+    pickTopic(next);
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
 
   return (
@@ -81,7 +106,7 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
             ))}
           </ul>
         ) : (
-          <div className="grid gap-3" role="radiogroup" aria-label={t('write.chooseTopic')}>
+          <div className="grid gap-3" role="radiogroup" aria-label={t('write.chooseTopic')} onKeyDown={topicKeys}>
             <span className="text-sm leading-5 text-ink-2">{t('write.chooseTopic')}</span>
             {prompt.topics.map((tp, i) => (
               <button
@@ -89,7 +114,8 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
                 type="button"
                 role="radio"
                 aria-checked={topicIndex === i}
-                onClick={() => save({ topicIndex: i })}
+                tabIndex={topicIndex === i ? 0 : -1}
+                onClick={() => pickTopic(i)}
                 className={`grid cursor-pointer gap-1 rounded-lg border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary ${
                   topicIndex === i ? 'border-primary bg-primary-tint' : 'border-line bg-surface hover:border-primary'
                 }`}

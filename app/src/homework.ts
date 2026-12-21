@@ -6,7 +6,7 @@ import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { autoCounted, parseTarget, targetKind, type CourseTarget } from './courseTargets';
 import { isGapCorrect } from './languageUse';
 import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, type ProgressState } from './progress-context';
-import { countWords, isTestAnswerCorrect, languageAnswers, type WorkAnswer } from './progressSummary';
+import { countWords, isTestAnswerCorrect, languageAnswers, testTaskLabel, type WorkAnswer } from './progressSummary';
 import type { Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
 import { byStart } from './schedule';
 import { questionItem } from './pictureAnchors';
@@ -127,7 +127,10 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
           const value = work.answers[item.id]?.trim();
           if (!value) return [];
           const option = optionsOf(set, item).find((o) => o.letter === value);
-          return [{ label: `${item.id}. ${item.prompt ?? ''}`.trim(), answer: option ? `${option.letter}. ${option.text}` : value, correct: work.checked ? isListeningItemCorrect(set, item, value, work.selfAccepted) : undefined }];
+          const correct = work.checked ? isListeningItemCorrect(set, item, value, work.selfAccepted) : undefined;
+          // Counted by the learner, not by the key: the teacher sees which (Spec - Egzamin i luki §8.3).
+          const byLearner = !!correct && !isListeningItemCorrect(set, item, value);
+          return [{ label: `${item.id}. ${item.prompt ?? ''}`.trim(), answer: option ? `${option.letter}. ${option.text}` : value, correct, ...(byLearner ? { selfAccepted: true } : {}) }];
         });
         return answers.length ? { answers } : undefined;
       }
@@ -143,8 +146,7 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       const answers = module.testQuestions.flatMap((q): WorkAnswer[] => {
         const answer = p.testWork?.answers[q.id]?.trim();
         if (!answer) return [];
-        const label = [q.sentencePrefix, '___', q.sentenceSuffix].filter(Boolean).join(' ');
-        return [{ label, answer, correct: p.testWork?.checked[q.id] ? isTestAnswerCorrect(q, answer) : undefined }];
+        return [{ label: testTaskLabel(q), answer, correct: p.testWork?.checked[q.id] ? isTestAnswerCorrect(q, answer) : undefined }];
       });
       return answers.length ? { answers } : undefined;
     }
@@ -157,8 +159,7 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       const answer = typed || p.testTasks?.[q.id]?.answer;
       if (!answer) return undefined;
       const checked = typed ? p.testWork?.checked[q.id] : true;
-      const label = [q.sentencePrefix, '___', q.sentenceSuffix].filter(Boolean).join(' ');
-      return { answers: [{ label, answer, correct: checked ? isTestAnswerCorrect(q, answer) : undefined }] };
+      return { answers: [{ label: testTaskLabel(q), answer, correct: checked ? isTestAnswerCorrect(q, answer) : undefined }] };
     }
     case 'manual': {
       // The examiner's questions: the answer is spoken, the notes for it are written.

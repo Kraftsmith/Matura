@@ -8,6 +8,8 @@ import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
 import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
+import { useUser } from '../../useUser';
+import { homeworkHref } from '../../courseTargets';
 import { Button, Card, Chip } from '../ui';
 import { ItemLine } from './common';
 import { useLocale } from './scheduleFormat';
@@ -16,6 +18,7 @@ import { useOpenHomework } from './useOpenHomework';
 /** One homework with its items, as the learner works through it. */
 export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean }> = ({ homework, compact = false }) => {
   const { t } = useSettings();
+  const { user } = useUser();
   const locale = useLocale();
   const { state } = useProgress();
   const { tickMine } = useSchedule();
@@ -44,7 +47,7 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
       <ul className="divide-y divide-line-soft">
         {homework.items.map((item) => {
           const status = homeworkItemStatus(item, state, homework.assignedAt > item.createdAt ? homework.assignedAt : item.createdAt, item.tick);
-          const href = item.kind === 'link' && item.target ? `#${item.target}` : undefined;
+          const href = item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined;
           const manual = selfTickable(item);
           const locked = status.tick?.by === 'teacher';
           return (

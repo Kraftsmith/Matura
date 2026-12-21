@@ -6,6 +6,10 @@ export interface OptionCardProps {
   letter: string;
   children: React.ReactNode;
   state?: OptionState;
+  /** Whether the learner chose this option; kept after checking, when `state` shows right or wrong. Defaults to `state === 'selected'`. */
+  checked?: boolean;
+  /** The roving tab stop of a radio group (see radioGroup.ts). */
+  tabIndex?: number;
   disabled?: boolean;
   feedback?: React.ReactNode;
   onSelect?: () => void;
@@ -25,12 +29,13 @@ const radios: Record<OptionState, string> = {
   wrong: 'border-error bg-error',
 };
 
-export const OptionCard: React.FC<OptionCardProps> = ({ letter, children, state = 'idle', disabled, feedback, onSelect }) => (
+export const OptionCard: React.FC<OptionCardProps> = ({ letter, children, state = 'idle', checked = state === 'selected', tabIndex, disabled, feedback, onSelect }) => (
   <div className="grid gap-1.5">
     <button
       type="button"
       role="radio"
-      aria-checked={state === 'selected'}
+      aria-checked={checked}
+      tabIndex={tabIndex}
       disabled={disabled}
       onClick={onSelect}
       className={`flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-base leading-6 text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${

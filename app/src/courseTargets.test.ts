@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoCounted, describeTarget, moduleTargets, parseTarget, targetKind, targetString } from './courseTargets';
+import { autoCounted, describeTarget, homeworkHref, moduleTargets, parseTarget, targetKind, targetString } from './courseTargets';
 import { allModules } from './data/modulesData';
 import { orderedTasks } from './testOrder';
 
@@ -78,5 +78,16 @@ describe('course targets', () => {
     // Every topic has 13 or more tasks since stage 7.3; the rule stays checked if a topic ever has one.
     if (single) expect(moduleTargets(single.id).some((x) => x.task)).toBe(false);
     expect(moduleTargets('nope')).toEqual([]);
+  });
+});
+
+describe('homework links (Spec - Egzamin i luki §15)', () => {
+  it('opens the writing task of the learner level for an old target without a task', () => {
+    expect(homeworkHref('czlowiek/pisanie', 'rozszerzona')).toBe('#czlowiek/pisanie/czlowiek-r');
+    expect(homeworkHref('czlowiek/pisanie', 'podstawowa')).toBe('#czlowiek/pisanie/czlowiek-p');
+    expect(homeworkHref('czlowiek/pisanie')).toBe('#czlowiek/pisanie/czlowiek-p');
+    expect(homeworkHref('edukacja/pisanie', 'rozszerzona')).toBe('#edukacja/pisanie/edukacja-p');
+    expect(homeworkHref('czlowiek/gramatyka/test')).toBe('#czlowiek/gramatyka/test');
+    expect(homeworkHref('czlowiek/pisanie/czlowiek-r', 'podstawowa')).toBe('#czlowiek/pisanie/czlowiek-r');
   });
 });

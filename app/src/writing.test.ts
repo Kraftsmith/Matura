@@ -4,6 +4,7 @@ import {
   emptySelfCheckP,
   emptySelfCheckR,
   essayForTarget,
+  formMarksR,
   essaysOf,
   legacyPromptId,
   scoreP,
@@ -23,6 +24,14 @@ describe('the word counter', () => {
   it('counts as the CKE does: a contraction or a hyphenated word is one word', () => {
     expect(countWords("I don't like well-known  places.\n\nReally")).toBe(6);
     expect(countWords('   ')).toBe(0);
+  });
+
+  it('does not count a dash standing between spaces, so the hint borders stay where the CKE puts them', () => {
+    expect(countWords('I bought new clothes – jeans - and — shirts.')).toBe(7);
+    expect(countWords('well-known e-mail -- ok')).toBe(3);
+    const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
+    expect(wordHint('P', countWords(`${words(40)} – ${words(39)}`)).key).toBe('write.hintContentOnlyP');
+    expect(wordHint('R', countWords(`${words(100)} — ${words(79)}`)).key).toBe('write.hintLengthLost');
   });
 
   // Acceptance criterion 8: the hints change exactly at these borders.
@@ -81,6 +90,22 @@ describe('the self-check', () => {
     expect(scoreR(r, 230)).toBe(13);
     expect(scoreR(r, 150)).toBe(5);
   });
+
+  it('applies no length cap when the box is empty: the text was written on paper', () => {
+    expect(scoreP({ bullets: [2, 2, 2, 2], spojnosc: 2, zakres: 3, poprawnosc: 2 }, 0)).toBe(12);
+    expect(scoreR({ content: [2, 2, 2, 2, 2], form: [1, 1, 1, 1], spojnosc: 2, zakres: 3, poprawnosc: 3 }, 0)).toBe(13);
+  });
+
+  it('takes the R length point from the counter when there is text, from the learner when there is none', () => {
+    const r = { ...emptySelfCheckR(), content: [2, 2, 2, 2, 2], form: [1, 1, 1, 0], spojnosc: 2, zakres: 3, poprawnosc: 3 };
+    expect(formMarksR(r, 220)).toEqual([1, 1, 1, 1]);
+    expect(formMarksR({ ...r, form: [1, 1, 1, 1] }, 179)).toEqual([1, 1, 1, 0]);
+    expect(formMarksR({ ...r, form: [1, 1, 1, 1] }, 281)).toEqual([1, 1, 1, 0]);
+    expect(formMarksR(r, 0)).toEqual([1, 1, 1, 0]);
+    expect(scoreR(r, 220)).toBe(13);
+    expect(scoreR({ ...r, form: [1, 1, 0, 1] }, 220)).toBe(13);
+    expect(scoreR({ ...r, form: [1, 1, 0, 1] }, 179)).toBe(12);
+  });
 });
 
 describe('saved essays', () => {
@@ -89,6 +114,25 @@ describe('saved essays', () => {
     expect(legacyPromptId('zakupy')).toBe('zakupy-p');
     const m = { ...emptyModuleProgress(), essay: { text: 'Old text', at: '2026-11-01' } };
     expect(essaysOf(m, 'czlowiek')).toEqual({ 'czlowiek-r': { text: 'Old text', at: '2026-11-01' } });
+  });
+
+  it('shows the old essay under the topic\'s other task while the task of its level does not exist yet', () => {
+    expect(writingPromptsByModule.edukacja.some((p) => p.level === 'R')).toBe(false);
+    expect(legacyPromptId('edukacja')).toBe('edukacja-p');
+    expect(legacyPromptId('edukacja', [...writingPromptsByModule.edukacja, { ...writingPromptsByModule.czlowiek[1], id: 'edukacja-r' }])).toBe('edukacja-r');
+    const m = { ...emptyModuleProgress(), essay: { text: 'Old text of the essay', at: '2026-12-10' } };
+    expect(essaysOf(m, 'edukacja')['edukacja-p']?.text).toBe('Old text of the essay');
+    expect(essayForTarget(writingPromptsByModule.edukacja, m, 'edukacja', undefined)?.essay?.text).toBe('Old text of the essay');
+    expect(essayForTarget(writingPromptsByModule.edukacja, m, 'edukacja', 'edukacja-p')?.essay?.at).toBe('2026-12-10');
+  });
+
+  it('keeps the time of writing when only the self-check or the topic changes', () => {
+    const m = { ...emptyModuleProgress(), essays: { 'czlowiek-r': { text: 'Old text', at: '2026-11-01' } } };
+    expect(withEssay(m, 'czlowiek', 'czlowiek-r', { selfCheck: emptySelfCheckR() }).essays?.['czlowiek-r']?.at).toBe('2026-11-01');
+    expect(withEssay(m, 'czlowiek', 'czlowiek-r', { topicIndex: 1 }).essays?.['czlowiek-r']?.at).toBe('2026-11-01');
+    expect(withEssay(m, 'czlowiek', 'czlowiek-r', { text: 'Old text' }).essays?.['czlowiek-r']?.at).toBe('2026-11-01');
+    expect(withEssay(m, 'czlowiek', 'czlowiek-r', { text: 'Old text, longer' }).essays?.['czlowiek-r']?.at).not.toBe('2026-11-01');
+    expect(withEssay(m, 'czlowiek', 'czlowiek-p', { topicIndex: 0 }).essays?.['czlowiek-p']?.at).toBeTruthy();
   });
 
   it('folds the old essay in on the first write and keeps both', () => {
@@ -126,5 +170,15 @@ describe('the writing tasks', () => {
     const errors = validateWritingPrompts({ czlowiek: [broken] }, ['czlowiek']);
     expect(errors.some((e) => e.includes('3 bullets'))).toBe(true);
     expect(errors.some((e) => e.includes('model answer has 2 words'))).toBe(true);
+  });
+
+  it('catch empty texts: task prompt, a bullet at P, a topic title at R', () => {
+    const p = writingPromptsByModule.czlowiek[0] as Extract<WritingPrompt, { level: 'P' }>;
+    const r = writingPromptsByModule.czlowiek[1] as Extract<WritingPrompt, { level: 'R' }>;
+    const errors = validateWritingPrompts(
+      { czlowiek: [{ ...p, taskPrompt: ' ', bulletPoints: ['a', 'b', 'c', '   '] }, { ...r, topics: [{ ...r.topics[0], title: '' }, r.topics[1]] }] },
+      ['czlowiek'],
+    );
+    expect(errors).toEqual(['czlowiek/czlowiek-p: empty task prompt', 'czlowiek/czlowiek-p: empty bullet', 'czlowiek/czlowiek-r: topic 1 has no title']);
   });
 });

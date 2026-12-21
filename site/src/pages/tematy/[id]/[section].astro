@@ -9,10 +9,10 @@ import WritingIsland from '../../../islands/WritingIsland';
 import FlashcardsIsland from '../../../islands/FlashcardsIsland';
 import ReadingIsland from '../../../islands/ReadingIsland';
 import ListeningIsland from '../../../islands/ListeningIsland';
-import { openModules } from '../../../../site.config';
+import { examFacts, openModules } from '../../../../site.config';
 import { writingPromptsByModule } from '@app/data/writingPrompts';
 import type { WritingPromptP } from '@app/types';
-import { EXERCISE_TYPE_LABEL, SECTION_LABEL, accessOf, listeningSetsByModule, readingSetsByModule, sectionsOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
+import { EXERCISE_TYPE_LABEL, SECTION_LABEL, accessOf, testTypesOf, listeningSetsByModule, readingSetsByModule, sectionsOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
 
 export const getStaticPaths = () =>
   allModules.flatMap((m) => sectionsOf(m.id).map((section) => ({ params: { id: m.id, section }, props: { moduleId: m.id, section } })));
@@ -27,15 +27,17 @@ const exercises = exercisesOf(moduleId);
 const next = appHash(moduleId, section);
 const readingSets = readingSetsByModule[moduleId] ?? [];
 const listeningSets = listeningSetsByModule[moduleId] ?? [];
-/** Every topic has a P writing task; it stands for the section in titles and the teaser. */
-const wp = writingPromptsByModule[moduleId]!.find((p): p is WritingPromptP => p.level === 'P')!;
+const writingPrompts = writingPromptsByModule[moduleId] ?? [];
+/** Every topic has a P writing task; it stands for the section in titles. */
+const wp = writingPrompts.find((p): p is WritingPromptP => p.level === 'P');
+if (!wp) throw new Error(`${moduleId}: no P writing task in writingPromptsByModule, the Pisanie page needs one`);
 
 const TITLES: Record<SiteSection, [string, string]> = {
   slownictwo: [`${m.titlePl}: słownictwo maturalne z angielskiego, ${c.words} słów i ${c.texts} tekstów`, `Słówka z tematu „${m.titlePl}” z tłumaczeniem i przykładem, teksty z lukami i ćwiczeniami. Zakres z Informatora CKE.`],
   srodki: [`${m.titlePl}: środki językowe, ${c.exercises} ćwiczeń jak w arkuszu`, `Dopasowanie, bank słów i minidialogi z tematu „${m.titlePl}”. Te same typy zadań, co na maturze z angielskiego, z wyjaśnieniami po sprawdzeniu.`],
   gramatyka: [`${m.titlePl}: gramatyka na maturę, ${c.rules} ${c.rules === 1 ? 'reguła' : 'reguły'} i test`, `${m.grammarSummary} Reguły z przykładami i pułapkami maturalnymi, po nich test z ${c.testQuestions} zadań.`],
   'opis-ilustracji': [`${m.titlePl}: opis ilustracji na maturze ustnej w 6 krokach`, `Zdjęcie z tematu „${m.titlePl}”, sześć kroków opisu, trzy pytania egzaminatora z przykładowymi odpowiedziami. Zadanie 2 matury ustnej z angielskiego.`],
-  pisanie: [`${m.titlePl}: ${wp.type.toLowerCase()} na maturę z angielskiego`, `Zadanie pisemne z tematu „${m.titlePl}” (${levelLabel('P')}, 100–150 słów): cztery punkty jak w arkuszu, plan, przydatne zwroty, licznik słów, samoocena według kryteriów CKE i przykładowa odpowiedź.`],
+  pisanie: [`${m.titlePl}: ${wp.type.toLowerCase()} na maturę z angielskiego`, `Zadanie pisemne z tematu „${m.titlePl}” (${levelLabel('P')}, ${examFacts.ppWritingWords.value}): cztery punkty jak w arkuszu, plan, przydatne zwroty, licznik słów, samoocena według kryteriów CKE i przykładowa odpowiedź.`],
   czytanie: [`${m.titlePl}: rozumienie tekstów pisanych na maturę z angielskiego`, `Zadania z czytania z tematu „${m.titlePl}” w formacie arkusza CKE: tekst, polecenie, sprawdzenie i zaznaczone miejsce odpowiedzi w tekście.`],
   sluchanie: [`${m.titlePl}: rozumienie ze słuchu na maturę z angielskiego`, `Zadania ze słuchu z tematu „${m.titlePl}” w formacie arkusza CKE: tryb egzaminu (dwa odtworzenia), tryb ćwiczeń, transkrypcja i miejsce odpowiedzi.`],
   fiszki: [`${m.titlePl}: fiszki do matury z angielskiego, ${c.cards} słówek`, `Talia fiszek z tematu „${m.titlePl}”: słowo, wymowa, znaczenie po polsku i po angielsku, przykład. Powtórka tego, czego jeszcze nie umiesz.`],
@@ -112,7 +114,7 @@ const [title, description] = TITLES[section];
       ))}
       <section class="card p-6">
         <h3 class="text-xl font-bold"><a href={topicPath(moduleId, 'gramatyka', 'test')} class="hover:text-primary">Test gramatyczny</a></h3>
-        <p class="mt-2 text-ink-2">{c.testQuestions} zadań: {[...new Set(m.testQuestions.map((q) => q.type))].map((t) => ({ 'multiple-choice': 'wybór wielokrotny', 'word-formation': 'słowotwórstwo', 'key-word-transformation': 'transformacje ze słowem kluczem', translation: 'tłumaczenie fragmentów' })[t]).join(', ')}.</p>
+        <p class="mt-2 text-ink-2">{c.testQuestions} zadań: {testTypesOf(m)}.</p>
       </section>
     </div>
   ))}
@@ -150,11 +152,29 @@ const [title, description] = TITLES[section];
   {section === 'pisanie' && (open ? (
     <WritingIsland client:load moduleId={moduleId} allowedModules={allowed} />
   ) : (
-    <div class="paywall-teaser card p-6">
-      <p class="text-xs font-bold uppercase text-ink-3">{wp.type} · {levelLabel('P')} · 100–150 słów</p>
-      <h3 class="text-xl font-bold">{wp.title}</h3>
-      <p class="mt-2 text-ink-2">{wp.taskPrompt}</p>
-      <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {wp.bulletPoints.length} punkty zadania, {wp.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
+    <div class="paywall-teaser space-y-4">
+      {writingPrompts.map((p) => (
+        <section class="card p-6">
+          {p.level === 'P' ? (
+            <>
+              <p class="text-xs font-bold uppercase text-ink-3">{p.type} · {levelLabel('P')} · {examFacts.ppWritingWords.value}</p>
+              <h3 class="text-xl font-bold">{p.title}</h3>
+              <p class="mt-2 text-ink-2">{p.taskPrompt}</p>
+              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {p.bulletPoints.length} punkty zadania, {p.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
+            </>
+          ) : (
+            <>
+              <p class="text-xs font-bold uppercase text-ink-3">{[...new Set(p.topics.map((x) => x.type))].join(' / ')} · {levelLabel('R')} · {examFacts.prWritingWords.value}</p>
+              <h3 class="text-xl font-bold">{p.title}</h3>
+              <p class="mt-2 text-ink-2">{p.taskPrompt}</p>
+              <ol class="mt-2 list-decimal space-y-1 pl-5 text-ink-2">
+                {p.topics.map((x) => <li><span class="font-semibold text-ink">{x.type}:</span> {x.title}</li>)}
+              </ol>
+              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {p.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź do każdego tematu, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
+            </>
+          )}
+        </section>
+      ))}
     </div>
   ))}
 
@@ -164,7 +184,7 @@ const [title, description] = TITLES[section];
     <div class="paywall-teaser card p-6">
       <h3 class="text-xl font-bold">Zadania z czytania ({readingSets.length})</h3>
       <ul class="mt-3 grid gap-2">
-        {readingSets.map((s) => <li class="text-ink-2"><b class="text-ink">{s.title}</b> · {s.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'} · {s.items.length} pyt.</li>)}
+        {readingSets.map((s) => <li class="text-ink-2"><a href={topicPath(moduleId, 'czytanie', s.id)} class="font-bold text-ink hover:text-primary">{s.title}</a> · {s.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'} · {s.items.length} pyt.</li>)}
       </ul>
       <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: teksty, sprawdzanie i zaznaczone w tekście miejsce każdej odpowiedzi.</p>
     </div>
@@ -176,7 +196,7 @@ const [title, description] = TITLES[section];
     <div class="paywall-teaser card p-6">
       <h3 class="text-xl font-bold">Zadania ze słuchu ({listeningSets.length})</h3>
       <ul class="mt-3 grid gap-2">
-        {listeningSets.map((s) => <li class="text-ink-2"><b class="text-ink">{s.title}</b> · {s.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'} · {s.items.length} pyt.</li>)}
+        {listeningSets.map((s) => <li class="text-ink-2"><a href={topicPath(moduleId, 'sluchanie', s.id)} class="font-bold text-ink hover:text-primary">{s.title}</a> · {s.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'} · {s.items.length} pyt.</li>)}
       </ul>
       <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: tryb egzaminu i ćwiczeń, sprawdzanie i transkrypcja.</p>
     </div>

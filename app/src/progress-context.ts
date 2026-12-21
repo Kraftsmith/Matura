@@ -61,6 +61,12 @@ export interface ExerciseResult {
   lastAt: string; // ISO date
 }
 
+/** Result of a listening or reading set (Spec - Egzamin i luki §8.3). */
+export interface SetResult extends ExerciseResult {
+  /** Items the learner counted as right themselves in the check that gave `best`, so the teacher sees them marked. */
+  selfAccepted?: string[];
+}
+
 /** How well one module is known. Everything is derived from what the learner actually did. */
 export interface ModuleProgress {
   /** Flashcard ids marked "Opanowane". */
@@ -84,11 +90,11 @@ export interface ModuleProgress {
   /** Answers to the "Środki językowe" exercises, keyed by exercise id. */
   exerciseWork?: Record<string, LanguageWork>;
   /** Results of the listening sets, keyed by set id: best and last in percent. */
-  listening?: Record<string, ExerciseResult>;
+  listening?: Record<string, SetResult>;
   /** Answers to the listening sets, keyed by set id. */
   listeningWork?: Record<string, ListeningWork>;
   /** Results of the reading sets, keyed by set id: best and last in percent. */
-  reading?: Record<string, ExerciseResult>;
+  reading?: Record<string, SetResult>;
   /** Answers to the reading sets, keyed by set id. */
   readingWork?: Record<string, ListeningWork>;
   /** Notes to the oral exam questions, keyed by question number. */

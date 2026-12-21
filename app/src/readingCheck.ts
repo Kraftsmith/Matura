@@ -1,6 +1,5 @@
 import type { ReadingFormat, ReadingSet } from './types/index.ts';
 import { readingRequirements, readingSetsByModule } from './data/reading.ts';
-import { normalise } from './text.ts';
 
 const FORMATS: ReadingFormat[] = ['headings', 'matching', 'multiple-choice', 'gapped-text', 'open-gaps'];
 
@@ -12,8 +11,16 @@ const letter = (i: number) => String.fromCharCode(65 + i);
 /** A gap in a gapped text: `[[3]]` stands where item 3's sentence was removed. */
 export const GAP = /\[\[([^\]]+)\]\]/g;
 
-/** The words of a set's texts, gaps left out, for finding the evidence. */
-const plainText = (set: ReadingSet) => set.texts.map((t) => `${t.title ?? ''} ${t.body.replace(GAP, ' ')}`).join(' ');
+/** The paragraphs of a text, as the screen shows them (the headings format numbers them). */
+export const paragraphsOf = (body: string) => body.split(/\n\s*\n/);
+
+/**
+ * The runs of text the screen marks the evidence in: each title, and each paragraph cut at its gaps. The evidence has
+ * to stand verbatim in one of them, once, or `marked` would not find it (Spec - Egzamin i luki §8.2).
+ */
+const markableRuns = (set: ReadingSet) => set.texts.flatMap((t) => [t.title ?? '', ...paragraphsOf(t.body).flatMap((p) => p.trim().split(GAP).filter((_, i) => i % 2 === 0))]);
+
+const occurrences = (text: string, phrase: string) => text.split(phrase).length - 1;
 
 /** Stops the build on a broken key, missing evidence or a set off the paper's format (Spec - Egzamin i luki §8.1). */
 export const validateReadingSets = (sets: Record<string, ReadingSet[]> = readingSetsByModule): string[] => {
@@ -27,7 +34,13 @@ export const validateReadingSets = (sets: Record<string, ReadingSet[]> = reading
       if (!FORMATS.includes(set.format)) problems.push(`${where}: unknown format ${set.format}`);
       if (!set.texts.length || set.texts.some((t) => !t.body.trim())) problems.push(`${where}: no text`);
       if (!set.requirements.length || set.requirements.some((r) => !readingRequirements[r])) problems.push(`${where}: unknown or missing requirement`);
-      const text = normalise(plainText(set));
+      if (!set.items.length) problems.push(`${where}: no items`);
+      if (new Set(set.items.map((i) => i.id)).size !== set.items.length) problems.push(`${where}: an item id is used twice`);
+      if (set.format === 'headings') {
+        const paragraphs = set.texts.reduce((n, t) => n + paragraphsOf(t.body.trim()).length, 0);
+        if (paragraphs !== set.items.length) problems.push(`${where}: headings needs one paragraph per item, has ${paragraphs} for ${set.items.length}`);
+      }
+      const runs = markableRuns(set);
       for (const item of set.items) {
         const at = `${where} item ${item.id}`;
         const letters = (item.options ?? set.options ?? []).map((_, i) => letter(i));
@@ -39,7 +52,9 @@ export const validateReadingSets = (sets: Record<string, ReadingSet[]> = reading
           if (!item.answerLanguage) problems.push(`${at}: an open item needs the language of the answer`);
           if (!item.maxWords) problems.push(`${at}: an open item needs a word limit`);
         }
-        if (!item.evidence.trim() || !text.includes(normalise(item.evidence))) problems.push(`${at}: the evidence is not in the text`);
+        const found = item.evidence.trim() ? runs.reduce((n, run) => n + occurrences(run, item.evidence), 0) : 0;
+        if (found === 0) problems.push(`${at}: the evidence is not in the text (verbatim, within one paragraph, outside the gaps)`);
+        else if (found > 1) problems.push(`${at}: the evidence stands in the text ${found} times, so the screen may mark the wrong one`);
       }
       const extra = EXTRA_OPTIONS[set.format];
       if (extra !== undefined && (set.options?.length ?? 0) !== set.items.length + extra) problems.push(`${where}: ${set.format} needs ${set.items.length + extra} options (${extra} extra)`);

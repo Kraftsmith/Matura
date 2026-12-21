@@ -4,11 +4,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { validateLanguageUseExercises } from './src/data/languageUseExercises.ts'
 import { validateListeningSets } from './src/data/listening.ts'
-import { writingPromptsByModule } from './src/data/writingPrompts.ts'
-import { validateWritingPrompts } from './src/writing.ts'
 import { validateReadingSets } from './src/readingCheck.ts'
 
-/** Stops the build on an exercise or a set with a broken key, a writing task off the exam format, or a finished topic below the minimum; warns about the rest. */
+/** Stops the build on an exercise or a set with a broken key, a writing task off the exam format or a topic without one, a broken topic-test task, or a finished topic below the minimum; warns about the rest. */
 const checkLanguageUseExercises = (): Plugin => ({
   name: 'check-language-use-exercises',
   async buildStart() {
@@ -18,10 +16,12 @@ const checkLanguageUseExercises = (): Plugin => ({
     if (listening.length) this.error(`Słuchanie:\n${listening.join('\n')}`)
     const reading = validateReadingSets()
     if (reading.length) this.error(`Czytanie:\n${reading.join('\n')}`)
-    const writing = validateWritingPrompts(writingPromptsByModule, Object.keys(writingPromptsByModule))
-    if (writing.length) this.error(`Pisanie:\n${writing.join('\n')}`)
     // The topic data imports without extensions, so it is loaded through Vite rather than by the config itself.
-    const { module } = await runnerImport<{ coverageReport: () => { errors: string[]; warnings: string[] } }>('./src/coverageCheck.ts', { configFile: false, logLevel: 'silent' })
+    const { module } = await runnerImport<{ coverageReport: () => { errors: string[]; warnings: string[] }; validateWriting: () => string[]; validateTopicTests: () => string[] }>('./src/coverageCheck.ts', { configFile: false, logLevel: 'silent' })
+    const writing = module.validateWriting()
+    if (writing.length) this.error(`Pisanie:\n${writing.join('\n')}`)
+    const tests = module.validateTopicTests()
+    if (tests.length) this.error(`Test tematu:\n${tests.join('\n')}`)
     const coverage = module.coverageReport()
     if (coverage.errors.length) this.error(`Objętość kursu (Spec - Egzamin i luki §5):\n${coverage.errors.join('\n')}`)
     if (coverage.warnings.length) this.warn(`Objętość kursu, czego jeszcze brakuje (§5):\n${coverage.warnings.join('\n')}`)

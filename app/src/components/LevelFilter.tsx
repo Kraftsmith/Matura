@@ -1,27 +1,36 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
-import type { LevelFilterValue } from '../levelFilter';
+import { LEVEL_CHOICES, nextLevelChoice, type LevelFilterValue } from '../levelFilter';
 import { useSettings } from '../useSettings';
 import { Callout, Chip } from './ui';
 
-const choices: { value: LevelFilterValue; key: 'level.basic' | 'level.extended' | 'level.all' }[] = [
-  { value: 'P', key: 'level.basic' },
-  { value: 'R', key: 'level.extended' },
-  { value: 'all', key: 'level.all' },
-];
+const LABEL: Record<LevelFilterValue, 'level.basic' | 'level.extended' | 'level.all'> = { P: 'level.basic', R: 'level.extended', all: 'level.all' };
+const choices = LEVEL_CHOICES.map((value) => ({ value, key: LABEL[value] }));
 
 export const LevelFilter: React.FC<{ value: LevelFilterValue; onChange: (v: LevelFilterValue) => void; className?: string }> = ({ value, onChange, className = '' }) => {
   const { t } = useSettings();
+  const buttons = useRef<Partial<Record<LevelFilterValue, HTMLButtonElement | null>>>({});
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const next = nextLevelChoice(value, e.key);
+    if (!next) return;
+    e.preventDefault();
+    onChange(next);
+    buttons.current[next]?.focus();
+  };
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <span className="text-sm leading-5 text-ink-2">{t('level.mine')}:</span>
-      <div className="inline-flex gap-1 rounded-lg bg-chip p-1" role="radiogroup" aria-label={t('level.mine')}>
+      <div className="inline-flex gap-1 rounded-lg bg-chip p-1" role="radiogroup" aria-label={t('level.mine')} onKeyDown={onKeyDown}>
         {choices.map((c) => (
           <button
             key={c.value}
+            ref={(el) => {
+              buttons.current[c.value] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={value === c.value}
+            tabIndex={value === c.value ? 0 : -1}
             onClick={() => onChange(c.value)}
             className={`cursor-pointer rounded-md px-3 py-1 text-sm leading-5 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${
               value === c.value ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
@@ -35,13 +44,17 @@ export const LevelFilter: React.FC<{ value: LevelFilterValue; onChange: (v: Leve
   );
 };
 
-/** "P" or "R" on a task, with what the level means. */
+/**
+ * "P" or "R" on a task, with what the level means: on hover for the eye, as text for a screen reader (a plain span
+ * cannot carry an aria-label).
+ */
 export const LevelChip: React.FC<{ level: 'P' | 'R' }> = ({ level }) => {
   const { t } = useSettings();
   const hint = t(level === 'R' ? 'level.chipR' : 'level.chipP');
   return (
-    <Chip size="sm" tone={level === 'R' ? 'warning' : 'neutral'} title={hint} aria-label={hint}>
-      {level}
+    <Chip size="sm" tone={level === 'R' ? 'warning' : 'neutral'} title={hint}>
+      <span aria-hidden>{level}</span>
+      <span className="sr-only">{hint}</span>
     </Chip>
   );
 };

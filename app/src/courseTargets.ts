@@ -1,4 +1,5 @@
 import type { SectionType } from './types';
+import type { ExamLevel } from './users';
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
@@ -42,6 +43,18 @@ export const parseTarget = (target: string): CourseTarget | undefined => {
 export const targetString = (t: CourseTarget): string => {
   if (t.section === 'fiszki') return `fiszki/${t.moduleId}`;
   return [t.moduleId, t.section, t.item, t.task].filter(Boolean).join('/');
+};
+
+/**
+ * Where a homework link takes the learner. An old writing target without a task ("czlowiek/pisanie") opens the task
+ * of the learner's level, as Spec - Egzamin i luki §15 asks; the tab itself shows both levels (§6.2).
+ */
+export const homeworkHref = (target: string, level?: ExamLevel): string => {
+  const t = parseTarget(target);
+  if (t?.section !== 'pisanie' || t.item) return `#${target}`;
+  const prompts = writingPromptsByModule[t.moduleId] ?? [];
+  const prompt = prompts.find((p) => p.level === (level === 'rozszerzona' ? 'R' : 'P')) ?? prompts[0];
+  return prompt ? `#${t.moduleId}/pisanie/${prompt.id}` : `#${target}`;
 };
 
 export const targetKind = (t: CourseTarget): TargetKind => {

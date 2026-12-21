@@ -65,6 +65,14 @@ const Block: React.FC<{ title: string; children: React.ReactNode; more?: { href:
   </section>
 );
 
+/** The site's page of each written part (§12.2, block 2; §17, criterion 11). */
+const PART_PAGE: Record<Exclude<CoveragePart, 'speaking'>, string> = {
+  listening: 'rozumienie-ze-sluchu',
+  reading: 'rozumienie-tekstow',
+  language: 'srodki-jezykowe',
+  writing: 'wypowiedz-pisemna',
+};
+
 const PART_KEY: Record<CoveragePart, I18nKey> = {
   listening: 'tab.listening',
   reading: 'tab.reading',
@@ -74,7 +82,7 @@ const PART_KEY: Record<CoveragePart, I18nKey> = {
 };
 
 /** Rows of the exam map: points, time is per level, formats in short. */
-const MAP: Record<Level, { part: CoveragePart; points: ExamFactId; formats: string }[]> = {
+const MAP: Record<Level, { part: Exclude<CoveragePart, 'speaking'>; points: ExamFactId; formats: string }[]> = {
   P: [
     { part: 'listening', points: 'ppListening', formats: `dobieranie, wybór wielokrotny, luki otwarte; ${fact('listeningTwice')}` },
     { part: 'reading', points: 'ppReading', formats: 'dobieranie, wybór wielokrotny, luki, odpowiedzi po polsku i po angielsku' },
@@ -111,7 +119,9 @@ export const MaturaView: React.FC = () => {
   const { state } = useProgress();
   const isTeacher = user.role === 'teacher';
   const own: Level = user.level === 'rozszerzona' ? 'R' : 'P';
-  const [level, setLevel] = useState<Level>(own);
+  // The learner's own level until they switch, so a level set later (by the teacher, after a data load) shows without a reload.
+  const [picked, setLevel] = useState<Level>();
+  const level = picked ?? own;
 
   const writtenDate = level === 'R' ? matura.extendedDate : matura.writtenDate;
   const days = daysTo(writtenDate);
@@ -153,7 +163,7 @@ export const MaturaView: React.FC = () => {
             <dt className="text-sm leading-5 text-ink-2">{t('matura.written')}</dt>
             <dd className="text-base leading-6 font-semibold text-ink">
               {longDate(writtenDate)}, {matura.writtenTime}
-              {!isTeacher && days !== undefined && <Chip size="sm" tone="primary" className="ml-2">{t('matura.daysLeft', { n: days })}</Chip>}
+              {!isTeacher && !!days && <Chip size="sm" tone="primary" className="ml-2">{t('matura.daysLeft', { n: days })}</Chip>}
             </dd>
           </div>
           <div className="grid gap-0.5">
@@ -208,7 +218,11 @@ export const MaturaView: React.FC = () => {
                 const c = byPart[row.part];
                 return (
                   <tr key={row.part} className="border-b border-line-soft align-top">
-                    <td className="py-2.5 pr-3 font-semibold text-ink">{t(PART_KEY[row.part])}</td>
+                    <td className="py-2.5 pr-3 font-semibold text-ink">
+                      <a href={site(PART_PAGE[row.part])} className="text-primary hover:underline">
+                        {t(PART_KEY[row.part])}
+                      </a>
+                    </td>
                     <td className="py-2.5 pr-3 text-ink tabular-nums">{fact(row.points)}</td>
                     <td className="py-2.5 pr-3 text-ink-2">{row.formats}</td>
                     <td className="py-2.5 text-ink">

@@ -8,6 +8,8 @@ import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
 import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
+import { useUser } from '../../useUser';
+import { homeworkHref } from '../../courseTargets';
 import { Button, Card, SectionTitle } from '../ui';
 import { MyHomeworkCard } from './HomeworkBlock';
 import { ItemLine, StatusChip } from './common';
@@ -17,6 +19,7 @@ import { useOpenHomework } from './useOpenHomework';
 /** A learner's lessons and homework: what is coming, what is due, what was done. */
 const StudentLessonsPage: React.FC = () => {
   const { t } = useSettings();
+  const { user } = useUser();
   const locale = useLocale();
   const group = useGroupLabel();
   const { myLessons, myHomework, status, refresh } = useSchedule();
@@ -98,7 +101,7 @@ const StudentLessonsPage: React.FC = () => {
                         key={item.id}
                         item={item}
                         status={homeworkItemStatus(item, state, h.assignedAt > item.createdAt ? h.assignedAt : item.createdAt, item.tick)}
-                        href={item.kind === 'link' && item.target ? `#${item.target}` : undefined}
+                        href={item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined}
                       />
                     ))}
                   </ul>
