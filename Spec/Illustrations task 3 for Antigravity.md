@@ -1,13 +1,15 @@
 # Images for oral task 3 (materiał stymulujący): brief for Antigravity
 
-The Matura Angielski app is getting oral exam task 3 in every topic (Spec - Egzamin i luki w kursie.md §7.4). In the exam the candidate sees **three photos** and a task in Polish, chooses the option that fits the situation best, explains the choice and why the other two were rejected, then answers two questions. Each of the 14 topics needs one such task, so **42 pictures**. Done: Człowiek, Miejsce zamieszkania, Edukacja, Praca (12 of 42).
+The Matura Angielski app is getting oral exam task 3 in every topic (Spec - Egzamin i luki w kursie.md §7.4). In the exam the candidate sees **three photos** and a task in Polish, chooses the option that fits the situation best, explains the choice and why the other two were rejected, then answers two questions. Each of the 14 topics needs one such task, so 42 pictures in all. Done: Człowiek, Miejsce zamieszkania, Edukacja, Praca (12 of 42).
 
-The app does not use these files yet. Deliver them in any order; the task screens will be built against the names below.
+**To make now: 30 pictures**, three for each of these 10 topics: Życie prywatne, Żywienie, Zakupy i usługi, Podróżowanie i turystyka, Kultura, Sport, Zdrowie, Nauka i technika, Świat przyrody, Państwo i społeczeństwo. Skip the four finished topics.
+
+The app already shows these pictures in task 3 (as WebP made from the PNG files); until a picture exists, a frame with its description stands in. Deliver them in any order.
 
 ## Deliverables
 
-- **42 PNG files**, names exactly as listed below (lowercase, hyphens, `.png`): `<topic>-a.png`, `<topic>-b.png`, `<topic>-c.png`.
-- **Location:** `app/public/images/stimulus/` (create the folder).
+- **30 PNG files** (the 10 topics above), names exactly as listed below (lowercase, hyphens, `.png`): `<topic>-a.png`, `<topic>-b.png`, `<topic>-c.png`.
+- **Location:** `app/public/images/stimulus/`.
 - **Size:** 1200 × 800 px (3:2 landscape). The three photos of a task are shown side by side on a wide screen and one under another on a phone, so keep the subject in the central 80 % of the frame.
 - Read the task line of each topic before making its three photos: the three options must be **clearly different choices for the same situation**, so a learner can compare them and argue for one.
 
@@ -111,6 +113,6 @@ Task: Chcesz zostać wolontariuszem. Wybierz rodzaj wolontariatu.
 
 ## Checklist before you finish
 
-- 42 files in `app/public/images/stimulus/`, names exactly as above, 1200 × 800 px.
+- 30 new files in `app/public/images/stimulus/` (42 with the finished ones), names exactly as above, 1200 × 800 px.
 - No readable text, numbers or logos in any photo.
 - In each topic the three photos look like one set and show three clearly different options.
