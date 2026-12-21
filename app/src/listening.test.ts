@@ -27,6 +27,10 @@ describe('listening data', () => {
     const s = set('czl-sl-1');
     expect(s.options!.length).toBe(s.items.length + 1);
   });
+
+  it('adds up to the 15 points of the basic-level listening: 5 + 6 + 4, as in the 2026 paper', () => {
+    expect(listeningSetsByModule.czlowiek.map((s) => s.items.length)).toEqual([5, 6, 4]);
+  });
 });
 
 describe('checking listening answers', () => {
@@ -35,7 +39,7 @@ describe('checking listening answers', () => {
     expect(isItemCorrect(s, s.items[0], 'B')).toBe(true);
     expect(isItemCorrect(s, s.items[0], 'A')).toBe(false);
     expect(isItemCorrect(s, s.items[0], '')).toBe(false);
-    expect(keyText(s, s.items[0])).toBe('B. To ask him to bring something.');
+    expect(keyText(s, s.items[0])).toBe('B. To ask her to meet someone instead of her.');
   });
 
   it('accepts any listed form of an open answer, whatever the case and spaces', () => {
@@ -87,22 +91,22 @@ describe('listening progress and homework', () => {
     expect(toHash({ moduleId: 'czlowiek', section: 'sluchanie', item: 'czl-sl-2' })).toBe('czlowiek/sluchanie/czl-sl-2');
     const target = parseTarget('czlowiek/sluchanie/czl-sl-2')!;
     expect(targetKind(target)).toBe('exercise');
-    expect(describeTarget(target)?.item).toEqual({ text: 'Rodzina i charakter', key: 'hw.listeningN', n: 2 });
+    expect(describeTarget(target)?.item).toEqual({ text: 'Wygląd i charakter', key: 'hw.listeningN', n: 2 });
     expect(moduleTargets('czlowiek').filter((t) => t.section === 'sluchanie').map((t) => t.item)).toEqual(['czl-sl-1', 'czl-sl-2', 'czl-sl-3']);
   });
 
   it('shows the teacher the result and the answers of a listening set', () => {
     const state = emptyProgressState();
     state.modules.czlowiek = withListeningResult(
-      { ...emptyModuleProgress(), listeningWork: { 'czl-sl-2': { answers: { '1': 'B', '2': 'C' }, checked: true, at: '2026-12-21T10:00:00Z' } } },
+      { ...emptyModuleProgress(), listeningWork: { 'czl-sl-2': { answers: { '1': 'B', '2': 'A' }, checked: true, at: '2026-12-21T10:00:00Z' } } },
       'czl-sl-2',
       20,
     );
     const item: HomeworkItem = { kind: 'link', target: 'czlowiek/sluchanie/czl-sl-2' } as HomeworkItem;
     const work = workForItem(item, state);
     expect(work?.answers).toEqual([
-      { label: '1. Why is Grandma calling Tom?', answer: 'B. To ask him to bring something.', correct: true },
-      { label: '2. Where can you hear this text?', answer: 'C. At a family party.', correct: false },
+      { label: '1. Why is Kate calling Ola?', answer: 'B. To ask her to meet someone instead of her.', correct: true },
+      { label: '2. How will Ola recognise Jack?', answer: 'A. He has long curly hair.', correct: false },
     ]);
     const status = homeworkItemStatus(item, state, '2026-01-01T00:00:00Z');
     expect(status.state).toBe('done');
