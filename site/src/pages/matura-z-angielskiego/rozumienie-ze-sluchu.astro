@@ -1,0 +1,86 @@
+---
+import Page from '../../layouts/Page.astro';
+import Fact from '../../components/Fact.astro';
+import Sources from '../../components/Sources.astro';
+import { openModules } from '../../../site.config';
+import { appLink, moduleById, topicPath } from '../../lib/content';
+
+const open = moduleById(openModules[0]!)!;
+const crumbs = [
+  { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
+  { name: 'Rozumienie ze słuchu', href: '/matura-z-angielskiego/rozumienie-ze-sluchu' },
+];
+const CKE_ARKUSZE = 'https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/arkusze/';
+const arkusz2025 = `${CKE_ARKUSZE}2025-2/`;
+const arkusz2026 = `${CKE_ARKUSZE}2026-2/`;
+const title = 'Rozumienie ze słuchu na maturze z angielskiego: zadania, nagranie, zadanie otwarte';
+---
+
+<Page title={title} heading="Rozumienie ze słuchu na maturze z angielskiego: jak wygląda ta część" description="Jakie zadania ze słuchu są na poziomie podstawowym i rozszerzonym, ile trwa nagranie, ile razy je słychać, jak wygląda zadanie otwarte od 2025 roku i kiedy błąd w pisowni kosztuje punkt." crumbs={crumbs} updated="2026-12-21" lead="Zadania ze słuchu otwierają arkusz pisemny. Nagranie leci dla całej sali i nie czeka na nikogo, dlatego w tej części oprócz języka liczy się rytm: kiedy czytać zadania, kiedy zaznaczać, kiedy sprawdzać.">
+  <h2>Ile punktów daje słuchanie i jak długo trwa nagranie?</h2>
+  <p>Rozumienie ze słuchu to pierwsza część arkusza pisemnego. Na poziomie podstawowym daje <Fact id="ppListening" /> z <Fact id="ppPoints" />, na rozszerzonym <Fact id="prListening" /> z <Fact id="prPoints" />.</p>
+  <table>
+    <thead><tr><th>Poziom</th><th>Punkty za słuchanie</th><th>Nagranie</th><th>Ile razy słychać tekst</th></tr></thead>
+    <tbody>
+      <tr><td>Podstawowy</td><td><Fact id="ppListening" /></td><td><Fact id="ppListeningRecording" /></td><td><Fact id="listeningTwice" /></td></tr>
+      <tr><td>Rozszerzony</td><td><Fact id="prListening" /></td><td><Fact id="prListeningRecording" /></td><td><Fact id="listeningTwice" /></td></tr>
+    </tbody>
+  </table>
+  <p>Czas nagrania wlicza się w czas całego arkusza. Na nagraniu są też polecenia po polsku i przerwy na przeczytanie zadań i na odpowiedź. Nie trzeba więc niczego włączać ani pilnować, ale też nie da się niczego zatrzymać ani cofnąć.</p>
+
+  <h2>Jakie zadania są w części ze słuchu?</h2>
+  <p>Zadania sprawdzają, czy rozumiesz główną myśl nagrania, konkretne informacje, intencję mówiącego i sytuację, w której toczy się rozmowa. Teksty to na przykład rozmowy, wywiady, komunikaty i krótkie wypowiedzi kilku osób. Tak wyglądały zadania w <a href={arkusz2026} rel="noopener" target="_blank">arkuszach z maja 2026 roku</a>:</p>
+  <table>
+    <thead><tr><th>Zadanie</th><th>Co sprawdza</th><th>Arkusz 2026</th></tr></thead>
+    <tbody>
+      <tr><td>Dobieranie zdań do osób lub tekstów (jedno zdanie zbędne)</td><td>Główną myśl każdej wypowiedzi</td><td>Oba poziomy</td></tr>
+      <tr><td>Wybór wielokrotny</td><td>Szczegóły, intencję mówiącego, miejsce i sytuację</td><td>Oba poziomy</td></tr>
+      <tr><td>Luki otwarte po angielsku: uzupełnienie notatki, ulotki albo zdań</td><td>Wychwycenie konkretnej informacji i zapisanie jej</td><td>Oba poziomy</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Co zmieniło się w 2025 roku na poziomie podstawowym?</h2>
+  <p>Od matury 2025 w części ze słuchu na poziomie podstawowym jest zadanie otwarte. Układ zadań: <Fact id="ppListening2025" />. W arkuszach z 2023 i 2024 roku wyglądało to inaczej: <Fact id="ppListening2023" />.</p>
+  <p>Kto ćwiczy na starszych arkuszach, dobrze trenuje słuchanie, ale nie spotka zadania, w którym trzeba samemu zapisać słowo. A to właśnie w zadaniu otwartym najłatwiej stracić punkt. Dlatego do ćwiczenia formatu najlepiej nadają się arkusze z <a href={arkusz2025} rel="noopener" target="_blank">2025</a> i <a href={arkusz2026} rel="noopener" target="_blank">2026</a> roku. Więcej o różnicach między latami jest na stronie <a href="/matura-z-angielskiego/arkusze-cke">Arkusze CKE</a>.</p>
+
+  <h2>Jak oceniają odpowiedź w zadaniu otwartym?</h2>
+  <p>W zadaniu otwartym ze słuchu odpowiadasz po angielsku. Odpowiedź po polsku nie jest uznawana: <Fact id="wrongLanguageZero" /> za odpowiedź w innym języku niż w poleceniu. Dotyczy to też liczb zapisanych po polsku słowami.</p>
+  <p>Zasady oceniania sprawdzają tu przede wszystkim zrozumienie, a nie samą ortografię, ale nie każdy błąd zostanie wybaczony:</p>
+  <ul>
+    <li>drobny błąd w rzadszym słowie może zostać uznany, jeśli słowo da się rozpoznać i znaczenie się nie zmienia;</li>
+    <li>nie zostanie uznany błąd, który zmienia znaczenie albo robi z wyrazu inne słowo, ani zapis fonetyczny, czyli „jak się słyszy”;</li>
+    <li>liczby, godziny i często używane słowa muszą być zapisane poprawnie;</li>
+    <li>odpowiedź musi być precyzyjna: bez dodatkowych informacji, których nie było w nagraniu, i bez dwóch wariantów do wyboru.</li>
+  </ul>
+  <p>Dla porównania: w otwartych zadaniach ze środków językowych <Fact id="openTaskSpelling" />. O tych zadaniach piszemy na stronie <a href="/matura-z-angielskiego/srodki-jezykowe">Środki językowe</a>.</p>
+
+  <h2>Jak słuchać, żeby nie tracić punktów?</h2>
+  <ol>
+    <li><strong>Wykorzystaj czas przed nagraniem.</strong> Przeczytaj polecenie i wszystkie zadania, podkreśl słowa kluczowe. W zadaniu otwartym zastanów się, czego brakuje w luce: liczby, nazwy, czasownika.</li>
+    <li><strong>Przy pierwszym słuchaniu zaznacz wstępne odpowiedzi</strong>, a w zadaniu otwartym zapisz skrót słowa na marginesie.</li>
+    <li><strong>Przy drugim słuchaniu sprawdź</strong> to, czego nie jesteś pewien, i dopisz słowo w całości.</li>
+    <li><strong>Uważaj na słowa, które padają w nagraniu, ale nie odpowiadają na pytanie.</strong> CKE w sprawozdaniach co roku zwraca uwagę, że zdający wybierają odpowiedź, bo jedno słowo zgadza się z nagraniem. Bywa też, że mówiący najpierw wymienia jedną rzecz, a potem się poprawia.</li>
+    <li><strong>Przenieś odpowiedzi na kartę.</strong> Zasada egzaminu: <Fact id="answerSheet" />.</li>
+  </ol>
+  <p>Na nagraniu nie ma powtórek na życzenie, a spóźnienie oznacza, że nie usłyszysz początku. Zasady w dniu egzaminu opisujemy na stronie <a href="/matura-z-angielskiego/zasady">Zasady w dniu egzaminu</a>. Zdający słabosłyszący mają osobne rozwiązania: <Fact id="hardOfHearingNoListening" />. Szczegóły są na stronie <a href="/matura-z-angielskiego/dostosowania-i-zwolnienia">Dostosowania i zwolnienia</a>.</p>
+
+  <h2>Jak to ćwiczyć u nas</h2>
+  <p>W temacie „{open.titlePl}” są zestawy ze słuchu w układzie poziomu podstawowego od 2025 roku: dobieranie zdań do osób, wybór wielokrotny i zadanie otwarte. Każdy zestaw można rozwiązać na dwa sposoby:</p>
+  <table>
+    <thead><tr><th></th><th>Tryb egzaminu</th><th>Tryb ćwiczeń</th></tr></thead>
+    <tbody>
+      <tr><td>Odtwarzanie</td><td>Czas na przeczytanie zadań, potem każde nagranie dwa razy, z przerwą</td><td>Dowolne nagranie, dowolnie wiele razy</td></tr>
+      <tr><td>Pauza i cofanie</td><td>Nie ma, jak na egzaminie</td><td>Pauza i cofnięcie o 5 sekund</td></tr>
+      <tr><td>Tempo</td><td>Zwykłe</td><td>Zwykłe albo wolniejsze (0,75×)</td></tr>
+      <tr><td>Transkrypcja</td><td colspan="2">Po sprawdzeniu, z zaznaczonymi fragmentami, w których są odpowiedzi</td></tr>
+    </tbody>
+  </table>
+  <p>Na razie nagrania czyta głos przeglądarki. Nagrania lektorów przygotowujemy.</p>
+  <ul>
+    <li><a href={appLink(`${open.id}/sluchanie`)}>Otwórz zestawy ze słuchu w aplikacji</a>, żeby wynik zapisywał się na koncie.</li>
+    <li><a href={topicPath(open.id, 'sluchanie')}>Zobacz słuchanie w temacie „{open.titlePl}”</a> bez logowania.</li>
+  </ul>
+  <p>Drugą część arkusza ze zrozumienia opisujemy na stronie <a href="/matura-z-angielskiego/rozumienie-tekstow">Rozumienie tekstów pisanych</a>.</p>
+
+  <Sources ids={['ppListening', 'ppPoints', 'prListening', 'prPoints', 'ppListeningRecording', 'prListeningRecording', 'listeningTwice', 'ppListening2025', 'ppListening2023', 'wrongLanguageZero', 'openTaskSpelling', 'answerSheet', 'hardOfHearingNoListening']} />
+</Page>

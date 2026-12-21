@@ -12,6 +12,8 @@ const description = 'Poziom podstawowy i rozszerzony, część pisemna i ustna, 
 const sub = [
   ['/matura-z-angielskiego/punkty-i-progi', 'Punkty i progi', 'Ile punktów trzeba, jak liczy się wynik procentowy i co z poziomem rozszerzonym.'],
   ['/matura-z-angielskiego/czesc-ustna', 'Część ustna', 'Rozmowa wstępna, trzy zadania, opis ilustracji w sześciu krokach.'],
+  ['/matura-z-angielskiego/rozumienie-ze-sluchu', 'Rozumienie ze słuchu', 'Zadania na obu poziomach, ile razy słychać nagranie, zadanie otwarte na poziomie podstawowym od 2025 roku.'],
+  ['/matura-z-angielskiego/rozumienie-tekstow', 'Rozumienie tekstów pisanych', 'Typy zadań, długość tekstów, odpowiedzi po polsku i po angielsku.'],
   ['/matura-z-angielskiego/srodki-jezykowe', 'Środki językowe', 'Typy zadań, które sprawdzają gramatykę i słowotwórstwo, i jak je ćwiczyć.'],
   ['/matura-z-angielskiego/wypowiedz-pisemna', 'Wypowiedź pisemna', 'E-mail, wpis na blogu, rozprawka: cztery kryteria oceny.'],
   ['/matura-z-angielskiego/terminy', `Terminy ${matura.year}`, 'Kiedy jest egzamin i co sprawdzić w harmonogramie CKE.'],
@@ -32,8 +34,8 @@ const sub = [
   <table>
     <thead><tr><th>Część</th><th>Punkty (PP)</th><th>Co jest sprawdzane</th></tr></thead>
     <tbody>
-      <tr><td>Rozumienie ze słuchu</td><td><Fact id="ppListening" /></td><td>Wychwycenie informacji, intencji i kontekstu w nagraniach.</td></tr>
-      <tr><td>Rozumienie tekstów pisanych</td><td><Fact id="ppReading" /></td><td>Główna myśl, szczegóły, spójność tekstu, dobór zdań do luk.</td></tr>
+      <tr><td><a href="/matura-z-angielskiego/rozumienie-ze-sluchu">Rozumienie ze słuchu</a></td><td><Fact id="ppListening" /></td><td>Wychwycenie informacji, intencji i kontekstu w nagraniach.</td></tr>
+      <tr><td><a href="/matura-z-angielskiego/rozumienie-tekstow">Rozumienie tekstów pisanych</a></td><td><Fact id="ppReading" /></td><td>Główna myśl, szczegóły, spójność tekstu, dobór zdań do luk.</td></tr>
       <tr><td><a href="/matura-z-angielskiego/srodki-jezykowe">Znajomość środków językowych</a></td><td><Fact id="ppLanguage" /></td><td>Gramatyka i słownictwo w zadaniach zamkniętych i otwartych.</td></tr>
       <tr><td><a href="/matura-z-angielskiego/wypowiedz-pisemna">Wypowiedź pisemna</a></td><td><Fact id="ppWriting" /></td><td>Tekst użytkowy (<Fact id="ppWritingWords" />) oceniany według czterech kryteriów.</td></tr>
     </tbody>

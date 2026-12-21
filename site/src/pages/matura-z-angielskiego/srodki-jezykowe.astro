@@ -3,7 +3,7 @@ import Page from '../../layouts/Page.astro';
 import Fact from '../../components/Fact.astro';
 import Sources from '../../components/Sources.astro';
 import { openModules } from '../../../site.config';
-import { EXERCISE_TYPE_LABEL, exercisesOf, moduleById, topicPath, totals } from '../../lib/content';
+import { EXERCISE_TYPE_LABEL, appLink, exercisesOf, moduleById, topicPath, totals } from '../../lib/content';
 
 const open = moduleById(openModules[0]!)!;
 const sample = exercisesOf(open.id);
@@ -11,9 +11,26 @@ const crumbs = [
   { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
   { name: 'Środki językowe', href: '/matura-z-angielskiego/srodki-jezykowe' },
 ];
+/** Formats of the papers 2023–2026 (Spec - Egzamin i luki §10.1; years from the May papers on cke.gov.pl). */
+const CKE_ARKUSZE = 'https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/arkusze/';
+const yearHref = (y: number) => `${CKE_ARKUSZE}${y}-2/`;
+const formats: { name: string; level: string; pp: number[]; pr: number[]; note?: string }[] = [
+  { name: 'Wybór wariantu najbliższego znaczeniem wyróżnionemu fragmentowi', level: 'P', pp: [2024, 2026], pr: [] },
+  { name: 'Jeden wyraz, który pasuje do obu zdań', level: 'P', pp: [2023, 2025], pr: [] },
+  { name: 'Luki w tekście: jeden wyraz w każdej luce, bez podpowiedzi', level: 'P, R', pp: [2023, 2025], pr: [] },
+  { name: 'Wyraz z ramki w odpowiedniej formie', level: 'P, R', pp: [2024, 2026], pr: [2025] },
+  { name: 'Wybór A–D w lukach tekstu', level: 'R', pp: [], pr: [2026] },
+  { name: 'Uzupełnienie zdania z użyciem wyrazów w nawiasie', level: 'R', pp: [], pr: [2023, 2024, 2025] },
+  { name: 'Gramatykalizacja: fragment zdania ułożony z podanych wyrazów', level: 'P, R', pp: [], pr: [], note: 'w Informatorze, w arkuszach majowych 2023–2026 nie było' },
+  { name: 'Set leksykalny: jeden wyraz, który pasuje do kilku zdań', level: 'P, R', pp: [], pr: [], note: 'w Informatorze, w arkuszach majowych 2023–2026 nie było' },
+  { name: 'Wybór wielokrotny, w tym minidialogi', level: 'P', pp: [2026], pr: [], note: 'minidialogi' },
+  { name: 'Słowotwórstwo: forma wyrazu podanego wielkimi literami', level: 'R', pp: [], pr: [2023, 2024, 2026] },
+  { name: 'Transformacje ze słowem kluczem', level: 'P, R', pp: [2024, 2025, 2026], pr: [2026] },
+  { name: 'Tłumaczenie fragmentów zdań z polskiego', level: 'P', pp: [2023], pr: [] },
+];
 ---
 
-<Page title="Środki językowe na maturze z angielskiego: typy zadań i jak je ćwiczyć" heading="Znajomość środków językowych: co to za część i jak ją ćwiczyć" description="Zadania zamknięte i otwarte: transformacje, słowotwórstwo, tłumaczenie fragmentów, minidialogi, dopasowanie. Co każde z nich sprawdza i skąd biorą się błędy." crumbs={crumbs} updated="2026-12-20" lead="To część arkusza, której uczniowie boją się najbardziej, i jednocześnie ta, w której najłatwiej zyskać punkty: każde zadanie sprawdza konkretny, wyuczalny węzeł języka.">
+<Page title="Środki językowe na maturze z angielskiego: typy zadań i jak je ćwiczyć" heading="Znajomość środków językowych: co to za część i jak ją ćwiczyć" description="Zadania zamknięte i otwarte: transformacje, słowotwórstwo, tłumaczenie fragmentów, minidialogi, dopasowanie. Co każde z nich sprawdza i skąd biorą się błędy." crumbs={crumbs} updated="2026-12-21" lead="To część arkusza, której uczniowie boją się najbardziej, i jednocześnie ta, w której najłatwiej zyskać punkty: każde zadanie sprawdza konkretny, wyuczalny węzeł języka.">
   <h2>Ile to punktów</h2>
   <p>Na poziomie podstawowym <Fact id="ppLanguage" /> z <Fact id="ppPoints" />. Na poziomie rozszerzonym <Fact id="prLanguage" /> z <Fact id="prPoints" />: struktury są trudniejsze, a zadań otwartych więcej, choć zamknięte też się zdarzają. W obu wypadkach błąd ortograficzny w zadaniu otwartym oznacza utratę punktu.</p>
 
@@ -30,6 +47,28 @@ const crumbs = [
       <tr><td>Tłumaczenie fragmentów</td><td>Struktury, których nie ma w polskim: czasy, przedimki, konstrukcje</td><td>Tłumaczenie słowo po słowie zamiast strukturą</td></tr>
     </tbody>
   </table>
+
+  <h2>Jakie formaty były w arkuszach 2023–2026?</h2>
+  <p>Formaty zadań ze środków językowych zmieniają się z roku na rok. Na poziomie podstawowym niektóre zadania wymieniają się co rok: raz jest jeden wyraz do dwóch zdań, a raz wybór najbliższego znaczenia; raz luki w tekście, a raz wyraz z ramki. Kto ćwiczy tylko na jednym arkuszu, może na egzaminie trafić na format, którego nie zna. Poniżej formaty z arkuszy majowych i z Informatora CKE, z rokiem, w którym były w arkuszu (link prowadzi do arkuszy z danego roku na stronie CKE).</p>
+  <table>
+    <thead><tr><th>Format</th><th>Poziom</th><th>W arkuszach majowych</th></tr></thead>
+    <tbody>
+      {formats.map((f) => (
+        <tr>
+          <td>{f.name}</td>
+          <td>{f.level}</td>
+          <td>
+            {f.pp.length > 0 && <span>PP: {f.pp.map((y, i) => <>{i > 0 && ', '}<a href={yearHref(y)} rel="noopener" target="_blank">{y}</a></>)}</span>}
+            {f.pp.length > 0 && f.pr.length > 0 && '; '}
+            {f.pr.length > 0 && <span>PR: {f.pr.map((y, i) => <>{i > 0 && ', '}<a href={yearHref(y)} rel="noopener" target="_blank">{y}</a></>)}</span>}
+            {f.note && (f.pp.length + f.pr.length > 0 ? ` (${f.note})` : f.note)}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>Kolumna „Poziom” to poziom, na którym format był w arkuszach albo na którym się go spodziewamy według Informatora. Informator zastrzega, że jego przykłady nie wyczerpują wszystkich typów zadań, więc formaty z Informatora, których dotąd nie było w arkuszach, mogą się pojawić na każdym poziomie, podobnie jak formaty znane dotąd tylko z jednego poziomu. W zadaniach otwartych, czyli wszędzie tam, gdzie wpisujesz wyraz albo fragment zdania, obowiązuje ta sama zasada: <Fact id="openTaskSpelling" />. W transformacjach i w zadaniach z wyrazami w nawiasie polecenie podaje też limit wyrazów i mówi, czy wolno zmieniać podane słowa. Trzymaj się tego dokładnie: w sprawozdaniu z 2026 roku CKE pokazuje odpowiedź, która nie dostała punktu przez jedno dodatkowe słowo.</p>
+  <p>W <a href={appLink(`${open.id}/gramatyka/test`)}>teście tematu „{open.titlePl}”</a> są zadania w formatach z arkuszy: wybór najbliższego znaczenia, luki w tekście, wyraz z ramki, wybór wielokrotny, słowotwórstwo, transformacje i tłumaczenie. W odpowiedziach otwartych liczy się każda litera, tak jak na egzaminie.</p>
 
   <h2>Jedna zasada na całą część</h2>
   <p>Zadanie środków językowych prawie nigdy nie sprawdza „czy znasz słowo”. Sprawdza, czy rozpoznajesz <strong>węzeł</strong>: że po <em>suggest</em> idzie <em>-ing</em>, że <em>since</em> ciągnie za sobą Present Perfect, że <em>hardly</em> na początku zdania wymusza inwersję. Takich węzłów jest kilkanaście; nauka ich schematów daje więcej niż tysiąc słówek z listy.</p>
@@ -48,5 +87,5 @@ const crumbs = [
   </ul>
   <p>Łącznie mamy {totals.exercises} takich ćwiczeń w {totals.topics} tematach, każde z wyjaśnieniem po sprawdzeniu.</p>
 
-  <Sources ids={['ppLanguage', 'ppPoints', 'prLanguage', 'prPoints']} />
+  <Sources ids={['ppLanguage', 'ppPoints', 'prLanguage', 'prPoints', 'openTaskSpelling']} />
 </Page>

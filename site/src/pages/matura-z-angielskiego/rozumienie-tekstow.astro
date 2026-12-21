@@ -1,0 +1,81 @@
+---
+import Page from '../../layouts/Page.astro';
+import Fact from '../../components/Fact.astro';
+import Sources from '../../components/Sources.astro';
+import { openModules } from '../../../site.config';
+import { appLink, moduleById, topicPath } from '../../lib/content';
+
+const open = moduleById(openModules[0]!)!;
+const crumbs = [
+  { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
+  { name: 'Rozumienie tekstów pisanych', href: '/matura-z-angielskiego/rozumienie-tekstow' },
+];
+const CKE_ARKUSZE = 'https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/arkusze/';
+const arkusz2026 = `${CKE_ARKUSZE}2026-2/`;
+const title = 'Rozumienie tekstów pisanych na maturze z angielskiego: typy zadań, długość tekstów, punkty';
+---
+
+<Page title={title} heading="Rozumienie tekstów pisanych na maturze z angielskiego: jak wygląda ta część" description="Jakie zadania są w części z czytania na poziomie podstawowym i rozszerzonym, jak długie są teksty, ile to punktów, kiedy odpowiada się po polsku, a kiedy po angielsku, i za co traci się punkt." crumbs={crumbs} updated="2026-12-21" lead="Czytanie to największa część arkusza na poziomie podstawowym. Typy zadań są znane z góry, a większość punktów traci się nie przez trudne słowa, tylko przez nieuważne czytanie polecenia i tekstu.">
+  <h2>Ile punktów daje czytanie i jak długie są teksty?</h2>
+  <p>Rozumienie tekstów pisanych to jedna z czterech części arkusza pisemnego. Na poziomie podstawowym daje <Fact id="ppReading" /> z <Fact id="ppPoints" />, na rozszerzonym <Fact id="prReading" /> z <Fact id="prPoints" />. Teksty są dłuższe i trudniejsze na poziomie rozszerzonym, ale zasady są te same.</p>
+  <table>
+    <thead><tr><th>Poziom</th><th>Punkty za czytanie</th><th>Długość wszystkich tekstów</th><th>Czas całego arkusza</th></tr></thead>
+    <tbody>
+      <tr><td>Podstawowy</td><td><Fact id="ppReading" /></td><td><Fact id="ppReadingWords" /></td><td><Fact id="ppMinutes" /></td></tr>
+      <tr><td>Rozszerzony</td><td><Fact id="prReading" /></td><td><Fact id="prReadingWords" /></td><td><Fact id="prMinutes" /></td></tr>
+    </tbody>
+  </table>
+  <p>Na czytanie nie ma osobnego czasu. Arkusz zaczyna się od zadań ze słuchu, a potem sam dzielisz czas między czytanie, środki językowe i wypowiedź pisemną. Dlatego warto wiedzieć, ile czasu zajmuje Ci jeden tekst z zadaniami, zanim usiądziesz do egzaminu.</p>
+
+  <h2>Jakie zadania są w części z czytania?</h2>
+  <p>Informator CKE wymienia kilka rodzajów zadań: wybór wielokrotny, dobieranie, teksty z lukami, uzupełnianie luk i odpowiedzi na pytania. Zadania są zamknięte (wybierasz literę) i otwarte (piszesz krótką odpowiedź). Informator zastrzega, że jego przykłady nie wyczerpują wszystkich typów zadań, więc w arkuszu może pojawić się wariant, którego nie było w poprzednich latach. Tak wyglądały zadania w <a href={arkusz2026} rel="noopener" target="_blank">arkuszach z maja 2026 roku</a>:</p>
+  <table>
+    <thead><tr><th>Zadanie</th><th>Co sprawdza</th><th>Arkusz 2026</th></tr></thead>
+    <tbody>
+      <tr><td>Dobieranie nagłówków do akapitów (nagłówków jest więcej niż akapitów)</td><td>Główną myśl każdego fragmentu</td><td>Poziom podstawowy</td></tr>
+      <tr><td>Dobieranie pytań lub zdań do tekstów albo akapitów</td><td>Znajdowanie konkretnych informacji</td><td>Oba poziomy; na rozszerzonym jeden akapit pasował do dwóch pytań</td></tr>
+      <tr><td>Wybór wielokrotny A–D</td><td>Szczegóły, intencję autora, wnioskowanie</td><td>Oba poziomy; na podstawowym do tekstu literackiego</td></tr>
+      <tr><td>Tekst z lukami: usunięte zdania do wstawienia (jedno zdanie zbędne)</td><td>Spójność tekstu: co łączy zdanie z tym, co przed nim i po nim</td><td>Oba poziomy</td></tr>
+      <tr><td>Luki otwarte do uzupełnienia informacjami z tekstu</td><td>Zrozumienie szczegółu i przekazanie go w innej formie</td><td>Oba poziomy, z limitem wyrazów w poleceniu</td></tr>
+    </tbody>
+  </table>
+  <p>Tekst literacki nie jest na egzaminie niczym wyjątkowym. To na przykład fragment opowiadania, a pytania dotyczą tego, co postać czuje, dlaczego coś zrobiła i jak autor buduje napięcie. Odpowiedź rzadko stoi w tekście dosłownie, trzeba ją wywnioskować z kilku zdań.</p>
+
+  <h2>Po polsku czy po angielsku?</h2>
+  <p>W zadaniach otwartych polecenie zawsze mówi, w jakim języku odpowiadasz. Część luk uzupełnia się po angielsku, a część po polsku: na przykład gdy trzeba przekazać po polsku informację z angielskiego tekstu. To osobna umiejętność z podstawy programowej, czyli przetwarzanie tekstu.</p>
+  <p>Zasada jest ostra: <Fact id="wrongLanguageZero" /> za odpowiedź w innym języku niż w poleceniu. Nawet jeśli odpowiedź jest poprawna treściowo, nie dostaniesz za nią punktu. Zanim zaczniesz pisać, podkreśl w poleceniu słowa „w języku polskim” albo „w języku angielskim”.</p>
+
+  <h2>Ile słów można napisać w odpowiedzi otwartej?</h2>
+  <p>Przy lukach otwartych polecenie podaje największą dozwoloną liczbę wyrazów. Krótka odpowiedź nie jest wadą: liczy się, czy jest precyzyjna i zgodna z tekstem.</p>
+  <p>Zasady oceniania CKE i sprawozdania z egzaminu opisują, za co odpowiedź otwarta nie dostaje punktu:</p>
+  <ul>
+    <li>odpowiedź jest nieprecyzyjna: tekst mówi o uczniach szkół średnich, a w luce stoi tylko „students”;</li>
+    <li>w luce są dwie odpowiedzi, z których jedna jest błędna;</li>
+    <li>odpowiedź dodaje informację, której nie ma w tekście;</li>
+    <li>słowa są przepisane z tekstu bez dopasowania do zdania, na przykład w złym czasie albo bez potrzebnego przyimka.</li>
+  </ul>
+
+  <h2>Czy błąd w pisowni kosztuje punkt?</h2>
+  <p>Tu czytanie różni się od środków językowych. W otwartych zadaniach ze środków językowych <Fact id="openTaskSpelling" />: jedna zła litera oznacza brak punktu.</p>
+  <p>W czytaniu i słuchaniu zasady oceniania sprawdzają przede wszystkim zrozumienie. Drobny błąd w rzadszym słowie może zostać uznany, jeśli nie zmienia znaczenia i słowo da się rozpoznać. Nie zostanie uznany błąd, który zmienia znaczenie słowa albo robi z niego inne słowo, ani zapis „jak się słyszy”. Liczby, godziny i często używane słowa muszą być napisane poprawnie. Najbezpieczniej przyjąć, że każde słowo w luce piszesz tak starannie jak w środkach językowych.</p>
+
+  <h2>Jak czytać, żeby nie tracić punktów?</h2>
+  <ol>
+    <li><strong>Najpierw polecenie i zadania, potem tekst.</strong> Wiesz wtedy, czego szukasz: głównej myśli, szczegółu czy związku między zdaniami.</li>
+    <li><strong>Nie wybieraj odpowiedzi po jednym słowie.</strong> W sprawozdaniach z egzaminu CKE co roku pisze, że zdający wybierają odpowiedź, bo jedno słowo powtarza się w tekście, bez czytania kontekstu. Słowo powtórzone z tekstu nie dowodzi, że odpowiedź jest dobra.</li>
+    <li><strong>Znajdź w tekście zdanie, które uzasadnia odpowiedź.</strong> Jeśli nie umiesz go wskazać, wróć do tekstu.</li>
+    <li><strong>W tekście z lukami patrz na granice luki.</strong> Zaimki, spójniki i powtórzone słowa w zdaniu przed luką i po niej zwykle wskazują właściwe zdanie.</li>
+    <li><strong>Przenoś odpowiedzi na kartę na bieżąco.</strong> Zasada egzaminu: <Fact id="answerSheet" />.</li>
+  </ol>
+  <p>Słownika nie ma: <Fact id="noDictionary" />. Nie trzeba jednak znać każdego słowa w tekście. Zadania są ułożone tak, żeby odpowiedź wynikała ze zdania i jego kontekstu. Więcej o tym, jak rozwiązywać cały arkusz z zegarem, jest na stronie <a href="/matura-z-angielskiego/arkusze-cke">Arkusze CKE</a>.</p>
+
+  <h2>Jak to ćwiczyć u nas</h2>
+  <p>W temacie „{open.titlePl}” są zestawy do czytania w formacie egzaminu: nagłówki do akapitów i wybór wielokrotny do tekstu literackiego. Po sprawdzeniu przy każdej odpowiedzi zaznaczamy w tekście fragment, w którym ona jest. Tak widać, dlaczego poprawna jest właśnie ta litera, a nie ta, w której powtarza się słowo z tekstu.</p>
+  <ul>
+    <li><a href={appLink(`${open.id}/czytanie`)}>Otwórz zestawy do czytania w aplikacji</a>, żeby wynik zapisywał się na koncie.</li>
+    <li><a href={topicPath(open.id, 'czytanie')}>Zobacz czytanie w temacie „{open.titlePl}”</a> bez logowania.</li>
+  </ul>
+  <p>Drugą część arkusza ze zrozumienia opisujemy na stronie <a href="/matura-z-angielskiego/rozumienie-ze-sluchu">Rozumienie ze słuchu</a>.</p>
+
+  <Sources ids={['ppReading', 'ppPoints', 'prReading', 'prPoints', 'ppReadingWords', 'prReadingWords', 'ppMinutes', 'prMinutes', 'wrongLanguageZero', 'openTaskSpelling', 'answerSheet', 'noDictionary']} />
+</Page>
