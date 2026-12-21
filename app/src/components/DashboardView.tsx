@@ -8,7 +8,7 @@ import { PickLevelCard } from './LevelFilter';
 import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
 import { Avatar, GrammarStatusChip } from './GrammarStatusChip';
-import { CompletedTasks } from './CompletedTasks';
+import { CompletedTasks, OralMocks } from './CompletedTasks';
 import { HomeworkBlock } from './schedule/HomeworkBlock';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
@@ -280,6 +280,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               ))}
             </div>
           </section>
+
+          <OralMocks mocks={s.oralMocks} titleOf={(id) => modules.find((m) => m.id === id)?.titlePl ?? id} />
 
           <CompletedTasks rows={s.rows} teacherView={teacherView} />
         </>

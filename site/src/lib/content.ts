@@ -8,33 +8,43 @@ import { languageUseExercisesByModule } from '@app/data/languageUseExercises';
 import { vocabularyExercisesByText } from '@app/data/vocabularyExercises';
 import { readingSetsByModule } from '@app/data/reading';
 import { listeningSetsByModule } from '@app/data/listening';
+import { rolePlayByModule, stimulusByModule } from '@app/data/speaking';
 import { dictionaries, type I18nKey } from '@app/i18n';
 import type { LanguageUseExercise, MaturaModule, QuestionType, VocabularyText } from '@app/types';
 import { APP_PATH, isOpenModule, pricing } from '../../site.config';
 
-export { allModules, vocabularyTextsByModule, languageUseExercisesByModule, vocabularyExercisesByText, readingSetsByModule, listeningSetsByModule };
+export { allModules, vocabularyTextsByModule, languageUseExercisesByModule, vocabularyExercisesByText, readingSetsByModule, listeningSetsByModule, rolePlayByModule, stimulusByModule };
 
 /** Sections of a topic as they appear in site addresses, in the order of the tabs. */
-export const SITE_SECTIONS = ['slownictwo', 'srodki', 'gramatyka', 'opis-ilustracji', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'] as const;
+export const SITE_SECTIONS = ['slownictwo', 'srodki', 'gramatyka', 'odgrywanie-roli', 'opis-ilustracji', 'material-stymulujacy', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'] as const;
 export type SiteSection = (typeof SITE_SECTIONS)[number];
 
-/** The app spells one section differently; everything else is the same id. */
-export const appSectionOf = (s: SiteSection): string => (s === 'opis-ilustracji' ? 'opis-foto' : s);
+/** The app spells the oral sections differently (routing.ts, SITE_SECTION_SLUGS); everything else is the same id. */
+const APP_SECTION: Partial<Record<SiteSection, string>> = { 'opis-ilustracji': 'opis-foto', 'odgrywanie-roli': 'rola', 'material-stymulujacy': 'material' };
+export const appSectionOf = (s: SiteSection): string => APP_SECTION[s] ?? s;
 
 export const SECTION_LABEL: Record<SiteSection, string> = {
   slownictwo: 'Słownictwo',
   srodki: 'Środki językowe',
   gramatyka: 'Gramatyka',
+  'odgrywanie-roli': 'Odgrywanie roli',
   'opis-ilustracji': 'Opis ilustracji',
+  'material-stymulujacy': 'Materiał stymulujący',
   czytanie: 'Czytanie',
   sluchanie: 'Słuchanie',
   pisanie: 'Pisanie',
   fiszki: 'Fiszki',
 };
 
-/** The sections a topic has: reading and listening only where there are sets (Spec - Egzamin i luki §13.3). */
+/** The sections a topic has: reading, listening and oral tasks 1 and 3 only where there is content (Spec - Egzamin i luki §13.3). */
 export const sectionsOf = (moduleId: string): SiteSection[] =>
-  SITE_SECTIONS.filter((s) => (s === 'czytanie' ? !!readingSetsByModule[moduleId]?.length : s === 'sluchanie' ? !!listeningSetsByModule[moduleId]?.length : true));
+  SITE_SECTIONS.filter((s) => {
+    if (s === 'czytanie') return !!readingSetsByModule[moduleId]?.length;
+    if (s === 'sluchanie') return !!listeningSetsByModule[moduleId]?.length;
+    if (s === 'odgrywanie-roli') return !!rolePlayByModule[moduleId];
+    if (s === 'material-stymulujacy') return !!stimulusByModule[moduleId];
+    return true;
+  });
 
 export const topicPath = (moduleId: string, section?: SiteSection, item?: string): string =>
   `/tematy/${moduleId}${section ? `/${section}` : ''}${item ? `/${item}` : ''}`;

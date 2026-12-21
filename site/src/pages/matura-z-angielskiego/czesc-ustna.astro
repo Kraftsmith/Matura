@@ -3,7 +3,7 @@ import Page from '../../layouts/Page.astro';
 import Fact from '../../components/Fact.astro';
 import Sources from '../../components/Sources.astro';
 import { openModules } from '../../../site.config';
-import { moduleById, topicPath } from '../../lib/content';
+import { allModules, moduleById, topicPath } from '../../lib/content';
 
 const open = moduleById(openModules[0]!)!;
 const steps = open.pictureDescription.steps;
@@ -62,7 +62,13 @@ const crumbs = [
   </ul>
 
   <h2>Jak to ćwiczyć u nas</h2>
-  <p>W każdym temacie jest zdjęcie z sześcioma krokami, zwrotami do każdego kroku, trzema pytaniami i przykładowymi odpowiedziami. Spróbuj bez logowania: <a href={topicPath(open.id, 'opis-ilustracji')}>opis ilustracji w temacie „{open.titlePl}”</a>.</p>
+  <p>W każdym z {allModules.length} tematów są wszystkie trzy zadania, z czasem jak na egzaminie, nagraniem na urządzeniu i samooceną według kryteriów z Informatora. Spróbuj bez logowania w temacie „{open.titlePl}”:</p>
+  <ul>
+    <li><a href={topicPath(open.id, 'odgrywanie-roli')}>Zadanie 1. Rozmowa z odgrywaniem roli</a>: sytuacja i cztery kwestie, rozmowę zaczynasz Ty, egzaminujący odpowiada na głos.</li>
+    <li><a href={topicPath(open.id, 'opis-ilustracji')}>Zadanie 2. Opis ilustracji</a>: zdjęcie z sześcioma krokami, zwrotami do każdego kroku i trzema pytaniami.</li>
+    <li><a href={topicPath(open.id, 'material-stymulujacy')}>Zadanie 3. Materiał stymulujący</a>: trzy ilustracje, wybór, uzasadnienie i odrzucenie pozostałych propozycji, dwa pytania.</li>
+  </ul>
+  <p>Po zalogowaniu w zakładce „Matura” jest też próbna matura ustna: losowany zestaw trzech zadań z różnych tematów, jedno po drugim, bez powrotu do zakończonego zadania.</p>
 
   <Sources ids={['oralMinutes', 'oralPoints', 'passThreshold', 'oralTasks', 'oralTask1', 'oralTask2', 'oralTask3', 'oralDraw', 'oralNoPrep', 'oralCommittee', 'oralResultSameDay', 'oralNotRecorded', 'oralTaskElements', 'reviewWindow']} />
 </Page>

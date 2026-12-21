@@ -10,6 +10,7 @@ import { countWords, isTestAnswerCorrect, languageAnswers, testTaskLabel, type W
 import type { Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
 import { byStart } from './schedule';
 import { questionItem } from './pictureAnchors';
+import { oralWorkAnswers } from './speaking';
 import { addDays, dayOf, fromWarsaw } from './time';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { readingSetsByModule } from './data/reading';
@@ -162,7 +163,12 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       return { answers: [{ label: testTaskLabel(q), answer, correct: checked ? isTestAnswerCorrect(q, answer) : undefined }] };
     }
     case 'manual': {
-      // The examiner's questions: the answer is spoken, the notes for it are written.
+      // Tasks 1 and 3: the learner's self-check is the work the teacher sees (§15).
+      if (target.section === 'rola' || target.section === 'material') {
+        const answers = oralWorkAnswers(target.moduleId, target.section, p.speaking?.[target.section]);
+        return answers.length ? { answers } : undefined;
+      }
+      // The examiner's questions: the answer is spoken, the notes for it are written; the whole task also has its self-check.
       if (target.section !== 'opis-foto') return undefined;
       const questions = allModules.find((m) => m.id === target.moduleId)?.pictureDescription.examQuestions ?? [];
       const answers = questions.flatMap((q): WorkAnswer[] => {
@@ -170,6 +176,7 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
         const answer = p.pictureNotes?.[q.questionNumber]?.trim();
         return answer ? [{ label: q.questionText, answer, correct: undefined }] : [];
       });
+      if (!target.item) answers.push(...oralWorkAnswers(target.moduleId, 'opis', p.speaking?.opis));
       return answers.length ? { answers } : undefined;
     }
     case 'essay': {

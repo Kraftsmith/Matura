@@ -4,6 +4,31 @@ import { SectionTitle } from './ui';
 import { useSettings } from '../useSettings';
 import { EXERCISE_PASS_SCORE } from '../progress-context';
 import { formatRelative, type ModuleSummary, type ModuleWork, type WorkAnswer } from '../progressSummary';
+import { COMMUNICATION_MAX, communicationScore, mockScore, type OralMockResult } from '../speaking';
+
+const ORAL_LABEL = { rola: 'speak.task1', opis: 'speak.task2', material: 'speak.task3' } as const;
+
+/** Mock oral exams of a learner (Spec - Egzamin i luki §7.5): the date, the drawn tasks and the self-check points. */
+export const OralMocks: React.FC<{ mocks: OralMockResult[]; titleOf: (moduleId: string) => string }> = ({ mocks, titleOf }) => {
+  const { t, uiLang } = useSettings();
+  if (!mocks.length) return null;
+  const locale = uiLang === 'pl' ? 'pl-PL' : 'en-GB';
+  return (
+    <section className="grid gap-3">
+      <SectionTitle title={t('mock.history')} />
+      <ul className="card grid gap-2 p-5">
+        {mocks.map((r) => (
+          <li key={r.at} className="grid gap-0.5 border-b border-line-soft pb-2 text-sm leading-5 last:border-b-0 last:pb-0">
+            <span className="font-semibold text-ink">
+              {t('mock.row', { date: new Date(r.at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), n: mockScore(r), max: COMMUNICATION_MAX * r.tasks.length })}
+            </span>
+            <span className="text-ink-2">{r.tasks.map((x) => `${t(ORAL_LABEL[x.task])} (${titleOf(x.moduleId)}): ${communicationScore(x.marks)}/${COMMUNICATION_MAX}`).join(' · ')}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 /** One line for a table cell: which tasks of the module have saved work. */
 export const WorkLine: React.FC<{ work: ModuleWork }> = ({ work }) => {
@@ -15,6 +40,7 @@ export const WorkLine: React.FC<{ work: ModuleWork }> = ({ work }) => {
     work.languageUse.length > 0 && `${t('work.srodki')}: ${work.languageUse.length}`,
     work.notes.length > 0 && `${t('work.notes')}: ${work.notes.length}`,
     ...work.essays.map((e) => `${t('work.essay')} ${e.level}: ${t('work.words', { n: e.words })}`),
+    ...work.speaking.map((w) => `${t(ORAL_LABEL[w.task])}: ${w.score}/${COMMUNICATION_MAX}`),
   ].filter(Boolean);
   return <p className="text-xs leading-4 text-ink-2">{parts.join(' · ')}</p>;
 };
@@ -136,6 +162,12 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[]; teacherView: bool
                   </div>
                 </Task>
               )}
+
+              {work.speaking.map((w) => (
+                <Task key={w.task} title={t(ORAL_LABEL[w.task])} result={`${t('speak.hwSelf', { n: w.score, max: COMMUNICATION_MAX })} · ${formatRelative(w.at, t, locale)}`}>
+                  <WorkAnswers answers={w.answers} />
+                </Task>
+              ))}
 
               {work.essays.map((e) => (
                 <Task

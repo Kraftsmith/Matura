@@ -6,6 +6,7 @@ import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { listeningSetsByModule } from './data/listening';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { readingSetsByModule } from './data/reading';
+import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import type { I18nKey } from './i18n';
 import { questionItem } from './pictureAnchors';
@@ -15,7 +16,7 @@ import { orderedTasks } from './testOrder';
 /**
  * A homework target is a page of the course written as its route: "czlowiek/slownictwo/czl-txt-2",
  * "czlowiek/gramatyka/test", "czlowiek/gramatyka/test/test-4" (one task of it), "czlowiek/opis-foto/pytanie-2",
- * "czlowiek/pisanie", "fiszki/czlowiek" (a deck). The same string opens the page.
+ * "czlowiek/pisanie", "czlowiek/rola" and "czlowiek/material" (oral tasks 1 and 3), "fiszki/czlowiek" (a deck). The same string opens the page.
  */
 export interface CourseTarget {
   moduleId: string;
@@ -71,6 +72,8 @@ export const autoCounted = (t: CourseTarget): boolean => targetKind(t) !== 'manu
 
 export const sectionKey: Record<string, I18nKey> = {
   'opis-foto': 'tab.picture',
+  rola: 'speak.task1',
+  material: 'speak.task3',
   gramatyka: 'tab.grammar',
   slownictwo: 'tab.vocabulary',
   srodki: 'tab.srodki',
@@ -136,6 +139,8 @@ export const moduleTargets = (moduleId: string): CourseTarget[] => {
   return [
     { moduleId, section: 'opis-foto' },
     ...module.pictureDescription.examQuestions.map((q): CourseTarget => ({ moduleId, section: 'opis-foto', item: questionItem(q.questionNumber) })),
+    ...(rolePlayByModule[moduleId] ? [{ moduleId, section: 'rola' } as CourseTarget] : []),
+    ...(stimulusByModule[moduleId] ? [{ moduleId, section: 'material' } as CourseTarget] : []),
     ...module.grammarRules.map((r): CourseTarget => ({ moduleId, section: 'gramatyka', item: r.id })),
     { moduleId, section: 'gramatyka', item: 'test' },
     // A test of one task is that task.

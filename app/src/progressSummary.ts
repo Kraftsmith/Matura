@@ -1,4 +1,5 @@
 import type { Flashcard, LanguageUseExerciseType, MaturaModule, TestQuestion } from './types';
+import { ORAL_TASKS, communicationScore, oralWorkAnswers, type OralMockResult, type OralTask } from './speaking';
 import { normalise } from './text';
 import type { I18nKey } from './i18n';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
@@ -109,6 +110,8 @@ export interface ModuleWork {
   languageUse: LanguageUseWork[];
   notes: { question: string; text: string }[];
   essays: { title: string; level: 'P' | 'R'; text: string; words: number; at: string }[];
+  /** Self-checks of the oral tasks (Spec - Egzamin i luki §15): the marks and the points by TABELA A. */
+  speaking: { task: OralTask; score: number; at: string; answers: WorkAnswer[] }[];
   /** Tasks with saved work: the test, each exercise of either kind, the notes and the essay count once each. */
   count: number;
 }
@@ -175,7 +178,13 @@ const summarizeWork = (module: MaturaModule, p: ModuleProgress): ModuleWork => {
     return e?.text.trim() ? [{ title: prompt.title, level: prompt.level, text: e.text, words: countWords(e.text), at: e.at }] : [];
   });
 
-  return { test, exercises, languageUse, notes, essays, count: (test ? 1 : 0) + exercises.length + languageUse.length + (notes.length ? 1 : 0) + essays.length };
+  const speaking = ORAL_TASKS.flatMap((task) => {
+    const w = p.speaking?.[task];
+    const answers = oralWorkAnswers(module.id, task, w);
+    return w && answers.length ? [{ task, score: communicationScore(w.marks), at: w.at, answers }] : [];
+  });
+
+  return { test, exercises, languageUse, notes, essays, speaking, count: (test ? 1 : 0) + exercises.length + languageUse.length + (notes.length ? 1 : 0) + essays.length + speaking.length };
 };
 
 export interface ModuleSummary {
@@ -234,6 +243,8 @@ export interface UserSummary {
   workCount: number;
   lastActiveAt?: string;
   lastModule?: MaturaModule;
+  /** Finished mock oral exams, newest first (§7.5). */
+  oralMocks: OralMockResult[];
 }
 
 export const summarizeUser = (modules: MaturaModule[], state: ProgressState | undefined, teacherCards?: TeacherCards): UserSummary => {
@@ -265,6 +276,7 @@ export const summarizeUser = (modules: MaturaModule[], state: ProgressState | un
     workCount: rows.reduce((a, r) => a + r.work.count, 0),
     lastActiveAt,
     lastModule: state?.lastModuleId ? modules.find((m) => m.id === state.lastModuleId) : undefined,
+    oralMocks: [...(state?.oralMocks ?? [])].reverse(),
   };
 };
 

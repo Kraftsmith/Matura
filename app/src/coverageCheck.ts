@@ -1,8 +1,9 @@
-import type { ListeningFormat, ListeningSet, MaturaModule, QuestionType, ReadingFormat, ReadingSet, WritingPrompt, WritingType } from './types';
+import type { ListeningFormat, ListeningSet, MaturaModule, QuestionType, ReadingFormat, ReadingSet, RolePlayTask, StimulusTask, WritingPrompt, WritingType } from './types';
 import { allModules } from './data/modulesData';
 import { listeningSetsByModule } from './data/listening';
 import { readingSetsByModule } from './data/reading';
 import { writingPromptsByModule } from './data/writingPrompts';
+import { rolePlayByModule, stimulusByModule, validateSpeaking } from './data/speaking';
 import { PASSAGE_GAP } from './testOrder';
 import { validateWritingPrompts } from './writing';
 
@@ -11,9 +12,6 @@ import { validateWritingPrompts } from './writing';
  * Spec - Egzamin i luki §5 stops the build; for the other topics the build prints what is missing (§17, criteria 1 and 2).
  */
 export const coverageComplete: string[] = [];
-
-/** Oral tasks 1 and 3 come with stage 6; until then every topic lacks them. */
-const ORAL_TASKS_1_AND_3 = false;
 
 /** The formats of §5 that the course must give at least three times on their level. */
 export const REQUIRED_FORMATS = {
@@ -33,9 +31,12 @@ export interface CourseData {
   listening: Record<string, ListeningSet[]>;
   reading: Record<string, ReadingSet[]>;
   writing: Record<string, WritingPrompt[]>;
+  /** Oral tasks 1 and 3 by topic. */
+  rolePlay: Record<string, RolePlayTask>;
+  stimulus: Record<string, StimulusTask>;
 }
 
-const courseData: CourseData = { modules: allModules, listening: listeningSetsByModule, reading: readingSetsByModule, writing: writingPromptsByModule };
+const courseData: CourseData = { modules: allModules, listening: listeningSetsByModule, reading: readingSetsByModule, writing: writingPromptsByModule, rolePlay: rolePlayByModule, stimulus: stimulusByModule };
 
 const count = <T extends { level: 'P' | 'R' }>(list: T[], level: 'P' | 'R') => list.filter((x) => x.level === level).length;
 
@@ -55,7 +56,8 @@ export const missingInTopic = (m: MaturaModule, data: CourseData = courseData): 
   need(count(writing, 'P'), 1, 'pisanie P');
   need(count(writing, 'R'), 1, 'pisanie R');
   if (!m.pictureDescription) out.push('mówienie: zadanie 2');
-  if (!ORAL_TASKS_1_AND_3) out.push('mówienie: zadania 1 i 3');
+  if (!data.rolePlay[m.id]) out.push('mówienie: zadanie 1');
+  if (!data.stimulus[m.id]) out.push('mówienie: zadanie 3');
   return out;
 };
 
@@ -133,3 +135,6 @@ export const validateTopicTests = (modules: MaturaModule[] = allModules): string
 /** Writing tasks checked against the list of all 14 topics, so a misspelt or missing topic stops the build. */
 export const validateWriting = (byModule: Record<string, WritingPrompt[]> = writingPromptsByModule, modules: MaturaModule[] = allModules): string[] =>
   validateWritingPrompts(byModule, modules.map((m) => m.id));
+
+/** Oral tasks 1 and 3 checked against the list of all 14 topics (§17, criterion 1). */
+export const validateOral = (modules: MaturaModule[] = allModules): string[] => validateSpeaking(modules.map((m) => m.id));

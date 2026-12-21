@@ -11,7 +11,7 @@ import {
   opRemoveCard,
   opReset,
   opRestoreCard,
-  opSaveExerciseResult,
+  opSaveExerciseResult, opSaveOralMock,
   opSaveTestResult,
   opSetCardStatus,
   opTouchDeck,
@@ -52,7 +52,7 @@ const readCache = (userId: string): Cache | undefined => {
 };
 
 const moduleData = (s: ProgressState, id: string) => ({ module: s.modules[id], cards: s.cards?.[id] });
-const metaOf = (s: ProgressState) => ({ lastModuleId: s.lastModuleId, lastDeckId: s.lastDeckId, updatedAt: s.updatedAt });
+const metaOf = (s: ProgressState) => ({ lastModuleId: s.lastModuleId, lastDeckId: s.lastDeckId, updatedAt: s.updatedAt, oralMocks: s.oralMocks });
 
 /** One string per module, to see what changed without tracking every write. */
 const fingerprint = (s: ProgressState): Record<string, string> => {
@@ -292,6 +292,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (moduleId, exerciseId, score) => updateUser((s) => opSaveExerciseResult(s, moduleId, exerciseId, score)),
     [updateUser],
   );
+  const saveOralMock = useCallback<ProgressValue['saveOralMock']>((result) => updateUser((s) => opSaveOralMock(s, result)), [updateUser]);
   const touchModule = useCallback<ProgressValue['touchModule']>((moduleId) => updateUser((s) => opTouchModule(s, moduleId)), [updateUser]);
   const touchDeck = useCallback<ProgressValue['touchDeck']>((moduleId) => updateUser((s) => opTouchDeck(s, moduleId)), [updateUser]);
 
@@ -335,8 +336,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const value = useMemo<ProgressValue>(
-    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed }),
-    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed],
+    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed }),
+    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

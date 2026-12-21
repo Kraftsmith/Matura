@@ -29,7 +29,7 @@ describe('course coverage (Spec - Egzamin i luki §17, criteria 1 and 2)', () =>
 
   it('counts what Człowiek already has', () => {
     const missing = missingInTopic(allModules.find((m) => m.id === 'czlowiek')!).join(', ');
-    expect(missing).not.toMatch(/test P|czytanie P|pisanie P|pisanie R|słuchanie P/);
+    expect(missing).not.toMatch(/test P|czytanie P|pisanie P|pisanie R|słuchanie P|mówienie/);
   });
 
   it('names the minimum of each format, not three for every line', () => {

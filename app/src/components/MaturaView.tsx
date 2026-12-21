@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { ArrowRight, CalendarDays, ExternalLink, GraduationCap } from 'lucide-react';
 import { examFacts, matura, passRule, type ExamFactId } from '../data/exam';
 import { courseCoverage, daysTo, type CoveragePart } from '../maturaCoverage';
+import { ORAL_MOCK_ITEM } from '../routing';
+import { COMMUNICATION_MAX, mockScore } from '../speaking';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
 import { useUser } from '../useUser';
 import type { I18nKey } from '../i18n';
-import { Button, Callout, Chip } from './ui';
+import { Callout, Chip, buttonClass } from './ui';
 import { PickLevelCard } from './LevelFilter';
 
 type Level = 'P' | 'R';
@@ -259,15 +261,25 @@ export const MaturaView: React.FC = () => {
         </ul>
         <p className="text-base leading-6 text-ink">{t('matura.oralPoints', { pts: fact('oralPoints'), p: fact('passThreshold'), k: pointsAt(fact('passThreshold'), fact('oralPoints')) })}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm" variant="secondary" disabled title={t('matura.soon')}>
-            {t('matura.oralMock')} · {t('matura.soon')}
-          </Button>
+          <a href={`#matura/${ORAL_MOCK_ITEM}`} className={buttonClass('secondary', 'sm')}>
+            {t('matura.oralMock')}
+          </a>
           {!isTeacher && speaking.next && (
             <a href={`#${speaking.next}`} className="text-sm font-semibold text-primary hover:underline">
-              {t('matura.practiceTask2')} ({t('matura.doneOf', { k: speaking.done, n: speaking.total })})
+              {t('matura.practiceOral')} ({t('matura.doneOf', { k: speaking.done, n: speaking.total })})
             </a>
           )}
         </div>
+        {!isTeacher && !!state.oralMocks?.length && (
+          <div className="grid gap-1">
+            <p className="text-sm leading-5 font-semibold text-ink">{t('mock.history')}</p>
+            <ul className="grid gap-0.5 text-sm leading-5 text-ink-2">
+              {state.oralMocks.slice(-3).reverse().map((r) => (
+                <li key={r.at}>{t('mock.row', { date: longDate(r.at.slice(0, 10), false), n: mockScore(r), max: COMMUNICATION_MAX * r.tasks.length })}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <SourceLine ids={['oralTask1', 'oralTask2', 'oralTask3', 'oralPoints', 'passThreshold']} />
       </Block>
 

@@ -9,10 +9,12 @@ import WritingIsland from '../../../islands/WritingIsland';
 import FlashcardsIsland from '../../../islands/FlashcardsIsland';
 import ReadingIsland from '../../../islands/ReadingIsland';
 import ListeningIsland from '../../../islands/ListeningIsland';
+import RolePlayIsland from '../../../islands/RolePlayIsland';
+import StimulusIsland from '../../../islands/StimulusIsland';
 import { examFacts, openModules } from '../../../../site.config';
 import { writingPromptsByModule } from '@app/data/writingPrompts';
 import type { WritingPromptP } from '@app/types';
-import { EXERCISE_TYPE_LABEL, SECTION_LABEL, accessOf, testTypesOf, listeningSetsByModule, readingSetsByModule, sectionsOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
+import { EXERCISE_TYPE_LABEL, SECTION_LABEL, accessOf, testTypesOf, listeningSetsByModule, readingSetsByModule, rolePlayByModule, stimulusByModule, sectionsOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
 
 export const getStaticPaths = () =>
   allModules.flatMap((m) => sectionsOf(m.id).map((section) => ({ params: { id: m.id, section }, props: { moduleId: m.id, section } })));
@@ -28,6 +30,8 @@ const next = appHash(moduleId, section);
 const readingSets = readingSetsByModule[moduleId] ?? [];
 const listeningSets = listeningSetsByModule[moduleId] ?? [];
 const writingPrompts = writingPromptsByModule[moduleId] ?? [];
+const rolePlay = rolePlayByModule[moduleId];
+const stimulus = stimulusByModule[moduleId];
 /** Every topic has a P writing task; it stands for the section in titles. */
 const wp = writingPrompts.find((p): p is WritingPromptP => p.level === 'P');
 if (!wp) throw new Error(`${moduleId}: no P writing task in writingPromptsByModule, the Pisanie page needs one`);
@@ -37,6 +41,8 @@ const TITLES: Record<SiteSection, [string, string]> = {
   srodki: [`${m.titlePl}: środki językowe, ${c.exercises} ćwiczeń jak w arkuszu`, `Dopasowanie, bank słów i minidialogi z tematu „${m.titlePl}”. Te same typy zadań, co na maturze z angielskiego, z wyjaśnieniami po sprawdzeniu.`],
   gramatyka: [`${m.titlePl}: gramatyka na maturę, ${c.rules} ${c.rules === 1 ? 'reguła' : 'reguły'} i test`, `${m.grammarSummary} Reguły z przykładami i pułapkami maturalnymi, po nich test z ${c.testQuestions} zadań.`],
   'opis-ilustracji': [`${m.titlePl}: opis ilustracji na maturze ustnej w 6 krokach`, `Zdjęcie z tematu „${m.titlePl}”, sześć kroków opisu, trzy pytania egzaminatora z przykładowymi odpowiedziami. Zadanie 2 matury ustnej z angielskiego.`],
+  'odgrywanie-roli': [`${m.titlePl}: rozmowa z odgrywaniem roli na maturze ustnej`, `Zadanie 1 matury ustnej z angielskiego z tematu „${m.titlePl}”: sytuacja i cztery kwestie jak na egzaminie, czas na zapoznanie się z poleceniem, rozmowa z egzaminującym, samoocena i przykładowa rozmowa.`],
+  'material-stymulujacy': [`${m.titlePl}: materiał stymulujący na maturze ustnej`, `Zadanie 3 matury ustnej z angielskiego z tematu „${m.titlePl}”: trzy ilustracje, wybór i uzasadnienie, odrzucenie pozostałych propozycji, pytania egzaminującego, samoocena i przykładowa odpowiedź.`],
   pisanie: [`${m.titlePl}: ${wp.type.toLowerCase()} na maturę z angielskiego`, `Zadanie pisemne z tematu „${m.titlePl}” (${levelLabel('P')}, ${examFacts.ppWritingWords.value}): cztery punkty jak w arkuszu, plan, przydatne zwroty, licznik słów, samoocena według kryteriów CKE i przykładowa odpowiedź.`],
   czytanie: [`${m.titlePl}: rozumienie tekstów pisanych na maturę z angielskiego`, `Zadania z czytania z tematu „${m.titlePl}” w formacie arkusza CKE: tekst, polecenie, sprawdzenie i zaznaczone miejsce odpowiedzi w tekście.`],
   sluchanie: [`${m.titlePl}: rozumienie ze słuchu na maturę z angielskiego`, `Zadania ze słuchu z tematu „${m.titlePl}” w formacie arkusza CKE: tryb egzaminu (dwa odtworzenia), tryb ćwiczeń, transkrypcja i miejsce odpowiedzi.`],
@@ -146,6 +152,33 @@ const [title, description] = TITLES[section];
           {m.pictureDescription.examQuestions.map((q) => <li>{q.questionText} <span class="block text-sm text-ink-3">{q.questionTextPl}</span></li>)}
         </ol>
       </div>
+    </div>
+  ))}
+
+  {section === 'odgrywanie-roli' && rolePlay && (open ? (
+    <RolePlayIsland client:load moduleId={moduleId} allowedModules={allowed} />
+  ) : (
+    <div class="paywall-teaser card p-6">
+      <p class="text-xs font-bold uppercase text-ink-3">Zadanie 1 · Rozmowa z odgrywaniem roli</p>
+      <h3 class="text-xl font-bold">{rolePlay.title}</h3>
+      <p class="mt-2 text-ink-2">{rolePlay.situationPl}</p>
+      <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+        {rolePlay.elementsPl.map((e) => <li class="rounded-lg border border-line px-3 py-2 text-center font-semibold">{e}</li>)}
+      </ul>
+      <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: czas jak na egzaminie, kwestie egzaminującego czytane na głos, nagranie na urządzeniu, samoocena i przykładowa rozmowa.</p>
+    </div>
+  ))}
+
+  {section === 'material-stymulujacy' && stimulus && (open ? (
+    <StimulusIsland client:load moduleId={moduleId} allowedModules={allowed} />
+  ) : (
+    <div class="paywall-teaser card p-6">
+      <p class="text-xs font-bold uppercase text-ink-3">Zadanie 3 · Materiał stymulujący</p>
+      <h3 class="text-xl font-bold">{stimulus.title}</h3>
+      <p class="mt-2 text-ink-2">{stimulus.instructionPl}</p>
+      <ul class="mt-2 list-disc pl-5 text-ink-2">{stimulus.bulletsPl.map((b) => <li>{b}</li>)}</ul>
+      <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm text-ink-2">{stimulus.options.map((o) => <li>{o.alt}</li>)}</ol>
+      <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: ilustracje, czas jak na egzaminie, pytania egzaminującego, samoocena i przykładowa odpowiedź.</p>
     </div>
   ))}
 

@@ -58,14 +58,22 @@ describe('the Matura section', () => {
     expect(courseCoverage('R', state).find((c) => c.part === 'language')!.done).toBe(1);
   });
 
-  it('counts oral task 2 once per topic and opens the first question without notes', () => {
+  it('counts the three oral tasks of every topic and opens the first one not done', () => {
     const state = emptyProgressState();
-    state.modules.czlowiek = { ...emptyModuleProgress(), pictureNotes: { 1: 'notes' } };
-    const speaking = courseCoverage('P', state).find((c) => c.part === 'speaking')!;
-    expect(speaking).toMatchObject({ total: allModules.length, done: 0, next: 'czlowiek/opis-foto/pytanie-2' });
+    const speaking = () => courseCoverage('P', state).find((c) => c.part === 'speaking')!;
+    expect(speaking()).toMatchObject({ total: allModules.length * 3, done: 0, next: 'czlowiek/rola' });
+    state.modules.czlowiek = { ...emptyModuleProgress(), speaking: { rola: { marks: ['developed', 'developed', 'addressed', 'none'], at: '2026-12-21' } }, pictureNotes: { 1: 'notes' } };
+    // Task 1 is done; task 2 with notes to one question only opens the next question.
+    expect(speaking()).toMatchObject({ done: 1, next: 'czlowiek/opis-foto/pytanie-2' });
     const all = Object.fromEntries(allModules[0].pictureDescription.examQuestions.map((q) => [q.questionNumber, 'notes']));
-    state.modules[allModules[0].id] = { ...emptyModuleProgress(), pictureNotes: all };
-    expect(courseCoverage('P', state).find((c) => c.part === 'speaking')!.done).toBe(1);
+    state.modules.czlowiek = { ...state.modules.czlowiek, pictureNotes: all };
+    expect(speaking()).toMatchObject({ done: 2, next: 'czlowiek/material' });
+  });
+
+  it('does not count a self-check with parts left unmarked', () => {
+    const state = emptyProgressState();
+    state.modules.czlowiek = { ...emptyModuleProgress(), speaking: { material: { marks: ['developed'], at: '2026-12-21' } } };
+    expect(courseCoverage('P', state).find((c) => c.part === 'speaking')!.done).toBe(0);
   });
 
   it('gives every fact a source and a date of checking', () => {

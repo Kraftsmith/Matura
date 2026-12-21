@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 import type { UserFlashcard } from './types/index.ts';
 import type { SelfCheckP, SelfCheckR } from './writing.ts';
+import type { OralMockResult, OralTask, SpeakingWork } from './speaking.ts';
 
 /** The test as the learner left it: answers typed so far and the tasks already checked. */
 export interface TestWork {
@@ -99,6 +100,8 @@ export interface ModuleProgress {
   readingWork?: Record<string, ListeningWork>;
   /** Notes to the oral exam questions, keyed by question number. */
   pictureNotes?: Record<number, string>;
+  /** The learner's self-check of the oral tasks 1, 2 and 3 of this topic (Spec - Egzamin i luki §7). */
+  speaking?: Partial<Record<OralTask, SpeakingWork>>;
   /** The old single essay of a topic, before tasks per level. Read through `essaysOf`, folded into `essays` on write. */
   essay?: { text: string; at: string };
   /** Essays by writing task id (`<topic>-p`, `<topic>-r`). */
@@ -124,6 +127,8 @@ export interface ProgressState {
   lastDeckId?: string;
   /** ISO date of the last change to any of the learner's work. */
   updatedAt?: string;
+  /** Finished mock oral exams, oldest first (Spec - Egzamin i luki §7.5). */
+  oralMocks?: OralMockResult[];
 }
 
 export type CardStatus = 'mastered' | 'review' | 'none';
@@ -142,6 +147,8 @@ export interface ProgressValue {
   setCardStatus: (moduleId: string, cardId: string, status: CardStatus) => void;
   saveTestResult: (moduleId: string, scorePercent: number) => void;
   saveExerciseResult: (moduleId: string, exerciseId: string, scorePercent: number) => void;
+  /** A finished mock oral exam (Spec - Egzamin i luki §7.5). */
+  saveOralMock: (result: OralMockResult) => void;
   touchModule: (moduleId: string) => void;
   touchDeck: (moduleId: string) => void;
   addCard: (moduleId: string, card: Omit<UserFlashcard, 'id' | 'createdAt'>) => UserFlashcard;

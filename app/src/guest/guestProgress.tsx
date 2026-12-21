@@ -7,7 +7,7 @@ import {
   opRemoveCard,
   opReset,
   opRestoreCard,
-  opSaveExerciseResult,
+  opSaveExerciseResult, opSaveOralMock,
   opSaveTestResult,
   opSetCardStatus,
   opTouchDeck,
@@ -72,6 +72,7 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
     (moduleId, exerciseId, score) => change(moduleId, (s) => opSaveExerciseResult(s, moduleId, exerciseId, score)),
     [change],
   );
+  const saveOralMock = useCallback<ProgressValue['saveOralMock']>((result) => setState((s) => opSaveOralMock(s, result)), []);
   const touchModule = useCallback<ProgressValue['touchModule']>((moduleId) => change(moduleId, (s) => opTouchModule(s, moduleId)), [change]);
   const touchDeck = useCallback<ProgressValue['touchDeck']>((moduleId) => change(moduleId, (s) => opTouchDeck(s, moduleId)), [change]);
 
@@ -118,6 +119,7 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
       setCardStatus,
       saveTestResult,
       saveExerciseResult,
+      saveOralMock,
       touchModule,
       touchDeck,
       addCard,
@@ -129,7 +131,7 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
       flush,
       saveFailed: false,
     }),
-    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush],
+    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

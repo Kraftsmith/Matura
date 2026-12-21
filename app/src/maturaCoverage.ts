@@ -6,6 +6,7 @@ import { EXERCISE_PASS_SCORE, type ProgressState } from './progress-context';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { essayDone, essaysOf } from './writing';
 import { questionItem } from './pictureAnchors';
+import { marksComplete, oralTasksOf } from './speaking';
 import { dayOf, daysBetween } from './time';
 
 /** A part of the exam as the course covers it (Spec - Egzamin i luki §12.2, block 2). */
@@ -49,11 +50,17 @@ export const courseCoverage = (level: Level, state: ProgressState | undefined): 
   ]);
   const writing = allModules
     .flatMap((m) => (writingPromptsByModule[m.id] ?? []).filter((p) => p.level === level).map((p) => ({ route: `${m.id}/pisanie/${p.id}`, done: essayDone(p, essaysOf(mod(m.id), m.id)[p.id]) })));
-  // The oral exam has no level: the same tasks for everyone. Task 2 is one per topic, done when every question has notes; "Ćwicz" opens the first without.
-  const speaking = allModules.map((m) => {
-    const open = m.pictureDescription.examQuestions.find((q) => !mod(m.id)?.pictureNotes?.[q.questionNumber]?.trim());
-    return { route: `${m.id}/opis-foto${open ? `/${questionItem(open.questionNumber)}` : ''}`, done: !open };
-  });
+  // The oral exam has no level: the same tasks for everyone. Tasks 1 and 3 count once self-checked; task 2 once
+  // self-checked or with notes to every question. "Ćwicz" opens the first task not done.
+  const speaking = allModules.flatMap((m) =>
+    oralTasksOf(m.id).map((task) => {
+      const p = mod(m.id);
+      const checked = marksComplete(p?.speaking?.[task]?.marks);
+      if (task !== 'opis') return { route: `${m.id}/${task}`, done: checked };
+      const open = m.pictureDescription.examQuestions.find((q) => !p?.pictureNotes?.[q.questionNumber]?.trim());
+      return { route: `${m.id}/opis-foto${open && !checked ? `/${questionItem(open.questionNumber)}` : ''}`, done: checked || !open };
+    }),
+  );
   return [part('listening', listening), part('reading', reading), part('language', language), part('writing', writing), part('speaking', speaking)];
 };
 

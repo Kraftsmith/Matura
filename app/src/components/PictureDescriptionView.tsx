@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { PictureDescriptionData } from '../types';
-import { Volume2, ChevronDown, ChevronUp, Copy, Check, Clock, Lightbulb, Maximize2 } from 'lucide-react';
+import { Volume2, ChevronDown, ChevronUp, Copy, Check, Lightbulb, Maximize2 } from 'lucide-react';
 import { Button } from './ui';
 import { ImageLightbox } from './ImageLightbox';
 import { SaveWork } from './SaveWork';
@@ -8,6 +8,13 @@ import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
 import { questionItem } from '../pictureAnchors';
 import { AssignButton } from './schedule/AssignButton';
+import { ORAL_TIMES } from '../speaking';
+import { withSpeaking } from '../progressOps';
+import { useTaskClock } from './speaking/useTaskClock';
+import { TaskClockBar } from './speaking/TaskClockBar';
+import { Recorder } from './speaking/Recorder';
+import { SelfCheck } from './speaking/SelfCheck';
+import { pictureElements } from './speaking/elements';
 
 interface PictureDescriptionViewProps {
   moduleId: string;
@@ -18,14 +25,12 @@ interface PictureDescriptionViewProps {
 }
 
 export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ moduleId, data, moduleTitle, focusItem }) => {
-  const { tr } = useSettings();
+  const { t, tr } = useSettings();
   const { getModule, updateModule } = useProgress();
   const userNotes = getModule(moduleId).pictureNotes ?? {};
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [revealedAnswers, setRevealedAnswers] = useState<Record<number, boolean>>({});
   const [copiedPhrase, setCopiedPhrase] = useState<string | null>(null);
-  const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
-  const [timerActive, setTimerActive] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const closeLightbox = useCallback(() => setLightboxOpen(false), []);
 
@@ -53,23 +58,9 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
     }
   };
 
-  // Exam timer simulation (60s response practice)
-  const startTimer = (seconds: number) => {
-    setTimerSeconds(seconds);
-    setTimerActive(true);
-  };
-
-  React.useEffect(() => {
-    if (!timerActive || timerSeconds === null || timerSeconds <= 0) return;
-    const interval = setInterval(() => {
-      setTimerSeconds((prev) => {
-        if (prev !== null && prev > 1) return prev - 1;
-        setTimerActive(false);
-        return 0;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [timerActive, timerSeconds]);
+  // Task 2 has no time to read: 3 minutes for the description and the three answers (§7.3).
+  const clock = useTaskClock(ORAL_TIMES.opis);
+  const marks = getModule(moduleId).speaking?.opis?.marks;
 
   return (
     <div className="py-6 space-y-8">
@@ -81,42 +72,11 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
           <p className="text-sm text-ink-2 mt-1">{data.situation}</p>
         </div>
 
-        {/* Practice Timer */}
-        <div className="flex items-center space-x-2 bg-hero px-3.5 py-2 rounded-lg border border-line">
-          <Clock className="w-4 h-4 text-ink-2" />
-          {timerSeconds !== null ? (
-            <div className="flex items-center space-x-2">
-              <span className={`text-sm font-semibold  ${timerSeconds <= 10 ? 'text-error ' : 'text-ink'}`}>
-                {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
-              </span>
-              <button
-                onClick={() => {
-                  setTimerActive(false);
-                  setTimerSeconds(null);
-                }}
-                className="text-xs text-ink-3 hover:text-ink-2 underline"
-              >
-                Reset
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center space-x-1.5 text-xs font-semibold text-ink-2">
-              <span>Stoper odpowiedzi:</span>
-              <button
-                onClick={() => startTimer(60)}
-                className="px-2 py-0.5 rounded-md bg-surface border border-line hover:bg-line-soft transition"
-              >
-                1 min
-              </button>
-              <button
-                onClick={() => startTimer(90)}
-                className="px-2 py-0.5 rounded-md bg-surface border border-line hover:bg-line-soft transition"
-              >
-                1.5 min
-              </button>
-            </div>
-          )}
-        </div>
+      </div>
+
+      <div className="grid gap-3">
+        <TaskClockBar clock={clock} total={ORAL_TIMES.opis.total} />
+        <Recorder />
       </div>
 
       {/* Main Grid: Photo on the left, 6-Step breakdown on the right */}
@@ -313,7 +273,7 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
                   <div className="bg-primary-tint/50 p-3 rounded-lg border border-primary-tint space-y-1.5">
                     <span className="font-semibold text-primary-hover block">Przydatne zwroty:</span>
                     {/* The oral exam has no level and is built on III.1.P (Informator 2024/2025, s. 7, tabela 1), i.e. B1. */}
-                    <span className="block text-ink-2">Egzamin ustny nie ma poziomu: zadania są na poziomie podstawowym (B1).</span>
+                    <span className="block text-ink-2">{t('speak.noLevel')}</span>
                     <ul className="text-primary-hover space-y-0.5">
                       {q.usefulPhrases.map((phrase, phIdx) => (
                         <li key={phIdx} className="text-xs">
@@ -376,6 +336,8 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
           })}
         </div>
       </div>
+
+      <SelfCheck elements={pictureElements(data, t)} marks={marks} onChange={(m) => updateModule(moduleId, (p) => withSpeaking(p, 'opis', m))} />
     </div>
   );
 };

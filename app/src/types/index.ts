@@ -6,6 +6,9 @@ export type SectionType =
   | 'fiszki'
   | 'fiszki-hub'
   | 'opis-foto'
+  /** Oral task 1, the role-play, and task 3, the stimulus material (Spec - Egzamin i luki §7.1). */
+  | 'rola'
+  | 'material'
   | 'gramatyka'
   | 'slownictwo'
   | 'srodki'
@@ -448,3 +451,73 @@ export interface ReadingSet {
   /** The requirements of the podstawa the set tests, e.g. ['III.4']; shown as „Co sprawdza”. */
   requirements: string[];
 }
+
+/* ---------- Mówienie: oral tasks 1 and 3 (Spec - Egzamin i luki §7; Informator 2024/2025, s. 9–11, 45–55) ---------- */
+
+/** One line of a model oral conversation. */
+export interface OralDialogueLine {
+  speaker: 'examiner' | 'candidate';
+  text: string;
+}
+
+/** Oral task 1: rozmowa z odgrywaniem roli. One per topic; the candidate starts the conversation. */
+export interface RolePlayTask {
+  /** '<moduleId>-rola'. */
+  id: string;
+  /** A short Polish name of the situation, shown in lists. */
+  title: string;
+  /** The situation and the candidate's role, in Polish, as the candidate's card gives it ("Wersja dla zdającego"). */
+  situationPl: string;
+  /** The four points to discuss, in Polish, short as on the card (e.g. „Powód zmiany mieszkania”). */
+  elementsPl: [string, string, string, string];
+  /** Who the examiner plays, in Polish („Dodatkowe uwagi dla egzaminującego”), shown after the task. */
+  examinerRolePl: string;
+  /**
+   * What the examiner says, in English, in order. The candidate speaks first, so the first line reacts to the
+   * candidate's opening. `element` is the index (0–3) of the point a line steers to; follow-up lines that ask the
+   * candidate to explain more, disagree politely or suggest something else have no element.
+   */
+  examinerLines: { element?: 0 | 1 | 2 | 3; text: string }[];
+  /** A model conversation in English in which all four points are developed; the candidate starts. */
+  modelDialogue: OralDialogueLine[];
+  usefulPhrases: string[];
+  /** Requirements of the podstawa, e.g. ['VI.3', 'VI.8']; shown as „Co sprawdza”. */
+  requirements: string[];
+}
+
+/** One of the three pictures of oral task 3. */
+export interface StimulusOption {
+  /** Path under the site root, e.g. '/images/stimulus/czlowiek-a.webp'. A missing file shows a placeholder. */
+  image: string;
+  /** What the picture shows, in Polish: the alt text, and the caption while the file is missing. */
+  alt: string;
+}
+
+/** Oral task 3: materiał stymulujący. One per topic. */
+export interface StimulusTask {
+  /** '<moduleId>-material'. */
+  id: string;
+  title: string;
+  /** The situation, in Polish, as the candidate's card gives it (after „Popatrz na zdjęcie 1., 2. i 3.”). */
+  instructionPl: string;
+  /** The two bullets of the card, in Polish: choose and justify, explain why the others are rejected. */
+  bulletsPl: [string, string];
+  options: [StimulusOption, StimulusOption, StimulusOption];
+  /** Four questions in English, as in "Pytania dla egzaminującego"; the examiner asks two of them. */
+  questions: [string, string, string, string];
+  modelAnswer: {
+    /** Which picture the model chooses: 0, 1 or 2. */
+    chosen: 0 | 1 | 2;
+    /** The choice and its justification, in English. */
+    choice: string;
+    /** Why the other two are rejected, in English. */
+    rejection: string;
+    /** A model answer to each of the four questions, in English. */
+    answers: [string, string, string, string];
+  };
+  usefulPhrases: string[];
+  requirements: string[];
+}
+
+/** The learner's own marking of one point of an oral task (Informator 2024/2025, s. 11, TABELA A). */
+export type ElementMark = 'none' | 'addressed' | 'developed';

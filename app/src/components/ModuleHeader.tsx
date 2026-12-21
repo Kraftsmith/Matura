@@ -4,6 +4,7 @@ import type { MaturaModule, SectionType } from '../types';
 import { Tabs } from './ui';
 import { CopyLinkButton } from './CopyLinkButton';
 import { useSettings } from '../useSettings';
+import { isSpeakingSection } from '../routing';
 
 interface ModuleHeaderProps {
   module: MaturaModule;
@@ -26,7 +27,7 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({ module, activeSectio
   const { t } = useSettings();
 
   const tabs: { id: SectionType; label: string; count?: number }[] = [
-    { id: 'opis-foto', label: t('tab.picture') },
+    { id: 'opis-foto', label: t('tab.speaking') },
     { id: 'gramatyka', label: t('tab.grammar'), count: module.testQuestions.length },
     { id: 'slownictwo', label: t('tab.vocabulary') },
     { id: 'srodki', label: t('tab.srodki'), count: exercisesTotal },
@@ -82,7 +83,7 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({ module, activeSectio
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">{meta}</p>
       </div>
       <div className="px-4 sm:px-6 lg:px-8">
-        <Tabs items={tabs} value={activeSection} onChange={onSectionChange} ariaLabel={t('hdr.sections')} />
+        <Tabs items={tabs} value={isSpeakingSection(activeSection) ? 'opis-foto' : activeSection} onChange={onSectionChange} ariaLabel={t('hdr.sections')} />
       </div>
     </div>
   );

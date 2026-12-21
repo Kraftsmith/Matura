@@ -1,4 +1,5 @@
-import type { UserFlashcard } from './types';
+import type { ElementMark, UserFlashcard } from './types';
+import type { OralMockResult, OralTask, SpeakingWork } from './speaking';
 import { emptyModuleProgress, emptyProgressState, type CardStatus, type ModuleProgress, type ProgressState, type SetResult } from './progress-context';
 import { essaysOf } from './writing';
 import { normalise } from './text';
@@ -130,6 +131,22 @@ export const opRestoreCard = (s: ProgressState, moduleId: string, card: UserFlas
   );
 
 /** Statuses and results go; the learner's own cards are their writing and stay. */
+/** Keeps the latest mock oral exams only, as the server does (api/_lib/progress.ts). */
+export const MAX_ORAL_MOCKS = 50;
+
+/** A finished mock oral exam joins the learner's list (Spec - Egzamin i luki §7.5). */
+export const opSaveOralMock = (s: ProgressState, result: OralMockResult): ProgressState => ({
+  ...s,
+  oralMocks: [...(s.oralMocks ?? []), result].slice(-MAX_ORAL_MOCKS),
+  updatedAt: new Date().toISOString(),
+});
+
+/** The learner's marks for one oral task of a topic. */
+export const withSpeaking = (m: ModuleProgress, task: OralTask, marks: ElementMark[], at = new Date().toISOString()): ModuleProgress => ({
+  ...m,
+  speaking: { ...m.speaking, [task]: { marks, at } },
+});
+
 export const opReset = (s: ProgressState): ProgressState => (s.cards ? { ...emptyProgressState(), cards: s.cards } : emptyProgressState());
 
 /* ---------- Guest progress: counting and merging into an account ---------- */
@@ -150,7 +167,9 @@ export const countGuestWork = (guest: ProgressState): { exercises: number; cards
     if (m.test?.attempts || taskChecked) exercises += 1;
     exercises += Object.values(essaysOf(m, id)).filter((e) => e.text.trim()).length;
     if (Object.values(m.pictureNotes ?? {}).some((n) => n.trim())) exercises += 1;
+    exercises += Object.keys(m.speaking ?? {}).length;
   }
+  exercises += guest.oralMocks?.length ?? 0;
   const cards = Object.values(guest.cards ?? {}).reduce((n, list) => n + list.length, 0);
   return { exercises, cards };
 };
@@ -206,6 +225,15 @@ const mergeModule = (moduleId: string, account: ModuleProgress, guest: ModulePro
     for (const [q, text] of Object.entries(account.pictureNotes ?? {})) if (text.trim() || !notes[Number(q)]?.trim()) notes[Number(q)] = text;
     merged.pictureNotes = notes;
   }
+  // The later self-check of each oral task wins.
+  if (guest.speaking) {
+    const speaking = { ...guest.speaking };
+    for (const [task, a] of Object.entries(account.speaking ?? {}) as [OralTask, SpeakingWork][]) {
+      const g = speaking[task];
+      if (!g || a.at >= g.at) speaking[task] = a;
+    }
+    merged.speaking = speaking;
+  }
   return merged;
 };
 
@@ -223,5 +251,8 @@ export const mergeGuestProgress = (account: ProgressState, guest: ProgressState)
     const fresh = list.filter((c) => !fronts.has(normalise(c.front)));
     if (fresh.length) cards[id] = [...existing, ...fresh];
   }
-  return { ...account, modules, cards, updatedAt: new Date().toISOString() };
+  // Mock oral exams of both sides, each once, by date.
+  const mocks = [...(account.oralMocks ?? []), ...(guest.oralMocks ?? []).filter((g) => !account.oralMocks?.some((a) => a.at === g.at))];
+  mocks.sort((a, b) => a.at.localeCompare(b.at));
+  return { ...account, modules, cards, ...(mocks.length ? { oralMocks: mocks.slice(-MAX_ORAL_MOCKS) } : {}), updatedAt: new Date().toISOString() };
 };

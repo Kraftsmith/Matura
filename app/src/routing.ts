@@ -5,6 +5,7 @@ import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { listeningSetsByModule } from './data/listening';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { readingSetsByModule } from './data/reading';
+import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { questionItem } from './pictureAnchors';
 import { routeOf } from './userRoute';
 
@@ -13,17 +14,18 @@ import { routeOf } from './userRoute';
  * #czlowiek/slownictwo/czl-txt-2 (one text), #czlowiek/srodki/czl-sj-2 (one exercise), #czlowiek/gramatyka/test,
  * #czlowiek/gramatyka/gram-2 (one rule), #czlowiek/gramatyka/test/test-4 (one task of the test),
  * #czlowiek/opis-foto/pytanie-2 (one question of the examiner), #czlowiek/sluchanie/czl-sl-1 (one listening set),
- * #czlowiek/czytanie/czl-czyt-1 (one reading set), #czlowiek/pisanie/czlowiek-p (one writing task).
+ * #czlowiek/czytanie/czl-czyt-1 (one reading set), #czlowiek/pisanie/czlowiek-p (one writing task),
+ * #czlowiek/rola (oral task 1), #czlowiek/material (oral task 3).
  * Also accepted: #<section> (default module), #<moduleId> (first tab), #design-system, #profile, #ustawienia (languages),
  * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework),
- * #powiadomienia (the notifications), #matura (the exam: dates, passing, the exam map, rules),
+ * #powiadomienia (the notifications), #matura (the exam: dates, passing, the exam map, rules), #matura/proba-ustna (the mock oral exam),
  * #fiszki (all decks), #fiszki/powtorka (review of all decks), #fiszki/<moduleId>[/<cardId>] (one deck),
  * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework),
  * #zadania[/<studentId>] (the teacher's homework panel, all the class or one learner).
  * An empty hash opens the dashboard.
  */
 
-export const moduleSections: SectionType[] = ['opis-foto', 'gramatyka', 'slownictwo', 'srodki', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'];
+export const moduleSections: SectionType[] = ['opis-foto', 'rola', 'material', 'gramatyka', 'slownictwo', 'srodki', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'];
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
 export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura'];
@@ -37,6 +39,11 @@ const legacySections: Record<string, SectionType> = { test: 'gramatyka' };
 export const REVIEW_ITEM = 'powtorka';
 /** Item of a deck address: the deck opened on the cards from the teacher. */
 export const TEACHER_FILTER_ITEM = 'od-nauczyciela';
+/** Second segment of #matura: the mock oral exam (Spec - Egzamin i luki §7.5). */
+export const ORAL_MOCK_ITEM = 'proba-ustna';
+/** The three sections of the Mówienie tab, in the order of the exam. */
+export const SPEAKING_SECTIONS: SectionType[] = ['rola', 'opis-foto', 'material'];
+export const isSpeakingSection = (s: SectionType) => SPEAKING_SECTIONS.includes(s);
 /** Second segment of #kalendarz before a lesson id. */
 const LESSON_SEGMENT = 'z';
 
@@ -105,6 +112,7 @@ export const parseHash = (hash: string): Route => {
   }
   if (a === 'zadania') return { moduleId: DEFAULT_MODULE, section: 'zadania', item: b && USER_ID.test(b) ? b : undefined };
   if (a === 'zajecia') return { moduleId: DEFAULT_MODULE, section: 'zajecia' };
+  if (a === 'matura') return { moduleId: DEFAULT_MODULE, section: 'matura', item: b === ORAL_MOCK_ITEM ? b : undefined };
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
   if (a === 'profile') return { moduleId: DEFAULT_MODULE, section: 'profile' };
   if (isModuleId(a)) {
@@ -123,6 +131,7 @@ export const toHash = (r: Route): string => {
   if (r.section === 'fiszki-hub') return r.item ? `fiszki/${r.item}` : 'fiszki';
   if (r.section === 'kalendarz') return r.lessonId ? `kalendarz/${LESSON_SEGMENT}/${r.lessonId}` : r.item ? `kalendarz/${r.item}` : 'kalendarz';
   if (r.section === 'zadania') return r.item ? `zadania/${r.item}` : 'zadania';
+  if (r.section === 'matura') return r.item ? `matura/${r.item}` : 'matura';
   if (r.fromHub) return r.item ? `fiszki/${r.moduleId}/${r.item}` : `fiszki/${r.moduleId}`;
   if (isStandalone(r.section)) return r.section;
   if (!r.item) return `${r.moduleId}/${r.section}`;
@@ -135,7 +144,7 @@ export const toHash = (r: Route): string => {
 export const APP_BASE = '/app/';
 
 /** Sections whose public name differs from the app's: people search for "opis ilustracji", not "opis foto". */
-const SITE_SECTION_SLUGS: Partial<Record<SectionType, string>> = { 'opis-foto': 'opis-ilustracji' };
+const SITE_SECTION_SLUGS: Partial<Record<SectionType, string>> = { 'opis-foto': 'opis-ilustracji', rola: 'odgrywanie-roli', material: 'material-stymulujacy' };
 
 export const siteSectionSlug = (section: SectionType): string => SITE_SECTION_SLUGS[section] ?? section;
 
@@ -151,8 +160,8 @@ const SITE_ITEM_SECTIONS: SectionType[] = ['slownictwo', 'srodki', 'gramatyka', 
 /**
  * The same page on the public site: `/tematy/czlowiek/srodki/czl-sj-2`. A module opened without a section
  * is the topic overview. Pages that exist only in the app (dashboard, calendar, profile) point into the app.
- * Only addresses the site builds: an item without a page of its own gives its section, and Czytanie or Słuchanie
- * of a topic with no sets yet (the site leaves that section out) gives the topic overview.
+ * Only addresses the site builds: an item without a page of its own gives its section, and Czytanie, Słuchanie or an
+ * oral task of a topic that has none yet (the site leaves that section out) gives the topic overview.
  */
 export const siteUrl = (r: Route): string => {
   if (r.section === 'fiszki' && r.fromHub) return `/tematy/${r.moduleId}/fiszki`;
@@ -162,6 +171,7 @@ export const siteUrl = (r: Route): string => {
   if (r.section === DEFAULT_SECTION) return base;
   const sets = r.section === 'czytanie' ? readingSetsByModule : r.section === 'sluchanie' ? listeningSetsByModule : undefined;
   if (sets && !sets[r.moduleId]?.length) return base;
+  if ((r.section === 'rola' && !rolePlayByModule[r.moduleId]) || (r.section === 'material' && !stimulusByModule[r.moduleId])) return base;
   const item = r.item && SITE_ITEM_SECTIONS.includes(r.section) ? `/${r.item}` : '';
   return `${base}/${siteSectionSlug(r.section)}${item}`;
 };

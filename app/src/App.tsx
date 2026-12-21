@@ -12,6 +12,11 @@ import { FlashcardsView } from './components/FlashcardsView';
 import { DeckPage, DeckTabActions, FlashcardsHubView, ReviewSession } from './components/FlashcardsHubView';
 import { FlashcardDialogProvider } from './components/FlashcardDialogProvider';
 import { PictureDescriptionView } from './components/PictureDescriptionView';
+import { SpeakingNav } from './components/speaking/SpeakingNav';
+import { RolePlayView } from './components/speaking/RolePlay';
+import { StimulusView } from './components/speaking/Stimulus';
+import { OralMockView } from './components/speaking/OralMockView';
+import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { GrammarSectionView } from './components/GrammarSectionView';
 import { VocabularyView } from './components/VocabularyView';
 import { LanguageUseView } from './components/language-use/LanguageUseView';
@@ -38,7 +43,7 @@ import { deckCounts, deckOf } from './decks';
 import { myHomeworkProgress } from './homework';
 import { boardCounts, boardEntries } from './homeworkBoard';
 import { useNow } from './useNow';
-import { DEFAULT_MODULE, DEFAULT_SECTION, REVIEW_ITEM, TEACHER_FILTER_ITEM, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
+import { DEFAULT_MODULE, DEFAULT_SECTION, ORAL_MOCK_ITEM, REVIEW_ITEM, TEACHER_FILTER_ITEM, isSpeakingSection, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
 
 // Loaded only for the role the server gave: a learner's browser never receives this code.
 const TeacherStudentPage = lazy(() => import('./components/notes/TeacherStudentPage'));
@@ -327,6 +332,12 @@ export function App() {
               </>
             ))}
 
+          {isSpeakingSection(activeSection) && <SpeakingNav active={activeSection} onChange={handleSectionChange} />}
+
+          {activeSection === 'rola' && <RolePlayView key={currentModule.id} moduleId={currentModule.id} moduleTitle={currentModule.titlePl} task={rolePlayByModule[currentModule.id]} />}
+
+          {activeSection === 'material' && <StimulusView key={currentModule.id} moduleId={currentModule.id} moduleTitle={currentModule.titlePl} task={stimulusByModule[currentModule.id]} />}
+
           {activeSection === 'opis-foto' && (
             <PictureDescriptionView key={currentModule.id} moduleId={currentModule.id} data={currentModule.pictureDescription} moduleTitle={currentModule.titlePl} focusItem={route.item} />
           )}
@@ -384,7 +395,7 @@ export function App() {
 
           {activeSection === 'design-system' && <DesignSystemShowcase />}
 
-          {activeSection === 'matura' && <MaturaView />}
+          {activeSection === 'matura' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : <MaturaView />)}
 
           {activeSection === 'profile' && <ProfilePage />}
 
