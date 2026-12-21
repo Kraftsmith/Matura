@@ -2,16 +2,17 @@
 import Page from '../../layouts/Page.astro';
 import Fact from '../../components/Fact.astro';
 import Sources from '../../components/Sources.astro';
-import { matura } from '../../../site.config';
+import { matura, passRule } from '../../../site.config';
 
 const crumbs = [
   { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
   { name: 'Punkty i progi', href: '/matura-z-angielskiego/punkty-i-progi' },
 ];
+const rule = passRule(matura.year);
 const title = 'Ile punktów trzeba na maturze z angielskiego: próg 30% i jak liczy się wynik';
 ---
 
-<Page title={title} heading="Ile punktów trzeba na maturze z angielskiego" description="Próg zdawalności, liczba punktów w każdej części, wynik procentowy i czym różni się poziom rozszerzony. Liczby z Informatora CKE." crumbs={crumbs} updated="2026-11-09" lead="Najkrótsza odpowiedź: na poziomie podstawowym trzeba zdobyć co najmniej 30% punktów w części pisemnej i osobno 30% w części ustnej. Poniżej, co to znaczy w praktyce.">
+<Page title={title} heading="Ile punktów trzeba na maturze z angielskiego" description="Próg zdawalności, liczba punktów w każdej części, wynik procentowy i czym różni się poziom rozszerzony. Liczby z Informatora CKE." crumbs={crumbs} updated="2026-12-21" lead="Najkrótsza odpowiedź: na poziomie podstawowym trzeba zdobyć co najmniej 30% punktów w części pisemnej i osobno 30% w części ustnej. Poniżej, co to znaczy w praktyce.">
   <h2>Próg zdania</h2>
   <p>Część pisemna na poziomie podstawowym ma <Fact id="ppPoints" /> punktów. Próg to <Fact id="passThreshold" />, czyli 18 punktów. Część ustna ma <Fact id="oralPoints" /> punktów i własny próg <Fact id="passThreshold" />, czyli 9 punktów. Obie części trzeba zdać osobno: świetny wynik pisemny nie ratuje niezdanej części ustnej.</p>
 
@@ -31,7 +32,13 @@ const title = 'Ile punktów trzeba na maturze z angielskiego: próg 30% i jak li
   <p>Na świadectwie jest wynik w procentach i na skali centylowej. Procent to punkty podzielone przez maksimum; centyl mówi, jaki odsetek zdających miał wynik taki sam lub niższy. Uczelnie przeliczają procenty według własnych zasad, zwykle z większą wagą dla poziomu rozszerzonego.</p>
 
   <h2>Poziom rozszerzony</h2>
-  <p>Arkusz rozszerzony ma <Fact id="prPoints" /> punktów i <Fact id="prMinutes" /> czasu. Nie ma progu: wynik 10% nie oznacza niezdanej matury, tylko niski wynik na świadectwie. Dlatego poziom rozszerzony opłaca się zdawać, jeśli kierunek studiów go wymaga lub premiuje.</p>
+  <p>Arkusz rozszerzony ma <Fact id="prPoints" /> punktów i <Fact id="prMinutes" /> czasu.</p>
+  {rule.additionalSubjectMin === null ? (
+    <p>W {matura.year} roku nie ma progu na poziomie rozszerzonym: wynik 10% nie oznacza niezdanej matury, tylko niski wynik na świadectwie. Trzeba jednak przystąpić do co najmniej jednego przedmiotu dodatkowego na poziomie rozszerzonym, choćby bez progu. Od matury 2028 to się zmienia: z jednego przedmiotu dodatkowego trzeba będzie zdobyć <Fact id="passRule2028" />.</p>
+  ) : (
+    <p>Od matury 2028 z co najmniej jednego przedmiotu dodatkowego trzeba zdobyć <Fact id="passRule2028" />. Z pozostałych przedmiotów dodatkowych progu nie ma.</p>
+  )}
+  <p>Poziom rozszerzony z angielskiego opłaca się zdawać, jeśli kierunek studiów go wymaga lub premiuje.</p>
 
   <h2>Jak sprawdzić, czy dziecko jest w okolicach progu</h2>
   <ol>
@@ -41,6 +48,6 @@ const title = 'Ile punktów trzeba na maturze z angielskiego: próg 30% i jak li
   </ol>
   <p>W naszych tematach każde ćwiczenie środków językowych i każdy test pokazuje wynik procentowy i zapisuje go na koncie, więc po kilku tygodniach widać, czy jest postęp. <a href="/dla-rodzicow">Jak to wygląda z perspektywy rodzica →</a></p>
 
-  <Sources ids={['ppPoints', 'passThreshold', 'oralPoints', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting', 'prPoints', 'prMinutes']} />
+  <Sources ids={['ppPoints', 'passThreshold', 'oralPoints', 'ppListening', 'ppReading', 'ppLanguage', 'ppWriting', 'prPoints', 'prMinutes', 'passRule2028']} />
   <p class="text-sm text-ink-3">Rok egzaminu: {matura.year}. Udziały procentowe policzyliśmy z liczby punktów.</p>
 </Page>

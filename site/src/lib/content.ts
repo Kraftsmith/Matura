@@ -109,5 +109,5 @@ export const plural = (n: number, one: string, few: string, many: string): strin
   return `${n} ${form}`;
 };
 
-export const levelLabel = (level: 'P' | 'R' | 'P/R' | 'Podstawowy' | 'Rozszerzony'): string =>
-  level === 'P' || level === 'Podstawowy' ? 'poziom podstawowy' : level === 'R' || level === 'Rozszerzony' ? 'poziom rozszerzony' : 'oba poziomy';
+export const levelLabel = (level: 'P' | 'R' | 'P/R'): string =>
+  level === 'P' ? 'poziom podstawowy' : level === 'R' ? 'poziom rozszerzony' : 'oba poziomy';

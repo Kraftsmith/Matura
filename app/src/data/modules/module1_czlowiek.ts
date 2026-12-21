@@ -7,7 +7,7 @@ export const module1Czlowiek: MaturaModule = {
   titleEn: 'Human / People',
   shortDescription: 'Dane osobowe, wygląd zewnętrzny, cechy charakteru, uczucia i emocje, zainteresowania oraz autorytety.',
   iconName: 'User',
-  badge: 'B1+',
+  level: 'P',
   subtopics: [
     'Dane osobowe i okresy życia',
     'Wygląd zewnętrzny i ubrania',
@@ -15,7 +15,7 @@ export const module1Czlowiek: MaturaModule = {
     'Uczucia, emocje i mowa ciała',
     'Umiejętności, zainteresowania i autorytety'
   ],
-  grammarSummary: 'Present Simple vs Continuous (stative verbs), used to / get used to + -ing, kolejność przymiotników, zdania rozszczepione (cleft sentences).',
+  grammarSummary: 'Present Simple vs Continuous (stative verbs), used to / get used to + -ing, kolejność przymiotników, zdania rozszczepione (cleft sentences; R).',
   
   // ==========================================
   // FISZKI (FLASHCARDS)
@@ -483,7 +483,7 @@ export const module1Czlowiek: MaturaModule = {
       options: ['down-to-earth', 'absent-minded', 'narrow-minded', 'quick-tempered'],
       correctAnswers: ['down-to-earth'],
       explanation: 'Wyrażenie "down-to-earth" oznacza "twardo stąpający po ziemi, skromny, bezpretensjonalny", co idealnie łączy się ze słowem "approachable" (przystępny, bezpośredni). Pozostałe opcje mają zabarwienie negatywne (roztargniony, ciasny umysłowo, porywczy).',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Cechy charakteru i przymiotniki złożone'
       }
@@ -497,7 +497,7 @@ export const module1Czlowiek: MaturaModule = {
       targetWord: 'CONSCIENCE',
       correctAnswers: ['conscientious'],
       explanation: 'Od rzeczownika "conscience" (sumienie) tworzymy przymiotnik "conscientious" (sumienny, rzetelny). Zwróć uwagę na pisownię "-tious".',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Słowotwórstwo: tworzenie przymiotników od rzeczowników'
       }
@@ -511,7 +511,7 @@ export const module1Czlowiek: MaturaModule = {
       targetWord: 'DECIDE',
       correctAnswers: ['indecision', 'indecisiveness'],
       explanation: 'Po zaimku dzierżawczym i przymiotniku "constant" potrzebny jest rzeczownik o negatywnym zabarwieniu: "indecision" lub "indecisiveness" (niezdecydowanie).',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Słowotwórstwo: przedrostki negatywne i rzeczowniki abstrakcyjne'
       }
@@ -525,7 +525,7 @@ export const module1Czlowiek: MaturaModule = {
       targetWord: 'USED',
       correctAnswers: ['used to bite'],
       explanation: 'Konstrukcja "used to + bezokolicznik" opisuje przeszłe nawyki lub stany, które nie mają już miejsca ("used to bite").',
-      level: 'Podstawowy',
+      level: 'P',
       grammarRef: {
         topic: 'Used to dla przeszłych nawyków',
         ruleId: 'gram-2',
@@ -540,7 +540,7 @@ export const module1Czlowiek: MaturaModule = {
       targetWord: 'GOT',
       correctAnswers: ['got used to living'],
       explanation: 'Zwrot "get used to + gerund (-ing)" oznacza "przyzwyczaić się do czegoś". W czasie Present Perfect: "has got used to living".',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Be / Get used to + Gerund (-ing)',
         ruleId: 'gram-2',
@@ -555,7 +555,7 @@ export const module1Czlowiek: MaturaModule = {
       options: ['are you looking', 'do you look', 'did you look', 'have you looked'],
       correctAnswers: ['are you looking'],
       explanation: 'Czasownik "look" w znaczeniu dynamicznym ("patrzeć, spoglądać fizycznie w tej chwili") występuje w czasie Present Continuous ("are you looking"). Gdyby oznaczał stan ("wyglądać np. na zmęczonego"), byłby czasem Present Simple.',
-      level: 'Podstawowy',
+      level: 'P',
       grammarRef: {
         topic: 'Stative vs Dynamic Verbs',
         ruleId: 'gram-1',
@@ -569,7 +569,7 @@ export const module1Czlowiek: MaturaModule = {
       sentenceSuffix: ' (zawsze pożycza) my clothes without asking for my permission!',
       correctAnswers: ['is always borrowing', 'is constantly borrowing'],
       explanation: 'Konstrukcja "Present Continuous + always / constantly" służy do wyrażania irytacji lub zniecierpliwienia powtarzającymi się nawykami drugiej osoby ("is always borrowing").',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Present Continuous do wyrażania irytacji z przysłówkiem always',
         ruleId: 'gram-1',
@@ -589,7 +589,7 @@ export const module1Czlowiek: MaturaModule = {
       ],
       correctAnswers: ['gorgeous modern black Italian leather'],
       explanation: 'Oficjalna reguła kolejności przymiotników w języku angielskim: Opinion (gorgeous) -> Age (modern) -> Colour (black) -> Origin (Italian) -> Material (leather).',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Kolejność przymiotników przed rzeczownikiem (OSASCOMP)',
         ruleId: 'gram-3',
@@ -604,7 +604,7 @@ export const module1Czlowiek: MaturaModule = {
       targetWord: 'GULL',
       correctAnswers: ['gullible'],
       explanation: 'Od rdzenia tworzymy przymiotnik "gullible" (łatwowierny, naiwny).',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Słowotwórstwo: przymiotniki z sufiksem -ible'
       }
@@ -618,7 +618,7 @@ export const module1Czlowiek: MaturaModule = {
       targetWord: 'WHAT',
       correctAnswers: ['What I dislike the most', 'What I dislike most'],
       explanation: 'Zdanie rozszczepione (cleft sentence) z zaimkiem "What" służy do emfatycznego wyróżnienia elementu: "What I dislike the most is...".',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Zdania rozszczepione (Cleft sentences) dla emfazy',
         ruleId: 'gram-4',
@@ -632,7 +632,7 @@ export const module1Czlowiek: MaturaModule = {
       sentenceSuffix: ' (wdała się w nią).',
       correctAnswers: ['takes after her'],
       explanation: 'Czasownik frazowy "take after somebody" oznacza "być podobnym do kogoś z rodziny / wdać się w kogoś". W czasie teraźniejszym 3. os. lp.: "takes after her".',
-      level: 'Podstawowy',
+      level: 'P',
       grammarRef: {
         topic: 'Phrasal verbs: take after'
       }
@@ -646,7 +646,7 @@ export const module1Czlowiek: MaturaModule = {
       targetWord: 'GENEROUS',
       correctAnswers: ['generosity'],
       explanation: 'Od przymiotnika "generous" tworzymy rzeczownik abstrakcyjny "generosity" (hojność, wspaniałomyślność).',
-      level: 'Podstawowy',
+      level: 'P',
       grammarRef: {
         topic: 'Słowotwórstwo: sufiks rzeczownikowy -ity'
       }
@@ -660,7 +660,7 @@ export const module1Czlowiek: MaturaModule = {
       options: ['devastated', 'exhilarated', 'indifferent', 'flattered'],
       correctAnswers: ['devastated'],
       explanation: 'Słowo "devastated" oznacza "zdruzgotany, załamany emocjonalnie". Pozostałe oznaczają: podekscytowany (exhilarated), obojętny (indifferent), zaszczycony (flattered).',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Przymiotniki określające silne stany emocjonalne'
       }
@@ -673,7 +673,7 @@ export const module1Czlowiek: MaturaModule = {
       sentenceSuffix: ' (że poczekasz) here while I talk to the coordinator?',
       correctAnswers: ['waiting'],
       explanation: 'Po czasowniku "mind" w konstrukcji "Do you mind...?" stosujemy formę gerund (-ing): "waiting".',
-      level: 'Rozszerzony',
+      level: 'R',
       grammarRef: {
         topic: 'Formy gerundialne po czasownikach takich jak mind, avoid, enjoy'
       }
@@ -791,7 +791,7 @@ export const module1Czlowiek: MaturaModule = {
   // ==========================================
   writingPrompt: {
     type: 'Rozprawka',
-    level: 'Rozszerzony',
+    level: 'R',
     title: 'Autorytety współczesnej młodzieży: celebryci czy naukowcy?',
     taskPrompt: 'Współczesna młodzież coraz częściej czerpie inspirację z mediów społecznościowych, traktując influencerów jako swoje główne autorytety życiowe. Napisz rozprawkę, w której przedstawisz dobre i złe strony uznawania internetowych celebrytów za wzorce do naśladowania przez nastolatków.',
     wordLimit: {

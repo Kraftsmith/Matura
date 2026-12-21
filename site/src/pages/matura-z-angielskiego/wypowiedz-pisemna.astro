@@ -12,11 +12,17 @@ const crumbs = [
 ];
 ---
 
-<Page title="Wypowiedź pisemna na maturze z angielskiego: e-mail, wpis na blogu, rozprawka" heading="Wypowiedź pisemna: formy, limity słów i cztery kryteria oceny" description="Jak wygląda zadanie pisemne na poziomie podstawowym i rozszerzonym, ile słów napisać i za co dokładnie są punkty." crumbs={crumbs} updated="2026-12-20" lead="Wypowiedź pisemna to jedyne zadanie, w którym sam decydujesz, co napiszesz. Dlatego jest najbardziej przewidywalne: kryteria są jawne, a formy powtarzają się od lat.">
+<Page title="Wypowiedź pisemna na maturze z angielskiego: e-mail, wpis na blogu, rozprawka" heading="Wypowiedź pisemna: formy, limity słów i cztery kryteria oceny" description="Jak wygląda zadanie pisemne na poziomie podstawowym i rozszerzonym, ile słów napisać i za co dokładnie są punkty." crumbs={crumbs} updated="2026-12-21" lead="Wypowiedź pisemna to jedyne zadanie, w którym sam decydujesz, co napiszesz. Dlatego jest najbardziej przewidywalne: kryteria są jawne, a formy powtarzają się od lat.">
   <h2>Poziom podstawowy</h2>
   <p>Jedno zadanie, <Fact id="ppWriting" />, tekst o długości <Fact id="ppWritingWords" />. Forma to tekst użytkowy: e-mail albo wpis na blogu lub forum internetowym. Zadanie podaje cztery punkty (tzw. „kropki”), do których trzeba się odnieść i każdy rozwinąć.</p>
   <h2>Poziom rozszerzony</h2>
-  <p>Jedno zadanie do wyboru z dwóch, tekst o długości <Fact id="prWritingWords" />: rozprawka (za i przeciw albo z opinią), artykuł lub list formalny. Oceniane są dwa elementy tematu, które trzeba omówić.</p>
+  <p>Jedno zadanie do wyboru z dwóch, tekst o długości <Fact id="prWritingWords" />: rozprawka, artykuł publicystyczny albo list formalny. W temacie są dwa elementy, które trzeba omówić.</p>
+  <p>Na tym poziomie oceniana jest też forma, a każdy jej element to osobny punkt:</p>
+  <ul>
+    <li><strong>Długość.</strong> Punkt za długość dostaje tekst o długości <Fact id="prWritingLengthScored" />. Polecenie mówi <Fact id="prWritingWords" />, ale punkt traci się dopiero poza tym szerszym zakresem.</li>
+    <li><strong>Cechy formy:</strong> <Fact id="prWritingForm" />.</li>
+    <li><strong>Kompozycja i akapity:</strong> wstęp, rozwinięcie i zakończenie, wyraźnie podzielone na akapity.</li>
+  </ul>
 
   <h2>Cztery kryteria</h2>
   <table>
@@ -29,6 +35,8 @@ const crumbs = [
     </tbody>
   </table>
 
+  <p>Interpunkcja: na poziomie podstawowym <Fact id="ppPunctuation" />. Na poziomie rozszerzonym <Fact id="prPunctuation" />.</p>
+
   <h2>Najczęstsze straty punktów</h2>
   <ul>
     <li>Tekst bardzo krótki: na poziomie podstawowym <Fact id="ppWritingContentOnly" />, na rozszerzonym <Fact id="prWritingContentOnly" />. Wtedy ocenia się tylko treść (na rozszerzonym: zgodność z poleceniem), a reszta kryteriów dostaje zero.</li>
@@ -40,5 +48,5 @@ const crumbs = [
   <h2>Jak to ćwiczyć u nas</h2>
   <p>W każdym temacie jest zadanie pisemne z punktami, zwrotami, planem i przykładową odpowiedzią. Edytor liczy słowa i pilnuje listy kontrolnej. Zobacz bez logowania: <a href={topicPath(open.id, 'pisanie')}>pisanie w temacie „{open.titlePl}”</a>.</p>
 
-  <Sources ids={['ppWriting', 'ppWritingWords', 'prWritingWords', 'ppWritingContentOnly', 'prWritingContentOnly']} />
+  <Sources ids={['ppWriting', 'ppWritingWords', 'prWritingWords', 'ppWritingContentOnly', 'prWritingContentOnly', 'prWritingLengthScored', 'prWritingForm', 'ppPunctuation', 'prPunctuation']} />
 </Page>

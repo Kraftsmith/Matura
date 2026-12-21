@@ -13,19 +13,28 @@ const crumbs = [
 ];
 ---
 
-<Page title="Matura ustna z angielskiego: jak opisać obrazek i co ocenia komisja" heading="Matura ustna z angielskiego: trzy zadania i opis ilustracji w sześciu krokach" description="Rozmowa wstępna, odgrywanie roli, opis ilustracji z trzema pytaniami, materiał stymulujący. Jak wygląda każde zadanie i jak opisać obrazek krok po kroku." crumbs={crumbs} updated="2026-11-09" lead="Część ustna trwa około kwadransa, nie ma poziomu i ma własny próg zdania. Największy strach budzi opis ilustracji, a to zadanie da się rozpisać na sześć powtarzalnych kroków.">
+<Page title="Matura ustna z angielskiego: jak opisać obrazek i co ocenia komisja" heading="Matura ustna z angielskiego: trzy zadania i opis ilustracji w sześciu krokach" description="Rozmowa wstępna, odgrywanie roli, opis ilustracji z trzema pytaniami, materiał stymulujący. Jak wygląda każde zadanie i jak opisać obrazek krok po kroku." crumbs={crumbs} updated="2026-12-21" lead="Część ustna trwa około kwadransa, nie ma poziomu i ma własny próg zdania. Największy strach budzi opis ilustracji, a to zadanie da się rozpisać na sześć powtarzalnych kroków.">
   <h2>Jak przebiega egzamin</h2>
   <p>Egzamin trwa <Fact id="oralMinutes" /> i daje maksymalnie <Fact id="oralPoints" /> punktów. Próg to <Fact id="passThreshold" />. Składa się z rozmowy wstępnej i trzech zadań (<Fact id="oralTasks" />):</p>
   <ol>
     <li><strong>Rozmowa wstępna.</strong> Kilka pytań o Ciebie: szkoła, zainteresowania, plany. Nie jest punktowana za treść, ale rozgrzewa i wpływa na ocenę umiejętności językowych.</li>
-    <li><strong>Zadanie 1: rozmowa z odgrywaniem roli.</strong> Dostajesz sytuację i cztery punkty do omówienia; egzaminator gra drugą osobę. Liczy się odniesienie do każdego punktu i rozwinięcie go.</li>
-    <li><strong>Zadanie 2: opis ilustracji i trzy pytania.</strong> Opisujesz zdjęcie, a potem odpowiadasz na pytania: o interpretację szczegółu, o własne doświadczenie i o sytuację hipotetyczną lub przeszłą.</li>
-    <li><strong>Zadanie 3: wypowiedź na podstawie materiału stymulującego.</strong> Wybierasz jedną z dwóch lub trzech propozycji, uzasadniasz wybór i odrzucenie pozostałych, potem dwa pytania.</li>
+    <li><strong>Zadanie 1: rozmowa z odgrywaniem roli</strong> (<Fact id="oralTask1" />). Dostajesz sytuację i cztery punkty do omówienia; egzaminator gra drugą osobę. Liczy się odniesienie do każdego punktu i rozwinięcie go.</li>
+    <li><strong>Zadanie 2: opis ilustracji i trzy pytania</strong> (<Fact id="oralTask2" />). Opisujesz zdjęcie, a potem odpowiadasz na pytania: o interpretację szczegółu, o własne doświadczenie i o sytuację hipotetyczną lub przeszłą.</li>
+    <li><strong>Zadanie 3: wypowiedź na podstawie materiału stymulującego</strong> (<Fact id="oralTask3" />). Wybierasz jedną z dwóch lub trzech propozycji, uzasadniasz wybór i odrzucenie pozostałych, potem dwa pytania.</li>
   </ol>
   <p>Punkty są przyznawane osobno za treść każdego zadania i osobno za umiejętności językowe: zakres i poprawność środków, wymowę, płynność.</p>
 
+  <h2>Co dzieje się w sali</h2>
+  <ul>
+    <li><strong>Zestaw zadań:</strong> <Fact id="oralDraw" />. Treści zadań wcześniej nie znasz.</li>
+    <li><strong>Przygotowanie:</strong> <Fact id="oralNoPrep" />.</li>
+    <li><strong>Komisja:</strong> <Fact id="oralCommittee" />.</li>
+    <li><strong>Wynik:</strong> <Fact id="oralResultSameDay" />.</li>
+    <li><strong>Nagranie:</strong> <Fact id="oralNotRecorded" />. Dlatego wyniku części ustnej nie można potem obejrzeć ani zweryfikować, tak jak pracy pisemnej.</li>
+  </ul>
+
   <h2>Opis ilustracji w sześciu krokach</h2>
-  <p>Każda ilustracja da się opisać tym samym schematem. Oto kroki z zestawem zwrotów, na przykładzie tematu „{open.titlePl}”:</p>
+  <p>Sześć kroków to nasz sposób na uporządkowanie opisu, a nie wymóg CKE. Przy ocenie treści zadania 2 <Fact id="oralTask2Elements" />. Schemat pomaga po prostu nie zaciąć się na początku. Oto kroki z zestawem zwrotów, na przykładzie tematu „{open.titlePl}”:</p>
   <ol>
     {steps.map((s) => (
       <li>
@@ -34,7 +43,7 @@ const crumbs = [
       </li>
     ))}
   </ol>
-  <p>Kroki 1–4 to opis, który komisja chce usłyszeć w całości; kroki 5–6 pokazują, że umiesz spekulować i wyrażać opinię, czyli używać struktur z wyższej półki (<em>might be, seems to, if I were</em>).</p>
+  <p>Kroki 1–4 to sam opis; kroki 5–6 pokazują, że umiesz spekulować i wyrażać opinię, czyli używać bardziej złożonych struktur (<em>might be, seems to, if I were</em>). To przydaje się w ocenie zakresu środków językowych.</p>
 
   <h2>Trzy pytania po opisie</h2>
   <ol>
@@ -54,5 +63,5 @@ const crumbs = [
   <h2>Jak to ćwiczyć u nas</h2>
   <p>W każdym temacie jest zdjęcie z sześcioma krokami, zwrotami do każdego kroku, trzema pytaniami i przykładowymi odpowiedziami. Spróbuj bez logowania: <a href={topicPath(open.id, 'opis-ilustracji')}>opis ilustracji w temacie „{open.titlePl}”</a>.</p>
 
-  <Sources ids={['oralMinutes', 'oralPoints', 'passThreshold', 'oralTasks']} />
+  <Sources ids={['oralMinutes', 'oralPoints', 'passThreshold', 'oralTasks', 'oralTask1', 'oralTask2', 'oralTask3', 'oralDraw', 'oralNoPrep', 'oralCommittee', 'oralResultSameDay', 'oralNotRecorded', 'oralTask2Elements']} />
 </Page>

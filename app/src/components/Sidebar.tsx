@@ -192,7 +192,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span className="block truncate text-sm font-normal text-side-muted">{parts.join(' · ')}</span>
                   )}
                 </span>
-                <span className="shrink-0 text-sm font-normal text-side-muted">{mod.badge}</span>
               </SideRow>
             );
           })}

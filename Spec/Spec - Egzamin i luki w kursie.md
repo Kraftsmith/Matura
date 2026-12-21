@@ -662,23 +662,23 @@ Stan na 20.12.2026, для сессии 2027 года.
 
 ## 21. Чеклист задач
 
-**Выполнено: 0 / 53.** После каждого этапа приложение и сайт собираются и остаются рабочими. Содержание каждого этапа сначала делается для темы Człowiek (она открыта на сайте), потом для остальных тем. До экзамена 6 мая 2027 года делаются только задания P; задания R — после него (§19, решение 5).
+**Выполнено: 10 / 53** (этап 0 без 0.10, 21.12.2026). После каждого этапа приложение и сайт собираются и остаются рабочими. Содержание каждого этапа сначала делается для темы Człowiek (она открыта на сайте), потом для остальных тем. До экзамена 6 мая 2027 года делаются только задания P; задания R — после него (§19, решение 5).
 
 ### Этап 0. Факты и уровень
 
 Готово, когда: ошибок из §2.4 нет, факты лежат в `exam.ts`, у тем нет значков B1+/B2/B2+, только подпись уровня.
 
-- [ ] **0.1** Создать `app/src/data/exam.ts` и перенести туда `examFacts`, `matura` и источники из [site.config.ts](../site/site.config.ts); сайт их реэкспортирует. Добавить `passRule(year)` (§14).
-- [ ] **0.2** [punkty-i-progi.astro:34](../site/src/pages/matura-z-angielskiego/punkty-i-progi.astro): оговорка про 2028 год через `passRule`.
-- [ ] **0.3** [wypowiedz-pisemna.astro](../site/src/pages/matura-z-angielskiego/wypowiedz-pisemna.astro): 180–280 слов, пунктуация на PP, признаки формы на PR, запись на форуме (§13.2).
-- [ ] **0.4** [czesc-ustna.astro](../site/src/pages/matura-z-angielskiego/czesc-ustna.astro): процедура и подпись о методе «6 kroków» (§13.2).
-- [ ] **0.5** [modulesData.ts:1190](../app/src/data/modulesData.ts): пометка R у Future Perfect и Future Continuous.
-- [ ] **0.6** [Spec for Matura.md](Spec%20for%20Matura.md): «6 обязательным ступеням CKE» → наш метод.
-- [ ] **0.7** Заменить `badge` на `level: 'P' | 'R'` в `MaturaModule` и показать подпись вместо значка в [ModuleHeader.tsx](../app/src/components/ModuleHeader.tsx), [FlashcardsHubView.tsx](../app/src/components/FlashcardsHubView.tsx), [TopicGrid.astro](../site/src/components/TopicGrid.astro), [Topic.astro](../site/src/layouts/Topic.astro); убрать значок из [Sidebar.tsx](../app/src/components/Sidebar.tsx) (§6.1).
-- [ ] **0.8** [PictureDescriptionView.tsx:314](../app/src/components/PictureDescriptionView.tsx): подпись из §6.4.
-- [ ] **0.9** `level` в `TestQuestion` и `WritingPrompt`: `'Podstawowy' | 'Rozszerzony'` → `'P' | 'R'` (§10.4).
+- [x] **0.1** Создать `app/src/data/exam.ts` и перенести туда `examFacts`, `matura` и источники из [site.config.ts](../site/site.config.ts); сайт их реэкспортирует. Добавить `passRule(year)` (§14).
+- [x] **0.2** [punkty-i-progi.astro:34](../site/src/pages/matura-z-angielskiego/punkty-i-progi.astro): оговорка про 2028 год через `passRule`.
+- [x] **0.3** [wypowiedz-pisemna.astro](../site/src/pages/matura-z-angielskiego/wypowiedz-pisemna.astro): 180–280 слов, пунктуация на PP, признаки формы на PR, запись на форуме (§13.2).
+- [x] **0.4** [czesc-ustna.astro](../site/src/pages/matura-z-angielskiego/czesc-ustna.astro): процедура и подпись о методе «6 kroków» (§13.2).
+- [x] **0.5** [modulesData.ts:1190](../app/src/data/modulesData.ts): пометка R у Future Perfect и Future Continuous. Заодно помечены структуры только для PR в grammarSummary ещё девяти тем, а Mixed Conditionals — как «poza listą struktur CKE» (Informator 2024/2025, s. 35–44).
+- [x] **0.6** [Spec for Matura.md](Spec%20for%20Matura.md): «6 обязательным ступеням CKE» → наш метод.
+- [x] **0.7** Заменить `badge` на `level: 'P' | 'R'` в `MaturaModule` и показать подпись вместо значка в [ModuleHeader.tsx](../app/src/components/ModuleHeader.tsx), [FlashcardsHubView.tsx](../app/src/components/FlashcardsHubView.tsx), [TopicGrid.astro](../site/src/components/TopicGrid.astro), [Topic.astro](../site/src/layouts/Topic.astro); убрать значок из [Sidebar.tsx](../app/src/components/Sidebar.tsx) (§6.1).
+- [x] **0.8** [PictureDescriptionView.tsx:314](../app/src/components/PictureDescriptionView.tsx): подпись из §6.4.
+- [x] **0.9** `level` в `TestQuestion` и `WritingPrompt`: `'Podstawowy' | 'Rozszerzony'` → `'P' | 'R'` (§10.4).
 - [ ] **0.10** `matura_angielski.md` по решению вопроса 9.
-- [ ] **0.11** Запись о ежегодном обновлении фактов в [TASKS.md](TASKS.md) (§14).
+- [x] **0.11** Запись о ежегодном обновлении фактов в [TASKS.md](TASKS.md) (§14).
 
 ### Этап 1. Раздел «Matura» и страницы правил
 

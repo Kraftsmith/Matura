@@ -12,7 +12,7 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Home & Living Environment',
     shortDescription: 'Dom i jego okolica, rodzaje domów i mieszkań, wyposażenie wnętrz, wynajem, prace domowe.',
     iconName: 'Home',
-    badge: 'B1+',
+    level: 'P',
     subtopics: [
       'Rodzaje budynków mieszkalnych',
       'Pokoje i wyposażenie wnętrz',
@@ -139,7 +139,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'ACCOMMODATE',
         correctAnswers: ['accommodation'],
         explanation: 'Od czasownika "accommodate" tworzymy rzeczownik niepoliczalny "accommodation" (zakwaterowanie).',
-        level: 'Podstawowy'
+        level: 'P'
       },
       {
         id: 'dom-t2',
@@ -150,7 +150,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'BEING',
         correctAnswers: ['is being redecorated'],
         explanation: 'Czas Present Continuous w stronie biernej: is/are being + 3. forma (is being redecorated).',
-        level: 'Rozszerzony'
+        level: 'R'
       },
       {
         id: 'dom-t3',
@@ -161,7 +161,7 @@ const baseModules: MaturaModule[] = [
         options: ['where', 'which', 'that', 'whose'],
         correctAnswers: ['where'],
         explanation: 'Określamy miejsce, w którym ktoś spędził czas -> zaimek "where".',
-        level: 'Podstawowy',
+        level: 'P',
         grammarRef: { topic: 'Zaimki względne: where', ruleId: 'dom-g1' }
       }
     ],
@@ -186,7 +186,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Wpis na blogu',
-      level: 'Podstawowy',
+      level: 'P',
       title: 'Przeprowadzka do nowego mieszkania (Moving into a new flat)',
       taskPrompt: 'Niedawno przeprowadziłeś/aś się z rodziną do nowego mieszkania. Napisz wpis na swoim blogu (100-150 słów), w którym opiszesz nową okolicę, przedstawisz swój nowy pokój i zaprosisz znajomych na parapetówkę.',
       wordLimit: { min: 100, max: 150 },
@@ -203,9 +203,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Education & School Life',
     shortDescription: 'Szkoła, przedmioty, uczenie się, egzaminy, życie studenckie i relacje szkolne.',
     iconName: 'GraduationCap',
-    badge: 'B1+',
+    level: 'P',
     subtopics: ['System oświaty i przedmioty', 'Życie szkoły i zajęcia pozalekcyjne', 'Egzaminy i ocenianie', 'Uczenie się i technologie w edukacji'],
-    grammarSummary: 'Czasowniki modalne zasad i zakazów (must, have to, shouldn\'t), Modals in the past (should have, needn\'t have), bezokolicznik i gerund.',
+    grammarSummary: 'Czasowniki modalne zasad i zakazów (must, have to, shouldn\'t), Modals in the past (should have, needn\'t have; R), bezokolicznik i gerund.',
     flashcards: [
       {
         id: 'edu-1',
@@ -297,7 +297,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'SHOULD',
         correctAnswers: ['should not have stayed', "shouldn't have stayed"],
         explanation: 'Modal w przeszłości do wyrażenia ubolewania lub krytyki: should not have + 3. forma (should not have stayed).',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'Modals in the Past: should have + V3', ruleId: 'edu-g1' }
       }
     ],
@@ -318,7 +318,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Artykuł',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Edukacja zdalna a tradycyjna: przyszłość szkoły',
       taskPrompt: 'Napisz artykuł do czasopisma młodzieżowego, w którym omówisz wpływ technologii na współczesne metody nauczania oraz przedstawisz wizję szkoły za 20 lat.',
       wordLimit: { min: 200, max: 250 },
@@ -335,7 +335,7 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Work & Employment',
     shortDescription: 'Zawody, warunki pracy, rynek zatrudnienia, rozmowa kwalifikacyjna i praca zdalna.',
     iconName: 'Briefcase',
-    badge: 'B2',
+    level: 'R',
     subtopics: ['Zawody i obowiązki zawodowe', 'Warunki pracy i wynagrodzenie', 'Poszukiwanie pracy i CV', 'Praca zdalna i workation'],
     grammarSummary: 'Mowa zależna (Reported Speech: reporting verbs), konstrukcje kauzatywne (have/get something done).',
     flashcards: [
@@ -412,7 +412,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'INSISTED',
         correctAnswers: ['insisted on submitting the report', 'insisted on our submitting the report', 'insisted that we submit the report'],
         explanation: 'Konstrukcja: insist on + gerund (-ing) lub insist that + podmiot + bezokolicznik.',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'Reporting verbs: insist on + -ing', ruleId: 'praca-g1' }
       }
     ],
@@ -433,7 +433,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Rozprawka',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Praca zdalna: szansa czy zagrożenie dla relacji pracowniczych?',
       taskPrompt: 'Coraz więcej firm decyduje się na stałą pracę zdalną. Napisz rozprawkę, w której przedstawisz zalety i wady tego modelu zatrudnienia.',
       wordLimit: { min: 200, max: 250 },
@@ -450,7 +450,7 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Private Life & Relationships',
     shortDescription: 'Rodzina, przyjaciele, święta, konflikty pokoleniowe i codzienne rytuały.',
     iconName: 'Heart',
-    badge: 'B1+',
+    level: 'P',
     subtopics: ['Struktura rodziny i krewni', 'Przyjaźń i związki', 'Uroczystości i święta rodzinne', 'Czas wolny w gronie bliskich'],
     grammarSummary: 'Past Simple vs Past Continuous vs Past Perfect, czasowniki wyrażające nawyki w przeszłości.',
     flashcards: [
@@ -517,7 +517,7 @@ const baseModules: MaturaModule[] = [
         options: ['had already prepared', 'already prepared', 'have already prepared', 'were preparing'],
         correctAnswers: ['had already prepared'],
         explanation: 'Czynność wcześniejsza od innej czynności w przeszłości (Past Perfect: had + 3. forma).',
-        level: 'Podstawowy',
+        level: 'P',
         grammarRef: { topic: 'Past Perfect: uprzedniość czasowa', ruleId: 'zp-g1' }
       }
     ],
@@ -538,7 +538,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'E-mail',
-      level: 'Podstawowy',
+      level: 'P',
       title: 'Zaproszenie na spotkanie po latach',
       taskPrompt: 'Napisz e-mail do dawnego przyjaciela z dzieciństwa (100-150 słów), w którym zaprosisz go na spotkanie i przypomnisz zabawne wspomnienie ze szkoły.',
       wordLimit: { min: 100, max: 150 },
@@ -555,7 +555,7 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Food & Nutrition',
     shortDescription: 'Artykuły spożywcze, posiłki, restauracje, dieta, gotowanie i zdrowe nawyki.',
     iconName: 'Utensils',
-    badge: 'B1+',
+    level: 'P',
     subtopics: ['Produkty spożywcze i potrawy', 'Nawyki żywieniowe i diety', 'Lokale gastronomiczne', 'Przepisy i techniki kulinarne'],
     grammarSummary: 'Rzeczowniki policzalne i niepoliczalne (quantifiers: few, little, much, many, plenty of), stopnie przymiotników.',
     flashcards: [
@@ -622,7 +622,7 @@ const baseModules: MaturaModule[] = [
         options: ['little', 'few', 'many', 'lot'],
         correctAnswers: ['little'],
         explanation: 'Rzeczownik niepoliczalny "milk" łączy się z "a little" (trochę). "A few" stosujemy do policzalnych.',
-        level: 'Podstawowy',
+        level: 'P',
         grammarRef: { topic: 'Quantifiers: a little vs a few', ruleId: 'zyw-g1' }
       }
     ],
@@ -643,7 +643,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Wpis na blogu',
-      level: 'Podstawowy',
+      level: 'P',
       title: 'Tydzień wegetariańskiego wyzwania (Vegetarian Week Challenge)',
       taskPrompt: 'Postanowiłeś/aś przez tydzień jeść wyłącznie posiłki wegetariańskie. Napisz wpis na blogu (100-150 słów), w którym opiszesz swoje doświadczenia i polecisz ciekawy przepis.',
       wordLimit: { min: 100, max: 150 },
@@ -660,9 +660,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Shopping & Services',
     shortDescription: 'Sklepy, zakupy online, prawa konsumenta, reklamacje i reklama.',
     iconName: 'ShoppingBag',
-    badge: 'B1+',
+    level: 'P',
     subtopics: ['Rodzaje sklepów i usług', 'Płatności i promocje', 'Zakupy internetowe i kurierzy', 'Reklamacje i prawa konsumenta'],
-    grammarSummary: 'Okresy warunkowe (Conditionals 0, 1, 2) oraz wish / if only w kontekście zakupów i decyzji.',
+    grammarSummary: 'Okresy warunkowe (Conditionals 0, 1, 2) oraz wish / if only (if only: R) w kontekście zakupów i decyzji.',
     flashcards: [
       {
         id: 'zak-1',
@@ -727,7 +727,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'WISH',
         correctAnswers: ['wish I had not bought', "wish I hadn't bought"],
         explanation: 'Żal dotyczący przeszłości wyrażamy konstrukcją: wish + Past Perfect (had not bought).',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'wish + Past Perfect', ruleId: 'zak-g1' }
       }
     ],
@@ -748,7 +748,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'E-mail',
-      level: 'Podstawowy',
+      level: 'P',
       title: 'Reklamacja wadliwego produktu (Faulty Product Complaint)',
       taskPrompt: 'Kupiłeś/aś w sklepie internetowym uszkodzony zegarek. Napisz e-mail reklamacyjny do działu obsługi klienta (100-150 słów), w którym opiszesz wadę i zażądasz wymiany towaru lub zwrotu pieniędzy.',
       wordLimit: { min: 100, max: 150 },
@@ -765,9 +765,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Travel & Tourism',
     shortDescription: 'Środki transportu, zakwaterowanie, atrakcje turystyczne, wypadki i podróże marzeń.',
     iconName: 'Compass',
-    badge: 'B2',
+    level: 'R',
     subtopics: ['Środki transportu i podróżowanie', 'Baza noclegowa i rezerwacje', 'Zwiedzanie i kultura podróżowania', 'Wypadki, opóźnienia i ubezpieczenia'],
-    grammarSummary: 'Past Continuous vs Past Simple, Inwersja stylistyczna (Hardly had we arrived... when), spójniki czasu.',
+    grammarSummary: 'Past Continuous vs Past Simple, Inwersja stylistyczna (Hardly had we arrived... when; R), spójniki czasu.',
     flashcards: [
       {
         id: 'pod-1',
@@ -832,7 +832,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'SOONER',
         correctAnswers: ['sooner had we arrived'],
         explanation: 'Inwersja ze zwrotem No sooner: No sooner had + podmiot + past participle ... than.',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'Inwersja: No sooner... than', ruleId: 'pod-g1' }
       }
     ],
@@ -853,7 +853,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Rozprawka',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Wpływ tanich linii lotniczych na turystykę',
       taskPrompt: 'Tanie linie lotnicze sprawiły, że podróże stały się dostępne dla milionów ludzi. Napisz rozprawkę, w której przedstawisz pozytywne i negatywne skutki tego zjawiska.',
       wordLimit: { min: 200, max: 250 },
@@ -870,9 +870,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Culture & Entertainment',
     shortDescription: 'Literatura, kino, teatr, sztuka wizualna, muzyka, festiwale i media masowe.',
     iconName: 'Film',
-    badge: 'B2',
+    level: 'R',
     subtopics: ['Kino, teatr i spektakle', 'Muzyka i koncerty', 'Literatura i prasa', 'Sztuki plastyczne i muzea'],
-    grammarSummary: 'Passive Voice (wszystkie czasy), konstrukcje bezosobowe (It is said that / He is believed to be).',
+    grammarSummary: 'Passive Voice (wszystkie czasy; formy ciągłe: R), konstrukcje bezosobowe (It is said that / He is believed to be; R).',
     flashcards: [
       {
         id: 'kul-1',
@@ -937,7 +937,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'IS',
         correctAnswers: ['is believed to have created'],
         explanation: 'Konstrukcja Personal Passive: Subject + is believed to have + V3 dla czynności przeszłej.',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'Personal Passive: is believed to have + V3', ruleId: 'kul-g1' }
       }
     ],
@@ -958,7 +958,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Artykuł',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Czy tradycyjne kina przetrwają erę platform streamingowych?',
       taskPrompt: 'Napisz artykuł do czasopisma kulturalnego, w którym porównasz doświadczenie oglądania filmów w kinie z domowymi serwisami streamingowymi.',
       wordLimit: { min: 200, max: 250 },
@@ -975,9 +975,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Sport & Physical Fitness',
     shortDescription: 'Dyscypliny sportowe, zawody, trening, fair play, zdrowa rywalizacja i igrzyska.',
     iconName: 'Trophy',
-    badge: 'B1+',
+    level: 'P',
     subtopics: ['Dyscypliny sportowe indywidualne i zespołowe', 'Sprzęt sportowy i obiekty', 'Zawody, punkty i zwycięstwa', 'Doping, fair play i korzyści zdrowotne'],
-    grammarSummary: 'Stopniowanie przymiotników i przysłówków (the more... the better), czasowniki modalne dedukcji.',
+    grammarSummary: 'Stopniowanie przymiotników i przysłówków (the more... the better), czasowniki modalne dedukcji (o przeszłości: R).',
     flashcards: [
       {
         id: 'sp-1',
@@ -1042,7 +1042,7 @@ const baseModules: MaturaModule[] = [
         options: ['the stronger', 'the more strong', 'stronger', 'more strong'],
         correctAnswers: ['the stronger'],
         explanation: 'Konstrukcja: The + comparative..., the + comparative... (The harder..., the stronger...).',
-        level: 'Podstawowy',
+        level: 'P',
         grammarRef: { topic: 'The + comparative..., the + comparative', ruleId: 'sp-g1' }
       }
     ],
@@ -1063,7 +1063,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Rozprawka',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Zawodowy sport a zdrowie: zyski czy wyniszczenie?',
       taskPrompt: 'Napisz rozprawkę, w której przedstawisz zalety i wady uprawiania sportu na poziomie zawodowym.',
       wordLimit: { min: 200, max: 250 },
@@ -1080,9 +1080,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Health & Well-being',
     shortDescription: 'Choroby, leczenie, pierwsza pomoc, zdrowie psychiczne, służba zdrowia i nawyki.',
     iconName: 'Activity',
-    badge: 'B2',
+    level: 'R',
     subtopics: ['Objawy i powszechne dolegliwości', 'W gabinecie lekarskim i szpitalu', 'Zdrowie psychiczne i stres', 'Zdrowy tryb życia i profilaktyka'],
-    grammarSummary: 'Drugi i trzeci okres warunkowy (Second & Third Conditionals), konstrukcje it\'s high time, had better.',
+    grammarSummary: 'Drugi i trzeci okres warunkowy (Second & Third Conditionals; trzeci: R), konstrukcje it\'s high time (R), had better.',
     flashcards: [
       {
         id: 'zd-1',
@@ -1147,7 +1147,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'TIME',
         correctAnswers: ['high time you consulted', 'time you consulted'],
         explanation: 'Po konstrukcji It is high time stosujemy czas Past Simple dla teraźniejszości (you consulted).',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'It is high time + Past Simple', ruleId: 'zd-g1' }
       }
     ],
@@ -1168,7 +1168,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Artykuł',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Zdrowie psychiczne młodzieży: cicha epidemia',
       taskPrompt: 'Napisz artykuł do magazynu młodzieżowego na temat presji szkolnej i sposobów dbania o dobrostan psychiczny.',
       wordLimit: { min: 200, max: 250 },
@@ -1185,9 +1185,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Science & Technology',
     shortDescription: 'Wynalazki, sztuczna inteligencja, eksploracja kosmosu, cyberbezpieczeństwo i etyka.',
     iconName: 'Cpu',
-    badge: 'B2+',
+    level: 'R',
     subtopics: ['Odkrycia i przełomowe wynalazki', 'Komputery, smartfony i internet', 'Sztuczna inteligencja i robotyka', 'Dylematy etyczne nowych technologii'],
-    grammarSummary: 'Future Perfect & Future Continuous, zdania podrzędne celu i rezultatu (so that, in order that).',
+    grammarSummary: 'Future Perfect & Future Continuous (R), zdania podrzędne celu i rezultatu (so that, in order that).',
     flashcards: [
       {
         id: 'nt-1',
@@ -1252,7 +1252,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'HAVE',
         correctAnswers: ['will have discovered'],
         explanation: 'Future Perfect: will have + past participle dla czynności, która zakończy się przed określonym momentem w przyszłości.',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'Future Perfect: will have + V3', ruleId: 'nt-g1' }
       }
     ],
@@ -1273,7 +1273,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Rozprawka',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Czy AI powinno zastąpić ludzi w zawodach prawniczych i medycznych?',
       taskPrompt: 'Napisz rozprawkę, w której przedstawisz argumenty za i przeciw wykorzystywaniu sztucznej inteligencji do podejmowania decyzji prawnych i medycznych.',
       wordLimit: { min: 200, max: 250 },
@@ -1290,9 +1290,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'Nature & Environment',
     shortDescription: 'Ekologia, ocieplenie klimatu, ochrona gatunków, klęski żywiołowe i energia odnawialna.',
     iconName: 'Leaf',
-    badge: 'B2+',
+    level: 'R',
     subtopics: ['Klimat, pogoda i krajobraz', 'Flora i fauna zagrożona wyginięciem', 'Ochrona środowiska i recykling', 'Zanieczyszczenia i źródła energii'],
-    grammarSummary: 'Mieszane okresy warunkowe (Mixed Conditionals), inwersja w okresach warunkowych (Had we known...).',
+    grammarSummary: 'Mieszane okresy warunkowe (Mixed Conditionals; poza listą struktur CKE), inwersja w okresach warunkowych (Had we known...; R).',
     flashcards: [
       {
         id: 'prz-1',
@@ -1357,7 +1357,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'HAD',
         correctAnswers: ['Had we protected'],
         explanation: 'Inwersja warunkowa (Third Conditional Inversion): Had + podmiot + past participle zamiast If + podmiot + had.',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'Mixed conditional z inwersją: Had + podmiot + V3', ruleId: 'prz-g1' }
       }
     ],
@@ -1378,7 +1378,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Rozprawka',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Energia jądrowa: konieczny ratunek dla klimatu czy niebezpieczny kompromis?',
       taskPrompt: 'Napisz rozprawkę, w której przedstawisz zalety i zagrożenia związane z budową elektrowni jądrowych jako rozwiązania problemu kryzysu energetycznego.',
       wordLimit: { min: 200, max: 250 },
@@ -1395,9 +1395,9 @@ const baseModules: MaturaModule[] = [
     titleEn: 'State & Society',
     shortDescription: 'Prawo, instytucje demokratyczne, prawa człowieka, migracje, wybory i solidarność.',
     iconName: 'Landmark',
-    badge: 'B2+',
+    level: 'R',
     subtopics: ['Systemy polityczne i wybory', 'Prawa człowieka i wymiar sprawiedliwości', 'Organizacje pozarządowe i pomoc charytatywna', 'Konflikty zbrojne, imigracja i globalizacja'],
-    grammarSummary: 'Ograniczająca inwersja stylistyczna (Not only did... / Seldom have...), tryb łączący (Subjunctive: demand that it be done).',
+    grammarSummary: 'Ograniczająca inwersja stylistyczna (Not only did... / Seldom have...; R), tryb łączący (Subjunctive: demand that it be done; R).',
     flashcards: [
       {
         id: 'pan-1',
@@ -1462,7 +1462,7 @@ const baseModules: MaturaModule[] = [
         targetWord: 'SELDOM',
         correctAnswers: ['Seldom do citizens participate'],
         explanation: 'Inwersja ze słowem Seldom: Seldom + operator do/does/did + podmiot + czasownik.',
-        level: 'Rozszerzony',
+        level: 'R',
         grammarRef: { topic: 'Inwersja przecząca: Seldom', ruleId: 'pan-g1' }
       }
     ],
@@ -1483,7 +1483,7 @@ const baseModules: MaturaModule[] = [
     ],
     writingPrompt: {
       type: 'Rozprawka',
-      level: 'Rozszerzony',
+      level: 'R',
       title: 'Obowiązkowy udział w wyborach: wzmocnienie demokracji czy ograniczenie wolności?',
       taskPrompt: 'W niektórych krajach głosowanie w wyborach jest obowiązkowe pod groźbą grzywny. Napisz rozprawkę, w której przedstawisz zalety i wady wprowadzenia przymusu wyborczego.',
       wordLimit: { min: 200, max: 250 },

@@ -82,7 +82,7 @@ export interface TestQuestion {
     ruleId?: string;
     sectionUrl?: string;
   };
-  level: 'Podstawowy' | 'Rozszerzony';
+  level: 'P' | 'R';
 }
 
 export interface PhotoQuestion {
@@ -141,7 +141,7 @@ export interface VocabularyItem {
 
 export interface WritingPrompt {
   type: 'E-mail' | 'Wpis na blogu' | 'Rozprawka' | 'Artykuł';
-  level: 'Podstawowy' | 'Rozszerzony';
+  level: 'P' | 'R';
   title: string;
   taskPrompt: string;
   wordLimit: {
@@ -161,7 +161,8 @@ export interface MaturaModule {
   titleEn: string;
   shortDescription: string;
   iconName: string;
-  badge: 'B1+' | 'B2' | 'B2+';
+  /** Which level the language of the topic aims at; shown as "poziom podstawowy / rozszerzony". Tasks inside carry their own level. */
+  level: 'P' | 'R';
   subtopics: string[];
   grammarSummary: string;
   flashcards: Flashcard[];

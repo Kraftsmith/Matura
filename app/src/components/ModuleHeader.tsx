@@ -31,12 +31,10 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({ module, activeSectio
     { id: 'fiszki', label: t('tab.flashcards'), count: deckSize },
   ];
 
-  const levelName = module.badge === 'B1+' ? t('hdr.levelBasic') : t('hdr.levelExtended');
+  const levelName = module.level === 'P' ? t('hdr.levelBasic') : t('hdr.levelExtended');
 
   const meta: React.ReactNode[] = [
-    <span key="lvl">
-      <b className="font-semibold text-ink">{module.badge}</b> {levelName}
-    </span>,
+    <span key="lvl">{levelName}</span>,
     <span key="cards">
       <b className="font-semibold text-ink">{deckSize}</b> {t('hdr.cards')}
     </span>,

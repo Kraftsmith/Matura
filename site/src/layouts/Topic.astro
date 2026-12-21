@@ -73,7 +73,7 @@ const ld = [breadcrumbList(crumbs), learningResource({ title, description, url: 
             <h1 class="text-3xl font-bold">{m.titlePl} <span class="text-lg font-semibold text-ink-3">({m.titleEn})</span></h1>
             <p class="mt-1 text-ink-2">{m.shortDescription}</p>
           </div>
-          <span class="rounded-full bg-chip px-3 py-1 text-sm font-bold text-ink-2">{m.badge}</span>
+          <span class="rounded-full bg-chip px-3 py-1 text-sm font-bold text-ink-2">{m.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'}</span>
         </div>
         <nav class="mt-5 -mb-2 flex gap-1 overflow-x-auto no-scrollbar" aria-label="Działy tematu">
           {SITE_SECTIONS.map((s) => (

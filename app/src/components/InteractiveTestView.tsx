@@ -169,7 +169,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                 const isChecked = !!checkedIds[q.id];
                 const isCorrect = isChecked && isQuestionCorrect(q);
                 const currentAnswer = answers[q.id] || '';
-                const levelKey = q.level === 'Rozszerzony' ? 'level.Rozszerzony' : 'level.Podstawowy';
+                const levelKey = q.level === 'R' ? 'level.Rozszerzony' : 'level.Podstawowy';
 
                 return (
                   <div key={q.id} id={taskAnchor(q.id)} className={`card scroll-mt-24 border p-6 ${isChecked ? (isCorrect ? 'border-success' : 'border-error') : 'border-line'}`}>

@@ -9,7 +9,7 @@ const facts = [...new Set(ids)].map((id) => examFacts[id]);
 const bySource = new Map<string, { url: string; checkedOn: string; labels: string[] }>();
 for (const f of facts) {
   const entry = bySource.get(f.source) ?? { url: f.sourceUrl, checkedOn: f.checkedOn, labels: [] };
-  entry.labels.push(`${f.label}: ${f.value}`);
+  entry.labels.push(`${f.label}: ${f.value}${'page' in f && f.page ? ` (${f.page})` : ''}`);
   bySource.set(f.source, entry);
 }
 const formatDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });

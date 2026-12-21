@@ -311,7 +311,9 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
                   </div>
 
                   <div className="bg-primary-tint/50 p-3 rounded-lg border border-primary-tint space-y-1.5">
-                    <span className="font-semibold text-primary-hover block">Przydatne zwroty na poziomie B2/B2+:</span>
+                    <span className="font-semibold text-primary-hover block">Przydatne zwroty:</span>
+                    {/* The oral exam has no level and is built on III.1.P (Informator 2024/2025, s. 7, tabela 1), i.e. B1. */}
+                    <span className="block text-ink-2">Egzamin ustny nie ma poziomu: zadania są na poziomie podstawowym (B1).</span>
                     <ul className="text-primary-hover space-y-0.5">
                       {q.usefulPhrases.map((phrase, phIdx) => (
                         <li key={phIdx} className="text-xs">

@@ -163,7 +163,7 @@ export const FlashcardsHubView: React.FC<{ modules: MaturaModule[] }> = ({ modul
                     <p className="min-w-0 text-base leading-6 font-semibold text-ink">
                       {m.number}. {m.titlePl} <span className="font-normal text-ink-2">{m.titleEn}</span>
                     </p>
-                    <Chip size="sm">{m.badge}</Chip>
+                    <Chip size="sm">{t(m.level === 'P' ? 'hdr.levelBasic' : 'hdr.levelExtended')}</Chip>
                   </div>
                   <p className="text-sm leading-5 text-ink-2">
                     {cardsLabel(deck.length)}
