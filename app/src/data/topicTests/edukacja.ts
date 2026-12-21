@@ -124,7 +124,7 @@ export const questions: TestQuestion[] = [
     sentencePrefix: 'You ',
     sentenceSuffix: ' bring your own dictionary.',
     targetWord: 'HAVE',
-    correctAnswers: ["don't have to", 'do not have to'],
+    correctAnswers: ["don't have to", 'do not have to', 'have not got to', 'have no need to'],
     explanation: '"It isn’t necessary" to brak konieczności, który wyrażamy przez "don’t have to" (nie musisz). "Mustn’t" znaczyłoby zakaz, a to zmienia sens zdania.',
     level: 'P',
     maxWords: 4,

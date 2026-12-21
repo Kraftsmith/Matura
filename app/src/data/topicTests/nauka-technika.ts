@@ -6,7 +6,7 @@ export const questions: TestQuestion[] = [
     id: 'nt-p1',
     type: 'closest-meaning',
     prompt: 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragmentowi.',
-    sentencePrefix: 'My laptop ',
+    sentencePrefix: 'Our printer ',
     highlight: 'broke down',
     sentenceSuffix: ' the night before I had to hand in my project.',
     options: ['got stolen', 'stopped working', 'became slower'],

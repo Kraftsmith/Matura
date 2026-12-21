@@ -121,7 +121,7 @@ export const questions: TestQuestion[] = [
     prompt: 'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie.',
     sentencePrefix: 'This is Mr Brown, ',
     sentenceSuffix: ' (którego dom kupiliśmy) last year.',
-    correctAnswers: ['whose house we bought'],
+    correctAnswers: ['whose house we bought', 'whose house we purchased'],
     explanation: '"Którego dom" wyraża przynależność, więc w zdaniu względnym używamy "whose". Określenie "last year" wymaga czasu Past Simple: "we bought".',
     level: 'P',
     maxWords: 4,

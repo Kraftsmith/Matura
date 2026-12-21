@@ -39,7 +39,7 @@ export const questions: TestQuestion[] = [
     sentencePrefix: 'The final was ',
     highlight: 'called off',
     sentenceSuffix: ' because the pitch was under water after the storm.',
-    options: ['cancelled', 'moved to a later hour', 'shown on TV'],
+    options: ['cancelled', 'moved to a later time', 'shown on TV'],
     correctAnswers: ['cancelled'],
     explanation: '„Call off” znaczy „odwołać”, czyli „cancelled”. Zalane boisko to powód, żeby mecz się nie odbył; nic w zdaniu nie mówi o nowej godzinie.',
     level: 'P',

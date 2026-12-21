@@ -110,7 +110,7 @@ export const questions: TestQuestion[] = [
     sentenceSuffix: ' in the fridge.',
     targetWord: 'FEW',
     correctAnswers: ['a few eggs left', 'a few eggs'],
-    explanation: '"Not many" z rzeczownikiem policzalnym w liczbie mnogiej można zastąpić przez "only a few" (tylko kilka). Słowo "eggs" musi się pojawić w luce, bo nie ma go w dalszej części zdania.',
+    explanation: '"Not many" z rzeczownikiem policzalnym w liczbie mnogiej można zastąpić przez "only a few" (tylko kilka). Słowo "eggs" musi się pojawić w luce, bo nie ma go w dalszej części zdania. Najlepiej przenieść też "left" (pozostało), żeby nie zgubić żadnej informacji ze zdania wyjściowego: "a few eggs left".',
     level: 'P',
     maxWords: 4,
     grammarRef: { topic: 'Quantifiers: a few vs few', ruleId: 'zyw-g1' },
