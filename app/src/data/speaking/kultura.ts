@@ -11,16 +11,16 @@ export const rolePlay: RolePlayTask = {
     '\n• Proszę poprosić zdającego o dokładniejsze objaśnienie jakiejś kwestii.' +
     '\n• Proszę grzecznie nie zgodzić się ze zdającym tak, aby musiał podać kolejne argumenty lub zaproponować inne rozwiązanie.' +
     '\n• Wątpi Pan/Pani, czy polski film zainteresuje uczestników kursu, i proponuje znany film amerykański.' +
-    '\n• Sala, o którą prosi zdający, jest zajęta w piątek wieczorem.' +
+    '\n• Sala, o którą prosi zdający, jest zajęta w proponowanym przez niego terminie.' +
     '\n• Chce się Pan/Pani dowiedzieć, jak zdający zamierza zachęcić innych do udziału w pokazie.',
   examinerLines: [
     { element: 0, text: "A Polish film night? Interesting. Which film do you have in mind?" },
     { text: "Hmm, I'm not sure a Polish film will attract many people. Why not show a popular American film instead?" },
     { element: 1, text: "That's a nice idea. Where and when would you like to show it?" },
-    { text: "I'm afraid that room is busy on Friday evening. Could you do it on another day?" },
-    { element: 2, text: "Thursday should be fine. How are you going to tell people about it?" },
+    { text: "I'm afraid that room is already booked then. Could you do it on another evening?" },
+    { element: 2, text: "That should be fine. How are you going to tell people about it?" },
     { element: 3, text: "Good thinking. And what will happen after the film?" },
-    { text: "What exactly would you like to talk about?" },
+    { text: "Could you tell me a bit more about that? How would it work?" },
     { text: "It sounds like a great plan. Is there anything you need from me?" },
   ],
   modelDialogue: [
@@ -72,7 +72,7 @@ export const stimulus: StimulusTask = {
   questions: [
     "Do you think that young people today read fewer books than in the past? (Why? / Why not?)",
     "Is it better to watch films at the cinema or at home? (Why?)",
-    "Tell us about a cultural event you remember well.",
+    "Why do so many people enjoy going to live concerts and music festivals?",
     "Should museums be free for students? (Why? / Why not?)",
   ],
   modelAnswer: {
@@ -84,7 +84,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "Yes, I think so. Today young people spend a lot of their free time on their phones, watching short videos and chatting, so they have less time and patience for long books. On the other hand, many teenagers read e-books or listen to audiobooks, and some fantasy series are really popular. So maybe we read differently, not less.",
       "I prefer the cinema, because the big screen and the sound make a film much more exciting, especially an action film or science fiction. It's also a nice way to go out with friends. However, watching films at home is cheaper and more comfortable. You can stop the film whenever you want and eat your own snacks, so for comedies I usually stay at home.",
-      "Last spring I went to a musical in Warsaw with my mum. It was the first time I'd seen a professional show like that. The singers and dancers were amazing, and the costumes and lights were really impressive. I was surprised how quickly the evening passed. Since then I've been to two more musicals, and one day I'd like to see one in London.",
+      "Live music feels completely different from listening with headphones at home. You can see your favourite artists on stage, sing along with thousands of other fans and share the emotions with them. Festivals are also a great chance to spend a whole weekend with friends and discover new bands. For many people it's an experience they remember for years.",
       "Yes, I think they should. Students don't usually have much money, and ticket prices can stop them from going. If museums were free, more young people would visit them, maybe with friends and not only with their school. In Poland, many museums already have one day a week when entry is free, and on those days they're full of young people.",
     ],
   },

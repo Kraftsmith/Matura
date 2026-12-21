@@ -4,10 +4,10 @@ export const rolePlay: RolePlayTask = {
   id: 'podroze-rola',
   title: 'Przedłużenie pobytu w hostelu',
   situationPl:
-    'W czasie wakacji w Edynburgu postanowiłeś/postanowiłaś zostać w hostelu o dwie noce dłużej, niż planowałeś/planowałaś. Rozmawiasz na ten temat z pracownikiem/pracowniczką recepcji.',
+    'W czasie wakacji w Edynburgu postanowiłeś/postanowiłaś zostać w hostelu o dwie noce dłużej, niż planowałeś/planowałaś. Rozmawiasz na ten temat z pracownikiem/pracownicą recepcji.',
   elementsPl: ['Powód przedłużenia pobytu', 'Rodzaj pokoju', 'Koszt noclegu', 'Zwiedzanie okolicy'],
   examinerRolePl:
-    'Jest Pan pracownikiem/Pani pracowniczką recepcji w hostelu w Edynburgu. Zdający chce przedłużyć swój pobyt o dwie noce. Rozmowę rozpoczyna zdający. W zależności od tego, jak potoczy się rozmowa, proszę włączyć do rozmowy wszystkie/wybrane punkty.' +
+    'Jest Pan pracownikiem/Pani pracownicą recepcji w hostelu w Edynburgu. Zdający chce przedłużyć swój pobyt o dwie noce. Rozmowę rozpoczyna zdający. W zależności od tego, jak potoczy się rozmowa, proszę włączyć do rozmowy wszystkie/wybrane punkty.' +
     '\n• Proszę poprosić zdającego o dokładniejsze objaśnienie jakiejś kwestii.' +
     '\n• Proszę grzecznie nie zgodzić się ze zdającym tak, aby musiał podać kolejne argumenty lub zaproponować inne rozwiązanie.' +
     '\n• Pokój zdającego jest już zarezerwowany przez grupę szkolną; może Pan/Pani zaproponować łóżko w dużej sali wieloosobowej.' +
@@ -15,13 +15,14 @@ export const rolePlay: RolePlayTask = {
     '\n• Poleca Pan/Pani zdającemu całodniową wycieczkę autokarową w góry.',
   examinerLines: [
     { element: 0, text: "Let me check. Can I ask why you've decided to stay longer?" },
-    { text: "A festival? What exactly is going on?" },
+    { text: "Oh, I see. Could you tell me a bit more about that?" },
     { element: 1, text: "I'm afraid your room is booked by a school group from Friday, but I can give you a bed in a ten-bed dorm." },
     { text: "Honestly, our dorms are quite quiet. You'll only be sleeping there anyway." },
     { element: 2, text: "Ah, there's one bed free in a four-bed room. But it's the weekend, so it's thirty pounds a night." },
     { text: "Well, I can give you ten percent off. Will that be OK?" },
     { element: 3, text: "No problem. So what are you planning to see in the next few days?" },
     { text: "Have you thought about a coach trip to the Highlands? It's a full day out." },
+    { text: "All right. I've extended your booking, so here's your new key card. Enjoy your stay!" },
   ],
   modelDialogue: [
     { speaker: 'candidate', text: "Hi! I'm staying in room twelve until Friday, but I'd like to stay two more nights. Is that possible?" },
@@ -73,7 +74,7 @@ export const stimulus: StimulusTask = {
   questions: [
     "Do you think that school trips are an important part of education? (Why? / Why not?)",
     "What are the advantages and disadvantages of travelling in a large group?",
-    "Tell us about the most interesting trip you have been on.",
+    "How can large numbers of tourists harm popular places and the people who live there?",
     "Would you prefer to spend your holidays in Poland or abroad? (Why?)",
   ],
   modelAnswer: {
@@ -85,7 +86,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "Yes, definitely. On a school trip you can learn things you'd never learn from a textbook, for example how people live in another region. It's also a great chance to get to know your classmates better. During our trip to Wrocław last year, I talked to people I'd hardly spoken to before, and now we're good friends.",
       "The biggest advantage is that it's usually cheaper, because you can get group discounts on tickets and accommodation. It's also safer, and it's more fun to spend time with a lot of people. On the other hand, you can't do what you want, because you have to follow the plan. And you often waste time waiting for people who are late.",
-      "The most interesting trip I've been on was a holiday in Croatia two years ago. We stayed in a small town by the sea and went on a boat trip to some islands. The water was so clear that we could see fish from the boat. One day we also visited a national park with amazing waterfalls. I'd love to go back there one day.",
+      "When too many tourists visit one place, the streets and public transport become crowded, and prices in shops and cafés go up. In some cities many flats are turned into holiday rentals, so local people can't afford to live in the centre any more. Tourists also leave a lot of rubbish and can damage nature, for example on mountain trails or beaches.",
       "I'd prefer to spend my holidays abroad, because I love discovering new places and trying different food. It's also a great opportunity to practise my English. Having said that, Poland has some amazing places too, like the Tatras or the Masurian lakes, and travelling in Poland is usually cheaper and easier, so maybe I'd do both.",
     ],
   },

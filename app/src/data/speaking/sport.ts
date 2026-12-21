@@ -16,11 +16,11 @@ export const rolePlay: RolePlayTask = {
   examinerLines: [
     { element: 0, text: "Of course, we're always happy to see new players. Have you played tennis before?" },
     { text: "So how good are you, would you say? Could you tell me a bit more?" },
-    { element: 1, text: "Our beginners' group trains on Tuesdays and Thursdays at half past three. Would that suit you?" },
-    { element: 2, text: "No problem, there's a Saturday morning group too. Now, have you got your own racket?" },
+    { element: 1, text: "Our group for new players trains on Tuesdays and Thursdays at half past one. When are you usually free?" },
+    { element: 2, text: "If weekdays are difficult, there's also a Saturday morning group. Now, have you got your own racket?" },
     { text: "Hmm, I really think every player should have their own racket. The club ones are quite old." },
     { element: 3, text: "That sounds reasonable. At the end of the month we have a club tournament. Would you like to take part?" },
-    { text: "Oh, come on, it's just for fun. Everybody plays, even complete beginners." },
+    { text: "It's mainly for fun, and even complete beginners take part. Would you rather play singles or doubles?" },
     { text: "Great! Here's the form. Is there anything else you'd like to know?" },
   ],
   modelDialogue: [
@@ -29,9 +29,9 @@ export const rolePlay: RolePlayTask = {
     { speaker: 'candidate', text: "Yes, a little. I played for about a year at primary school, but then I stopped because I started playing volleyball. Last summer I played with my cousin a few times, so I still remember the basics." },
     { speaker: 'examiner', text: "So how good are you, would you say? Could you tell me a bit more?" },
     { speaker: 'candidate', text: "I think I'm still a beginner. I can hit the ball quite well, but my serve is terrible and I don't know all the rules. So I'd like to start in a beginners' group and work on my technique." },
-    { speaker: 'examiner', text: "Our beginners' group trains on Tuesdays and Thursdays at half past three. Would that suit you?" },
-    { speaker: 'candidate', text: "Thursdays are fine, but unfortunately on Tuesdays I've got classes until four. Is there another group for beginners at a different time, maybe at the weekend?" },
-    { speaker: 'examiner', text: "No problem, there's a Saturday morning group too. Now, have you got your own racket?" },
+    { speaker: 'examiner', text: "Our group for new players trains on Tuesdays and Thursdays at half past one. When are you usually free?" },
+    { speaker: 'candidate', text: "Unfortunately, at half past one I'm still at school. I've got classes until four every day. Is there another group for beginners at a different time, maybe at the weekend?" },
+    { speaker: 'examiner', text: "If weekdays are difficult, there's also a Saturday morning group. Now, have you got your own racket?" },
     { speaker: 'candidate', text: "No, I didn't bring it with me, because there wasn't enough space in my suitcase. Can I borrow one from the club? I saw some rackets near the reception desk." },
     { speaker: 'examiner', text: "Hmm, I really think every player should have their own racket. The club ones are quite old." },
     { speaker: 'candidate', text: "I understand, but I'm only here for three months, and a good racket is expensive. Maybe I could use a club racket for the first few weeks? If I really enjoy the training, I'll buy a second-hand one online." },
@@ -45,7 +45,7 @@ export const rolePlay: RolePlayTask = {
     "I'd like to join … Is that possible?",
     "I played … for about a year, but then I stopped.",
     "I think I'm still a beginner.",
-    "Unfortunately, on Tuesdays I've got …",
+    "Unfortunately, at … I'm still at school.",
     "Is there another group at a different time?",
     "Can I borrow …?",
     "I understand, but …",
@@ -53,7 +53,7 @@ export const rolePlay: RolePlayTask = {
     "I'm not sure. I'm afraid I'll …",
     "Well, in that case, why not?",
   ],
-  requirements: ['VI.3', 'VI.4', 'VI.5', 'VI.8', 'VI.13'],
+  requirements: ['IV.2', 'VI.3', 'VI.4', 'VI.5', 'VI.8', 'VI.12'],
 };
 
 export const stimulus: StimulusTask = {
@@ -73,7 +73,7 @@ export const stimulus: StimulusTask = {
   questions: [
     "Do you think that PE lessons at school are useful? (Why? / Why not?)",
     "Why do many teenagers stop doing sport?",
-    "Tell us about a sports event you watched or took part in.",
+    "Is it better to watch sports events live at a stadium or on television? (Why?)",
     "Are professional athletes good role models for young people? (Why? / Why not?)",
   ],
   modelAnswer: {
@@ -85,7 +85,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "Yes, I think PE lessons are useful, because for some students they're the only exercise they do all week. They also teach teamwork and fair play. However, schools should offer more choice, for example dancing, swimming or fitness, because not everybody likes football or volleyball, and some people feel stressed when they're not good at team sports.",
       "There are a few reasons. Many teenagers have a lot of homework and extra classes, especially before the matura, so they don't have time for training. Some lose interest or prefer spending time with friends or on their phones. Others stop because sports clubs are expensive, or because they feel they're not good enough to compete.",
-      "Two years ago I took part in a ten-kilometre charity run in my town. I'd trained for three months, but it was still really hard, and after seven kilometres I wanted to stop. People along the route were cheering, so I kept going. I finished in just under an hour, and I was so proud of myself.",
+      "Watching a match at a stadium is much more exciting, because of the cheering crowd and the atmosphere, which you can't really feel at home. However, watching on television is cheaper, warmer and more comfortable, and you can see replays of every goal or mistake from different angles. So I think both have advantages, but for a really important match I'd choose the stadium.",
       "Some of them are, because they show that hard work and discipline bring success. For example, Robert Lewandowski is famous for his healthy lifestyle, and he kept playing at the top level well into his thirties. On the other hand, some athletes behave badly, take drugs or care only about money, so it really depends on the person.",
     ],
   },

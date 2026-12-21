@@ -14,7 +14,7 @@ export const rolePlay: RolePlayTask = {
     '\n• Uważa Pan/Pani, że każdy powinien kupować jedzenie tylko dla siebie.' +
     '\n• Chce Pan/Pani zapraszać znajomych także w tygodniu, do późnego wieczora.',
   examinerLines: [
-    { element: 0, text: 'Oh, is there a problem with the kitchen? I thought it looked fine.' },
+    { element: 0, text: "Sure. What's the matter? Is it the kitchen? I thought it looked fine." },
     { text: "Sorry, I didn't realise it bothered you so much. Why is it such a big deal for you?" },
     { element: 1, text: 'OK, fair enough. So how do you want to share the housework?' },
     { text: "Hmm, I'd rather not clean the bathroom. I really hate doing it. Could we do it another way?" },
@@ -116,7 +116,7 @@ export const stimulus: StimulusTask = {
     'Do you think it is better for students to live alone or with other people? (Why?)',
     'What are the advantages and disadvantages of living in a city centre?',
     'Would you like to live in the countryside in the future? (Why? / Why not?)',
-    'Tell us about the place where you live. What would you like to change about it?',
+    'Why do many young adults continue living with their parents after finishing school?',
   ],
   modelAnswer: {
     chosen: 1,
@@ -128,7 +128,7 @@ export const stimulus: StimulusTask = {
       "I think it's better to live with other people, at least in the first year. When you share a flat, you learn to compromise and to organise your time. It's also cheaper and more fun. On the other hand, it can be difficult to study when your flatmates are having a party, so you need some clear rules.",
       "The biggest advantage is that everything is close: shops, cinemas, restaurants and good public transport, so you don't need a car. The disadvantages are the noise, the traffic and the pollution. Flats in the centre are also very expensive, and there are often very few parks or places where children can play.",
       "Maybe when I'm older and have a family, yes. The countryside is quiet and the air is clean, and I'd love to have a garden and a dog. But at the moment I'd rather live in a city, because I want to study, go to concerts and meet new people. In a village I'd have to drive everywhere.",
-      "I live in a block of flats on the edge of a medium-sized town. I like it because it's quiet and there's a big park nearby where I go running. However, there isn't much for young people to do in the evenings. I'd like to have a cinema or a sports centre closer to home, because now I have to take a bus to the centre.",
+      "I think the main reason is money. Renting a flat in a big city is very expensive, and young people who are still studying or have just started working simply can't afford it. Living with your parents also means you can save money for your own flat in the future, and you don't have to pay all the bills yourself. Besides, some people just feel comfortable at home and aren't ready to cook and clean for themselves.",
     ],
   },
   usefulPhrases: [

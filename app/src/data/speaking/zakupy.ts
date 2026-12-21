@@ -21,7 +21,7 @@ export const rolePlay: RolePlayTask = {
     { text: "I'm afraid we don't usually give refunds. Our policy is to send faulty items for repair." },
     { element: 3, text: "I can ask, but a repair usually takes about three weeks. Is that a problem for you?" },
     { text: "Well, in that case I could exchange them for a different model at the same price. Would that be OK?" },
-    { text: "Of course. What exactly are you looking for in a new pair?" },
+    { text: "All right. Let's go over to the display, and I'll show you a few models." },
   ],
   modelDialogue: [
     { speaker: 'candidate', text: "Good morning. I bought a pair of wireless headphones here last week, but they've stopped working. I'd like to make a complaint, please." },
@@ -72,7 +72,7 @@ export const stimulus: StimulusTask = {
   ],
   questions: [
     "Is it better to give someone money or a present you have chosen yourself? (Why?)",
-    "Tell us about the best present you have ever received.",
+    "Is it a good idea to buy presents online? (Why? / Why not?)",
     "Why do some people spend too much money on presents?",
     "Do you think that older people should learn to use new technology? (Why? / Why not?)",
   ],
@@ -84,7 +84,7 @@ export const stimulus: StimulusTask = {
       "Flowers and chocolates are a nice gesture, but it's a typical present that anybody could give. The flowers die after a week, and my grandma has to be careful with sugar, so chocolates aren't a good idea. The gardening tools would be useful for someone with a big garden, but my grandma lives in a flat and only has a few plants on her balcony, so she wouldn't really use them.",
     answers: [
       "In my opinion, a present you've chosen yourself is usually better, because it shows that you've thought about the person and what they like. Money is practical, of course, especially for teenagers who are saving for something bigger, like a laptop or driving lessons. But when I open a present, I feel more special than when I get an envelope with cash.",
-      "The best present I've ever received was a weekend trip to Kraków from my parents for my eighteenth birthday. We stayed in a small hotel in the Old Town, visited Wawel Castle and went to a great jazz concert. I loved it, because it wasn't just a thing. It was time with my family, and I'll remember it for years.",
+      "It can be. Shopping online saves time, there's a huge choice and you can easily compare prices, so you often find something cheaper. You can also send a present straight to someone who lives far away. On the other hand, you can't see or touch the product before you buy it, and sometimes the parcel arrives late or damaged, which is a real problem when the birthday is the next day.",
       "I think some people feel they have to buy expensive things to show that they love someone. Others want to impress their friends or family, especially at Christmas. Adverts and special offers also make people buy more than they need. Unfortunately, some of them then have problems paying their bills in January.",
       "Yes, I think they should, because a lot of things are done online now, for example booking a visit to the doctor or paying bills. If older people can use a smartphone, they're more independent and can stay in touch with their families. However, they need patient teachers, so young people should help them instead of laughing at their mistakes.",
     ],

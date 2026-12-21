@@ -76,14 +76,14 @@ export const rolePlay: RolePlayTask = {
     "It might help to…",
     "Let's… together, shall we?",
   ],
-  requirements: ['VI.3', 'VI.4', 'VI.9', 'VI.13'],
+  requirements: ['VI.3', 'VI.4', 'VI.8', 'VI.9', 'VI.13'],
 };
 
 export const stimulus: StimulusTask = {
   id: 'zdrowie-material',
-  title: 'Plakat kampanii o zdrowym stylu życia',
+  title: 'Plakat kampanii promującej zdrowy styl życia',
   instructionPl:
-    'Bierzesz udział w szkolnej kampanii o zdrowym stylu życia. Masz za zadanie wybrać zdjęcie na plakat kampanii.',
+    'Bierzesz udział w szkolnej kampanii promującej zdrowy styl życia. Masz za zadanie wybrać zdjęcie na plakat tej kampanii.',
   bulletsPl: [
     'Wybierz to zdjęcie, które Twoim zdaniem najlepiej zachęci uczniów do zdrowego stylu życia, i uzasadnij swój wybór.',
     'Wyjaśnij, dlaczego odrzucasz pozostałe propozycje.',
@@ -100,7 +100,7 @@ export const stimulus: StimulusTask = {
     "Why don't many teenagers get enough sleep?",
     'Do you think schools should do more to help students stay healthy? (Why? / Why not?)',
     'What are the most common health problems of young people today?',
-    'Tell us about a time when you changed one of your habits to be healthier.',
+    'Why is it often difficult for people to give up unhealthy habits?',
   ],
   modelAnswer: {
     chosen: 0,
@@ -112,7 +112,7 @@ export const stimulus: StimulusTask = {
       "I think the main reason is smartphones. A lot of teenagers chat or watch videos in bed until late at night. Another reason is school: we often have lots of homework and tests, so some students study until midnight. Then they have to get up very early, so they're tired all day.",
       "Yes, I think so. Schools could offer more interesting PE lessons, not only running and ball games but also dancing or yoga. They could also sell healthy snacks instead of sweets and crisps. Students spend most of the day at school, so it has a big influence on their habits.",
       "In my opinion, the biggest problems are stress and lack of exercise. Many young people sit in front of computers for hours, so they have back problems or put on weight. Exams and social media make them anxious too. Some teenagers also start smoking or vaping, which is really dangerous for their health.",
-      "A year ago I was drinking two or three energy drinks a day because I felt tired all the time. Then my doctor told me they were bad for my heart. I decided to stop, so I started drinking water and going to bed earlier. After a month I had much more energy than before.",
+      "I think the biggest problem is that unhealthy habits, like eating sweets or staying up late with your phone, give you quick pleasure, especially when you're tired or stressed. Healthy changes take time, and you don't see the results straight away, so people easily lose motivation and go back to their old routine.",
     ],
   },
   usefulPhrases: [
@@ -128,5 +128,5 @@ export const stimulus: StimulusTask = {
     'In my opinion, …',
     'Compared with the other photos, …',
   ],
-  requirements: ['IV.2', 'IV.6', 'IV.8', 'VIII.1'],
+  requirements: ['IV.1', 'IV.6', 'IV.8', 'VIII.1'],
 };

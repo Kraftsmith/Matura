@@ -14,21 +14,22 @@ export const rolePlay: RolePlayTask = {
     '\n• Nie wyobraża Pan/Pani sobie dojazdów do pracy bez samochodu.' +
     '\n• Wątpi Pan/Pani, czy działania jednej rodziny mogą pomóc środowisku.',
   examinerLines: [
-    { text: 'Oh, really? That sounds interesting. Where would you like to start?' },
-    { element: 0, text: 'I know sorting rubbish is important, but it takes so much time. And where would we put all those bins?' },
+    { element: 0, text: 'Oh, really? That sounds interesting. What would you change first? The way we deal with rubbish?' },
+    { text: 'I know sorting rubbish is important, but it takes so much time. And where would we put all those bins?' },
     { element: 1, text: 'OK, I could try that. And what about the house itself? Do you think we waste water or electricity?' },
-    { text: "Does that really make a difference? I don't think a few lights matter." },
+    { text: "Does that really make a difference? I don't think such small things matter much." },
     { element: 2, text: 'And what about shopping? Is there anything wrong with the way we do it?' },
     { element: 3, text: "I hope you're not going to tell me to sell my car! How else would I get to work?" },
     { text: "I'm sorry, but I don't think that's possible. Have you got any other ideas?" },
     { text: "Hmm, I'll think about it. But can one family really help the planet?" },
+    { text: "You've got a point. All right, let's try some of your ideas this week." },
   ],
   modelDialogue: [
     {
       speaker: 'candidate',
       text: "Excuse me, have you got a minute? I've been thinking about how we could help the environment a bit more at home.",
     },
-    { speaker: 'examiner', text: 'Oh, really? That sounds interesting. Where would you like to start?' },
+    { speaker: 'examiner', text: 'Oh, really? That sounds interesting. What would you change first? The way we deal with rubbish?' },
     {
       speaker: 'candidate',
       text: "Well, I've noticed that you put all the rubbish into one bin. In Poland my family sorts it: paper, plastic, glass and food waste go into different bins, so most of it can be recycled.",
@@ -43,7 +44,7 @@ export const rolePlay: RolePlayTask = {
       speaker: 'candidate',
       text: "A little, I think. The dishwasher is often only half full when it's turned on, and the TV and the computer stay on standby all night. We could switch them off before we go to bed.",
     },
-    { speaker: 'examiner', text: "Does that really make a difference? I don't think a few lights matter." },
+    { speaker: 'examiner', text: "Does that really make a difference? I don't think such small things matter much." },
     {
       speaker: 'candidate',
       text: "Yes, it does. If every family does it, power stations burn less coal and gas. And your electricity bills will be lower, so it's good for you too.",
@@ -68,6 +69,7 @@ export const rolePlay: RolePlayTask = {
       speaker: 'candidate',
       text: "I think so. Small changes add up, and your children will learn good habits from you. Shall we buy the recycling boxes this weekend?",
     },
+    { speaker: 'examiner', text: "You've got a point. All right, let's try some of your ideas this week." },
   ],
   usefulPhrases: [
     "Have you got a minute? I've been thinking about…",
@@ -111,7 +113,7 @@ export const stimulus: StimulusTask = {
     'What are the biggest environmental problems in your area?',
     'Do you think one person can really help protect the environment? (Why? / Why not?)',
     'Why are some animal species in danger of extinction?',
-    'Tell us about a time when the weather spoiled your plans.',
+    'Should schools encourage all students to take part in local environmental projects? (Why? / Why not?)',
   ],
   modelAnswer: {
     chosen: 1,
@@ -123,7 +125,7 @@ export const stimulus: StimulusTask = {
       "I live in a small town in the south of Poland, and in winter the biggest problem is smog. Many people still heat their houses with coal, and some even burn rubbish, so the air is really dirty. Another problem is litter in the forest near my town. People leave bottles and bags there after picnics.",
       "Yes, I believe so. One person can't save the planet, but small things add up: sorting rubbish, using less plastic or taking the bus instead of the car. What's more, people copy each other. When my friends saw my reusable bottle, some of them bought one too. So one person can start a change.",
       "There are several reasons. People cut down forests to build roads, houses and farms, so animals lose their homes. Polluted rivers and seas kill fish and birds. Climate change is also a big problem, because some animals can't survive in higher temperatures. And in some countries people still hunt rare animals illegally.",
-      "Last July my friends and I planned a trip to the Tatras. We got up at five in the morning, but when we got to the mountains, a terrible storm started. The guide said it was too dangerous to go up, so we spent the day in a café in Zakopane. I was disappointed, but it was the right decision.",
+      "Yes, I think they should. When teenagers plant trees or clean up a park themselves, they understand environmental problems much better than from a textbook, and they're less likely to drop litter later. However, students should be able to choose the kind of project they join, so that they stay motivated and don't treat it as a punishment.",
     ],
   },
   usefulPhrases: [
@@ -138,5 +140,5 @@ export const stimulus: StimulusTask = {
     'Compared with the other projects, …',
     "That's why I wouldn't choose…",
   ],
-  requirements: ['IV.2', 'IV.6', 'IV.8', 'VIII.1'],
+  requirements: ['IV.1', 'IV.6', 'IV.8', 'VIII.1'],
 };

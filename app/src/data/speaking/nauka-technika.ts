@@ -19,9 +19,10 @@ export const rolePlay: RolePlayTask = {
     { element: 1, text: "But what about your parents? They'll be worried if they can't contact you." },
     { text: "Hmm, I'm not sure that's enough. My mum wants to hear from me every day." },
     { element: 2, text: "And what are you going to do in your free time? Without a phone you'll be bored." },
-    { element: 3, text: 'OK, but how will you find your way around? You always use maps on your phone.' },
+    { element: 3, text: "Still, a whole week offline won't be easy. What problems do you think you might have?" },
+    { text: 'And what about finding your way around? You always use maps on your phone.' },
     { text: 'What do you mean exactly? Can you explain that a bit more?' },
-    { element: 3, text: 'What else could go wrong, do you think?' },
+    { text: "Fair enough, it sounds like you've thought of everything. I'm curious whether you'll make it!" },
   ],
   modelDialogue: [
     { speaker: 'candidate', text: "Guess what? I've decided to stop using my smartphone for a week. I'm going to switch it off tonight." },
@@ -50,17 +51,17 @@ export const rolePlay: RolePlayTask = {
       speaker: 'candidate',
       text: "Not at all! I want to read the English novel I brought with me, and I'd like to go swimming more often. We could also play board games with the others in the evenings. It's a much better way to practise English than watching videos.",
     },
-    { speaker: 'examiner', text: 'OK, but how will you find your way around? You always use maps on your phone.' },
+    { speaker: 'examiner', text: "Still, a whole week offline won't be easy. What problems do you think you might have?" },
+    {
+      speaker: 'candidate',
+      text: "Well, I might miss some messages about parties or trips. Could you tell me if anything important comes up in our group chat? And I'll probably reach for my phone a hundred times a day out of habit.",
+    },
+    { speaker: 'examiner', text: 'And what about finding your way around? You always use maps on your phone.' },
     {
       speaker: 'candidate',
       text: "That's true, it might be the biggest problem. But I can buy a paper map of Valletta, and I can ask people for directions. It's another good chance to speak English!",
     },
-    { speaker: 'examiner', text: 'What else could go wrong, do you think?' },
-    {
-      speaker: 'candidate',
-      text: 'I might miss some messages about parties or trips. Could you tell me if anything important comes up in our group chat?',
-    },
-    { speaker: 'examiner', text: "Sure, no problem. I'm curious whether you'll make it!" },
+    { speaker: 'examiner', text: "Fair enough, it sounds like you've thought of everything. I'm curious whether you'll make it!" },
     { speaker: 'candidate', text: "Me too! And maybe next week you'll want to try it as well." },
   ],
   usefulPhrases: [
@@ -72,10 +73,10 @@ export const rolePlay: RolePlayTask = {
     "You're right that…, but…",
     'What I mean is…',
     "Instead of…, I'm going to…",
-    'Could you do me a favour?',
+    'The biggest problem might be…',
     "Why don't you try it too?",
   ],
-  requirements: ['VI.3', 'VI.4', 'VI.5', 'VI.12'],
+  requirements: ['IV.4', 'IV.9', 'VI.3', 'VI.4', 'VI.5', 'VI.8'],
 };
 
 export const stimulus: StimulusTask = {
@@ -105,7 +106,7 @@ export const stimulus: StimulusTask = {
     'Why do some older people find it difficult to use modern technology?',
     'Do you think young people should teach older people how to use the Internet? (Why? / Why not?)',
     'Which invention has changed our lives the most? (Why?)',
-    'Tell us about a situation when technology helped you or someone you know.',
+    'What are the dangers of sharing too much personal information online?',
   ],
   modelAnswer: {
     chosen: 0,
@@ -117,7 +118,7 @@ export const stimulus: StimulusTask = {
       "I think it's because they didn't grow up with computers and smartphones, so everything is new to them. Devices change very quickly, and when they finally learn one app, a new version comes out. Some older people also have problems with their eyesight, so small buttons are difficult for them. And many are afraid of making mistakes.",
       "Yes, definitely. Young people are usually very good with technology and they can explain things patiently, step by step. It's also a nice way to spend time together. My grandma learnt to send messages because I showed her a few times, and now she writes to me every day. I think both sides learn something.",
       "In my opinion, it's the Internet. Thanks to it, we can find information in a few seconds, study online, shop and talk to people all over the world. During the pandemic, students even had lessons from home. Of course, it has some disadvantages too, but it's hard to imagine our lives without it now.",
-      "Last summer my dad got lost in the mountains in thick fog. He couldn't see the path at all. Fortunately, he had a map app on his phone, so he checked where he was and called the mountain rescue service. They found him in less than an hour. Since then, he never goes hiking without a charged phone.",
+      "If people post their address, phone number or holiday photos online, criminals can use this information. They can steal someone's identity or even break into a house while the family is away. Young people also forget that photos and comments stay on the Internet for years, and they might cause problems later, for example when they apply for a job.",
     ],
   },
   usefulPhrases: [
@@ -132,5 +133,5 @@ export const stimulus: StimulusTask = {
     "That's why I think…",
     'In my opinion, …',
   ],
-  requirements: ['IV.2', 'IV.6', 'IV.8', 'VIII.1'],
+  requirements: ['IV.1', 'IV.6', 'IV.8', 'VIII.1'],
 };

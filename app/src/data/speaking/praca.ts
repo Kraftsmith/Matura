@@ -15,7 +15,7 @@ export const rolePlay: RolePlayTask = {
     '\n• Uważa Pan/Pani, że proponowane wynagrodzenie jest odpowiednie.',
   examinerLines: [
     { element: 0, text: 'Good morning, nice to meet you. So, have you ever worked with children before?' },
-    { text: "Looking after one or two children isn't quite the same as looking after a group of twenty. What makes you think you can do it?" },
+    { text: 'Working all day with a group of twenty lively children is much harder than it sounds. What makes you think you can handle it?' },
     { element: 1, text: 'OK, that sounds useful. What would you say are your strengths?' },
     { text: 'Could you give me an example of that?' },
     { element: 2, text: 'Good. Now, the working day is quite long, from eight in the morning to eight in the evening. Is that OK for you?' },
@@ -119,7 +119,7 @@ export const stimulus: StimulusTask = {
   questions: [
     'Do you think teenagers should work during the summer holidays? (Why? / Why not?)',
     'What is more important in a job: good money or interesting work? (Why?)',
-    'Tell us about a job that you or someone you know has done.',
+    'Do you think schools prepare young people well for choosing a future career? (Why? / Why not?)',
     'Would you like to work from home in the future? (Why? / Why not?)',
   ],
   modelAnswer: {
@@ -131,7 +131,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "Yes, I think a summer job is a great idea. Teenagers can earn their own money and learn that it isn't easy to earn it. They also become more responsible and independent. However, they should work only part of the holidays, because they need some rest before the next school year.",
       "For me, interesting work is more important. If you do something boring every day, you won't be happy, even if you earn a lot. Of course, money matters too, because you have to pay the bills. The best job is one that you enjoy and that pays enough for a comfortable life.",
-      "Last summer my older brother worked as a waiter in a restaurant by the sea. At first he hated it, because he had to work long hours and some customers were rude. But after a few weeks he got used to it, and he made some good friends. He earned enough money to buy a new laptop.",
+      "Not really. At school we learn a lot of theory, but we rarely get a chance to see what different jobs look like in real life. Besides, the job market changes fast, and many teenagers have no idea which professions will be needed in the future. I think schools should organise more meetings with people from various jobs and short work placements for students.",
       "Maybe two or three days a week. Working from home saves time, because you don't have to commute, and you can organise your day the way you like. But I think I'd feel lonely if I worked at home every day. I like being with people, and it's easier to solve problems when you can talk face to face.",
     ],
   },
@@ -147,5 +147,5 @@ export const stimulus: StimulusTask = {
     'For me, … is more important.',
     'However… / Of course…',
   ],
-  requirements: ['IV.2', 'IV.6', 'IV.8', 'VIII.1'],
+  requirements: ['IV.1', 'IV.6', 'IV.8', 'VIII.1'],
 };

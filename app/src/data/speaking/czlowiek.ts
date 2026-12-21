@@ -14,7 +14,7 @@ export const rolePlay: RolePlayTask = {
     '\n• Obawia się Pan/Pani, że nie będzie miał/miała z kuzynem o czym rozmawiać.' +
     '\n• Uważa Pan/Pani, że plan na pierwszy wieczór będzie zbyt męczący po podróży.',
   examinerLines: [
-    { element: 0, text: "Sure, I'm free on Friday afternoon. But how will I know who he is? I've never seen him." },
+    { element: 0, text: "Sure, I can do that. But how will I know who he is? I've never seen him." },
     { text: 'Hmm, lots of people at the airport might look like that. Is there anything special about him?' },
     { element: 1, text: "OK. And what's he like? I'll be with him on the train for an hour." },
     { element: 2, text: "I'm a bit worried it'll be a really quiet journey. What can I talk to him about?" },
@@ -114,7 +114,7 @@ export const stimulus: StimulusTask = {
   questions: [
     'Do you think that first impressions are important? (Why? / Why not?)',
     "Why do some people find it hard to talk to people they don't know?",
-    'Tell us about a time when you felt nervous in a new place.',
+    'What can schools do to help new students feel at home?',
     'Which personality traits help people work well in a team? (Why?)',
   ],
   modelAnswer: {
@@ -126,7 +126,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "Yes, I think they're quite important, because people often decide in the first few minutes if they like you or not. For example, at a job interview you don't have much time to show who you are. On the other hand, first impressions can be wrong. My best friend seemed really unfriendly when we first met, but now I know he was just shy.",
       "I think the main reason is that they're afraid of what others will think of them. They worry that they'll say something stupid or that nobody will be interested in them. Some people are also simply introverts and feel tired in big groups. Besides, many teenagers spend more time chatting online, so they don't get much practice talking face to face.",
-      "When I started secondary school, I felt really nervous on the first day. I didn't know anyone in my class, and the building was so big that I got lost twice. I remember my hands were shaking when the teacher asked me to introduce myself. Luckily, a girl sitting next to me started talking to me during the break, and after a week I felt at home.",
+      "First of all, they can organise trips or integration days at the beginning of the year, so new students get to know each other outside the classroom. Older students could also look after first-year students, show them around the building and answer their questions. Finally, teachers can mix students in group work, so they don't always sit with the same people and everyone has a chance to make new friends.",
       "In my opinion, the most important trait is being a good listener, because in a team you have to understand other people's ideas. It also helps if you're patient and reliable, so others know they can count on you. Finally, a sense of humour is useful, because when things go wrong, a joke can stop people from arguing.",
     ],
   },
@@ -142,5 +142,5 @@ export const stimulus: StimulusTask = {
     'It might put some people off.',
     'In my opinion… / I think the main reason is that…',
   ],
-  requirements: ['IV.1', 'IV.2', 'IV.6', 'IV.8', 'VIII.1'],
+  requirements: ['IV.1', 'IV.6', 'IV.8', 'VIII.1'],
 };

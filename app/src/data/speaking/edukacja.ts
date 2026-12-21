@@ -11,7 +11,7 @@ export const rolePlay: RolePlayTask = {
     '\n• Proszę poprosić zdającego o dokładniejsze objaśnienie jakiejś kwestii.' +
     '\n• Proszę grzecznie nie zgodzić się ze zdającym tak, aby musiał podać kolejne argumenty lub zaproponować inne rozwiązanie.' +
     '\n• Proponuje Pan/Pani zdającemu test poziomujący.' +
-    '\n• Informuje Pan/Pani, że grupa wieczorna jest już pełna.' +
+    '\n• Informuje Pan/Pani, że grupa w terminie wybranym przez zdającego jest już pełna.' +
     '\n• Poleca Pan/Pani kurs online jako tańszy i wygodniejszy.',
   examinerLines: [
     { element: 0, text: 'Good morning. Of course, we have several exam courses. Why do you need the certificate?' },
@@ -19,7 +19,7 @@ export const rolePlay: RolePlayTask = {
     { element: 1, text: 'OK. And how good is your English at the moment?' },
     { text: "Well, you speak very well, but I'd still like you to take a short placement test. Is that all right?" },
     { element: 2, text: 'Great. Now, when would you like to have your classes?' },
-    { text: "I'm afraid the evening group is already full. Could you come at a different time?" },
+    { text: "I'm afraid the group at that time is already full. Could you come at a different time?" },
     { element: 3, text: 'Fine. Would you prefer to study in the classroom or online? The online course is a bit cheaper.' },
     { text: 'Are you sure? A lot of our students say online lessons are more convenient.' },
     { text: "All right. I'll put your name down. Is there anything else you'd like to know?" },
@@ -116,7 +116,7 @@ export const stimulus: StimulusTask = {
   questions: [
     'Do you think students in Poland have too much homework? (Why? / Why not?)',
     'How can modern technology help students learn?',
-    'Tell us about a lesson or a school trip that you remember well.',
+    'Should schools spend more time teaching practical skills, such as managing money? (Why? / Why not?)',
     'Would you like to study abroad in the future? (Why? / Why not?)',
   ],
   modelAnswer: {
@@ -128,7 +128,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "In my opinion, yes, sometimes we do. After seven lessons we often have to do homework in four or five subjects, so there's no time for sport or hobbies. I think homework is useful when it helps you practise, but teachers should talk to each other so that we don't get everything on the same day.",
       "Technology can make learning more interesting. For example, there are apps for learning vocabulary, and you can watch videos that explain difficult topics in maths or physics. Online tests also show you your mistakes immediately. However, students need to be careful, because it's very easy to get distracted by social media.",
-      "I remember a biology trip to a national park last year. A guide showed us how to recognise animal tracks, and we tested the water in a river. It was much more interesting than a normal lesson, because we could see everything with our own eyes. Even students who usually hate biology asked lots of questions.",
+      "Yes, definitely. When young people finish school, many of them don't know how to plan a budget, pay bills or understand a bank loan. Academic subjects are important, of course, but practical skills are needed by everyone in adult life, whatever job they choose. Schools could, for example, organise workshops with people from banks or let students run a small school shop.",
       "Yes, I'd love to study in Ireland or the Netherlands. I think it would be a great way to improve my English and to become more independent. I'd also meet people from all over the world. On the other hand, it's expensive, and I'd probably miss my family and friends, so I haven't decided yet.",
     ],
   },

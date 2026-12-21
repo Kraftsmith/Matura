@@ -86,7 +86,7 @@ Task: Szkoła chce wprowadzić nowe zajęcia sportowe po lekcjach. Wybierz zaję
 - `sport-c.png`: a mixed basketball team training on an outdoor court.
 
 ### Zdrowie (`zdrowie`)
-Task: Bierzesz udział w szkolnej kampanii o zdrowym stylu życia. Wybierz zdjęcie na plakat kampanii.
+Task: Bierzesz udział w szkolnej kampanii promującej zdrowy styl życia. Wybierz zdjęcie na plakat tej kampanii.
 - `zdrowie-a.png`: teenagers cycling to school in the morning along a bike lane.
 - `zdrowie-b.png`: a family eating a healthy breakfast together at a kitchen table.
 - `zdrowie-c.png`: a teenager putting a phone in a drawer before going to bed in a calm, dim bedroom.
@@ -106,7 +106,7 @@ Task: Twoja szkoła przygotowuje projekt ekologiczny w okolicy. Wybierz projekt,
 ### Państwo i społeczeństwo (`panstwo-spoleczenstwo`)
 Task: Chcesz zostać wolontariuszem. Wybierz rodzaj wolontariatu.
 - `panstwo-spoleczenstwo-a.png`: a teenager walking dogs from an animal shelter on a path in a park.
-- `panstwo-spoleczenstwo-b.png`: a teenager carrying shopping bags for an elderly neighbour up the stairs of a block of flats.
+- `panstwo-spoleczenstwo-b.png`: a teenager with a volunteer badge carrying shopping bags up the stairs of a block of flats for an elderly woman who lives alone (organised volunteering, not a neighbourly favour).
 - `panstwo-spoleczenstwo-c.png`: a teenager helping a younger child with homework at a community centre table.
 
 ## Checklist before you finish

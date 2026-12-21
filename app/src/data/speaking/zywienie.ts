@@ -15,12 +15,12 @@ export const rolePlay: RolePlayTask = {
     '\n• W weekend cała rodzina wyjeżdża, więc kolacja musi się odbyć w tygodniu.',
   examinerLines: [
     { element: 0, text: "A Polish dinner? What a lovely idea! What are you planning to cook?" },
-    { text: "Pierogi? I've never had them. What exactly are they?" },
+    { text: "I've never tried that! What exactly is in it, and how do you make it?" },
     { element: 2, text: "Sounds delicious, but what about the kids? You know Emma doesn't eat meat." },
     { element: 1, text: "Where are you going to get everything you need? I'm not sure our local supermarket sells Polish food." },
-    { text: "Hmm, making pierogi by hand sounds like a lot of work. Wouldn't it be easier to buy frozen ones?" },
+    { text: "Hmm, making everything from scratch sounds like a lot of work. Wouldn't it be easier to buy something frozen?" },
     { element: 3, text: "OK, you've convinced me! When would you like to have the dinner? This weekend we're visiting my parents." },
-    { text: "Friday is perfect. Can I help you with anything?" },
+    { text: "That works really well for us. Can I help you with anything?" },
     { text: "Brilliant. I'll tell everyone tonight. Is there anything else we should know?" },
   ],
   modelDialogue: [
@@ -72,7 +72,7 @@ export const stimulus: StimulusTask = {
   questions: [
     "Do you think that school charity events are a good way to help people or animals in need? (Why? / Why not?)",
     "Why do so many teenagers eat fast food?",
-    "Tell us about a dish you can cook or would like to learn to cook.",
+    "Why are more and more young people deciding to give up eating meat?",
     "Should schools sell only healthy food? (Why? / Why not?)",
   ],
   modelAnswer: {
@@ -84,7 +84,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "Yes, I think they're a great idea. Even if every student gives only a few złoty, together we can collect quite a lot of money. Last year our school organised a concert for a children's hospital, and we raised enough to buy new toys and books. Besides, such events teach young people that helping others is normal and can be fun.",
       "I think the main reason is that fast food is cheap, quick and easy to find. Teenagers are often busy with school and extra classes, so they don't have time to cook or eat a proper meal. Also, fast food restaurants are a popular place to meet friends, and adverts on social media make burgers and fries look really attractive.",
-      "I can make a really good spaghetti bolognese. My dad taught me when I was about fourteen, and now I cook it for my family almost every Sunday. The secret is to cook the sauce slowly for a long time. In the future I'd like to learn to make sushi, because I love Japanese food and it's expensive in restaurants.",
+      "There are several reasons. Many young people care about animals and don't want them to suffer. Others choose a vegetarian diet because producing meat is bad for the environment and the climate. Besides, vegetarian dishes are much easier to find in shops and restaurants today than a few years ago, so giving up meat isn't as difficult as it used to be.",
       "I don't think schools should sell only healthy food, because students would simply buy snacks in the shop next door. However, healthy options should be cheaper and easier to find than sweets and crisps. For example, our school shop started selling sandwiches and fruit last year, and now many of my friends buy them instead of chocolate bars.",
     ],
   },

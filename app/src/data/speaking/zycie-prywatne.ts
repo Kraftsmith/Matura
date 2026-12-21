@@ -20,7 +20,7 @@ export const rolePlay: RolePlayTask = {
     },
     { text: 'Hmm, I see. But why is that day so important for you?' },
     { element: 1, text: "OK, I'll talk to my parents. So who will be at your house?" },
-    { text: "That's a lot of people! I'm a bit worried, because I don't speak any Polish. How will I talk to them?" },
+    { text: "They sound lovely! I'm a bit worried, though, because I don't speak any Polish. How will I talk to your family?" },
     { element: 2, text: "That makes me feel better. What traditions do you have? I don't want to do anything wrong." },
     { text: "That sounds interesting. Could you explain that a bit more? I've never heard of it." },
     { element: 3, text: "By the way, I'd like to bring presents for everyone. I was thinking of something quite expensive." },
@@ -129,7 +129,7 @@ export const stimulus: StimulusTask = {
   questions: [
     'What qualities should a good friend have? (Why?)',
     'Do you prefer celebrating your birthday with your family or with your friends? (Why?)',
-    'Tell us about the best party you have ever been to.',
+    'Why do some people spend a lot of money on parties and celebrations?',
     'Do you think social media helps people stay close to their friends? (Why? / Why not?)',
   ],
   modelAnswer: {
@@ -141,7 +141,7 @@ export const stimulus: StimulusTask = {
     answers: [
       "In my opinion, a good friend should be honest and loyal. He or she should tell you the truth, even when it's not what you want to hear. A good friend is also someone you can count on when you have problems. For example, my best friend helped me a lot when my grandfather was ill.",
       "These days I prefer celebrating with my friends, because we can do what we like, for example go to the cinema or have a party. But I always have a small celebration with my family too. My mum bakes my favourite cake, and my grandparents come for dinner. Both are important to me.",
-      "The best party I've ever been to was my cousin's eighteenth birthday last year. It was in a big wooden house in the mountains. There was a DJ, great food and a huge cake. We danced until four in the morning, and the next day we went hiking together. I'll never forget it.",
+      "I think they want to make the day really special and remember it for a long time, so they book a restaurant, hire a DJ or buy lots of decorations. Social media plays a role too, because people like posting photos of amazing parties and don't want to look worse than their friends. In my opinion, though, a good party doesn't have to be expensive. What matters most is the people you celebrate with.",
       "Partly, yes. It's easy to send a message or a photo to a friend who lives in another city, and you know what's happening in their life. However, I don't think it can replace meeting in person. When you only chat online, it's easy to misunderstand someone, and you can't give them a hug when they're sad.",
     ],
   },
@@ -156,5 +156,5 @@ export const stimulus: StimulusTask = {
     'Not everyone likes…',
     'In my opinion… / Partly, yes. However…',
   ],
-  requirements: ['IV.2', 'IV.5', 'IV.6', 'IV.8', 'VIII.1'],
+  requirements: ['IV.1', 'IV.5', 'IV.6', 'IV.8', 'VIII.1'],
 };
