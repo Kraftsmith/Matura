@@ -1,6 +1,19 @@
-import type { MaturaModule } from '../types';
+import type { MaturaModule, TestPassage, TestQuestion } from '../types';
 import { module1Czlowiek } from './modules/module1_czlowiek';
 import { withGlossaryFlashcards } from './glossaryFlashcards';
+import * as miejsceZamieszkaniaTest from './topicTests/miejsce-zamieszkania';
+import * as edukacjaTest from './topicTests/edukacja';
+import * as pracaTest from './topicTests/praca';
+import * as zyciePrywatneTest from './topicTests/zycie-prywatne';
+import * as zywienieTest from './topicTests/zywienie';
+import * as zakupyTest from './topicTests/zakupy';
+import * as podrozeTest from './topicTests/podroze';
+import * as kulturaTest from './topicTests/kultura';
+import * as sportTest from './topicTests/sport';
+import * as zdrowieTest from './topicTests/zdrowie';
+import * as naukaTechnikaTest from './topicTests/nauka-technika';
+import * as przyrodaTest from './topicTests/przyroda';
+import * as panstwoSpoleczenstwoTest from './topicTests/panstwo-spoleczenstwo';
 
 /** Hand-written module content; the exported list below adds the key words of the topic texts to every deck. */
 const baseModules: MaturaModule[] = [
@@ -1352,4 +1365,27 @@ const baseModules: MaturaModule[] = [
   }
 ];
 
-export const allModules: MaturaModule[] = baseModules.map(withGlossaryFlashcards);
+/** Topic test items kept in their own files (stage 7.3), added after the items written above. */
+const extraTests: Record<string, { questions: TestQuestion[]; passages: TestPassage[] }> = {
+  'miejsce-zamieszkania': miejsceZamieszkaniaTest,
+  'edukacja': edukacjaTest,
+  'praca': pracaTest,
+  'zycie-prywatne': zyciePrywatneTest,
+  'zywienie': zywienieTest,
+  'zakupy': zakupyTest,
+  'podroze': podrozeTest,
+  'kultura': kulturaTest,
+  'sport': sportTest,
+  'zdrowie': zdrowieTest,
+  'nauka-technika': naukaTechnikaTest,
+  'przyroda': przyrodaTest,
+  'panstwo-spoleczenstwo': panstwoSpoleczenstwoTest,
+};
+
+const withExtraTests = (m: MaturaModule): MaturaModule => {
+  const extra = extraTests[m.id];
+  if (!extra || (!extra.questions.length && !extra.passages.length)) return m;
+  return { ...m, testQuestions: [...m.testQuestions, ...extra.questions], testPassages: [...(m.testPassages ?? []), ...extra.passages] };
+};
+
+export const allModules: MaturaModule[] = baseModules.map(withExtraTests).map(withGlossaryFlashcards);

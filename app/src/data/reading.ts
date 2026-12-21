@@ -1,5 +1,18 @@
 // The extension is spelled out because vite.config.ts imports this file to check the data at build time.
 import type { ReadingSet } from '../types/index.ts';
+import { sets as miejsceZamieszkania } from './readingSets/miejsce-zamieszkania.ts';
+import { sets as edukacja } from './readingSets/edukacja.ts';
+import { sets as praca } from './readingSets/praca.ts';
+import { sets as zyciePrywatne } from './readingSets/zycie-prywatne.ts';
+import { sets as zywienie } from './readingSets/zywienie.ts';
+import { sets as zakupy } from './readingSets/zakupy.ts';
+import { sets as podroze } from './readingSets/podroze.ts';
+import { sets as kultura } from './readingSets/kultura.ts';
+import { sets as sport } from './readingSets/sport.ts';
+import { sets as zdrowie } from './readingSets/zdrowie.ts';
+import { sets as naukaTechnika } from './readingSets/nauka-technika.ts';
+import { sets as przyroda } from './readingSets/przyroda.ts';
+import { sets as panstwoSpoleczenstwo } from './readingSets/panstwo-spoleczenstwo.ts';
 
 /**
  * Reading sets by module (Spec - Egzamin i luki §8). Texts are written for this course, not taken from CKE papers.
@@ -199,6 +212,21 @@ const czlowiek: ReadingSet[] = [
 ];
 
 /** Reading sets per topic (Spec - Egzamin i luki §8). P first; R after the 2027 exam. */
-export const readingSetsByModule: Record<string, ReadingSet[]> = {
-  czlowiek,
-};
+export const readingSetsByModule: Record<string, ReadingSet[]> = Object.fromEntries(
+  Object.entries({
+    czlowiek,
+    'miejsce-zamieszkania': miejsceZamieszkania,
+    'edukacja': edukacja,
+    'praca': praca,
+    'zycie-prywatne': zyciePrywatne,
+    'zywienie': zywienie,
+    'zakupy': zakupy,
+    'podroze': podroze,
+    'kultura': kultura,
+    'sport': sport,
+    'zdrowie': zdrowie,
+    'nauka-technika': naukaTechnika,
+    'przyroda': przyroda,
+    'panstwo-spoleczenstwo': panstwoSpoleczenstwo,
+  }).filter(([, list]) => list.length),
+);
