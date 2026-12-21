@@ -902,7 +902,7 @@ const baseModules: MaturaModule[] = [
     iconName: 'Trophy',
     level: 'P',
     subtopics: ['Dyscypliny sportowe indywidualne i zespołowe', 'Sprzęt sportowy i obiekty', 'Zawody, punkty i zwycięstwa', 'Doping, fair play i korzyści zdrowotne'],
-    grammarSummary: 'Stopniowanie przymiotników i przysłówków (the more... the better), czasowniki modalne dedukcji (o przeszłości: R).',
+    grammarSummary: 'Stopniowanie przymiotników i przysłówków (konstrukcja the more... the better: R), czasowniki modalne dedukcji (o przeszłości: R).',
     flashcards: [
       {
         id: 'sp-1',
@@ -967,7 +967,7 @@ const baseModules: MaturaModule[] = [
         options: ['the stronger', 'the more strong', 'stronger', 'more strong'],
         correctAnswers: ['the stronger'],
         explanation: 'Konstrukcja: The + comparative..., the + comparative... (The harder..., the stronger...).',
-        level: 'P',
+        level: 'R',
         grammarRef: { topic: 'The + comparative..., the + comparative', ruleId: 'sp-g1' }
       }
     ],
@@ -975,7 +975,7 @@ const baseModules: MaturaModule[] = [
       {
         id: 'sp-g1',
         title: 'Stopniowanie proporcjonalne: The more... the more...',
-        level: 'P/R',
+        level: 'R',
         formula: 'The + comparative (adj/adv), the + comparative...',
         ruleSummary: 'Wyraża zależność, w której nasilenie jednej cechy powoduje zmianę drugiej.',
         examples: [
