@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import type { GrammarRule, TestQuestion } from '../types';
+import type { GrammarRule, TestQuestion, TestPassage } from '../types';
 import { AlertTriangle, ArrowDown, ArrowUp } from 'lucide-react';
 import { Button, Chip } from './ui';
 import { InteractiveTestView } from './InteractiveTestView';
@@ -16,6 +16,7 @@ interface GrammarSectionViewProps {
   focusTask?: string;
   rules: GrammarRule[];
   questions: TestQuestion[];
+  passages?: TestPassage[];
   moduleTitle: string;
   onScoreSave?: (score: number) => void;
 }
@@ -26,7 +27,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
  * One section for grammar: the rules of the module first, then the test that checks them.
  * Rules and tasks are linked both ways through grammarRef.ruleId.
  */
-export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId, focusId, focusTask, rules, questions, moduleTitle, onScoreSave }) => {
+export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId, focusId, focusTask, rules, questions, passages, moduleTitle, onScoreSave }) => {
   const { tr, t } = useSettings();
   const sectionRoute = `${moduleId}/gramatyka`;
 
@@ -154,7 +155,7 @@ export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId
               </Button>
             </div>
           </div>
-          <InteractiveTestView moduleId={moduleId} questions={questions} rules={rules} moduleTitle={moduleTitle} onScoreSave={onScoreSave} embedded />
+          <InteractiveTestView moduleId={moduleId} questions={questions} rules={rules} passages={passages} moduleTitle={moduleTitle} onScoreSave={onScoreSave} embedded />
         </section>
       )}
     </div>

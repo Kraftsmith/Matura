@@ -20,6 +20,7 @@ const Inner: React.FC<{ moduleId: string; focusId?: string }> = ({ moduleId, foc
       focusId={focusId}
       rules={module.grammarRules}
       questions={module.testQuestions}
+      passages={module.testPassages}
       moduleTitle={module.titlePl}
       onScoreSave={(score) => saveTestResult(moduleId, score)}
     />

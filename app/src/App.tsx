@@ -339,6 +339,7 @@ export function App() {
               focusTask={route.task}
               rules={currentModule.grammarRules}
               questions={currentModule.testQuestions}
+              passages={currentModule.testPassages}
               moduleTitle={currentModule.titlePl}
               onScoreSave={handleScoreSave}
             />

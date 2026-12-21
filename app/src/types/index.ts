@@ -65,11 +65,37 @@ export interface TeacherFlashcard extends UserFlashcard {
   moduleId: string;
 }
 
-export type QuestionType = 
+/** Task formats of the topic test: the środki językowe formats of the Informator 2024/2025 (s. 15–17) and the papers. */
+export type QuestionType =
   | 'multiple-choice'
   | 'word-formation'
   | 'key-word-transformation'
-  | 'translation';
+  | 'translation'
+  /** Choose the option closest in meaning to the highlighted fragment (PP 2026, zad. 9). */
+  | 'closest-meaning'
+  /** One word that fits both sentences (PP 2023, 2025). */
+  | 'one-word-two-sentences'
+  /** A gap in a text, one word, no options (PP 2023, 2025). */
+  | 'open-cloze'
+  /** A word from the box in the right form, gaps in a text (PP 2024, 2026; PR 2025). */
+  | 'word-bank-form'
+  /** A–D for a gap in a text (PR 2026, zad. 7). */
+  | 'cloze-abcd'
+  /** Complete the sentence using the words in brackets (PR 2023–2025, zad. 9). */
+  | 'words-in-brackets'
+  /** Gramatykalizacja: build the fragment from the given words (Informator 2024/2025, s. 16). */
+  | 'grammaticalisation'
+  /** Set leksykalny: one word for three sentences (Informator 2024/2025, s. 16). */
+  | 'lexical-set';
+
+/** A text of the topic test with gaps `{{<question id>}}`; its questions follow it (Spec - Egzamin i luki §10.2). */
+export interface TestPassage {
+  id: string;
+  title?: string;
+  body: string;
+  /** word-bank-form: the words in the box, extra ones included. */
+  words?: string[];
+}
 
 export interface TestQuestion {
   id: string;
@@ -88,6 +114,16 @@ export interface TestQuestion {
     sectionUrl?: string;
   };
   level: 'P' | 'R';
+  /** The text the gap belongs to (open-cloze, word-bank-form, cloze-abcd). */
+  passageId?: string;
+  /** closest-meaning: the fragment shown highlighted between sentencePrefix and sentenceSuffix. */
+  highlight?: string;
+  /** one-word-two-sentences (2) and lexical-set (3): sentences with a gap `___`. */
+  sentences?: string[];
+  /** words-in-brackets and grammaticalisation: the words to use, in the given order. */
+  words?: string[];
+  /** The longest answer accepted: 4 at P and 5 at R in transformations, as in the 2026 papers. */
+  maxWords?: number;
 }
 
 export interface PhotoQuestion {
@@ -203,6 +239,8 @@ export interface MaturaModule {
   flashcards: Flashcard[];
   pictureDescription: PictureDescriptionData;
   testQuestions: TestQuestion[];
+  /** Texts with gaps for the test questions that carry a passageId. */
+  testPassages?: TestPassage[];
   grammarRules: GrammarRule[];
   vocabularyList: VocabularyItem[];
 }

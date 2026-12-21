@@ -1,4 +1,5 @@
 import type { Flashcard, LanguageUseExerciseType, MaturaModule, TestQuestion } from './types';
+import { normalise } from './text';
 import type { I18nKey } from './i18n';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
@@ -17,9 +18,16 @@ export const grammarStatusOf = (best: number | undefined): GrammarStatus => {
   return best >= GRAMMAR_PASS_SCORE ? 'passed' : 'inProgress';
 };
 
+/**
+ * Open answers need full spelling and grammar, as in the exam; case, curly apostrophes and spaces do not count
+ * (Zasady oceniania PP 2026, s. 2). The whole string is compared, so an extra word makes it wrong (Sprawozdanie 2026,
+ * s. 47: „rather you sent me”). Over the word limit is wrong too.
+ */
 export const isTestAnswerCorrect = (q: TestQuestion, answer = ''): boolean => {
-  const a = answer.trim().toLowerCase();
-  return !!a && q.correctAnswers.some((c) => c.trim().toLowerCase() === a);
+  const a = normalise(answer);
+  if (!a) return false;
+  if (q.maxWords && a.split(' ').length > q.maxWords) return false;
+  return q.correctAnswers.some((c) => normalise(c) === a);
 };
 
 export { countWords };

@@ -471,7 +471,7 @@ export const module1Czlowiek: MaturaModule = {
   },
 
   // ==========================================
-  // INTERAKTYWNY TEST MODUŁU (15 PYTAŃ CKE)
+  // INTERAKTYWNY TEST MODUŁU (13 zadań P i zadania R; formaty środków językowych z Informatora CKE)
   // ==========================================
   testQuestions: [
     {
@@ -677,7 +677,154 @@ export const module1Czlowiek: MaturaModule = {
       grammarRef: {
         topic: 'Formy gerundialne po czasownikach takich jak mind, avoid, enjoy'
       }
+    },
+    {
+      id: 'test-16',
+      type: 'closest-meaning',
+      prompt: 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragmentowi.',
+      sentencePrefix: 'Even as a little boy, Tom ',
+      highlight: 'looked up to',
+      sentenceSuffix: ' his older cousin and tried to copy everything she did.',
+      options: ['looked after', 'admired', 'was jealous of'],
+      correctAnswers: ['admired'],
+      explanation: 'Czasownik frazowy "look up to somebody" znaczy "podziwiać kogoś, wzorować się na kimś", czyli "admired". "Looked after" kusi tym samym czasownikiem "look", ale znaczy "opiekował się".',
+      level: 'P',
+      grammarRef: {
+        topic: 'Phrasal verbs: look up to'
+      }
+    },
+    {
+      id: 'test-17',
+      type: 'closest-meaning',
+      prompt: 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragmentowi.',
+      sentencePrefix: 'When the waiter brought him the wrong dish for the third time, my usually calm uncle finally ',
+      highlight: 'lost his temper',
+      sentenceSuffix: '.',
+      options: ['lost his appetite', 'felt embarrassed', 'got really angry'],
+      correctAnswers: ['got really angry'],
+      explanation: 'Kolokacja "lose one\'s temper" znaczy "stracić panowanie nad sobą, wpaść w złość", czyli "got really angry". "Lost his appetite" kusi tym samym czasownikiem "lose", ale znaczy "stracił apetyt".',
+      level: 'P',
+      grammarRef: {
+        topic: 'Kolokacje: lose one\'s temper'
+      }
+    },
+    {
+      id: 'test-18',
+      type: 'closest-meaning',
+      prompt: 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragmentowi.',
+      sentencePrefix: 'My grandmother ',
+      highlight: 'used to be',
+      sentenceSuffix: ' very shy, but now she enjoys chatting with strangers at the bus stop.',
+      options: ['is used to being', 'was once', 'has always been'],
+      correctAnswers: ['was once'],
+      explanation: '"Used to be" opisuje stan z przeszłości, który już minął, czyli "was once" (kiedyś była). "Is used to being" wygląda podobnie, ale znaczy "jest przyzwyczajona do bycia", a "has always been" przeczy temu, że dziś jest inaczej.',
+      level: 'P',
+      grammarRef: {
+        topic: 'Used to dla przeszłych stanów',
+        ruleId: 'gram-2',
+      }
+    },
+    {
+      id: 'test-19',
+      type: 'word-bank-form',
+      passageId: 'czl-p-bank',
+      prompt: 'Uzupełnij lukę w tekście, wpisując w odpowiedniej formie wyraz wybrany z ramki. Jeden wyraz został podany dodatkowo.',
+      sentencePrefix: 'I ',
+      sentenceSuffix: ' Ola on our first day at primary school, and we have been inseparable ever since.',
+      correctAnswers: ['met'],
+      explanation: 'Określenie "on our first day at primary school" wskazuje konkretny moment w przeszłości, więc potrzebny jest Past Simple nieregularnego czasownika "meet": "met".',
+      level: 'P',
+      grammarRef: {
+        topic: 'Past Simple: czasowniki nieregularne'
+      }
+    },
+    {
+      id: 'test-20',
+      type: 'word-bank-form',
+      passageId: 'czl-p-bank',
+      prompt: 'Uzupełnij lukę w tekście, wpisując w odpowiedniej formie wyraz wybrany z ramki. Jeden wyraz został podany dodatkowo.',
+      sentencePrefix: 'Ola is one of the ',
+      sentenceSuffix: ' people I know – she always finds time to help others, even when she is busy.',
+      correctAnswers: ['kindest'],
+      explanation: 'Po "one of the" stoi stopień najwyższy przymiotnika: "kind" → "kindest". Dalsza część zdania (pomaga innym) pasuje do "kind", a nie do dodatkowego wyrazu "tall".',
+      level: 'P',
+      grammarRef: {
+        topic: 'Stopniowanie przymiotników: stopień najwyższy'
+      }
+    },
+    {
+      id: 'test-21',
+      type: 'word-bank-form',
+      passageId: 'czl-p-bank',
+      prompt: 'Uzupełnij lukę w tekście, wpisując w odpowiedniej formie wyraz wybrany z ramki. Jeden wyraz został podany dodatkowo.',
+      sentencePrefix: 'In her free time she really enjoys ',
+      sentenceSuffix: ' the guitar, and she practises almost every evening.',
+      correctAnswers: ['playing'],
+      explanation: 'Po czasowniku "enjoy" używamy formy z końcówką -ing, więc "play" → "playing" (play the guitar = grać na gitarze).',
+      level: 'P',
+      grammarRef: {
+        topic: 'Gerund (-ing) po czasownikach enjoy, like, love'
+      }
+    },
+    {
+      id: 'test-22',
+      type: 'open-cloze',
+      passageId: 'czl-p-cloze',
+      prompt: 'Uzupełnij lukę w tekście jednym wyrazem.',
+      sentencePrefix: 'My grandfather is the person ',
+      sentenceSuffix: ' I admire most.',
+      correctAnswers: ['who', 'that', 'whom'],
+      explanation: 'Luka otwiera zdanie względne o osobie ("the person"), więc pasuje zaimek względny "who" lub "that" (formalnie także "whom", bo zaimek jest dopełnieniem czasownika "admire").',
+      level: 'P',
+      maxWords: 1,
+      grammarRef: {
+        topic: 'Zdania względne: who / that'
+      }
+    },
+    {
+      id: 'test-23',
+      type: 'open-cloze',
+      passageId: 'czl-p-cloze',
+      prompt: 'Uzupełnij lukę w tekście jednym wyrazem.',
+      sentencePrefix: 'He grew up in a small village and left school at fifteen, but he ',
+      sentenceSuffix: ' never stopped learning.',
+      correctAnswers: ['has'],
+      explanation: 'Dziadek uczy się przez całe życie aż do dziś (w tekście dalej: "He still reads"), więc potrzebny jest Present Perfect: "has never stopped". Brakuje tylko czasownika posiłkowego "has".',
+      level: 'P',
+      maxWords: 1,
+      grammarRef: {
+        topic: 'Present Perfect: has + III forma czasownika'
+      }
+    },
+    {
+      id: 'test-24',
+      type: 'open-cloze',
+      passageId: 'czl-p-cloze',
+      prompt: 'Uzupełnij lukę w tekście jednym wyrazem.',
+      sentencePrefix: 'He still reads ',
+      sentenceSuffix: ' lot of books, especially about history and nature, and he can talk about almost anything.',
+      correctAnswers: ['a'],
+      explanation: 'Wyrażenie "a lot of" (dużo) zawsze ma przedimek nieokreślony "a" przed "lot".',
+      level: 'P',
+      maxWords: 1,
+      grammarRef: {
+        topic: 'Przedimki: a lot of'
+      }
     }
+  ],
+
+  testPassages: [
+    {
+      id: 'czl-p-bank',
+      title: 'My best friend',
+      body: 'I {{test-19}} Ola on our first day at primary school, and we have been inseparable ever since. She has curly red hair, freckles and a smile that makes everyone feel welcome. Ola is one of the {{test-20}} people I know – she always finds time to help others, even when she is busy. In her free time she really enjoys {{test-21}} the guitar, and she practises almost every evening. I admire her patience and hope we will stay friends forever.',
+      words: ['kind', 'meet', 'play', 'tall'],
+    },
+    {
+      id: 'czl-p-cloze',
+      title: 'My role model',
+      body: 'My grandfather is the person {{test-22}} I admire most. He grew up in a small village and left school at fifteen, but he {{test-23}} never stopped learning. He still reads {{test-24}} lot of books, especially about history and nature, and he can talk about almost anything. What I like most about him is that he treats everyone with respect, even people who disagree with him. He always says that kindness costs nothing. I hope I will be like him one day.',
+    },
   ],
 
   // ==========================================

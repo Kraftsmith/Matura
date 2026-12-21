@@ -814,6 +814,7 @@ const pl = {
   'matura.papersYear': 'Arkusze {year}',
   'matura.papersNote': 'Arkusze z 2023 i 2024 roku powstały według Aneksu do Informatora. Na poziomie podstawowym różnią się od dzisiejszego egzaminu:',
   'matura.more': 'Więcej',
+  'dash.parts': 'Części egzaminu w kursie',
   'matura.papersThen': '(wtedy), a',
   'matura.papersNow': '(teraz)',
   'matura.retakeDates': 'Egzamin poprawkowy: {written} (część pisemna) i {oral} (część ustna).',
@@ -915,6 +916,20 @@ const pl = {
   'read.langEn': 'po angielsku',
   'read.wrongLanguage': 'Odpowiedź musi być {lang}. Odpowiedź w złym języku: na egzaminie 0 pkt.',
   'hw.readingN': 'Zadanie {n}',
+  // Topic test formats (Spec - Egzamin i luki §10)
+  'test.passage': 'Tekst z lukami',
+  'test.words': 'Użyj wyrazów:',
+  'test.maxWords': 'Najwyżej {n} wyrazy',
+  'test.oneWord': 'Jeden wyraz do wszystkich zdań:',
+  'test.wordBox': 'Wyrazy w ramce',
+  'type.closest-meaning': 'Najbliższe znaczenie',
+  'type.one-word-two-sentences': 'Jeden wyraz do dwóch zdań',
+  'type.open-cloze': 'Luka otwarta w tekście',
+  'type.word-bank-form': 'Wyraz z ramki w odpowiedniej formie',
+  'type.cloze-abcd': 'Wybór w tekście',
+  'type.words-in-brackets': 'Wyrazy w nawiasie',
+  'type.grammaticalisation': 'Gramatykalizacja',
+  'type.lexical-set': 'Set leksykalny',
 };
 
 export type I18nKey = keyof typeof pl;
@@ -1714,6 +1729,7 @@ const en: Record<I18nKey, string> = {
   'matura.papersYear': 'Papers {year}',
   'matura.papersNote': 'The 2023 and 2024 papers follow the Aneks to the Informator. At the basic level they differ from today\'s exam:',
   'matura.more': 'More',
+  'dash.parts': 'Exam parts in the course',
   'matura.papersThen': '(then), now',
   'matura.papersNow': '',
   'matura.retakeDates': 'Retake: {written} (written) and {oral} (oral).',
@@ -1815,6 +1831,20 @@ const en: Record<I18nKey, string> = {
   'read.langEn': 'in English',
   'read.wrongLanguage': 'The answer must be {lang}. An answer in the wrong language gets 0 in the exam.',
   'hw.readingN': 'Task {n}',
+  // Topic test formats (Spec - Egzamin i luki §10)
+  'test.passage': 'Text with gaps',
+  'test.words': 'Use the words:',
+  'test.maxWords': 'At most {n} words',
+  'test.oneWord': 'One word for all the sentences:',
+  'test.wordBox': 'Words in the box',
+  'type.closest-meaning': 'Closest meaning',
+  'type.one-word-two-sentences': 'One word for two sentences',
+  'type.open-cloze': 'Open cloze',
+  'type.word-bank-form': 'Word from the box in the right form',
+  'type.cloze-abcd': 'Multiple-choice cloze',
+  'type.words-in-brackets': 'Words in brackets',
+  'type.grammaticalisation': 'Grammaticalisation',
+  'type.lexical-set': 'Lexical set',
 };
 
 export const dictionaries: Record<UiLang, Record<I18nKey, string>> = { pl, en };

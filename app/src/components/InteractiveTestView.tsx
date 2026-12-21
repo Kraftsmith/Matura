@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { GrammarRule, TestQuestion } from '../types';
+import type { GrammarRule, TestPassage, TestQuestion } from '../types';
 import { CheckCircle2, XCircle, RotateCcw, BookOpen } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Button, Chip, KeyTag, OptionCard, InlineInput } from './ui';
@@ -10,7 +10,7 @@ import { useProgress } from '../useProgress';
 import type { TestWork } from '../progress-context';
 import { isTestAnswerCorrect } from '../progressSummary';
 import { withTaskResults } from '../progressOps';
-import { groupTasks } from '../testOrder';
+import { PASSAGE_GAP, groupTasks } from '../testOrder';
 import { pluralForm } from '../i18n';
 import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
 import { splitByLevel } from '../levelFilter';
@@ -22,13 +22,15 @@ interface InteractiveTestViewProps {
   questions: TestQuestion[];
   /** When given, tasks are grouped under the rule they check (grammarRef.ruleId). */
   rules?: GrammarRule[];
+  /** Texts with gaps; their tasks are shown under them. */
+  passages?: TestPassage[];
   moduleTitle: string;
   onScoreSave?: (score: number) => void;
   /** Inside the grammar section: no own page header. */
   embedded?: boolean;
 }
 
-export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ moduleId, questions, rules = [], moduleTitle, onScoreSave, embedded = false }) => {
+export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ moduleId, questions, rules = [], passages = [], moduleTitle, onScoreSave, embedded = false }) => {
   const { t } = useSettings();
   const { getModule, updateModule } = useProgress();
   const work = getModule(moduleId).testWork;
@@ -88,18 +90,19 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
   // Tasks grouped by the rule they check, in the order of the rules; the rest go into one trailing group.
   const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
-  const groupsOf = (tasks: TestQuestion[]) => groupTasks(tasks, rules).map((g) => ({
-    id: g.rule?.id ?? 'other',
-    title: g.rule?.title ?? (rules.length > 0 ? t('gram.otherGroup') : ''),
+  const groupsOf = (tasks: TestQuestion[]) => groupTasks(tasks, rules, passages).map((g) => ({
+    id: g.rule?.id ?? g.passage?.id ?? 'other',
+    title: g.rule?.title ?? g.passage?.title ?? (g.passage ? t('test.passage') : rules.length > 0 ? t('gram.otherGroup') : ''),
     ruleId: g.rule?.id,
+    passage: g.passage,
     questions: g.questions,
   }));
   const groups = groupsOf(mainTasks);
   const foldedGroups = groupsOf(foldedTasks);
 
-  // Global task numbers follow the order on the page.
+  // Task numbers follow the full test order, whatever the level switch folds away: the homework names use them too.
   const numberOf = new Map<string, number>();
-  [...groups, ...foldedGroups].flatMap((g) => g.questions).forEach((q, i) => numberOf.set(q.id, i + 1));
+  groupTasks(questions, rules, passages).flatMap((g) => g.questions).forEach((q, i) => numberOf.set(q.id, i + 1));
 
   const ruleTitle = (q: TestQuestion) => rules.find((r) => r.id === q.grammarRef?.ruleId)?.title ?? q.grammarRef?.topic;
 
@@ -180,6 +183,8 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
               </div>
             )}
 
+            {g.passage && <PassageBox passage={g.passage} number={(id) => numberOf.get(id)} answers={answers} />}
+
             <div className="grid gap-6">
               {shown.map((q) => {
                 const isChecked = !!checkedIds[q.id];
@@ -214,6 +219,13 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                       </div>
                     </div>
 
+                    {q.words && (
+                      <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-2">
+                        <span>{t('test.words')}</span>
+                        <KeyTag>{q.words.join(' / ')}</KeyTag>
+                      </div>
+                    )}
+
                     {q.targetWord && (
                       <div className="mb-3 flex items-center gap-2 text-sm text-ink-2">
                         <span>{q.type === 'key-word-transformation' ? t('test.keyWord') : t('test.baseWord')}</span>
@@ -222,51 +234,14 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                     )}
 
                     <div className="mb-4 text-base leading-relaxed text-ink">
-                      {q.type === 'multiple-choice' ? (
-                        <div>
-                          <div className="mb-4 whitespace-pre-line">
-                            {q.sentencePrefix}
-                            <span className="mx-1 font-semibold text-primary underline underline-offset-4">{currentAnswer || '______'}</span>
-                            {q.sentenceSuffix}
-                          </div>
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup">
-                            {q.options?.map((option, optIdx) => {
-                              const isSelected = currentAnswer === option;
-                              const isRight = q.correctAnswers.some((a) => a.trim().toLowerCase() === option.trim().toLowerCase());
-                              const state = !isChecked ? (isSelected ? 'selected' : 'idle') : isRight ? 'correct' : isSelected ? 'wrong' : 'idle';
-                              return (
-                                <OptionCard
-                                  key={optIdx}
-                                  letter={String.fromCharCode(65 + optIdx)}
-                                  state={state}
-                                  disabled={isChecked}
-                                  onSelect={() => handleOptionSelect(q.id, option)}
-                                >
-                                  {option}
-                                </OptionCard>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="whitespace-pre-line">
-                          <span>{q.sentencePrefix}</span>
-                          <InlineInput
-                            type="text"
-                            value={currentAnswer}
-                            onChange={(e) => handleInputChange(q.id, e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') check([q]);
-                            }}
-                            disabled={isChecked}
-                            placeholder={t('test.placeholder')}
-                            aria-label={t('test.answer')}
-                            state={isChecked ? (isCorrect ? 'correct' : 'wrong') : 'idle'}
-                            className="mx-1.5"
-                          />
-                          <span>{q.sentenceSuffix}</span>
-                        </div>
-                      )}
+                      <TaskBody
+                        q={q}
+                        answer={currentAnswer}
+                        isChecked={isChecked}
+                        isCorrect={isCorrect}
+                        onAnswer={(v) => (hasOptions(q) ? handleOptionSelect(q.id, v) : handleInputChange(q.id, v))}
+                        onEnter={() => check([q])}
+                      />
                     </div>
 
                     {!isChecked && (
@@ -318,4 +293,111 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
         );
       });
   }
+};
+
+const hasOptions = (q: TestQuestion) => !!q.options?.length;
+
+/** The task itself: options for the closed formats, a gap for the open ones (Spec - Egzamin i luki §10). */
+const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; isCorrect: boolean; onAnswer: (v: string) => void; onEnter: () => void }> = ({ q, answer, isChecked, isCorrect, onAnswer, onEnter }) => {
+  const { t } = useSettings();
+  const gap = (
+    <InlineInput
+      type="text"
+      value={answer}
+      onChange={(e) => onAnswer(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') onEnter();
+      }}
+      disabled={isChecked}
+      placeholder={t('test.placeholder')}
+      aria-label={t('test.answer')}
+      state={isChecked ? (isCorrect ? 'correct' : 'wrong') : 'idle'}
+      className="mx-1.5"
+    />
+  );
+  const limit = q.maxWords ? <p className="mt-2 text-sm leading-5 text-ink-2">{t('test.maxWords', { n: q.maxWords })}</p> : null;
+
+  if (hasOptions(q)) {
+    return (
+      <div>
+        <div className="mb-4 whitespace-pre-line">
+          {q.sentencePrefix}
+          {q.type === 'closest-meaning' ? (
+            <mark className="mx-1 rounded bg-primary-tint px-1 font-semibold text-ink">{q.highlight}</mark>
+          ) : (
+            <span className="mx-1 font-semibold text-primary underline underline-offset-4">{answer || '______'}</span>
+          )}
+          {q.sentenceSuffix}
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup">
+          {q.options!.map((option, i) => {
+            const selected = answer === option;
+            const right = q.correctAnswers.some((a) => a.trim().toLowerCase() === option.trim().toLowerCase());
+            const state = !isChecked ? (selected ? 'selected' : 'idle') : right ? 'correct' : selected ? 'wrong' : 'idle';
+            return (
+              <OptionCard key={i} letter={String.fromCharCode(65 + i)} state={state} disabled={isChecked} onSelect={() => onAnswer(option)}>
+                {option}
+              </OptionCard>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (q.sentences?.length) {
+    return (
+      <div className="grid gap-2">
+        <ol className="grid list-decimal gap-1 pl-5">
+          {q.sentences.map((sentence, i) => (
+            <li key={i}>{sentence}</li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-sm text-ink-2">{t('test.oneWord')}</span>
+          {gap}
+        </div>
+        {limit}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="whitespace-pre-line">
+        <span>{q.sentencePrefix}</span>
+        {gap}
+        <span>{q.sentenceSuffix}</span>
+      </div>
+      {limit}
+    </div>
+  );
+};
+
+/** A text of the test with its gaps numbered like the tasks, showing what the learner wrote. */
+const PassageBox: React.FC<{ passage: TestPassage; number: (id: string) => number | undefined; answers: Record<string, string> }> = ({ passage, number, answers }) => {
+  const { t } = useSettings();
+  const parts = passage.body.split(PASSAGE_GAP);
+  return (
+    <div className="grid gap-3 card p-6">
+      {passage.words && (
+        <div className="flex flex-wrap items-center gap-2" aria-label={t('test.wordBox')}>
+          {passage.words.map((w) => (
+            <KeyTag key={w}>{w}</KeyTag>
+          ))}
+        </div>
+      )}
+      <p className="text-base leading-8 whitespace-pre-line text-ink">
+            {parts.map((part, i) =>
+              i % 2 === 0 ? (
+                <React.Fragment key={i}>{part}</React.Fragment>
+              ) : (
+                <span key={i} className="mx-0.5 inline-flex items-center rounded-md border border-dashed border-primary bg-primary-tint px-2 text-sm leading-6 font-semibold text-primary">
+                  {number(part)}. {answers[part] || '…'}
+                </span>
+              ),
+            )}
+          </p>
+    </div>
+  );
 };

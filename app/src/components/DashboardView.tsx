@@ -5,6 +5,7 @@ import type { MaturaModule, SectionType } from '../types';
 import { daysUntil, type ExamPlan, type UserProfile } from '../users';
 import { useUser } from '../useUser';
 import { PickLevelCard } from './LevelFilter';
+import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
 import { Avatar, GrammarStatusChip } from './GrammarStatusChip';
 import { CompletedTasks } from './CompletedTasks';
@@ -147,6 +148,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {replacement ?? (
         <>
           {!teacherView && <HomeworkBlock />}
+
+          <ExamPartsSummary state={allStates[user.id]} />
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <StatTile
