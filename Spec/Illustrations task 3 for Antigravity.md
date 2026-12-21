@@ -1,8 +1,6 @@
 # Images for oral task 3 (materiał stymulujący): brief for Antigravity
 
-The Matura Angielski app is getting oral exam task 3 in every topic (Spec - Egzamin i luki w kursie.md §7.4). In the exam the candidate sees **three photos** and a task in Polish, chooses the option that fits the situation best, explains the choice and why the other two were rejected, then answers two questions. Each of the 14 topics needs one such task, so 42 pictures in all. Done: Człowiek, Miejsce zamieszkania, Edukacja, Praca (12 of 42).
-
-**To make now: 30 pictures**, three for each of these 10 topics: Życie prywatne, Żywienie, Zakupy i usługi, Podróżowanie i turystyka, Kultura, Sport, Zdrowie, Nauka i technika, Świat przyrody, Państwo i społeczeństwo. Skip the four finished topics.
+The Matura Angielski app is getting oral exam task 3 in every topic (Spec - Egzamin i luki w kursie.md §7.4). In the exam the candidate sees **three photos** and a task in Polish, chooses the option that fits the situation best, explains the choice and why the other two were rejected, then answers two questions. Each of the 14 topics needs one such task, so 42 pictures in all. **Status: all 42 done (2026-12-21).** The last 30 (Życie prywatne to Państwo i społeczeństwo) came from the owner on 2026-12-21. This brief stays as the reference for redrawing a picture.
 
 The app already shows these pictures in task 3 (as WebP made from the PNG files); until a picture exists, a frame with its description stands in. Deliver them in any order.
 
