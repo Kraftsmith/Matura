@@ -1,6 +1,6 @@
 # Спецификация: пробелы курса и раздел «Matura» об экзамене
 
-**Статус:** в работе; вопросы 1–7 решены, открыты вопросы 8–10 (§19) · **Дата:** 20.12.2026, правки 21.12.2026 · **Связано с:** [Spec for Matura.md](Spec%20for%20Matura.md), [Spec - Srodki jezykowe.md](Spec%20-%20Srodki%20jezykowe.md), [Spec - Landing i strony publiczne.md](Spec%20-%20Landing%20i%20strony%20publiczne.md), [Spec - Kalendarz i zadania domowe.md](Spec%20-%20Kalendarz%20i%20zadania%20domowe.md), [Spec - Subskrypcje i cennik.md](Spec%20-%20Subskrypcje%20i%20cennik.md), [Spec - Student cabinet and teacher notes.md](Spec%20-%20Student%20cabinet%20and%20teacher%20notes.md)
+**Статус:** в работе; все вопросы §19 решены · **Дата:** 20.12.2026, правки 21.12.2026 · **Связано с:** [Spec for Matura.md](Spec%20for%20Matura.md), [Spec - Srodki jezykowe.md](Spec%20-%20Srodki%20jezykowe.md), [Spec - Landing i strony publiczne.md](Spec%20-%20Landing%20i%20strony%20publiczne.md), [Spec - Kalendarz i zadania domowe.md](Spec%20-%20Kalendarz%20i%20zadania%20domowe.md), [Spec - Subskrypcje i cennik.md](Spec%20-%20Subskrypcje%20i%20cennik.md), [Spec - Student cabinet and teacher notes.md](Spec%20-%20Student%20cabinet%20and%20teacher%20notes.md)
 
 **Факты об экзамене** взяты из официальных документов: ustawa o systemie oświaty, rozporządzenia, komunikaty CKE на 2026/2027, Informator 2024/2025, arkusze и zasady oceniania 2023–2026. Они проверены скиллом `english-matura-expert` и относятся к сессии 2027 года. Документ и страница для каждого факта указаны в скобках, полный список в §20. Stan na 20.12.2026.
 
@@ -53,7 +53,7 @@
 | [czesc-ustna.astro](../site/src/pages/matura-z-angielskiego/czesc-ustna.astro) | Нет процедуры | Номер задания тянут по жребию, отдельного времени на подготовку нет, в комиссии не меньше двух учителей, хотя бы один из другой школы, результат объявляют в тот же день, запись не ведётся (rozporządzenie § 28 ust. 3, § 32; Informacja CKE 2026/2027, pkt 11, 22) |
 | [modulesData.ts:1190](../app/src/data/modulesData.ts) | grammarSummary темы «Nauka i technika» называет Future Perfect и Future Continuous без пометки R | Future Perfect и Future Continuous есть только на расширенном уровне (Informator 2024/2025, s. 38) |
 | [Spec for Matura.md](Spec%20for%20Matura.md), раздел модуля | «6 обязательным ступеням CKE» | Шесть шагов — наш метод. CKE считает описание картинки одним элементом из четырёх, три других элемента — ответы на вопросы (Informator 2024/2025, s. 11) |
-| [matura_angielski.md](../matura_angielski.md) | 80–130 слов, «5 минут на ознакомление», неофициальные названия тем | Файл без источников. Пометить устаревшим или удалить (§19, вопрос 9) |
+| [matura_angielski.md](../matura_angielski.md) | 80–130 слов, «5 минут на ознакомление», неофициальные названия тем | Исправлен 21.12.2026 по официальным документам, с источниками (§19, вопрос 9) |
 | [PictureDescriptionView.tsx:314](../app/src/components/PictureDescriptionView.tsx) | «na poziomie B2/B2+» | См. §6.4 |
 
 ---
@@ -412,7 +412,7 @@ interface ListeningSet extends Omit<ReadingSet, 'texts' | 'format'> {
 ### 12.1. Место и доступ
 
 - Адрес `#matura`, отдельный раздел (`standaloneSections` в [routing.ts](../app/src/routing.ts)).
-- В сайдбаре пункт «Matura {year}» после «Fiszki».
+- В сайдбаре пункт «Matura {year}» после «Fiszki», у ученика, учителя и родителя (§19, вопрос 8).
 - Открыт всем ролям и всем аккаунтам, включая бесплатные: это та же информация, что на открытом сайте. Пробный устный экзамен берёт задания только из доступных ученику тем.
 
 ### 12.2. Блоки страницы
@@ -633,12 +633,12 @@ interface ListeningSet extends Omit<ReadingSet, 'texts' | 'format'> {
 5. **Порядок работ** как в §21. До экзамена 6 мая 2027 года делаются этапы 0–2 и задания P во всех темах. **Задания R выходят после экзамена 2027 года.**
 6. **Оценка письма учителем по критериям** (§11.4) — позже, вне этого объёма.
 7. **Содержание** пишет Claude, **вычитывает Antigravity** (`agy`), как и картинки. Вычитка проверяет соответствие формату и требованиям из Informatora, правильность ключей, язык и оригинальность текста. Тема попадает в `coverageComplete` (§17) после вычитки.
+8. **Пункт «Matura» в сайдбаре** показывается ученику, учителю и родителю.
+9. **matura_angielski.md исправляется**, а не удаляется: факты сверены с официальными документами, у каждого источник. Для сайта и приложения единственный источник фактов по-прежнему `app/src/data/exam.ts`.
+10. **Пробный устный экзамен доступен и бесплатному аккаунту.** Задания берутся из открытых ему тем, то есть из Człowiek (§12.1).
 
-### Открыто
+Открытых вопросов нет.
 
-8. **Пункт «Matura» в сайдбаре у учителя и родителя**: показывать (рекомендация) или только у ученика.
-9. **matura_angielski.md**: удалить (рекомендация: в нём нет ничего, чего нет в спеках и на сайте) или пометить устаревшим.
-10. **Пробный устный экзамен у бесплатного аккаунта**: только из темы Człowiek (так следует из правил доступа) или закрыт целиком.
 
 ---
 
@@ -662,7 +662,7 @@ Stan na 20.12.2026, для сессии 2027 года.
 
 ## 21. Чеклист задач
 
-**Выполнено: 10 / 53** (этап 0 без 0.10, 21.12.2026). После каждого этапа приложение и сайт собираются и остаются рабочими. Содержание каждого этапа сначала делается для темы Człowiek (она открыта на сайте), потом для остальных тем. До экзамена 6 мая 2027 года делаются только задания P; задания R — после него (§19, решение 5).
+**Выполнено: 11 / 53** (этап 0, 21.12.2026). После каждого этапа приложение и сайт собираются и остаются рабочими. Содержание каждого этапа сначала делается для темы Człowiek (она открыта на сайте), потом для остальных тем. До экзамена 6 мая 2027 года делаются только задания P; задания R — после него (§19, решение 5).
 
 ### Этап 0. Факты и уровень
 
@@ -677,7 +677,7 @@ Stan na 20.12.2026, для сессии 2027 года.
 - [x] **0.7** Заменить `badge` на `level: 'P' | 'R'` в `MaturaModule` и показать подпись вместо значка в [ModuleHeader.tsx](../app/src/components/ModuleHeader.tsx), [FlashcardsHubView.tsx](../app/src/components/FlashcardsHubView.tsx), [TopicGrid.astro](../site/src/components/TopicGrid.astro), [Topic.astro](../site/src/layouts/Topic.astro); убрать значок из [Sidebar.tsx](../app/src/components/Sidebar.tsx) (§6.1).
 - [x] **0.8** [PictureDescriptionView.tsx:314](../app/src/components/PictureDescriptionView.tsx): подпись из §6.4.
 - [x] **0.9** `level` в `TestQuestion` и `WritingPrompt`: `'Podstawowy' | 'Rozszerzony'` → `'P' | 'R'` (§10.4).
-- [ ] **0.10** `matura_angielski.md` по решению вопроса 9.
+- [x] **0.10** `matura_angielski.md` исправлен по решению вопроса 9.
 - [x] **0.11** Запись о ежегодном обновлении фактов в [TASKS.md](TASKS.md) (§14).
 
 ### Этап 1. Раздел «Matura» и страницы правил
