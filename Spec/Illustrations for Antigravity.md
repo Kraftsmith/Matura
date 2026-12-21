@@ -1,10 +1,12 @@
 # Illustrations for the "Słownictwo" section — brief for Antigravity
 
-The Matura Angielski app shows one English reading text per CKE subtopic in the **Słownictwo** tab of each module. Every text has an illustration slot at the top of its card. The app already references the files listed below; until a file exists the card shows a grey "Ilustracja w przygotowaniu" placeholder, so you can deliver images in any order.
+The Matura Angielski app shows one English reading text per CKE subtopic in the **Słownictwo** tab of each module. Every text has an illustration slot at the top of its card. All 19 files exist and the app shows them (as WebP made from the PNG files).
+
+**To redraw now: 9 pictures, 11–19** (Żywienie, Zakupy i usługi, Podróżowanie i turystyka, Kultura, Sport, Zdrowie, Nauka i technika, Świat przyrody, Państwo i społeczeństwo). They are in the old style; the new ones replace the files with the same names. Keep the scene of each item as described below, change only the style. Skip 1–10: they are already in the new style.
 
 ## Deliverables
 
-- **19 PNG files**, names exactly as listed below (lowercase, hyphens, `.png`).
+- **9 PNG files** (items 11–19), names exactly as listed below (lowercase, hyphens, `.png`).
 - **Location:** `app/public/images/vocab/` (the folder exists). The app loads them as `/images/vocab/<name>.png`. No code changes are needed.
 - **Size:** 1200 × 800 px (3:2 landscape). The card crops with `object-cover`, so keep the subject in the central 80 % of the frame. The same file opens in a full-screen lightbox, so avoid heavy compression artefacts.
 - Source texts and alt descriptions live in `app/src/data/vocabularyTexts.ts`. Please read the text of each item before drawing it; the scene must match the story.
@@ -167,7 +169,7 @@ The Matura Angielski app shows one English reading text per CKE subtopic in the 
 
 ## Checklist before handing over
 
-- [ ] 18 files, exact names, PNG, 1200 × 800.
+- [ ] 9 files (11–19), exact names, PNG, 1200 × 800, in the style of 1–10.
 - [ ] Nothing readable inside the pictures.
 - [ ] Each scene matches its text (characters, place, mood, time of day).
 - [ ] Faces visible and expressive in 2, 3, 8, 14, 15.
