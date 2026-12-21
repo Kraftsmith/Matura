@@ -16,8 +16,11 @@ import { GrammarSectionView } from './components/GrammarSectionView';
 import { VocabularyView } from './components/VocabularyView';
 import { LanguageUseView } from './components/language-use/LanguageUseView';
 import { ListeningView } from './components/listening/ListeningView';
+import { ReadingView } from './components/reading/ReadingView';
+import { readingSetsByModule } from './data/reading';
 import { MaturaView } from './components/MaturaView';
-import { WritingTrainerView } from './components/WritingTrainerView';
+import { WritingView } from './components/writing/WritingView';
+import { writingPromptsByModule } from './data/writingPrompts';
 import { GrammarHandbook } from './components/GrammarHandbook';
 import { DesignSystemShowcase } from './components/DesignSystemShowcase';
 import { ProfilePage } from './components/ProfilePage';
@@ -171,6 +174,7 @@ export function App() {
 
   const currentExercises = languageUseExercisesByModule[currentModule.id] ?? [];
   const currentListening = listeningSetsByModule[currentModule.id] ?? [];
+  const currentReading = readingSetsByModule[currentModule.id] ?? [];
   const exercisesPassed = currentExercises.filter((e) => (currentProgress?.exercises?.[e.id]?.best ?? 0) >= EXERCISE_PASS_SCORE).length;
 
   const masteredIds = useMemo(() => new Set(currentProgress?.mastered ?? []), [currentProgress]);
@@ -283,6 +287,7 @@ export function App() {
               exercisesTotal={currentExercises.length}
               exercisesPassed={exercisesPassed}
               listeningTotal={currentListening.length}
+              readingTotal={currentReading.length}
             />
           )}
 
@@ -364,12 +369,16 @@ export function App() {
             />
           )}
 
+          {activeSection === 'czytanie' && (
+            <ReadingView key={currentModule.id} moduleId={currentModule.id} sets={currentReading} setId={route.item} moduleTitle={currentModule.titlePl} results={currentProgress?.reading} />
+          )}
+
           {activeSection === 'sluchanie' && (
             <ListeningView key={currentModule.id} moduleId={currentModule.id} sets={currentListening} setId={route.item} moduleTitle={currentModule.titlePl} results={currentProgress?.listening} />
           )}
 
           {activeSection === 'pisanie' && (
-            <WritingTrainerView key={currentModule.id} moduleId={currentModule.id} prompt={currentModule.writingPrompt} moduleTitle={currentModule.titlePl} />
+            <WritingView key={currentModule.id} moduleId={currentModule.id} prompts={writingPromptsByModule[currentModule.id] ?? []} promptId={route.item} moduleTitle={currentModule.titlePl} />
           )}
 
           {activeSection === 'design-system' && <DesignSystemShowcase />}

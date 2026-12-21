@@ -8,6 +8,8 @@ import PictureIsland from '../../../islands/PictureIsland';
 import WritingIsland from '../../../islands/WritingIsland';
 import FlashcardsIsland from '../../../islands/FlashcardsIsland';
 import { openModules } from '../../../../site.config';
+import { writingPromptsByModule } from '@app/data/writingPrompts';
+import type { WritingPromptP } from '@app/types';
 import { EXERCISE_TYPE_LABEL, SECTION_LABEL, SITE_SECTIONS, accessOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
 
 export const getStaticPaths = () =>
@@ -21,13 +23,15 @@ const allowed = [...openModules];
 const texts = textsOf(moduleId);
 const exercises = exercisesOf(moduleId);
 const next = appHash(moduleId, section);
+/** Every topic has a P writing task; it stands for the section in titles and the teaser. */
+const wp = writingPromptsByModule[moduleId]!.find((p): p is WritingPromptP => p.level === 'P')!;
 
 const TITLES: Record<SiteSection, [string, string]> = {
   slownictwo: [`${m.titlePl}: słownictwo maturalne z angielskiego, ${c.words} słów i ${c.texts} tekstów`, `Słówka z tematu „${m.titlePl}” z tłumaczeniem i przykładem, teksty z lukami i ćwiczeniami. Zakres z Informatora CKE.`],
   srodki: [`${m.titlePl}: środki językowe, ${c.exercises} ćwiczeń jak w arkuszu`, `Dopasowanie, bank słów i minidialogi z tematu „${m.titlePl}”. Te same typy zadań, co na maturze z angielskiego, z wyjaśnieniami po sprawdzeniu.`],
   gramatyka: [`${m.titlePl}: gramatyka na maturę, ${c.rules} ${c.rules === 1 ? 'reguła' : 'reguły'} i test`, `${m.grammarSummary} Reguły z przykładami i pułapkami maturalnymi, po nich test z ${c.testQuestions} zadań.`],
   'opis-ilustracji': [`${m.titlePl}: opis ilustracji na maturze ustnej w 6 krokach`, `Zdjęcie z tematu „${m.titlePl}”, sześć kroków opisu, trzy pytania egzaminatora z przykładowymi odpowiedziami. Zadanie 2 matury ustnej z angielskiego.`],
-  pisanie: [`${m.titlePl}: ${m.writingPrompt.type.toLowerCase()} na maturę z angielskiego`, `Zadanie pisemne z tematu „${m.titlePl}” (${levelLabel(m.writingPrompt.level)}, ${m.writingPrompt.wordLimit.min}–${m.writingPrompt.wordLimit.max} słów): plan, przydatne zwroty, przykładowa odpowiedź.`],
+  pisanie: [`${m.titlePl}: ${wp.type.toLowerCase()} na maturę z angielskiego`, `Zadanie pisemne z tematu „${m.titlePl}” (${levelLabel('P')}, 100–150 słów): cztery punkty jak w arkuszu, plan, przydatne zwroty, licznik słów, samoocena według kryteriów CKE i przykładowa odpowiedź.`],
   fiszki: [`${m.titlePl}: fiszki do matury z angielskiego, ${c.cards} słówek`, `Talia fiszek z tematu „${m.titlePl}”: słowo, wymowa, znaczenie po polsku i po angielsku, przykład. Powtórka tego, czego jeszcze nie umiesz.`],
 };
 const [title, description] = TITLES[section];
@@ -141,10 +145,10 @@ const [title, description] = TITLES[section];
     <WritingIsland client:load moduleId={moduleId} allowedModules={allowed} />
   ) : (
     <div class="paywall-teaser card p-6">
-      <p class="text-xs font-bold uppercase text-ink-3">{m.writingPrompt.type} · {levelLabel(m.writingPrompt.level)} · {m.writingPrompt.wordLimit.min}–{m.writingPrompt.wordLimit.max} słów</p>
-      <h3 class="text-xl font-bold">{m.writingPrompt.title}</h3>
-      <p class="mt-2 text-ink-2">{m.writingPrompt.taskPrompt}</p>
-      <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {m.writingPrompt.bulletPoints.length} punkty zadania, {m.writingPrompt.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź, edytor z licznikiem słów.</p>
+      <p class="text-xs font-bold uppercase text-ink-3">{wp.type} · {levelLabel('P')} · 100–150 słów</p>
+      <h3 class="text-xl font-bold">{wp.title}</h3>
+      <p class="mt-2 text-ink-2">{wp.taskPrompt}</p>
+      <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {wp.bulletPoints.length} punkty zadania, {wp.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
     </div>
   ))}
 

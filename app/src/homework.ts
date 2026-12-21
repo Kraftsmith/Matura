@@ -11,6 +11,9 @@ import type { Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedul
 import { byStart } from './schedule';
 import { questionItem } from './pictureAnchors';
 import { addDays, dayOf, fromWarsaw } from './time';
+import { writingPromptsByModule } from './data/writingPrompts';
+import { readingSetsByModule } from './data/reading';
+import { essayForTarget, promptLimits } from './writing';
 
 export type ItemState = 'todo' | 'done' | 'earlier';
 
@@ -45,10 +48,12 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
       return { kind: 'gap', at: work.at, score: { value: work.best ?? 0, of: total, unit: 'count' }, revealed: !!work.revealed };
     }
     case 'exercise': {
-      if (target.section === 'sluchanie') {
-        const result = p?.listening?.[target.item as string];
+      if (target.section === 'sluchanie' || target.section === 'czytanie') {
+        const part = target.section === 'sluchanie' ? 'listening' : 'reading';
+        const result = p?.[part]?.[target.item as string];
         if (!result) return { kind: 'exercise' };
-        return { kind: 'exercise', at: result.lastAt, score: { value: result.best, unit: 'percent' }, warn: result.best < EXERCISE_PASS_SCORE, revealed: !!p?.listeningWork?.[target.item as string]?.revealed };
+        const work = (part === 'listening' ? p?.listeningWork : p?.readingWork)?.[target.item as string];
+        return { kind: 'exercise', at: result.lastAt, score: { value: result.best, unit: 'percent' }, warn: result.best < EXERCISE_PASS_SCORE, revealed: !!work?.revealed };
       }
       const result = p?.exercises?.[target.item as string];
       if (!result) return { kind: 'exercise' };
@@ -67,10 +72,11 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
       return p?.testWork?.checked[id] && p.testWork.answers[id]?.trim() ? { kind: 'task', at: p.test?.lastAt } : { kind: 'task' };
     }
     case 'essay': {
-      const essay = p?.essay;
+      const found = essayForTarget(writingPromptsByModule[target.moduleId] ?? [], p, target.moduleId, target.item);
+      const essay = found?.essay;
       const words = countWords(essay?.text ?? '');
-      if (!essay || words === 0) return { kind: 'essay' };
-      const { min, max } = allModules.find((m) => m.id === target.moduleId)!.writingPrompt.wordLimit;
+      if (!found || !essay || words === 0) return { kind: 'essay' };
+      const { min, max } = promptLimits(found.prompt);
       // It saves itself with every letter, so it counts only from the lower limit of the task; until then it is just started.
       if (words < min) return { kind: 'essay', score: { value: words, of: min, unit: 'words' } };
       return { kind: 'essay', at: essay.at, score: { value: words, unit: 'words' }, warn: words > max };
@@ -112,9 +118,10 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       return answers.length ? { answers } : undefined;
     }
     case 'exercise': {
-      if (target.section === 'sluchanie') {
-        const work = p.listeningWork?.[target.item as string];
-        const set = listeningSetsByModule[target.moduleId]?.find((s) => s.id === target.item);
+      if (target.section === 'sluchanie' || target.section === 'czytanie') {
+        const listening = target.section === 'sluchanie';
+        const work = (listening ? p.listeningWork : p.readingWork)?.[target.item as string];
+        const set = (listening ? listeningSetsByModule : readingSetsByModule)[target.moduleId]?.find((s) => s.id === target.item);
         if (!work || !set || work.revealed) return undefined;
         const answers = set.items.flatMap((item): WorkAnswer[] => {
           const value = work.answers[item.id]?.trim();
@@ -164,8 +171,10 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       });
       return answers.length ? { answers } : undefined;
     }
-    case 'essay':
-      return p.essay?.text.trim() ? { text: p.essay.text } : undefined;
+    case 'essay': {
+      const essay = essayForTarget(writingPromptsByModule[target.moduleId] ?? [], p, target.moduleId, target.item)?.essay;
+      return essay?.text.trim() ? { text: essay.text } : undefined;
+    }
     default:
       return undefined;
   }

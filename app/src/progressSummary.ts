@@ -7,6 +7,8 @@ import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, emptyModuleProgress, type Lang
 import { deckOf, type TeacherCards } from './decks';
 import { isGapCorrect, isItemCorrect } from './languageUse';
 import type { LanguageUseExercise } from './types';
+import { writingPromptsByModule } from './data/writingPrompts';
+import { countWords, essaysOf } from './writing';
 
 export type GrammarStatus = 'none' | 'inProgress' | 'passed';
 
@@ -20,7 +22,7 @@ export const isTestAnswerCorrect = (q: TestQuestion, answer = ''): boolean => {
   return !!a && q.correctAnswers.some((c) => c.trim().toLowerCase() === a);
 };
 
-export const countWords = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
+export { countWords };
 
 /** One answer as the learner gave it. `correct` is unset until the answer has been checked. */
 export interface WorkAnswer {
@@ -85,7 +87,7 @@ export interface ModuleWork {
   exercises: ExerciseWork[];
   languageUse: LanguageUseWork[];
   notes: { question: string; text: string }[];
-  essay?: { title: string; text: string; words: number; at: string };
+  essays: { title: string; level: 'P' | 'R'; text: string; words: number; at: string }[];
   /** Tasks with saved work: the test, each exercise of either kind, the notes and the essay count once each. */
   count: number;
 }
@@ -147,11 +149,13 @@ const summarizeWork = (module: MaturaModule, p: ModuleProgress): ModuleWork => {
     return text ? [{ question: q.questionText, text }] : [];
   });
 
-  const essay = p.essay?.text.trim()
-    ? { title: module.writingPrompt.title, text: p.essay.text, words: countWords(p.essay.text), at: p.essay.at }
-    : undefined;
+  const written = essaysOf(p, module.id);
+  const essays = (writingPromptsByModule[module.id] ?? []).flatMap((prompt) => {
+    const e = written[prompt.id];
+    return e?.text.trim() ? [{ title: prompt.title, level: prompt.level, text: e.text, words: countWords(e.text), at: e.at }] : [];
+  });
 
-  return { test, exercises, languageUse, notes, essay, count: (test ? 1 : 0) + exercises.length + languageUse.length + (notes.length ? 1 : 0) + (essay ? 1 : 0) };
+  return { test, exercises, languageUse, notes, essays, count: (test ? 1 : 0) + exercises.length + languageUse.length + (notes.length ? 1 : 0) + essays.length };
 };
 
 export interface ModuleSummary {

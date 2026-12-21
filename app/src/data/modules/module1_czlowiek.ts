@@ -784,45 +784,5 @@ export const module1Czlowiek: MaturaModule = {
     { id: 'v-8', english: 'compassionate', polish: 'pełen współczucia, litościwy', russian: 'сострадательный, милосердный', category: 'Cechy charakteru', level: 'R', example: 'Volunteering requires a compassionate and patient attitude.' },
     { id: 'v-9', english: 'role model', polish: 'wzór do naśladowania, autorytet', russian: 'образец для подражания, авторитет', category: 'Autorytety', level: 'P', example: 'Teachers should strive to be inspiring role models for their pupils.' },
     { id: 'v-10', english: 'emulate', polish: 'naśladować, wzorować się na', russian: 'подражать, брать пример с', category: 'Autorytety', level: 'R', example: 'Young musicians often attempt to emulate their idols.' }
-  ],
-
-  // ==========================================
-  // WYPOWIEDŹ PISEMNA (WRITING PROMPT)
-  // ==========================================
-  writingPrompt: {
-    type: 'Rozprawka',
-    level: 'R',
-    title: 'Autorytety współczesnej młodzieży: celebryci czy naukowcy?',
-    taskPrompt: 'Współczesna młodzież coraz częściej czerpie inspirację z mediów społecznościowych, traktując influencerów jako swoje główne autorytety życiowe. Napisz rozprawkę, w której przedstawisz dobre i złe strony uznawania internetowych celebrytów za wzorce do naśladowania przez nastolatków.',
-    wordLimit: {
-      min: 200,
-      max: 250
-    },
-    bulletPoints: [
-      'Wstęp: zdefiniowanie fenomenu influencerów jako nowych autorytetów',
-      'Argumenty za: promowanie przedsiębiorczości, zdrowego stylu życia i autentyczności',
-      'Argumenty przeciw: powierzchowność, promowanie konsumpcjonizmu i nierealistycznych standardów piękna',
-      'Zakończenie: wyważone podsumowanie i własna opinia'
-    ],
-    usefulPhrases: [
-      'It is widely acknowledged that...',
-      'On the one hand, proponents argue that...',
-      'On the other hand, a substantial drawback lies in...',
-      'Consequently, young people may fall victim to...',
-      'All things considered, I am inclined to believe that...'
-    ],
-    samplePlan: [
-      'Introduction (35-45 słów): Teza wprowadzająca zarysowująca obecność influencerów w życiu młodzieży.',
-      'Body Paragraph 1 (70-80 słów): Zalety — motywacja, rozwijanie pasji, dostępność wzorców.',
-      'Body Paragraph 2 (70-80 słów): Wady — fałszywy obraz rzeczywistości, manipulacja komercyjna, presja rówieśnicza.',
-      'Conclusion (35-45 słów): Wyważona synteza z podsumowaniem konieczności krytycznego myślenia.'
-    ],
-    modelAnswer: `In today's digital era, the nature of role models has undergone a profound transformation. While previous generations looked up to historical figures, scientists, or parents, contemporary teenagers increasingly draw inspiration from social media influencers. This phenomenon has sparked intense debate concerning its overall impact on youth development.
-
-On the one hand, influential online creators can serve as powerful sources of motivation. Many modern influencers actively promote physical fitness, entrepreneurial mindsets, and philanthropic initiatives. Unlike distant historical figures, their relatability makes self-improvement appear accessible to ordinary adolescents. For instance, watching a young programmer document their journey into software engineering can inspire students to pursue ambitious educational paths.
-
-On the other hand, the superficial nature of much online content poses genuine psychological hazards. Internet personalities frequently project carefully curated, unrealistic lifestyles that foster unhealthy comparisons and low self-esteem among impressionable followers. Moreover, the commercialized essence of social media often reduces influencers to disguised advertisers promoting unnecessary consumerism. Consequently, teenagers may prioritize materialistic pursuits over fundamental human values such as integrity and genuine education.
-
-All things considered, while social media influencers possess the undeniable potential to inspire, they can also promote distorted priorities. In my view, it is crucial that young individuals cultivate media literacy and critical thinking, ensuring they distinguish authentic inspirational figures from mere commercial entertainers.`
-  }
+  ]
 };

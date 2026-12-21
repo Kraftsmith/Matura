@@ -44,17 +44,20 @@ export const opSaveTestResult = (s: ProgressState, moduleId: string, scorePercen
 };
 
 /** A checked listening set: best of all checks, and the last one. `attempt: false` when the learner only counted an answer of theirs. */
-export const withListeningResult = (m: ModuleProgress, setId: string, scorePercent: number, attempt = true): ModuleProgress => {
+/** A listening or reading set's result: the best stays, attempts grow only on a real check (not on "Uznaję"). */
+export const withSetResult = (m: ModuleProgress, part: 'listening' | 'reading', setId: string, scorePercent: number, attempt = true): ModuleProgress => {
   const score = clampScore(scorePercent);
-  const previous = m.listening?.[setId];
+  const previous = m[part]?.[setId];
   return {
     ...m,
-    listening: {
-      ...m.listening,
+    [part]: {
+      ...m[part],
       [setId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + (attempt ? 1 : 0), lastAt: new Date().toISOString() },
     },
   };
 };
+
+export const withListeningResult = (m: ModuleProgress, setId: string, scorePercent: number, attempt = true) => withSetResult(m, 'listening', setId, scorePercent, attempt);
 
 export const opSaveExerciseResult = (s: ProgressState, moduleId: string, exerciseId: string, scorePercent: number) => {
   const score = clampScore(scorePercent);
@@ -131,6 +134,7 @@ export const countGuestWork = (guest: ProgressState): { exercises: number; cards
     exercises += Object.values(m.gapWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     exercises += Object.values(m.exerciseWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     exercises += Object.values(m.listeningWork ?? {}).filter((w) => w.checked && !w.revealed).length;
+    exercises += Object.values(m.readingWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     if (m.test?.attempts) exercises += 1;
   }
   const cards = Object.values(guest.cards ?? {}).reduce((n, list) => n + list.length, 0);
@@ -148,11 +152,14 @@ const mergeModule = (account: ModuleProgress, guest: ModuleProgress): ModuleProg
     exercises: { ...guest.exercises, ...account.exercises },
     listeningWork: { ...guest.listeningWork, ...account.listeningWork },
     listening: { ...guest.listening, ...account.listening },
+    readingWork: { ...guest.readingWork, ...account.readingWork },
+    reading: { ...guest.reading, ...account.reading },
     testTasks: { ...guest.testTasks, ...account.testTasks },
   };
   if (guest.test && (!account.test || guest.test.best > account.test.best)) merged.test = guest.test;
   if (!account.testWork && guest.testWork) merged.testWork = guest.testWork;
   if (!account.essay && guest.essay) merged.essay = guest.essay;
+  if (guest.essays) merged.essays = { ...guest.essays, ...account.essays };
   if (!account.pictureNotes && guest.pictureNotes) merged.pictureNotes = guest.pictureNotes;
   return merged;
 };

@@ -1,28 +1,7 @@
 import React from 'react';
 import type { Recording } from '../../types';
 import { useSettings } from '../../useSettings';
-
-/** Splits the text around the evidence phrases, so the answers can be marked. */
-const marked = (text: string, phrases: string[]): React.ReactNode[] => {
-  const hits = phrases
-    .map((p) => ({ p, i: text.indexOf(p) }))
-    .filter((h) => h.p && h.i >= 0)
-    .sort((a, b) => a.i - b.i);
-  const out: React.ReactNode[] = [];
-  let at = 0;
-  for (const { p, i } of hits) {
-    if (i < at) continue;
-    if (i > at) out.push(text.slice(at, i));
-    out.push(
-      <mark key={i} className="rounded bg-success-tint px-0.5 text-ink">
-        {p}
-      </mark>,
-    );
-    at = i + p.length;
-  }
-  if (at < text.length) out.push(text.slice(at));
-  return out;
-};
+import { marked } from '../exam/marked';
 
 /**
  * The words of the recordings, speaker by speaker. After checking, the places of the answers are marked, so the

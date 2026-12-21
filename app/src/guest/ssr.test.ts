@@ -9,6 +9,7 @@ import { LanguageUseView } from '../components/language-use/LanguageUseView';
 import { GrammarSectionView } from '../components/GrammarSectionView';
 import { PictureDescriptionView } from '../components/PictureDescriptionView';
 import { WritingTrainerView } from '../components/WritingTrainerView';
+import { writingPromptsByModule } from '../data/writingPrompts';
 import { FlashcardsView } from '../components/FlashcardsView';
 import { allModules } from '../data/modulesData';
 import { vocabularyTextsByModule } from '../data/vocabularyTexts';
@@ -62,8 +63,9 @@ describe('section components rendered to HTML without a browser', () => {
   });
 
   it('pisanie: the task', () => {
-    const html = render(createElement(WritingTrainerView, { moduleId: MODULE_ID, prompt: module.writingPrompt, moduleTitle: module.titlePl }));
-    expect(html).toContain(module.writingPrompt.title);
+    const prompt = writingPromptsByModule[MODULE_ID][0];
+    const html = render(createElement(WritingTrainerView, { moduleId: MODULE_ID, prompt, moduleTitle: module.titlePl }));
+    expect(html).toContain(prompt.title);
   });
 
   it('fiszki: the first card', () => {

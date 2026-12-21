@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allModules } from './data/modulesData';
+import { writingLimits } from './writing';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { assignedAtOf, defaultDueAt, homeworkItemStatus, homeworkProgress, myHomeworkProgress, selfTickable } from './homework';
 import { emptyModuleProgress, type ModuleProgress, type ProgressState } from './progress-context';
@@ -84,7 +84,8 @@ describe('homeworkItemStatus', () => {
 
   it('the essay counts from the lower word limit of its task, not from the first letter', () => {
     const task = item('czlowiek/pisanie');
-    const { min, max } = allModules.find((m) => m.id === 'czlowiek')!.writingPrompt.wordLimit;
+    // The old single essay of Człowiek was the R task, so it is measured against the R limits.
+    const { min, max } = writingLimits.R;
     const essay = (words: number, at = AFTER) => homeworkItemStatus(task, state({ essay: { text: Array(words).fill('word').join(' '), at } }), GIVEN);
     expect(homeworkItemStatus(task, state({ essay: { text: '   ', at: AFTER } }), GIVEN)).toMatchObject({ state: 'todo', evidence: { kind: 'essay' } });
     expect(essay(1)).toMatchObject({ state: 'todo', evidence: { score: { value: 1, of: min, unit: 'words' } } });

@@ -66,7 +66,7 @@ describe('course targets', () => {
     expect(list).toContain('czlowiek/gramatyka/test');
     expect(list).toContain('czlowiek/slownictwo/czl-txt-1');
     expect(list).toContain('czlowiek/srodki/czl-sj-1');
-    expect(list.at(-2)).toBe('czlowiek/pisanie');
+    expect(list.slice(-3, -1)).toEqual(['czlowiek/pisanie/czlowiek-p', 'czlowiek/pisanie/czlowiek-r']);
     expect(list.at(-1)).toBe('fiszki/czlowiek');
     expect(new Set(list).size).toBe(list.length);
     expect(list).toContain('czlowiek/opis-foto/pytanie-3');

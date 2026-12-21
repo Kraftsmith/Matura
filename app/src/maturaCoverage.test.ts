@@ -18,8 +18,10 @@ describe('the Matura section', () => {
     expect(courseCoverage('R', state).find((c) => c.part === 'listening')!.total).toBe(0);
   });
 
-  it('shows reading as not in the course yet', () => {
-    expect(courseCoverage('P', undefined).find((c) => c.part === 'reading')).toEqual({ part: 'reading', total: 0, done: 0, next: undefined });
+  it('counts reading sets and writing tasks at the level', () => {
+    expect(courseCoverage('P', undefined).find((c) => c.part === 'reading')).toEqual({ part: 'reading', total: 2, done: 0, next: 'czlowiek/czytanie/czl-czyt-1' });
+    expect(courseCoverage('R', undefined).find((c) => c.part === 'writing')).toMatchObject({ total: 1, next: 'czlowiek/pisanie/czlowiek-r' });
+    expect(courseCoverage('P', undefined).find((c) => c.part === 'writing')!.total).toBe(14);
   });
 
   it('counts days to the exam and stops after it', () => {

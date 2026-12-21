@@ -10,6 +10,7 @@ export type SectionType =
   | 'slownictwo'
   | 'srodki'
   /** Listening sets as in the exam (Spec - Egzamin i luki §9). */
+  | 'czytanie'
   | 'sluchanie'
   | 'pisanie'
   | 'design-system'
@@ -143,20 +144,50 @@ export interface VocabularyItem {
   example: string;
 }
 
-export interface WritingPrompt {
-  type: 'E-mail' | 'Wpis na blogu' | 'Rozprawka' | 'Artykuł';
-  level: 'P' | 'R';
+/** Text types of the matura writing task (Informator 2024/2025, s. 17). */
+export type WritingTypeP = 'E-mail' | 'Wpis na blogu' | 'Wpis na forum';
+export type WritingTypeR = 'Rozprawka' | 'Artykuł' | 'List formalny';
+export type WritingType = WritingTypeP | WritingTypeR;
+
+interface WritingPromptBase {
+  /** Stable key: progress and homework (`<topic>/pisanie/<id>`) hang on it. */
+  id: string;
   title: string;
+  /** The situation, in Polish, as the exam gives it. */
   taskPrompt: string;
-  wordLimit: {
-    min: number;
-    max: number;
-  };
-  bulletPoints: string[];
   usefulPhrases: string[];
+}
+
+/** Basic level: one task, four bullets to address and develop, 100–150 words. */
+export interface WritingPromptP extends WritingPromptBase {
+  level: 'P';
+  type: WritingTypeP;
+  /** Exactly four, in Polish, as in the exam. */
+  bulletPoints: string[];
   samplePlan: string[];
+  /** 100–150 words by the CKE count, every bullet developed. */
   modelAnswer: string;
 }
+
+/** One of the two topics of an extended-level task. */
+export interface WritingTopic {
+  type: WritingTypeR;
+  /** The topic as the exam words it, in Polish. */
+  title: string;
+  /** The two elements of the topic the text must cover (Zasady oceniania PR, elements 2 and 3). */
+  elements: [string, string];
+  samplePlan: string[];
+  /** 200–250 words by the CKE count. */
+  modelAnswer: string;
+}
+
+/** Extended level: two topics, the learner writes on one, 200–250 words. */
+export interface WritingPromptR extends WritingPromptBase {
+  level: 'R';
+  topics: [WritingTopic, WritingTopic];
+}
+
+export type WritingPrompt = WritingPromptP | WritingPromptR;
 
 export interface MaturaModule {
   id: string;
@@ -174,7 +205,6 @@ export interface MaturaModule {
   testQuestions: TestQuestion[];
   grammarRules: GrammarRule[];
   vocabularyList: VocabularyItem[];
-  writingPrompt: WritingPrompt;
 }
 
 
@@ -350,4 +380,33 @@ export interface ListeningSet {
   requirements: string[];
   /** Seconds to read the items before the first play in exam mode. */
   readingSeconds: number;
+}
+
+/** Formats of the reading tasks (Spec - Egzamin i luki §5, §8.1). */
+export type ReadingFormat = 'headings' | 'matching' | 'multiple-choice' | 'gapped-text' | 'open-gaps';
+
+export interface ReadingText {
+  title?: string;
+  /** Paragraphs split by a blank line. In gapped-text sets each gap is written `[[1]]`, `[[2]]`… with the item id. */
+  body: string;
+  /** A literary text (a fragment of a story or novel), which the PP paper always includes in a multiple-choice task. */
+  literary?: boolean;
+}
+
+/** One reading task as in the paper: text(s), instruction, items (Spec - Egzamin i luki §8). */
+export interface ReadingSet {
+  /** '<module prefix>-czyt-<n>', e.g. 'czl-czyt-1'. */
+  id: string;
+  level: 'P' | 'R';
+  format: ReadingFormat;
+  /** A short name of the set, shown in the list. */
+  title: string;
+  /** Polish instruction, worded as in the arkusz. */
+  instructionPl: string;
+  texts: ReadingText[];
+  /** Headings, statements or removed sentences A–F; extra ones included. */
+  options?: { id: string; text: string }[];
+  items: ExamSetItem[];
+  /** The requirements of the podstawa the set tests, e.g. ['III.4']; shown as „Co sprawdza”. */
+  requirements: string[];
 }

@@ -1,5 +1,6 @@
 import { createContext } from 'react';
-import type { UserFlashcard } from './types';
+import type { UserFlashcard } from './types/index.ts';
+import type { SelfCheckP, SelfCheckR } from './writing.ts';
 
 /** The test as the learner left it: answers typed so far and the tasks already checked. */
 export interface TestWork {
@@ -40,7 +41,7 @@ export interface LanguageWork {
   at: string; // ISO date
 }
 
-/** One listening set as the learner left it (Spec - Egzamin i luki §9.2). */
+/** One listening or reading set as the learner left it (Spec - Egzamin i luki §8.3, §9.2). */
 export interface ListeningWork {
   /** Item id → a letter ('B') or the typed answer. */
   answers: Record<string, string>;
@@ -86,9 +87,24 @@ export interface ModuleProgress {
   listening?: Record<string, ExerciseResult>;
   /** Answers to the listening sets, keyed by set id. */
   listeningWork?: Record<string, ListeningWork>;
+  /** Results of the reading sets, keyed by set id: best and last in percent. */
+  reading?: Record<string, ExerciseResult>;
+  /** Answers to the reading sets, keyed by set id. */
+  readingWork?: Record<string, ListeningWork>;
   /** Notes to the oral exam questions, keyed by question number. */
   pictureNotes?: Record<number, string>;
+  /** The old single essay of a topic, before tasks per level. Read through `essaysOf`, folded into `essays` on write. */
   essay?: { text: string; at: string };
+  /** Essays by writing task id (`<topic>-p`, `<topic>-r`). */
+  essays?: Record<string, EssayWork>;
+}
+
+/** One writing task: the text, which R topic it answers, and the learner's own marking against the criteria. */
+export interface EssayWork {
+  text: string;
+  at: string;
+  topicIndex?: number;
+  selfCheck?: SelfCheckP | SelfCheckR;
 }
 
 /** One learner's progress. */

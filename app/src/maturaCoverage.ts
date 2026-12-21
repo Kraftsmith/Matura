@@ -1,8 +1,10 @@
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { listeningSetsByModule } from './data/listening';
+import { readingSetsByModule } from './data/reading';
 import { EXERCISE_PASS_SCORE, type ProgressState } from './progress-context';
-import { countWords } from './progressSummary';
+import { writingPromptsByModule } from './data/writingPrompts';
+import { essayDone, essaysOf } from './writing';
 import { questionItem } from './pictureAnchors';
 
 /** A part of the exam as the course covers it (Spec - Egzamin i luki §12.2, block 2). */
@@ -32,19 +34,21 @@ export const courseCoverage = (level: Level, state: ProgressState | undefined): 
   const listening = allModules.flatMap((m) =>
     (listeningSetsByModule[m.id] ?? []).filter((s) => s.level === level).map((s) => ({ route: `${m.id}/sluchanie/${s.id}`, done: !!mod(m.id)?.listening?.[s.id] })),
   );
+  const reading = allModules.flatMap((m) =>
+    (readingSetsByModule[m.id] ?? []).filter((s) => s.level === level).map((s) => ({ route: `${m.id}/czytanie/${s.id}`, done: !!mod(m.id)?.reading?.[s.id] })),
+  );
   const language = allModules.flatMap((m) =>
     (languageUseExercisesByModule[m.id] ?? [])
       .filter((e) => e.level === level)
       .map((e) => ({ route: `${m.id}/srodki/${e.id}`, done: (mod(m.id)?.exercises?.[e.id]?.best ?? 0) >= EXERCISE_PASS_SCORE })),
   );
   const writing = allModules
-    .filter((m) => m.writingPrompt.level === level)
-    .map((m) => ({ route: `${m.id}/pisanie`, done: countWords(mod(m.id)?.essay?.text ?? '') >= m.writingPrompt.wordLimit.min }));
+    .flatMap((m) => (writingPromptsByModule[m.id] ?? []).filter((p) => p.level === level).map((p) => ({ route: `${m.id}/pisanie/${p.id}`, done: essayDone(p, essaysOf(mod(m.id), m.id)[p.id]) })));
   // The oral exam has no level: the same tasks for everyone.
   const speaking = allModules.flatMap((m) =>
     m.pictureDescription.examQuestions.map((q) => ({ route: `${m.id}/opis-foto/${questionItem(q.questionNumber)}`, done: !!mod(m.id)?.pictureNotes?.[q.questionNumber]?.trim() })),
   );
-  return [part('listening', listening), part('reading', []), part('language', language), part('writing', writing), part('speaking', speaking)];
+  return [part('listening', listening), part('reading', reading), part('language', language), part('writing', writing), part('speaking', speaking)];
 };
 
 /** Whole days from today to an ISO date, or undefined once it has passed. */

@@ -2,26 +2,23 @@ import React, { useState } from 'react';
 import { CheckCircle2, Eye, FileText, RotateCcw } from 'lucide-react';
 import type { ExamSetItem, ListeningSet } from '../../types';
 import { EXERCISE_PASS_SCORE, type ExerciseResult, type ListeningWork } from '../../progress-context';
-import { canSelfAccept, isItemCorrect, isOpen, keyText, openVerdict, optionsOf, scoreOfSet, solvedAnswers, type SetAnswers } from '../../listeningCheck';
+import { scoreOfSet, solvedAnswers, type SetAnswers } from '../../listeningCheck';
+import { ExamItemRow, type SetPhase } from '../exam/ExamItemRow';
 import { listeningRequirements } from '../../data/listening';
 import { withListeningResult } from '../../progressOps';
 import { useTranscriptEarly } from '../../listeningPrefs';
 import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
-import { Button, Chip, InlineInput, OptionCard, type OptionState } from '../ui';
+import { Button, Chip } from '../ui';
 import { CopyLinkButton } from '../CopyLinkButton';
 import { SaveWork } from '../SaveWork';
-import { Explanation } from '../language-use/Explanation';
 import { ListeningPlayer, type ListeningMode } from './ListeningPlayer';
 import { Transcript } from './Transcript';
 
-type Phase = 'idle' | 'checked' | 'revealed';
 
 const NO_ANSWERS: SetAnswers = {};
 const NO_IDS: string[] = [];
 
-const chipBase =
-  'grid h-10 w-10 place-items-center rounded-lg border text-base leading-6 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 interface ListeningSetCardProps {
   moduleId: string;
@@ -42,7 +39,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
   const work = getModule(moduleId).listeningWork?.[set.id];
   const answers = work?.answers ?? NO_ANSWERS;
   const selfAccepted = work?.selfAccepted ?? NO_IDS;
-  const phase: Phase = work?.revealed ? 'revealed' : work?.checked ? 'checked' : 'idle';
+  const phase: SetPhase = work?.revealed ? 'revealed' : work?.checked ? 'checked' : 'idle';
   const locked = phase !== 'idle';
 
   const [mode, setMode] = useState<ListeningMode>('exam');
@@ -166,7 +163,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
             {g.label && <h4 className="text-base leading-6 font-semibold text-ink-2">{g.label}</h4>}
             <ol className="grid gap-5">
               {g.items.map((item) => (
-                <ItemRow
+                <ExamItemRow
                   key={item.id}
                   set={set}
                   item={item}
@@ -225,130 +222,4 @@ const groupItems = (set: ListeningSet): { label?: string; items: ExamSetItem[] }
     .map((r) => ({ label: r.label, items: set.items.filter((i) => i.recordingId === r.id) }))
     .filter((g) => g.items.length)
     .concat([{ label: undefined, items: set.items.filter((i) => !i.recordingId) }].filter((g) => g.items.length));
-};
-
-interface ItemRowProps {
-  set: ListeningSet;
-  item: ExamSetItem;
-  value: string;
-  phase: Phase;
-  accepted: boolean;
-  onChange: (value: string) => void;
-  onAccept: () => void;
-  showTranslations: boolean;
-}
-
-const ItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, accepted, onChange, onAccept, showTranslations }) => {
-  const { t } = useSettings();
-  const locked = phase !== 'idle';
-  const correct = isItemCorrect(set, item, value, accepted ? [item.id] : []);
-  const open = isOpen(set, item);
-  const options = optionsOf(set, item);
-  const showKey = locked && (!correct || phase === 'revealed');
-
-  return (
-    <li className="grid gap-2">
-      {open ? (
-        <OpenPrompt item={item} value={value} locked={locked} state={!locked ? 'idle' : correct ? 'correct' : 'wrong'} onChange={onChange} />
-      ) : set.options ? (
-        <div className="grid gap-2">
-          <p className="text-base leading-6 font-semibold text-ink">
-            {item.id}. {item.prompt}
-          </p>
-          <div role="radiogroup" aria-label={`${item.id}. ${item.prompt ?? ''}`} className="flex flex-wrap gap-1.5">
-            {options.map((o) => {
-              const chosen = value === o.letter;
-              const tone = locked
-                ? chosen
-                  ? o.letter === item.answer
-                    ? 'border-success bg-success-tint text-success'
-                    : 'border-error bg-error-tint text-error'
-                  : 'border-line-soft text-ink-3'
-                : chosen
-                  ? 'cursor-pointer border-primary bg-primary-tint text-primary'
-                  : 'cursor-pointer border-line text-ink hover:border-ink-2';
-              return (
-                <button
-                  key={o.letter}
-                  type="button"
-                  role="radio"
-                  aria-checked={chosen}
-                  aria-label={`${o.letter}. ${o.text}`}
-                  disabled={locked}
-                  onClick={() => onChange(chosen ? '' : o.letter)}
-                  className={`${chipBase} ${tone}`}
-                >
-                  {o.letter}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-2">
-          <p className="text-base leading-6 font-semibold text-ink">
-            {item.id}. {item.prompt}
-          </p>
-          <div role="radiogroup" aria-label={`${item.id}. ${item.prompt ?? ''}`} className="grid gap-2">
-            {options.map((o) => {
-              const chosen = value === o.letter;
-              const state: OptionState = locked ? (o.letter === item.answer ? (chosen || phase === 'revealed' ? 'correct' : 'idle') : chosen ? 'wrong' : 'idle') : chosen ? 'selected' : 'idle';
-              return (
-                <OptionCard key={o.letter} letter={o.letter} state={state} disabled={locked} onSelect={() => onChange(o.letter)}>
-                  {o.text}
-                </OptionCard>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {locked && (
-        <div className="grid gap-1.5">
-          {showKey && (
-            <p className="text-sm leading-5 font-semibold text-success">
-              {!value.trim() && phase === 'checked' && <span className="font-normal text-error">{t('srodki.noAnswer')}. </span>}
-              {open && phase === 'checked' && openVerdict(item, value) === 'tooLong' && <span className="font-normal text-error">{t('read.tooLong', { n: item.maxWords ?? 0 })}. </span>}
-              {t('srodki.answer')}: {keyText(set, item)}
-            </p>
-          )}
-          {accepted && correct && <p className="text-sm leading-5 font-semibold text-success">{t('read.selfAccepted')}</p>}
-          <p className="text-sm leading-5 text-ink-2">
-            {t('read.evidence')}: „{item.evidence}”
-          </p>
-          {showKey && <Explanation text={item.explanation} showTranslations={showTranslations} />}
-          {phase === 'checked' && open && item.strict && !correct && value.trim() && <p className="text-sm leading-5 text-ink-2">{t('listen.strict')}</p>}
-          {phase === 'checked' && !accepted && canSelfAccept(set, item, value) && (
-            <Button size="sm" variant="secondary" className="justify-self-start" onClick={onAccept}>
-              <CheckCircle2 className="h-4 w-4" />
-              {t('read.selfAccept')}
-            </Button>
-          )}
-        </div>
-      )}
-    </li>
-  );
-};
-
-/** "First meeting: Thursday at ___ in the library" with the gap as a field. */
-const OpenPrompt: React.FC<{ item: ExamSetItem; value: string; locked: boolean; state: 'idle' | 'correct' | 'wrong'; onChange: (v: string) => void }> = ({ item, value, locked, state, onChange }) => {
-  const { t } = useSettings();
-  const [before, after] = (item.prompt ?? '___').split('___');
-  return (
-    <p className="text-base leading-9 text-ink">
-      <span className="mr-1.5 font-semibold">{item.id}.</span>
-      {before}
-      <InlineInput
-        value={value}
-        state={state}
-        disabled={locked}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={`${t('listen.yourAnswer')} ${item.id}`}
-        autoComplete="off"
-        spellCheck={false}
-        className="mx-1"
-      />
-      {after}
-    </p>
-  );
 };

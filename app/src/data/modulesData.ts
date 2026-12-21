@@ -183,18 +183,7 @@ const baseModules: MaturaModule[] = [
     vocabularyList: [
       { id: 'dv-1', english: 'tenant', polish: 'lokator, najemca', russian: 'жилец, арендатор', category: 'Wynajem', level: 'P', example: 'The tenant pays rent on the first day of every month.' },
       { id: 'dv-2', english: 'utility bills', polish: 'opłaty za media (prąd, woda, gaz)', russian: 'коммунальные платежи (электричество, вода, газ)', category: 'Utrzymanie domu', level: 'P', example: 'Heating bills can be high in winter.' }
-    ],
-    writingPrompt: {
-      type: 'Wpis na blogu',
-      level: 'P',
-      title: 'Przeprowadzka do nowego mieszkania (Moving into a new flat)',
-      taskPrompt: 'Niedawno przeprowadziłeś/aś się z rodziną do nowego mieszkania. Napisz wpis na swoim blogu (100-150 słów), w którym opiszesz nową okolicę, przedstawisz swój nowy pokój i zaprosisz znajomych na parapetówkę.',
-      wordLimit: { min: 100, max: 150 },
-      bulletPoints: ['Opis nowego mieszkania i okolicy', 'Opis Twojego pokoju', 'Zaproszenie na housewarming party'],
-      usefulPhrases: ['Guess what! We have just moved...', 'My new room is very cozy...', 'I would love to invite you all...'],
-      samplePlan: ['Wstęp o przeprowadzce', 'Opis okolicy i pokoju', 'Zaproszenie'],
-      modelAnswer: 'Hi everyone! Guess what? We have just moved to a wonderful apartment in a leafy suburb! My new bedroom is spacious and bright, with a large desk overlooking the garden. I am hosting a housewarming party next Saturday at 6 p.m. Let me know if you can make it!'
-    }
+    ]
   },
   {
     id: 'edukacja',
@@ -315,18 +304,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'ev-1', english: 'tuition fees', polish: 'czesne za studia', russian: 'плата за обучение', category: 'Edukacja wyższa', level: 'P', example: 'Many students work part-time to cover their tuition fees.' }
-    ],
-    writingPrompt: {
-      type: 'Artykuł',
-      level: 'R',
-      title: 'Edukacja zdalna a tradycyjna: przyszłość szkoły',
-      taskPrompt: 'Napisz artykuł do czasopisma młodzieżowego, w którym omówisz wpływ technologii na współczesne metody nauczania oraz przedstawisz wizję szkoły za 20 lat.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Wpływ AI i internetu na naukę', 'Rola nauczyciela w cyfrowym świecie', 'Wizja szkoły przyszłości'],
-      usefulPhrases: ['There is no denying that technology has revolutionized...', 'Looking ahead to the next decade...'],
-      samplePlan: ['Wstęp z tezą', 'Zalety i wyzwania technologii', 'Przyszłość szkolnictwa'],
-      modelAnswer: 'Education is experiencing unprecedented transformations powered by digital platforms and AI tools. Classrooms around the world are evolving into dynamic, interactive spaces where students access global knowledge repositories at the touch of a screen.'
-    }
+    ]
   },
   {
     id: 'praca',
@@ -430,18 +408,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'pv-1', english: 'climb the career ladder', polish: 'piąć się po szczeblach kariery', russian: 'подниматься по карьерной лестнице', category: 'Kariera', level: 'R', example: 'Hard work helped her climb the career ladder rapidly.' }
-    ],
-    writingPrompt: {
-      type: 'Rozprawka',
-      level: 'R',
-      title: 'Praca zdalna: szansa czy zagrożenie dla relacji pracowniczych?',
-      taskPrompt: 'Coraz więcej firm decyduje się na stałą pracę zdalną. Napisz rozprawkę, w której przedstawisz zalety i wady tego modelu zatrudnienia.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Zalety: elastyczność i brak dojazdów', 'Wady: alienacja i brak pracy zespołowej', 'Własne podsumowanie'],
-      usefulPhrases: ['On the one hand, telecommuting offers unparalleled freedom...', 'Conversely, interpersonal camaraderie often suffers...'],
-      samplePlan: ['Wstęp', 'Argumenty za', 'Argumenty przeciw', 'Konkluzja'],
-      modelAnswer: 'The rise of remote work has profoundly transformed the global employment landscape, offering both compelling advantages and tangible dilemmas for modern professionals.'
-    }
+    ]
   },
   {
     id: 'zycie-prywatne',
@@ -535,18 +502,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'zpv-1', english: 'extended family', polish: 'rodzina wielopokoleniowa / dalsza rodzina', russian: 'расширенная семья / дальние родственники', category: 'Rodzina', level: 'P', example: 'We see our extended family mostly at weddings.' }
-    ],
-    writingPrompt: {
-      type: 'E-mail',
-      level: 'P',
-      title: 'Zaproszenie na spotkanie po latach',
-      taskPrompt: 'Napisz e-mail do dawnego przyjaciela z dzieciństwa (100-150 słów), w którym zaprosisz go na spotkanie i przypomnisz zabawne wspomnienie ze szkoły.',
-      wordLimit: { min: 100, max: 150 },
-      bulletPoints: ['Powód kontaktu', 'Wspomnienie ze szkoły', 'Propozycja spotkania'],
-      usefulPhrases: ['It\'s been ages since we last talked...', 'Do you remember when we...'],
-      samplePlan: ['Powitanie i wstęp', 'Wspomnienie', 'Termin i miejsce'],
-      modelAnswer: 'Hi Tom! It has been ages since we last spoke! I was looking through old photos yesterday and found that funny picture from our primary school camping trip. Are you free next Saturday to grab a coffee and catch up?'
-    }
+    ]
   },
   {
     id: 'zywienie',
@@ -640,18 +596,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'zyv-1', english: 'mouth-watering', polish: 'apetyczny, że aż ślinka cieknie', russian: 'аппетитный, слюнки текут', category: 'Smak', level: 'R', example: 'The bakery window was filled with mouth-watering pastries.' }
-    ],
-    writingPrompt: {
-      type: 'Wpis na blogu',
-      level: 'P',
-      title: 'Tydzień wegetariańskiego wyzwania (Vegetarian Week Challenge)',
-      taskPrompt: 'Postanowiłeś/aś przez tydzień jeść wyłącznie posiłki wegetariańskie. Napisz wpis na blogu (100-150 słów), w którym opiszesz swoje doświadczenia i polecisz ciekawy przepis.',
-      wordLimit: { min: 100, max: 150 },
-      bulletPoints: ['Powód podjęcia wyzwania', 'Największe trudności', 'Ulubione danie'],
-      usefulPhrases: ['Last week I decided to give vegetarianism a try...', 'To my surprise, it wasn\'t as hard as...'],
-      samplePlan: ['Wstęp', 'Wrażenia', 'Przepis i podsumowanie'],
-      modelAnswer: 'Last week I decided to take up a vegetarian diet challenge. At first, I worried I would feel hungry, but cooking lentil curry proved nutritious and delicious!'
-    }
+    ]
   },
   {
     id: 'zakupy',
@@ -745,18 +690,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'zv-1', english: 'money-back guarantee', polish: 'gwarancja zwrotu pieniędzy', russian: 'гарантия возврата денег', category: 'Reklamacje', level: 'P', example: 'The online store provides a 30-day money-back guarantee.' }
-    ],
-    writingPrompt: {
-      type: 'E-mail',
-      level: 'P',
-      title: 'Reklamacja wadliwego produktu (Faulty Product Complaint)',
-      taskPrompt: 'Kupiłeś/aś w sklepie internetowym uszkodzony zegarek. Napisz e-mail reklamacyjny do działu obsługi klienta (100-150 słów), w którym opiszesz wadę i zażądasz wymiany towaru lub zwrotu pieniędzy.',
-      wordLimit: { min: 100, max: 150 },
-      bulletPoints: ['Data zakupu i numer zamówienia', 'Opis usterki', 'Żądanie rekompensaty'],
-      usefulPhrases: ['I am writing to file a formal complaint regarding...', 'To my great dismay, upon opening the package...'],
-      samplePlan: ['Wstęp ze szczegółami zamówienia', 'Opis uszkodzenia', 'Wnioskowane rozwiązanie'],
-      modelAnswer: 'Dear Customer Service, I am writing to lodge a formal complaint regarding order #84930 placed on 12th October. Upon unboxing the smartwatch, I discovered the touch display was completely unresponsive. I request a replacement or a full refund.'
-    }
+    ]
   },
   {
     id: 'podroze',
@@ -850,18 +784,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'pv-tour-1', english: 'breathtaking scenery', polish: 'zapierający dech w piersiach krajobraz', russian: 'захватывающий дух пейзаж', category: 'Atrakcje', level: 'P', example: 'The mountain pass provided breathtaking scenery.' }
-    ],
-    writingPrompt: {
-      type: 'Rozprawka',
-      level: 'R',
-      title: 'Wpływ tanich linii lotniczych na turystykę',
-      taskPrompt: 'Tanie linie lotnicze sprawiły, że podróże stały się dostępne dla milionów ludzi. Napisz rozprawkę, w której przedstawisz pozytywne i negatywne skutki tego zjawiska.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Dostępność i wymiana kulturowa', 'Wpływ na klimat i emisję spalin', 'Podsumowanie'],
-      usefulPhrases: ['Low-cost carriers have democratized travel...', 'On the other hand, aviation emissions significantly accelerate climate change...'],
-      samplePlan: ['Wstęp', 'Korzyści', 'Koszty środowiskowe', 'Wnioski'],
-      modelAnswer: 'The advent of budget airlines has reshaped international tourism, democratizing aviation and opening unprecedented horizons for travelers worldwide.'
-    }
+    ]
   },
   {
     id: 'kultura',
@@ -955,18 +878,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'kv-1', english: 'acclaimed', polish: 'cieszący się uznaniem, entuzjastycznie przyjęty', russian: 'признанный, восторженно принятый', category: 'Krytyka', level: 'R', example: 'The critically acclaimed drama received five awards.' }
-    ],
-    writingPrompt: {
-      type: 'Artykuł',
-      level: 'R',
-      title: 'Czy tradycyjne kina przetrwają erę platform streamingowych?',
-      taskPrompt: 'Napisz artykuł do czasopisma kulturalnego, w którym porównasz doświadczenie oglądania filmów w kinie z domowymi serwisami streamingowymi.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Wygoda streamingu', 'Magia wielkiego ekranu i dźwięku przestrzennego', 'Prognoza na przyszłość'],
-      usefulPhrases: ['Streaming giants have revolutionized home entertainment...', 'Yet, nothing compares to the immersive spectacle of the cinema hall...'],
-      samplePlan: ['Wstęp', 'Rewolucja streamingu', 'Unikalność kina', 'Konkluzja'],
-      modelAnswer: 'With the exponential rise of on-demand streaming platforms, the cinematic landscape has undergone a tectonic shift.'
-    }
+    ]
   },
   {
     id: 'sport',
@@ -1060,18 +972,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'spv-1', english: 'rigorous training', polish: 'rygorystyczny trening', russian: 'жёсткие тренировки', category: 'Trening', level: 'P', example: 'Olympic athletes undergo months of rigorous training.' }
-    ],
-    writingPrompt: {
-      type: 'Rozprawka',
-      level: 'R',
-      title: 'Zawodowy sport a zdrowie: zyski czy wyniszczenie?',
-      taskPrompt: 'Napisz rozprawkę, w której przedstawisz zalety i wady uprawiania sportu na poziomie zawodowym.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Sława, zarobki i inspiracja', 'Kontuzje i przedwczesne zakończenie kariery', 'Podsumowanie'],
-      usefulPhrases: ['Professional athletics offers lucrative sponsorships...', 'However, chronic injuries often inflict lifelong damage...'],
-      samplePlan: ['Wstęp', 'Korzyści kariery', 'Ciemna strona sportu', 'Konkluzja'],
-      modelAnswer: 'Elite sports captivate audiences globally, yet pursuing athletic perfection at the highest level carries profound personal consequences.'
-    }
+    ]
   },
   {
     id: 'zdrowie',
@@ -1165,18 +1066,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'zdv-1', english: 'prescribe', polish: 'przepisać lek na receptę', russian: 'выписать лекарство по рецепту', category: 'Leczenie', level: 'P', example: 'The doctor prescribed antibiotics for her chest infection.' }
-    ],
-    writingPrompt: {
-      type: 'Artykuł',
-      level: 'R',
-      title: 'Zdrowie psychiczne młodzieży: cicha epidemia',
-      taskPrompt: 'Napisz artykuł do magazynu młodzieżowego na temat presji szkolnej i sposobów dbania o dobrostan psychiczny.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Przyczyny stresu', 'Objawy wypalenia', 'Praktyczne porady redukcji stresu'],
-      usefulPhrases: ['Academic expectations often overwhelm teenagers...', 'Prioritizing sleep and mindfulness can restore balance...'],
-      samplePlan: ['Wstęp', 'Źródła presji', 'Strategie radzenia sobie', 'Podsumowanie'],
-      modelAnswer: 'In an era dominated by relentless academic competition and digital pressure, adolescent mental well-being has become a critical public health concern.'
-    }
+    ]
   },
   {
     id: 'nauka-technika',
@@ -1270,18 +1160,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'ntv-1', english: 'breakthrough', polish: 'przełom naukowy', russian: 'научный прорыв', category: 'Odkrycia', level: 'P', example: 'A major breakthrough was made in quantum computing.' }
-    ],
-    writingPrompt: {
-      type: 'Rozprawka',
-      level: 'R',
-      title: 'Czy AI powinno zastąpić ludzi w zawodach prawniczych i medycznych?',
-      taskPrompt: 'Napisz rozprawkę, w której przedstawisz argumenty za i przeciw wykorzystywaniu sztucznej inteligencji do podejmowania decyzji prawnych i medycznych.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Szybkość analizy danych', 'Brak empatii i odpowiedzialności moralnej', 'Wnioski'],
-      usefulPhrases: ['AI algorithms process vast data with unmatched accuracy...', 'On the flip side, critical judgments require moral intuition...'],
-      samplePlan: ['Wstęp', 'Argumenty za', 'Argumenty przeciw', 'Podsumowanie'],
-      modelAnswer: 'The advent of sophisticated artificial intelligence has prompted vigorous debate regarding whether algorithms should be entrusted with life-altering judicial and medical verdicts.'
-    }
+    ]
   },
   {
     id: 'przyroda',
@@ -1375,18 +1254,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'przv-1', english: 'carbon footprint', polish: 'ślad węglowy', russian: 'углеродный след', category: 'Ekologia', level: 'P', example: 'Taking trains rather than domestic flights drastically reduces your carbon footprint.' }
-    ],
-    writingPrompt: {
-      type: 'Rozprawka',
-      level: 'R',
-      title: 'Energia jądrowa: konieczny ratunek dla klimatu czy niebezpieczny kompromis?',
-      taskPrompt: 'Napisz rozprawkę, w której przedstawisz zalety i zagrożenia związane z budową elektrowni jądrowych jako rozwiązania problemu kryzysu energetycznego.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Zerowa emisja CO2 i stabilność dostaw', 'Problem odpadów radioaktywnych i ryzyko awarii', 'Własne podsumowanie'],
-      usefulPhrases: ['Nuclear power offers carbon-free baseload energy...', 'Conversely, radioactive waste disposal remains a fraught dilemma...'],
-      samplePlan: ['Wstęp', 'Argumenty za', 'Argumenty przeciw', 'Wnioski'],
-      modelAnswer: 'The urgent imperative to decarbonize the global energy grid has reignited heated discussions over the role of nuclear fission.'
-    }
+    ]
   },
   {
     id: 'panstwo-spoleczenstwo',
@@ -1480,18 +1348,7 @@ const baseModules: MaturaModule[] = [
     ],
     vocabularyList: [
       { id: 'panv-1', english: 'referendum', polish: 'referendum, głosowanie powszechne', russian: 'референдум, всенародное голосование', category: 'Polityka', level: 'P', example: 'The citizens demanded a nationwide referendum.' }
-    ],
-    writingPrompt: {
-      type: 'Rozprawka',
-      level: 'R',
-      title: 'Obowiązkowy udział w wyborach: wzmocnienie demokracji czy ograniczenie wolności?',
-      taskPrompt: 'W niektórych krajach głosowanie w wyborach jest obowiązkowe pod groźbą grzywny. Napisz rozprawkę, w której przedstawisz zalety i wady wprowadzenia przymusu wyborczego.',
-      wordLimit: { min: 200, max: 250 },
-      bulletPoints: ['Wysoka frekwencja i legitymizacja władzy', 'Karanie obywateli i przypadkowe głosy', 'Podsumowanie'],
-      usefulPhrases: ['Mandatory voting ensures high democratic turnout...', 'On the other hand, compelled participation violates personal liberty...'],
-      samplePlan: ['Wstęp', 'Argumenty za', 'Argumenty przeciw', 'Wnioski'],
-      modelAnswer: 'Compulsory voting remains one of the most polarizing concepts in political science, pitting the civic obligation to participate against fundamental freedom of choice.'
-    }
+    ]
   }
 ];
 
