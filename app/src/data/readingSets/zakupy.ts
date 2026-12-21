@@ -198,7 +198,7 @@ export const sets: ReadingSet[] = [
       },
       {
         id: '3',
-        prompt: 'In which paragraph does the author describe how a smell can make people feel like eating?',
+        prompt: 'In which paragraph does the author explain how a shop can make even customers who are not hungry feel like eating?',
         answer: 'D',
         evidence: 'the smell of bread baking in an in-store bakery can make even someone who has just had lunch feel peckish',
         explanation: {

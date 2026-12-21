@@ -13,7 +13,7 @@ export const sets: ListeningSet[] = [
     readingSeconds: 45,
     options: [
       { id: 'A', text: 'This person started helping others because of a family experience.' },
-      { id: 'B', text: 'This person encourages people of their age to vote.' },
+      { id: 'B', text: 'This person explains why people of their age should vote.' },
       { id: 'C', text: 'This person describes a successful action by local residents.' },
       { id: 'D', text: 'This person describes the difficulties of settling in a new country.' },
       { id: 'E', text: 'This person is disappointed that the authorities ignored people’s requests.' },
@@ -87,7 +87,7 @@ export const sets: ListeningSet[] = [
         id: '4',
         prompt: 'Wypowiedź 4',
         answer: 'C',
-        evidence: 'Two weeks later, workers came and fixed the lights.',
+        evidence: 'Two weeks later, workers came and fixed the lights. It showed me what neighbours can achieve together.',
         explanation: {
           pl: 'Sąsiedzi zebrali podpisy pod petycją i latarnie naprawiono, czyli akcja się udała. Zdanie E pasuje tylko do początku: urząd długo nie reagował, ale w końcu spełnił prośbę mieszkańców.',
           ru: 'Соседи собрали подписи, и фонари починили, то есть акция удалась. E подходит только к началу: власти долго не реагировали, но в итоге выполнили просьбу.',

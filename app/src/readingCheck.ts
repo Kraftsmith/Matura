@@ -1,5 +1,6 @@
 import type { ReadingFormat, ReadingSet } from './types/index.ts';
 import { readingRequirementsOf, readingSetsByModule } from './data/reading.ts';
+import { wordCount } from './text.ts';
 
 const FORMATS: ReadingFormat[] = ['headings', 'matching', 'multiple-choice', 'gapped-text', 'open-gaps'];
 
@@ -51,6 +52,8 @@ export const validateReadingSets = (sets: Record<string, ReadingSet[]> = reading
           if (!Array.isArray(item.answer) || !item.answer.length || item.answer.some((a) => !a.trim())) problems.push(`${at}: an open item needs a list of accepted answers`);
           if (!item.answerLanguage) problems.push(`${at}: an open item needs the language of the answer`);
           if (!item.maxWords) problems.push(`${at}: an open item needs a word limit`);
+          // The screen marks an answer over the limit as too long before it looks at the key, so such a key never scores.
+          else if (Array.isArray(item.answer)) for (const a of item.answer) if (wordCount(a) > item.maxWords) problems.push(`${at}: the accepted answer "${a}" is longer than ${item.maxWords} words`);
         }
         const found = item.evidence.trim() ? runs.reduce((n, run) => n + occurrences(run, item.evidence), 0) : 0;
         if (found === 0) problems.push(`${at}: the evidence is not in the text (verbatim, within one paragraph, outside the gaps)`);

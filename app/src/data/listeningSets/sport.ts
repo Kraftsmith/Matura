@@ -28,9 +28,9 @@ export const sets: ListeningSet[] = [
       {
         id: '1',
         prompt: 'Start of the race: Sunday, ___',
-        answer: ['a quarter to ten', 'quarter to ten', 'a quarter to 10', 'quarter to 10', '9:45', '9.45', '09:45', '09.45', '9:45 am', '9.45 am', '9:45am', '9.45am', '9:45 a.m.', '9.45 a.m.', 'nine forty-five', 'at 9:45', 'at 9.45'],
+        answer: ['a quarter to ten', 'quarter to ten', 'a quarter to 10', 'quarter to 10', 'at a quarter to ten', 'at quarter to ten', 'at a quarter to 10', 'at quarter to 10', '9:45', '9.45', '09:45', '09.45', '9:45 am', '9.45 am', '09:45 am', '09.45 am', '9:45am', '9.45am', '09:45am', '09.45am', '9:45 a.m.', '9.45 a.m.', '09:45 a.m.', '09.45 a.m.', 'nine forty-five', 'at nine forty-five', 'at 9:45', 'at 9.45', 'at 09:45', 'at 09.45', '9:45 in the morning', '9.45 in the morning'],
         answerLanguage: 'en',
-        maxWords: 4,
+        maxWords: 5,
         strict: true,
         evidence: 'The race starts on Sunday at a quarter to ten',
         explanation: {

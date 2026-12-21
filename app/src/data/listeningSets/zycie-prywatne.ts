@@ -78,7 +78,7 @@ export const sets: ListeningSet[] = [
       {
         id: '3',
         prompt: 'Teenagers show grandparents how to use their ___',
-        answer: ['smartphones', 'smartphone', 'phones', 'phone', 'mobile phones', 'mobile phone', 'mobiles', 'mobile', 'cell phones', 'cellphones'],
+        answer: ['smartphones', 'smartphone', 'phones', 'phone', 'mobile phones', 'mobile phone', 'mobiles', 'mobile', 'cell phones', 'cell phone', 'cellphones', 'cellphone'],
         answerLanguage: 'en',
         maxWords: 2,
         evidence: 'They show their grandparents how to use their smartphones',

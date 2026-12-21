@@ -42,7 +42,7 @@ export const sets: ListeningSet[] = [
         lines: [
           {
             speaker: 'Lily',
-            voice: 'us-f-1',
+            voice: 'gb-f-2',
             text: 'Hi guys, welcome back to my channel! Today I want to talk about how I revise for tests, because lots of you asked about it in the comments. For years I just read my notes again and again, and I always forgot everything the next day. Then my biology teacher gave me a tip: explain the topic to someone else. So now, every evening, I teach my little brother what I learnt at school. He’s only ten, so I have to use really simple words, and if I can’t explain something, I know I haven’t understood it myself. My grades have gone up a lot since September. Next week I’ll show you how I make my flashcards, so don’t forget to subscribe!',
           },
         ],
@@ -97,8 +97,8 @@ export const sets: ListeningSet[] = [
         answer: 'A',
         evidence: 'OK, I’ll give it a go, but only if you come with me.',
         explanation: {
-          pl: 'Tom zgadza się spróbować debat pod warunkiem, że Amy pójdzie z nim (II.7, wnioskowanie). Pani Patel tylko wspomina Amy, Tom nie prosi jej o pomoc.',
-          ru: 'Том соглашается попробовать дебаты при условии, что Эми пойдёт с ним. Миссис Патель упоминает только Эми, Том к ней не обращается.',
+          pl: 'Tom zgadza się spróbować debat pod warunkiem, że Amy pójdzie z nim (II.7, wnioskowanie). O pani Patel wspomina tylko Amy, a Tom nie prosi nauczycielki o pomoc.',
+          ru: 'Том соглашается попробовать дебаты при условии, что Эми пойдёт с ним. О миссис Патель упоминает только Эми, а Том к ней за помощью не обращается.',
         },
       },
       {
@@ -109,8 +109,8 @@ export const sets: ListeningSet[] = [
         answer: 'A',
         evidence: 'welcome back to my channel',
         explanation: {
-          pl: 'Dziewczyna wita widzów swojego kanału i prosi o subskrypcję (II.4, kontekst wypowiedzi). Nauczycielka biologii jest tylko wspomniana.',
-          ru: 'Девушка приветствует зрителей своего канала и просит подписаться. Учительница биологии только упоминается.',
+          pl: 'Dziewczyna wita widzów swojego kanału i prosi o subskrypcję (II.4, kontekst wypowiedzi). Nauczyciel biologii jest tylko wspomniany.',
+          ru: 'Девушка приветствует зрителей своего канала и просит подписаться. Учитель биологии только упоминается.',
         },
       },
       {
@@ -119,7 +119,7 @@ export const sets: ListeningSet[] = [
         prompt: 'What has helped Lily most with her revision?',
         options: ['Reading her notes many times.', 'Explaining what she has learnt to another person.', 'Making flashcards.'],
         answer: 'B',
-        evidence: 'every evening, I teach my little brother what I learnt at school',
+        evidence: 'So now, every evening, I teach my little brother what I learnt at school. He’s only ten, so I have to use really simple words, and if I can’t explain something, I know I haven’t understood it myself. My grades have gone up a lot since September.',
         explanation: {
           pl: 'Lily tłumaczy materiał młodszemu bratu i od tego czasu ma lepsze oceny. Czytanie notatek nie pomagało (A), a o fiszkach opowie dopiero za tydzień (C).',
           ru: 'Лили объясняет материал младшему брату, и оценки выросли. Перечитывание конспектов не помогало (A), а о карточках она расскажет только через неделю (C).',

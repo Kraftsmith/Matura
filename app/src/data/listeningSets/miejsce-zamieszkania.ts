@@ -47,7 +47,7 @@ export const sets: ListeningSet[] = [
           {
             speaker: 'Speaker 5',
             voice: 'gb-f-2',
-            text: 'I rent a small flat from an older man who lives downstairs. In November the heating stopped working, and I rang him at least five times. He kept saying he’d send someone, but nobody came. I was wearing two jumpers and a hat indoors! In the end I told him I wouldn’t pay the rent until it was fixed. He was furious, and we had a big row on the stairs. The heating was repaired the next day, but we still don’t really speak to each other.',
+            text: 'I rent a small flat from an older man who lives downstairs. In November the heating stopped working, and I rang him at least five times. He kept saying he’d send someone, but nobody came. I was wearing two jumpers and a hat indoors! In the end I told him I wouldn’t pay the rent until it was fixed. He was furious, and we had a big argument on the stairs. The heating was repaired the next day, but we still don’t really speak to each other.',
           },
         ],
       },
@@ -57,7 +57,7 @@ export const sets: ListeningSet[] = [
         id: '1',
         prompt: 'Wypowiedź 1',
         answer: 'A',
-        evidence: 'For that, I can live with a bit of noise.',
+        evidence: 'The thing is, I can walk to work in ten minutes, the cinema is round the corner and I don’t need a car at all. For that, I can live with a bit of noise.',
         explanation: {
           pl: 'Hałas to wada mieszkania, ale mówiąca go akceptuje, bo wszędzie ma blisko: „For that, I can live with a bit of noise”. Zdanie F nie pasuje: nie zamieniłaby mieszkania na dom na przedmieściach.',
           ru: 'Шум — минус квартиры, но она с ним мирится, потому что всё рядом. F не подходит: она не променяла бы квартиру на дом в пригороде.',
@@ -67,7 +67,7 @@ export const sets: ListeningSet[] = [
         id: '2',
         prompt: 'Wypowiedź 2',
         answer: 'B',
-        evidence: 'In the end, we sat down together and made a list of jobs on the fridge.',
+        evidence: 'In the end, we sat down together and made a list of jobs on the fridge. Every week each of us has different tasks, like vacuuming or cleaning the bathroom. It sounds boring, but it really works.',
         explanation: {
           pl: 'Współlokatorzy kłócili się o sprzątanie, a potem ustalili listę obowiązków i problem zniknął. Zdanie E nie pasuje: kłótnie były ze współlokatorami, nie z właścicielem.',
           ru: 'Соседи ссорились из-за уборки, потом составили список обязанностей, и проблема ушла. E не подходит: ссорились с соседями, а не с хозяином.',
@@ -97,10 +97,10 @@ export const sets: ListeningSet[] = [
         id: '5',
         prompt: 'Wypowiedź 5',
         answer: 'E',
-        evidence: 'He was furious, and we had a big row on the stairs.',
+        evidence: 'He was furious, and we had a big argument on the stairs.',
         explanation: {
-          pl: '„A big row” to kłótnia z właścicielem mieszkania, od którego mówiąca je wynajmuje. Zdanie B nie pasuje: problemem było ogrzewanie, nie obowiązki domowe.',
-          ru: '«A big row» — ссора с хозяином квартиры, которую она снимает. B не подходит: проблема была с отоплением, а не с домашними делами.',
+          pl: '„A big argument” to kłótnia z właścicielem mieszkania, od którego mówiąca je wynajmuje. Zdanie B nie pasuje: problemem było ogrzewanie, nie obowiązki domowe.',
+          ru: '«A big argument» — ссора с хозяином квартиры, которую она снимает. B не подходит: проблема была с отоплением, а не с домашними делами.',
         },
       },
     ],

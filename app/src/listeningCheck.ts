@@ -9,7 +9,7 @@ export interface ExamSet {
   texts?: { title?: string; body: string }[];
   recordings?: { lines: { text: string }[] }[];
 }
-import { normalise } from './text';
+import { normalise, wordCount } from './text';
 
 /** The learner's answers: item id → a letter ('B') or the typed text. */
 export type SetAnswers = Record<string, string>;
@@ -22,8 +22,7 @@ export const optionsOf = (set: ExamSet, item: ExamSetItem): { letter: string; te
 
 export const isOpen = (set: ExamSet, item: ExamSetItem) => optionsOf(set, item).length === 0;
 
-/** Words as the CKE counts them, like `countWords` in writing.ts: a hyphenated word is one, a dash between spaces is none. */
-export const wordCount = (s: string) => s.trim().split(/\s+/).filter((w) => w && !/^[-‐‑‒–—―]+$/.test(w)).length;
+export { wordCount } from './text';
 
 /** Why an open answer got 0 although the learner wrote something. */
 export type OpenVerdict = 'right' | 'wrong' | 'wrongLanguage' | 'tooLong' | 'empty';

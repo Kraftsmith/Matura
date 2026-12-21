@@ -272,7 +272,7 @@ export const sets: ReadingSet[] = [
       {
         id: '5',
         prompt: 'Tekst 2: In the past, when friends told her they had ‘read’ a book on their headphones, the writer would ___.',
-        answer: ['roll her eyes', 'roll her eyes at them', 'look down on them', 'laugh at them', 'make fun of them', 'not take them seriously'],
+        answer: ['roll her eyes', 'look down on them', 'not take them seriously', 'show disapproval', 'show her disapproval'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'whenever a friend said they had ‘read’ something on their headphones, I’d roll my eyes',
@@ -284,7 +284,7 @@ export const sets: ReadingSet[] = [
       {
         id: '6',
         prompt: 'Tekst 2: While her arm was in plaster, the writer finished ___.',
-        answer: ['four books', '4 books', 'four audiobooks', '4 audiobooks', 'four novels', '4 novels'],
+        answer: ['four books', '4 books', 'four audiobooks', '4 audiobooks', 'listening to four books', 'listening to 4 books', 'listening to four audiobooks', 'listening to 4 audiobooks'],
         answerLanguage: 'en',
         maxWords: 4,
         strict: true,
@@ -297,7 +297,7 @@ export const sets: ReadingSet[] = [
       {
         id: '7',
         prompt: 'Tekst 2: Listening to a history book did not work for the writer because whenever she ___, she could not follow it any more.',
-        answer: ['lost concentration', 'lost her concentration', 'lost focus', 'lost her focus', 'got distracted', 'was distracted', 'became distracted', 'stopped paying attention', 'stopped concentrating', 'lost attention', 'stopped listening'],
+        answer: ['lost concentration', 'lost her concentration', 'lost focus', 'lost her focus', 'lost attention', 'got distracted', 'was distracted', 'became distracted', 'stopped paying attention', 'wasn’t paying attention', 'was not paying attention', 'didn’t pay attention', 'did not pay attention', 'stopped concentrating', 'let her attention drift', 'let her mind wander'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'every time my attention drifted, I lost the thread',
@@ -309,7 +309,7 @@ export const sets: ReadingSet[] = [
       {
         id: '8',
         prompt: 'Tekst 2: These days the writer listens to fiction, but she reads anything she has to ___ at her desk.',
-        answer: ['study', 'learn', 'study for school', 'learn for school', 'revise', 'study for'],
+        answer: ['study', 'learn', 'revise', 'study for coursework', 'study for her coursework'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'anything I need to study stays on my desk, with a pencil in my hand',

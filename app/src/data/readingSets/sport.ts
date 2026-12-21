@@ -211,7 +211,7 @@ export const sets: ReadingSet[] = [
         id: '1',
         prompt: 'In which paragraph are we told how some competitions try to make matches less stressful for referees?',
         answer: 'B',
-        evidence: 'Some local leagues have responded with so-called ‘silent weekends’',
+        evidence: 'Some local leagues have responded with so-called ‘silent weekends’, when spectators may clap but not shout instructions or comments.',
         explanation: {
           pl: 'W akapicie B czytamy o „silent weekends”: kibice mogą klaskać, ale nie wolno im krzyczeć. To sposób lig na ograniczenie presji na sędziów. W akapicie C też jest mowa o pomocy, ale udziela jej jedna osoba z klubu, a nie rozgrywki.',
           ru: 'В абзаце B говорится о «silent weekends»: зрители могут хлопать, но не кричать. Так лиги снижают давление на судей. В абзаце C тоже есть помощь, но её оказывает один человек из клуба, а не соревнования.',
@@ -221,7 +221,7 @@ export const sets: ReadingSet[] = [
         id: '2',
         prompt: 'In which paragraph does the writer suggest that young players are more forgiving than adults?',
         answer: 'B',
-        evidence: 'Children, coaches say, quickly forget a bad decision',
+        evidence: 'Children, coaches say, quickly forget a bad decision; it is the parents who keep arguing long after the final whistle.',
         explanation: {
           pl: 'Dzieci szybko zapominają złą decyzję sędziego, a rodzice kłócą się jeszcze długo po meczu. Akapit A mówi o krzyczących ojcach, ale nic nie mówi o tym, jak reagują dzieci, więc porównania tam nie ma.',
           ru: 'Дети быстро забывают плохое решение судьи, а родители спорят ещё долго после матча. В абзаце A есть кричащие отцы, но ничего не сказано о реакции детей, так что сравнения там нет.',
@@ -241,7 +241,7 @@ export const sets: ReadingSet[] = [
         id: '4',
         prompt: 'In which paragraph does Natalia admit that she was wrong about what the job would be like?',
         answer: 'A',
-        evidence: '‘I thought the hardest part would be knowing the rules,’',
+        evidence: '‘I thought the hardest part would be knowing the rules,’ she laughs. ‘It turned out the hardest part was the adults.’',
         explanation: {
           pl: 'Natalia myślała, że najtrudniejsza będzie znajomość przepisów, a okazało się, że najtrudniejsi są dorośli. Tak przyznaje, że się pomyliła. W akapicie D waha się, czy praca jest warta stresu, ale nie mówi o błędnych oczekiwaniach.',
           ru: 'Наталья думала, что самое трудное — знать правила, а оказалось, что самое трудное — взрослые. Так она признаёт свою ошибку. В абзаце D она колеблется, стоит ли работа стресса, но о неверных ожиданиях не говорит.',

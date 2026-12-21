@@ -53,7 +53,7 @@ export const sets: ListeningSet[] = [
       {
         id: '1',
         prompt: 'Watch the birds for ___ at any time during the weekend.',
-        answer: ['one hour', 'an hour', '1 hour', '60 minutes', 'sixty minutes', 'one hour only', 'just one hour'],
+        answer: ['one hour', 'an hour', '1 hour', '60 minutes', 'sixty minutes', 'one hour only', 'just one hour', 'just an hour', 'just 1 hour', 'only one hour', 'only an hour', 'only 1 hour'],
         answerLanguage: 'en',
         maxWords: 3,
         strict: true,

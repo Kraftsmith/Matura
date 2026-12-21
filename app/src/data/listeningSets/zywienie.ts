@@ -87,7 +87,7 @@ export const sets: ListeningSet[] = [
         id: '4',
         prompt: 'Wypowiedź 4',
         answer: 'D',
-        evidence: 'last year I asked her to teach me online',
+        evidence: 'My grandma makes the best apple pie in the world. She lives in another country, so last year I asked her to teach me online. Every Sunday we had a video call: she cooked in her kitchen and I copied everything in mine.',
         explanation: {
           pl: 'Babcia uczyła mówiącego piec szarlotkę przez rozmowy wideo. Zdanie A nie pasuje: pierwsze ciasta były „a disaster”, więc nie było łatwo.',
           ru: 'Бабушка учила его печь яблочный пирог по видеосвязи. A не подходит: первые пироги были «a disaster», легко не было.',
@@ -97,7 +97,7 @@ export const sets: ListeningSet[] = [
         id: '5',
         prompt: 'Wypowiedź 5',
         answer: 'E',
-        evidence: 'Then my mum read an article which said that people who eat in front of a screen eat more and enjoy their food less.',
+        evidence: 'Then my mum read an article which said that people who eat in front of a screen eat more and enjoy their food less. So now there’s one rule: no phones and no TV during dinner.',
         explanation: {
           pl: 'Rodzina wprowadziła zasadę „bez telefonów i telewizora przy kolacji”, bo mama przeczytała artykuł. Zdanie A nie pasuje: na początku mówiąca tego nienawidziła.',
           ru: 'Семья ввела правило «без телефонов и телевизора за ужином», потому что мама прочитала статью. A не подходит: сначала ей это очень не нравилось.',

@@ -16,13 +16,13 @@ export const sets: ListeningSet[] = [
         id: 'zak-sl-1-r1',
         label: 'Tekst 1',
         lines: [
-          { speaker: 'Customer', voice: 'gb-m-1', text: 'Hi, I bought these headphones here last week, but the left side has stopped working.' },
+          { speaker: 'Customer', voice: 'gb-m-1', text: 'Hi, I bought these headphones here a few weeks ago, but the left side has stopped working.' },
           { speaker: 'Shop assistant', voice: 'gb-f-3', text: 'Oh, sorry to hear that. Have you got the receipt?' },
           { speaker: 'Customer', voice: 'gb-m-1', text: 'Yes, here it is. I’d like my money back, please.' },
           {
             speaker: 'Shop assistant',
             voice: 'gb-f-3',
-            text: 'I’m afraid we can only give refunds within seven days, and you bought them ten days ago. But they’re still under guarantee, so I can exchange them for a new pair.',
+            text: 'I’m afraid we can only give refunds within thirty days, and you bought them six weeks ago. But they’re still under guarantee, so I can exchange them for a new pair.',
           },
           { speaker: 'Customer', voice: 'gb-m-1', text: 'Hmm. Have you got the same ones in black? These are white, and they get dirty really quickly.' },
           { speaker: 'Shop assistant', voice: 'gb-f-3', text: 'Let me check… Yes, we’ve got one black pair left.' },
@@ -45,11 +45,11 @@ export const sets: ListeningSet[] = [
         label: 'Tekst 3',
         lines: [
           { speaker: 'Mia', voice: 'gb-f-1', text: 'Josh, you look upset. What’s wrong?' },
-          { speaker: 'Josh', voice: 'us-m-1', text: 'Remember the trainers I ordered online? They were seventy per cent cheaper than in the shops.' },
+          { speaker: 'Josh', voice: 'gb-m-2', text: 'Remember the trainers I ordered online? They were seventy per cent cheaper than in the shops.' },
           { speaker: 'Mia', voice: 'gb-f-1', text: 'Yes, you were so excited. Did they arrive?' },
-          { speaker: 'Josh', voice: 'us-m-1', text: 'Well, something arrived. A cheap pair of flip-flops in the wrong size! And now the website has disappeared. I can’t contact anyone.' },
+          { speaker: 'Josh', voice: 'gb-m-2', text: 'Well, something arrived. A cheap pair of flip-flops in the wrong size! And now the website has disappeared. I can’t contact anyone.' },
           { speaker: 'Mia', voice: 'gb-f-1', text: 'Oh no. Did you pay by card?' },
-          { speaker: 'Josh', voice: 'us-m-1', text: 'Yes, why?' },
+          { speaker: 'Josh', voice: 'gb-m-2', text: 'Yes, why?' },
           {
             speaker: 'Mia',
             voice: 'gb-f-1',
@@ -57,7 +57,7 @@ export const sets: ListeningSet[] = [
           },
           {
             speaker: 'Josh',
-            voice: 'us-m-1',
+            voice: 'gb-m-2',
             text: 'Really? I thought the money was gone forever. I’ll ring them as soon as I get home. And next time I’ll read the reviews before I buy anything.',
           },
         ],
@@ -70,10 +70,10 @@ export const sets: ListeningSet[] = [
         prompt: 'Why can’t the customer get a refund?',
         options: ['He hasn’t got the receipt.', 'He bought the headphones too long ago.', 'The guarantee has already ended.'],
         answer: 'B',
-        evidence: 'we can only give refunds within seven days, and you bought them ten days ago',
+        evidence: 'we can only give refunds within thirty days, and you bought them six weeks ago',
         explanation: {
-          pl: 'Zwrot pieniędzy jest możliwy tylko przez siedem dni, a minęło dziesięć. Paragon klient ma (A), a gwarancja wciąż obowiązuje (C).',
-          ru: 'Деньги возвращают только в течение семи дней, а прошло десять. Чек у покупателя есть (A), гарантия ещё действует (C).',
+          pl: 'Zwrot pieniędzy jest możliwy tylko przez trzydzieści dni, a minęło sześć tygodni. Paragon klient ma (A), a gwarancja wciąż obowiązuje (C).',
+          ru: 'Деньги возвращают только в течение тридцати дней, а прошло шесть недель. Чек у покупателя есть (A), гарантия ещё действует (C).',
         },
       },
       {
@@ -82,7 +82,7 @@ export const sets: ListeningSet[] = [
         prompt: 'In the end, the customer',
         options: ['gets his money back.', 'gets the same model in a different colour.', 'decides to buy a more expensive pair.'],
         answer: 'B',
-        evidence: 'Yes, we’ve got one black pair left.',
+        evidence: 'Yes, we’ve got one black pair left. Great, I’ll take those, then.',
         explanation: {
           pl: 'Klient wymienia białe słuchawki na takie same czarne (II.7, wnioskowanie). Pieniędzy nie odzyskuje, bo minął termin zwrotu.',
           ru: 'Покупатель меняет белые наушники на такие же чёрные. Деньги не возвращают, срок прошёл.',
@@ -94,7 +94,7 @@ export const sets: ListeningSet[] = [
         prompt: 'What do shoppers have to do to get a free cinema ticket?',
         options: ['Buy something on the first floor this weekend.', 'Prove that they have spent a certain amount of money.', 'Go to the cinema next to the main entrance.'],
         answer: 'B',
-        evidence: 'if you spend more than fifty pounds in any shop, you can collect a free cinema ticket',
+        evidence: 'if you spend more than fifty pounds in any shop, you can collect a free cinema ticket from the information desk next to the main entrance. Just show your receipt.',
         explanation: {
           pl: 'Trzeba wydać ponad 50 funtów w dowolnym sklepie i pokazać paragon. Pierwsze piętro dotyczy wyprzedaży (A), a przy głównym wejściu jest punkt informacyjny, nie kino (C).',
           ru: 'Нужно потратить больше 50 фунтов в любом магазине и показать чек. Первый этаж касается распродажи (A), а у входа стойка информации, а не кино (C).',

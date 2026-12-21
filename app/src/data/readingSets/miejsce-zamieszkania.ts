@@ -166,7 +166,7 @@ export const sets: ReadingSet[] = [
         id: '1',
         prompt: 'In which paragraph does the author mention difficulties that delayed the project?',
         answer: 'B',
-        evidence: 'two banks turned them down before a third finally agreed to lend them the money',
+        evidence: 'Turning that conversation into bricks and mortar took far longer than any of them had expected. It took three years to find a suitable plot of land, and two banks turned them down before a third finally agreed to lend them the money.',
         explanation: {
           pl: 'Szukanie działki trwało trzy lata, a dwa banki odmówiły kredytu; całość trwała dłużej, niż ktokolwiek się spodziewał. W akapicie D też jest mowa o pieniądzach, ale o kosztach zamieszkania, a nie o przeszkodach przy budowie.',
           ru: 'Поиск участка занял три года, а два банка отказали в кредите; всё заняло больше времени, чем кто-либо ожидал. В абзаце D тоже говорится о деньгах, но о стоимости жизни там, а не о препятствиях при строительстве.',
@@ -186,7 +186,7 @@ export const sets: ReadingSet[] = [
         id: '3',
         prompt: 'In which paragraph does the author correct a common misunderstanding about the way the community works?',
         answer: 'A',
-        evidence: '‘That’s the first thing people get wrong,’ laughs Ellen Bright',
+        evidence: 'Visitors often ask whether this is some kind of commune where everything is shared, bank accounts included. ‘That’s the first thing people get wrong,’ laughs Ellen Bright, who has lived here from the start. ‘Every family has its own front door, its own kitchen and its own bills.',
         explanation: {
           pl: 'Goście pytają, czy to komuna, w której wszystko jest wspólne, a Ellen wyjaśnia, że każda rodzina ma własne drzwi, kuchnię i rachunki. Akapit B opowiada o początkach, ale nie prostuje żadnego błędnego wyobrażenia.',
           ru: 'Гости спрашивают, не коммуна ли это, где всё общее, а Эллен объясняет, что у каждой семьи своя дверь, кухня и свои счета. Абзац B рассказывает о начале проекта, но никакого ошибочного представления не исправляет.',

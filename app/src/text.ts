@@ -27,3 +27,6 @@ export const lowerSentenceStart = (phrase: string, sentence: string): string => 
 
 /** A single word with an ending that often marks an inflected form, so the dialog can suggest the base form. */
 export const looksInflected = (phrase: string): boolean => !phrase.includes(' ') && phrase.length > 3 && /(?:ed|ing|[^s]s)$/i.test(phrase);
+
+/** Words as the CKE counts them, like `countWords` in writing.ts: a hyphenated word is one, a dash between spaces is none. */
+export const wordCount = (s: string) => s.trim().split(/\s+/).filter((w) => w && !/^[-‐‑‒–—―]+$/.test(w)).length;

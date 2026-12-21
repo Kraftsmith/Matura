@@ -9,7 +9,7 @@ export const sets: ListeningSet[] = [
     title: 'Wspomnienia z podróży',
     instructionPl:
       'Usłyszysz dwukrotnie pięć wypowiedzi związanych z podróżowaniem. Do każdej wypowiedzi (1–5) dopasuj odpowiadające jej zdanie (A–F). Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
-    requirements: ['II.2'],
+    requirements: ['II.2', 'II.3'],
     readingSeconds: 45,
     options: [
       { id: 'A', text: 'This person is sorry that they travelled without insurance.' },
@@ -31,7 +31,7 @@ export const sets: ListeningSet[] = [
           },
           {
             speaker: 'Speaker 2',
-            voice: 'us-f-1',
+            voice: 'gb-f-3',
             text: 'I booked a room in a small hotel by the sea for our wedding anniversary. On the website there were photos of a bright room with a balcony and a view of the beach. In reality, our window looked out onto a car park, the shower was either freezing or boiling, and there was loud music from the bar downstairs until two in the morning. For the price we paid, I expected much more. Next time I’ll read the guests’ reviews, not just look at the pictures.',
           },
           {
@@ -47,7 +47,7 @@ export const sets: ListeningSet[] = [
           {
             speaker: 'Speaker 5',
             voice: 'gb-f-1',
-            text: 'For years I flew everywhere, even to visit my aunt in Berlin, which is only a few hours away. Then last spring all the flights were cancelled because of a strike, so I had to take the train. I was surprised how much I enjoyed it: I read a whole novel, watched the countryside go by and arrived right in the city centre, with no security queues. Since then I’ve gone by train whenever I can. It takes a bit longer, but it’s much more relaxing.',
+            text: 'For years I flew everywhere, even to visit my aunt in Edinburgh, which is only a few hours away. Then last spring all the flights were cancelled because of a strike, so I had to take the train. I was surprised how much I enjoyed it: I read a whole novel, watched the countryside go by and arrived right in the city centre, with no security queues. Since then I’ve gone by train whenever I can. It takes a bit longer, but it’s much more relaxing.',
           },
         ],
       },
@@ -67,7 +67,7 @@ export const sets: ListeningSet[] = [
         id: '2',
         prompt: 'Wypowiedź 2',
         answer: 'B',
-        evidence: 'For the price we paid, I expected much more.',
+        evidence: 'In reality, our window looked out onto a car park, the shower was either freezing or boiling, and there was loud music from the bar downstairs until two in the morning. For the price we paid, I expected much more.',
         explanation: {
           pl: 'Pokój wyglądał zupełnie inaczej niż na zdjęciach: widok na parking, zepsuty prysznic, hałas z baru. Mówiąca oczekiwała dużo więcej za tę cenę, czyli była rozczarowana noclegiem.',
           ru: 'Номер оказался совсем не таким, как на фото: вид на парковку, плохой душ, шум из бара. За такие деньги она ждала большего, то есть жильё её разочаровало.',

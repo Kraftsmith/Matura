@@ -1,6 +1,6 @@
 // The extension is spelled out because vite.config.ts imports this file to check the data at build time.
 import type { ListeningFormat, ListeningSet } from '../types/index.ts';
-import { normalise } from '../text.ts';
+import { normalise, wordCount } from '../text.ts';
 import { sets as miejsceZamieszkania } from './listeningSets/miejsce-zamieszkania.ts';
 import { sets as edukacja } from './listeningSets/edukacja.ts';
 import { sets as praca } from './listeningSets/praca.ts';
@@ -334,6 +334,8 @@ export const validateListeningSets = (sets: Record<string, ListeningSet[]> = lis
           if (typeof item.answer !== 'string' || !letters.includes(item.answer)) problems.push(`${at}: the answer is not one of the letters ${letters.join('')}`);
         } else if (!Array.isArray(item.answer) || !item.answer.length || item.answer.some((a) => !a.trim())) {
           problems.push(`${at}: an open item needs a list of accepted answers`);
+        } else if (item.maxWords) {
+          for (const a of item.answer) if (wordCount(a) > item.maxWords) problems.push(`${at}: the accepted answer "${a}" is longer than ${item.maxWords} words`);
         }
         const recordings = item.recordingId ? set.recordings.filter((r) => r.id === item.recordingId) : set.recordings;
         if (item.recordingId && !recordings.length) problems.push(`${at}: unknown recording ${item.recordingId}`);

@@ -29,7 +29,7 @@ export const sets: ListeningSet[] = [
         lines: [
           {
             speaker: 'Announcer',
-            voice: 'us-m-1',
+            voice: 'gb-f-2',
             text: 'Good morning, everyone, and welcome. Our first planetarium show of the day, Journey to the Moon, starts in the Dome in fifteen minutes. The show is free with your entrance ticket and is suitable for children over six. While you’re waiting, why not visit Hall B, where you can touch a real piece of rock from space? Please note that the virtual reality Mars walk on the first floor is closed today because of a technical problem. We’re very sorry about that. All the other exhibits, including the robot workshop, are open as usual. Finally, please remember that food and drink are not allowed in the exhibition halls, but our café on the ground floor is open until five. Enjoy your visit!',
           },
         ],

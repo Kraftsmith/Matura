@@ -251,7 +251,7 @@ export const sets: ReadingSet[] = [
           'She had spent more money than she had planned.',
         ],
         answer: 'B',
-        evidence: 'I survived on coffee and stubbornness for three weeks before admitting defeat',
+        evidence: 'when I was in Bali, our afternoon meetings took place in the middle of my night. I survived on coffee and stubbornness for three weeks before admitting defeat and moving somewhere closer to home.',
         explanation: {
           pl: 'Przez różnicę czasu spotkania z klientami odbywały się w środku jej nocy; po trzech tygodniach „przyznała się do porażki” i przeniosła się bliżej domu. Odpowiedź C kusi uwagą o hotelach z „szybkim internetem” z ostatniego akapitu, ale nie jest to powód wyjazdu z Bali.',
           ru: 'Из-за разницы во времени встречи с клиентами приходились на середину её ночи; через три недели она «признала поражение» и переехала ближе к дому. C соблазняет замечанием об отелях с «быстрым интернетом» из последнего абзаца, но это не причина отъезда с Бали.',
@@ -276,7 +276,7 @@ export const sets: ReadingSet[] = [
       {
         id: '5',
         prompt: 'Tekst 2: During the trial, employees received their full pay as long as they ___.',
-        answer: ['kept up productivity', 'kept up their productivity', 'kept their productivity', 'kept the same productivity', 'maintained productivity', 'maintained their productivity', 'were equally productive', 'were as productive', 'stayed as productive', 'remained as productive', 'stayed equally productive', 'remained equally productive', 'did the same work', 'did as much work'],
+        answer: ['kept up productivity', 'kept up their productivity', 'kept their productivity up', 'kept their productivity', 'kept the same productivity', 'maintained productivity', 'maintained their productivity', 'maintained the same productivity', 'had the same productivity', 'were equally productive', 'were as productive', 'stayed as productive', 'remained as productive', 'stayed equally productive', 'remained equally productive', 'worked as productively', 'worked equally productively', 'did the same work', 'did as much work'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'on condition that they kept up the same level of productivity',
@@ -287,20 +287,20 @@ export const sets: ReadingSet[] = [
       },
       {
         id: '6',
-        prompt: 'Tekst 2: Before the trial, Daniel Shaw was afraid that his agency would ___.',
-        answer: ['lose customers', 'lose clients', 'lose its customers', 'lose its clients', 'lose some customers', 'lose some clients', 'lose business', 'fall behind'],
+        prompt: 'Tekst 2: Before the trial, Daniel Shaw was afraid that his agency would fall behind and ___.',
+        answer: ['lose customers', 'lose clients', 'lose its customers', 'lose its clients', 'lose some customers', 'lose some clients', 'lose business'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'I was convinced that we would fall behind and lose customers',
         explanation: {
-          pl: 'Shaw był przekonany, że firma nie nadąży z pracą i straci klientów; stało się odwrotnie, sprzedaż nawet lekko wzrosła. Pełne „fall behind and lose customers” ma pięć wyrazów, więc trzeba wybrać jedną część.',
-          ru: 'Шоу был уверен, что фирма не будет успевать и потеряет клиентов; вышло наоборот, продажи даже немного выросли. Полное «fall behind and lose customers» — пять слов, поэтому нужно выбрать одну часть.',
+          pl: 'Shaw był przekonany, że firma nie nadąży z pracą („fall behind”) i straci klientów („lose customers”); stało się odwrotnie, sprzedaż nawet lekko wzrosła.',
+          ru: 'Шоу был уверен, что фирма не будет успевать («fall behind») и потеряет клиентов («lose customers»); вышло наоборот, продажи даже немного выросли.',
         },
       },
       {
         id: '7',
         prompt: 'Tekst 2: The restaurant left the scheme because it did not have ___.',
-        answer: ['enough staff', 'enough workers', 'enough employees', 'enough people', 'sufficient staff', 'enough staff for shifts', 'enough waiters'],
+        answer: ['enough staff', 'enough workers', 'enough employees', 'enough people', 'sufficient staff', 'sufficient workers', 'sufficient employees', 'enough staff for shifts', 'staff for extra shifts', 'workers for extra shifts'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'it could not find enough staff to cover the extra shifts',

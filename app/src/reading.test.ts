@@ -28,6 +28,8 @@ describe('reading sets', () => {
     expect(validateReadingSets({ x: [gapped] }).some((p) => p.includes('gaps'))).toBe(true);
     const open: ReadingSet = { ...headings, options: undefined, items: [{ id: '1', answer: ['a'], evidence: headings.items[0].evidence }] };
     expect(validateReadingSets({ x: [open] }).some((p) => p.includes('language of the answer'))).toBe(true);
+    const tooLong: ReadingSet = { ...headings, options: undefined, items: [{ id: '1', answer: ['one two three'], answerLanguage: 'en', maxWords: 2, evidence: headings.items[0].evidence }] };
+    expect(validateReadingSets({ x: [tooLong] }).some((p) => p.includes('longer than 2 words'))).toBe(true);
   });
 
   it('score with the shared checks; the key scores 100%', () => {

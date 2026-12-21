@@ -246,7 +246,7 @@ export const sets: ReadingSet[] = [
         id: '2',
         prompt: 'In which paragraph is it suggested that people’s attitude to beavers depends on whether they are personally affected by them?',
         answer: 'C',
-        evidence: '‘They don’t have to pay for the damage.’',
+        evidence: '‘People in the city love beavers because they see them on nature programmes,’ he says. ‘They don’t have to pay for the damage.’',
         explanation: {
           pl: 'Rolnik mówi, że ludzie z miasta kochają bobry, bo widzą je w telewizji i nie płacą za szkody. Sugeruje więc, że sympatia zależy od tego, czy ktoś sam ponosi straty. To informacja wyrażona pośrednio.',
           ru: 'Фермер говорит, что горожане любят бобров, потому что видят их по телевизору и не платят за ущерб. Значит, симпатия зависит от того, несёт ли человек потери сам. Это информация, выраженная косвенно.',
@@ -258,18 +258,18 @@ export const sets: ReadingSet[] = [
         answer: 'A',
         evidence: 'a fisherman noticed a strange pile of branches across a stream',
         explanation: {
-          pl: 'Rybak zauważył stertę gałęzi w poprzek potoku i pień „zaostrzony jak ołówek”, czyli ślady bobrów. Akapit B mówi o „the first dam”, ale nie o tym, kto i jak go odkrył.',
-          ru: 'Рыбак заметил кучу веток поперёк ручья и пень, «заточенный, как карандаш», — следы бобров. В абзаце B есть «the first dam», но не сказано, кто и как его обнаружил.',
+          pl: 'Rybak zauważył stertę gałęzi w poprzek potoku i pień „zaostrzony jak ołówek”, czyli ślady bobrów. Akapit B mówi o „the first dam”, ale nie o tym, kto i jak ją odkrył.',
+          ru: 'Рыбак заметил кучу веток поперёк ручья и пень, «заточенный, как карандаш», — следы бобров. В абзаце B есть «the first dam», но не сказано, кто и как её обнаружил.',
         },
       },
       {
         id: '4',
         prompt: 'In which paragraph does the writer describe a solution that protects farmland without harming the animals?',
         answer: 'D',
-        evidence: 'so that nearby fields stay dry while the animals stay put',
+        evidence: 'Instead of destroying dams, local authorities install simple pipes that keep the water in a beaver pond below a certain level, so that nearby fields stay dry while the animals stay put.',
         explanation: {
-          pl: 'Rury w tamie utrzymują wodę poniżej pewnego poziomu, więc pola zostają suche, a bobry zostają na miejscu („stay put”). Akapit C mówi o odszkodowaniach, ale rolnik narzeka, że są spóźnione i za niskie, więc to nie jest rozwiązanie dobre dla obu stron.',
-          ru: 'Трубы в плотине держат воду ниже определённого уровня, поэтому поля остаются сухими, а бобры — на месте («stay put»). В абзаце C говорится о компенсациях, но фермер жалуется, что они запаздывают и слишком малы, так что это не решение, выгодное обеим сторонам.',
+          pl: 'Proste rury utrzymują wodę w stawie bobrów poniżej pewnego poziomu, więc pola zostają suche, a bobry zostają na miejscu („stay put”). Akapit C mówi o odszkodowaniach, ale rolnik narzeka, że są spóźnione i za niskie, więc to nie jest rozwiązanie dobre dla obu stron.',
+          ru: 'Простые трубы держат воду в бобровом пруду ниже определённого уровня, поэтому поля остаются сухими, а бобры — на месте («stay put»). В абзаце C говорится о компенсациях, но фермер жалуется, что они запаздывают и слишком малы, так что это не решение, выгодное обеим сторонам.',
         },
       },
       {

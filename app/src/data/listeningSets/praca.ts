@@ -40,7 +40,7 @@ export const sets: ListeningSet[] = [
         prompt: 'Minimum age: ___',
         answer: ['seventeen', '17', '17 years', 'seventeen years', '17 years old', 'seventeen years old', '17 years of age', 'seventeen years of age'],
         answerLanguage: 'en',
-        maxWords: 3,
+        maxWords: 4,
         strict: true,
         evidence: 'You need to be at least seventeen to work with us, because of the late shifts.',
         explanation: {
@@ -76,7 +76,7 @@ export const sets: ListeningSet[] = [
       {
         id: '4',
         prompt: 'To apply, send your CV and a ___ (max. one minute)',
-        answer: ['video', 'short video', 'video clip', 'short video clip', 'film', 'short film', 'clip', 'video recording', 'one-minute video'],
+        answer: ['video', 'short video', 'video clip', 'short video clip', 'film', 'short film', 'clip', 'video recording', 'short video recording', 'one-minute video'],
         answerLanguage: 'en',
         maxWords: 3,
         evidence: 'Send us your CV and a short video, no longer than a minute',

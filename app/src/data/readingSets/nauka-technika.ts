@@ -232,7 +232,7 @@ export const sets: ReadingSet[] = [
           'makes the staff’s work faster and easier.',
         ],
         answer: 'B',
-        evidence: 'staff have noticed that they are more talkative with people, too',
+        evidence: 'Several residents who rarely spoke to anyone now chat to Pip every morning, and staff have noticed that they are more talkative with people, too.',
         explanation: {
           pl: '„Get the ball rolling” to idiom: „rozkręcić coś, dać czemuś początek”. Mieszkańcy, którzy rzadko z kimkolwiek rozmawiali, gadają z Pipem, a potem częściej rozmawiają też z ludźmi. Gry i quizy (C) Pip rzeczywiście prowadzi, ale o nich mowa w akapicie 1, a nie w wypowiedzi Ashby.',
           ru: '«Get the ball rolling» — идиома: «сдвинуть дело с места, дать начало». Жильцы, которые почти ни с кем не говорили, болтают с Пипом, а потом чаще разговаривают и с людьми. Игры и викторины (C) Пип действительно проводит, но о них речь в первом абзаце, а не в словах Эшби.',
@@ -284,8 +284,8 @@ export const sets: ReadingSet[] = [
       },
       {
         id: '6',
-        prompt: 'Tekst 2: The writer fears that, thanks to robots, a manager might employ ___ on the afternoon shift.',
-        answer: ['one carer fewer', 'one fewer carer', 'one less carer', 'one carer less', 'fewer carers', 'fewer staff', 'fewer people', 'one person fewer', 'one fewer person'],
+        prompt: 'Tekst 2: The writer fears that, because of robots, a manager might employ ___ on the afternoon shift.',
+        answer: ['one carer fewer', 'one fewer carer', 'one less carer', 'one carer less', 'fewer carers', 'fewer staff', 'less staff', 'fewer staff members', 'fewer workers', 'fewer employees', 'fewer people', 'one person fewer', 'one fewer person', 'one worker fewer', 'one fewer worker'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'one carer fewer is needed on the afternoon shift',
@@ -297,7 +297,7 @@ export const sets: ReadingSet[] = [
       {
         id: '7',
         prompt: 'Tekst 2: The writer feels uneasy because Pip only ___, while in fact it is just following a program.',
-        answer: ['pretends to care', 'pretends to be interested', 'seems to care', 'appears to care', 'acts as if it cares', 'pretends to care about them'],
+        answer: ['pretends to care', 'pretends it cares', 'pretends to be interested', 'acts like it cares', 'fakes interest', 'feigns interest', 'seems to care', 'appears to care'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'There is also something uncomfortable about a machine pretending to care.',
@@ -308,8 +308,8 @@ export const sets: ReadingSet[] = [
       },
       {
         id: '8',
-        prompt: 'Tekst 2: In the writer’s opinion, what older people need more than a cleverer gadget is ___.',
-        answer: ['more time from human beings', 'time from human beings', 'more time from people', 'time from people', 'more time from humans', 'time with people', 'more human contact', 'human contact', 'more human time'],
+        prompt: 'Tekst 2: In the writer’s opinion, instead of a cleverer gadget, what older people need most is more ___.',
+        answer: ['time from human beings', 'time from people', 'time from humans', 'time with people', 'time with human beings', 'time with humans', 'human contact', 'human time', 'attention from people', 'attention from humans'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'What older people need most is not a cleverer gadget but more time from human beings',

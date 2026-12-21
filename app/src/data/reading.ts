@@ -264,7 +264,7 @@ const czlowiek: ReadingSet[] = [
           'They knew she had written the best essay in the class.',
         ],
         answer: 'B',
-        evidence: 'as if he had read out the wrong name',
+        evidence: 'as if he had read out the wrong name. I could hardly blame them. In four years I had said perhaps a hundred words in his lessons, most of them ‘present’ and ‘sorry’.',
         explanation: {
           pl: 'Klasa patrzy na narratorkę, „jakby nauczyciel przeczytał złe nazwisko”: przez cztery lata prawie się nie odzywała, więc nikt nie spodziewał się, że to ona wygłosi przemówienie. Odpowiedź D nie pasuje: tekst nie mówi, że klasa znała jej wypracowanie, a zdziwienie pokazuje, że nikt się tego wyboru nie spodziewał.',
           ru: 'Класс смотрит на рассказчицу, «как будто учитель прочитал не то имя»: за четыре года она почти ничего не говорила, поэтому никто не ожидал, что речь поручат ей. D не подходит: в тексте не сказано, что класс знал её сочинение, а удивление показывает, что такого выбора никто не ждал.',
@@ -321,7 +321,7 @@ const czlowiek: ReadingSet[] = [
       {
         id: '5',
         prompt: 'Tekst 2: After spending time with other people, introverts usually need ___ to recover.',
-        answer: ['time alone', 'some time alone', 'time on their own', 'some time on their own', 'time by themselves', 'to be alone', 'to spend time alone', 'solitude', 'a quiet evening', 'quiet time', 'some quiet time', 'peace and quiet'],
+        answer: ['time alone', 'some time alone', 'alone time', 'time on their own', 'time by themselves', 'some time by themselves', 'to be alone', 'to spend time alone', 'solitude', 'a quiet evening', 'a quiet evening alone', 'quiet time', 'some quiet time', 'peace and quiet'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'introverts recover by spending time alone',
@@ -345,7 +345,7 @@ const czlowiek: ReadingSet[] = [
       {
         id: '7',
         prompt: 'Tekst 2: Some teachers wrongly believe that a student who says nothing ___.',
-        answer: ['is not interested', 'isn’t interested', 'is uninterested', 'lacks interest', 'has no interest', 'is bored', 'does not care', 'doesn’t care', 'is not engaged', 'isn’t engaged'],
+        answer: ['is not interested', 'isn’t interested', 'is uninterested', 'lacks interest', 'has no interest', 'shows no interest', 'has little interest', 'takes no interest', 'is not engaged', 'isn’t engaged'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'Teachers sometimes mistake silence for a lack of interest',
@@ -357,7 +357,7 @@ const czlowiek: ReadingSet[] = [
       {
         id: '8',
         prompt: 'Tekst 2: According to the author, instead of trying to become somebody else, introverts should ___.',
-        answer: ['play to their strengths', 'use their strengths', 'focus on their strengths', 'build on their strengths', 'rely on their strengths', 'make use of their strengths', 'develop their strengths', 'use their natural strengths'],
+        answer: ['play to their strengths', 'use their strengths', 'focus on their strengths', 'build on their strengths', 'rely on their strengths', 'use their natural strengths', 'use their strong points'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'introverts are better off playing to their strengths',

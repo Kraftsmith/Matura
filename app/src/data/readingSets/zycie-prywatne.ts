@@ -201,7 +201,7 @@ export const sets: ReadingSet[] = [
         id: '3',
         prompt: 'In which paragraph does the author mention someone who is ready to face a possible disappointment?',
         answer: 'D',
-        evidence: 'But I’d rather find that out than spend my life wondering.',
+        evidence: '‘Maybe we’ll discover we have nothing in common any more. But I’d rather find that out than spend my life wondering.’',
         explanation: {
           pl: 'Zosia przyznaje, że przy kawie może się okazać, iż nic już ich nie łączy, ale woli to sprawdzić, niż całe życie się zastanawiać. Akapit A mówi o optymizmie osiemnastolatków, ale nikt tam nie godzi się na ryzyko rozczarowania.',
           ru: 'Зося допускает, что за кофе может выясниться, что у них больше нет ничего общего, но предпочитает это узнать, чем всю жизнь гадать. В абзаце A говорится об оптимизме восемнадцатилетних, но никто там не идёт на риск разочарования.',
@@ -221,7 +221,7 @@ export const sets: ReadingSet[] = [
         id: '5',
         prompt: 'In which paragraph does the author suggest that ending some friendships is a normal part of becoming an adult?',
         answer: 'D',
-        evidence: 'it is natural that some relationships no longer fit the people we have become',
+        evidence: 'As we grow up, our interests and values change, and it is natural that some relationships no longer fit the people we have become. Making room for new friends is part of growing up.',
         explanation: {
           pl: 'Utrata kontaktu z niektórymi przyjaciółmi to nie tragedia: zmieniamy się, a robienie miejsca dla nowych przyjaciół jest częścią dorastania. Akapit A opisuje, że przyjaźnie się kończą, ale nie ocenia tego jako czegoś naturalnego.',
           ru: 'Потеря связи с некоторыми друзьями — не трагедия: мы меняемся, а освобождать место для новых друзей — часть взросления. Абзац A описывает, что дружба заканчивается, но не называет это естественным.',
