@@ -2,7 +2,7 @@
 
 The Matura Angielski app shows one English reading text per CKE subtopic in the **Słownictwo** tab of each module. Every text has an illustration slot at the top of its card. All 19 files exist and the app shows them (as WebP made from the PNG files).
 
-**To redraw now: 9 pictures, 11–19** (Żywienie, Zakupy i usługi, Podróżowanie i turystyka, Kultura, Sport, Zdrowie, Nauka i technika, Świat przyrody, Państwo i społeczeństwo). They are in the old style; the new ones replace the files with the same names. Keep the scene of each item as described below, change only the style. Skip 1–10: they are already in the new style.
+**Status: all 19 in the new style (2026-12-21).** Items 11–19 were redrawn and came from the owner on 2026-12-21. This brief stays as the reference for redrawing a picture.
 
 ## Deliverables
 
@@ -13,7 +13,7 @@ The Matura Angielski app shows one English reading text per CKE subtopic in the 
 
 ## Style (one set for all 19, so the module feels like one book)
 
-- **Status 2026-12-21:** images 1–10 are in the new style (hand-drawn look, soft ink outlines, flat watercolour-like fills, light muted palette with pale blue-grey skies and walls). The owner wants **11–19 redrawn in the same style**, so the whole section matches; use 1–10 and the oral task 3 pictures in `app/public/images/stimulus/` as the reference.
+- **Style:** hand-drawn look, soft ink outlines, flat watercolour-like fills, light muted palette with pale blue-grey skies and walls, the same as the oral task 3 pictures in `app/public/images/stimulus/`.
 - Hand-drawn illustration with soft ink outlines and watercolour-like fills. Calm, modern, slightly warm. Think a quality language-course textbook, not clip art and not photorealism.
 - The picture fills the whole frame: no light margin or rounded vignette around the scene.
 - Palette: light backgrounds (`#F0F6F9` / white), one accent blue `#0056D2` used sparingly, muted secondary colours. No neon, no gradients across the whole image, no dark moody scenes.
