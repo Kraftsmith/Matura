@@ -66,7 +66,7 @@ const czlowiek: ReadingSet[] = [
         id: '1',
         prompt: 'Akapit 1',
         answer: 'B',
-        evidence: 'Almost two thirds named someone from their own family, most often a mother, a father or a grandparent.',
+        evidence: 'Almost two thirds named someone from their own family, most often a mother, a father or a grandparent. Teachers and sports coaches came next. Only a handful of students chose a celebrity',
         explanation: {
           pl: 'Akapit mówi o tym, kogo uczniowie podziwiają: najczęściej członków rodziny, a gwiazdy tylko nieliczni.',
           ru: 'Абзац о том, кем восхищаются ученики: чаще всего членами семьи, а знаменитостей выбрали единицы.',
@@ -76,7 +76,7 @@ const czlowiek: ReadingSet[] = [
         id: '2',
         prompt: 'Akapit 2',
         answer: 'D',
-        evidence: 'We rarely see the hours of boring training, the injuries or the days when they feel sad and lonely.',
+        evidence: 'On social media, stars show us only what they want us to see: the perfect body, the expensive holiday, the moment of victory. We rarely see the hours of boring training, the injuries or the days when they feel sad and lonely.',
         explanation: {
           pl: 'Gwiazdy pokazują w sieci tylko idealny obraz, a resztę ukrywają. Nagłówek E nie pasuje: tekst nie mówi, że gwiazdy korzystają z mediów społecznościowych mądrze, tylko że pokazują pół prawdy.',
           ru: 'Звёзды показывают в сети только идеальную картинку и скрывают остальное. E не подходит: в тексте не сказано, что звёзды разумно пользуются соцсетями, а только что они показывают полправды.',
@@ -117,9 +117,9 @@ const czlowiek: ReadingSet[] = [
         literary: true,
         body: [
           'Gran hadn’t told me much about her old friend. His name was Mr Pratt, he used to be a dancer, and he would be carrying a yellow umbrella. ‘You can’t miss him,’ she said, as she put her bad leg up on the sofa.',
-          'So I stood at the station entrance, looking for a small, elegant gentleman with grey hair and a neat suit. That was how I imagined an old dancer. Trains came and went. A businessman hurried past, then a family with three noisy children. Nobody had a yellow umbrella.',
+          'So I stood at the station entrance, looking for a small, elegant gentleman with grey hair and a neat suit. That was how I imagined an old dancer. Trains came and went. A businessman hurried past, then a family with three noisy children. None of the smartly dressed older men I saw had a yellow umbrella.',
           'Then I noticed a huge man leaning against the wall by the ticket machines. He had a shaved head, a long white beard and a leather jacket covered in metal badges. Both of his arms were covered in tattoos. He kept looking at me, so I moved a few steps away and held my bag a little tighter. When he started walking towards me, my heart was beating so fast that I could hear it.',
-          '‘Excuse me,’ he said in a surprisingly soft voice. ‘Are you Margaret’s granddaughter? You have her nose.’ Then he took a small yellow umbrella out of his pocket.',
+          '‘Excuse me,’ he said in a surprisingly soft voice. ‘Are you Margaret’s granddaughter? You have her nose.’ Then he held up a small folded yellow umbrella that had been hanging from his wrist the whole time.',
           'I felt my face go hot. ‘Mr Pratt?’ I managed to say. ‘I’m so sorry. I thought … I mean, I was looking for someone else.’',
           'He laughed, a big, warm laugh. ‘Someone in a suit, I suppose. Don’t worry. Your gran made the same mistake in 1970. She refused to dance with me for a whole month because of my long hair and my motorbike.’',
           'On the bus home he told me stories about the competitions they had won together, and by the time we reached Gran’s street, I had stopped noticing the tattoos. When Gran opened the door, she cried out with joy, and the two of them hugged like teenagers. I stood on the doorstep and wondered how many people I had judged in the same way without ever discovering that I was wrong.',
@@ -139,8 +139,8 @@ const czlowiek: ReadingSet[] = [
         answer: 'D',
         evidence: 'looking for a small, elegant gentleman with grey hair and a neat suit. That was how I imagined an old dancer.',
         explanation: {
-          pl: 'Narratorka sama wyobraziła sobie eleganckiego starszego pana w garniturze. Odpowiedź A nie pasuje: babcia podała prawdziwe informacje (imię, taniec, żółty parasol), o garniturze nic nie mówiła.',
-          ru: 'Рассказчица сама представила себе элегантного пожилого господина в костюме. A не подходит: бабушка сказала правду (имя, танцы, жёлтый зонт), о костюме она не говорила.',
+          pl: 'Narratorka sama wyobraziła sobie eleganckiego starszego pana w garniturze i szukała parasola tylko u takich mężczyzn. Odpowiedź A nie pasuje: babcia podała prawdziwe informacje (imię, taniec, żółty parasol), a parasol przez cały czas wisiał panu Prattowi na nadgarstku; o garniturze babcia nic nie mówiła.',
+          ru: 'Рассказчица сама представила себе элегантного пожилого господина в костюме и искала зонт только у таких мужчин. A не подходит: бабушка сказала правду (имя, танцы, жёлтый зонт), и зонт всё это время висел у мистера Пратта на запястье; о костюме бабушка не говорила.',
         },
       },
       {
@@ -155,8 +155,8 @@ const czlowiek: ReadingSet[] = [
         answer: 'B',
         evidence: 'He kept looking at me, so I moved a few steps away and held my bag a little tighter. When he started walking towards me, my heart was beating so fast that I could hear it.',
         explanation: {
-          pl: 'Odsunęła się i mocniej ścisnęła torbę, a serce biło jej szybko: bała się nieznajomego. Wstyd (C) przyszedł później, gdy mężczyzna się przedstawił („I felt my face go hot”).',
-          ru: 'Она отошла и крепче сжала сумку, сердце колотилось: она боялась незнакомца. Стыд (C) пришёл позже, когда он представился.',
+          pl: 'Odsunęła się i mocniej ścisnęła torbę, a serce biło jej szybko: bała się nieznajomego. Wstyd (C) przyszedł dopiero chwilę później, gdy zrozumiała, że to pan Pratt („I felt my face go hot”).',
+          ru: 'Она отошла и крепче сжала сумку, сердце колотилось: она боялась незнакомца. Стыд (C) пришёл чуть позже, когда она поняла, что это мистер Пратт («I felt my face go hot»).',
         },
       },
       {

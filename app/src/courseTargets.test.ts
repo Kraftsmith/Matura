@@ -74,8 +74,9 @@ describe('course targets', () => {
     // Every page of every topic is one parseTarget accepts, and the server's shape check too.
     for (const m of allModules) for (const x of moduleTargets(m.id)) expect(parseTarget(targetString(x))).toEqual(x.item ? x : expect.objectContaining({ moduleId: m.id, section: x.section }));
     // A test of one task is listed once, as the test.
-    const single = allModules.find((m) => m.testQuestions.length === 1)!;
-    expect(moduleTargets(single.id).some((x) => x.task)).toBe(false);
+    const single = allModules.find((m) => m.testQuestions.length === 1);
+    // Every topic has 13 or more tasks since stage 7.3; the rule stays checked if a topic ever has one.
+    if (single) expect(moduleTargets(single.id).some((x) => x.task)).toBe(false);
     expect(moduleTargets('nope')).toEqual([]);
   });
 });

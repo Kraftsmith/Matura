@@ -8,7 +8,7 @@ export const questions: TestQuestion[] = [
     prompt: 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragmentowi.',
     sentencePrefix: 'This jacket was ',
     highlight: 'a real bargain',
-    sentenceSuffix: ' – I paid only fifty złoty for it.',
+    sentenceSuffix: ' – I paid only fifty zloty for it.',
     options: ['very cheap', 'very fashionable', 'too expensive'],
     correctAnswers: ['very cheap'],
     explanation: '"A bargain" to okazja, rzecz kupiona taniej niż jest warta, co potwierdza cena: tylko pięćdziesiąt złotych. Pozostałe opcje nie mają związku z ceną albo jej przeczą.',
@@ -59,7 +59,7 @@ export const questions: TestQuestion[] = [
     type: 'one-word-two-sentences',
     prompt: 'Wpisz w lukę jeden wyraz, który poprawnie uzupełnia oba zdania.',
     sentences: [
-      'Here\'s your ___, madam – three złoty and twenty groszy.',
+      'Here\'s your ___, madam – three zloty twenty.',
       'I\'d like to ___ this sweater for a bigger size, please.',
     ],
     correctAnswers: ['change'],

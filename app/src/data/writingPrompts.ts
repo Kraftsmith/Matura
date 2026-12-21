@@ -12,7 +12,7 @@ export const writingPromptsByModule: Record<string, WritingPrompt[]> = {
         'Niedawno całkowicie zmieniłeś/zmieniłaś swój wygląd. Napisz e-mail do kolegi z Anglii, Jacka, w którym opowiesz mu o tej zmianie. W swoim e-mailu:',
       bulletPoints: [
         'opisz, jak zmienił się twój wygląd i jak przebiegła ta zmiana,',
-        'wyjaśnij, dlaczego zdecydowałeś się/zdecydowałaś się na taką zmianę,',
+        'wyjaśnij, dlaczego zdecydowałeś/zdecydowałaś się na taką zmianę,',
         'przedstaw reakcję twoich bliskich lub znajomych,',
         'poproś Jacka o radę w sprawie stroju na zbliżającą się studniówkę.',
       ],
@@ -29,7 +29,7 @@ export const writingPromptsByModule: Record<string, WritingPrompt[]> = {
         'Punkt 2: dwa powody zmiany (nuda, zbliżające się studia).',
         'Punkt 3: reakcja mamy i znajomych.',
         'Punkt 4: studniówka w styczniu, dwie możliwości stroju, prośba o radę.',
-        'Zakończenie: formuła pożegnalna i imię.',
+        'Zakończenie: formuła pożegnalna i podpis (XYZ).',
       ],
       modelAnswer: `Hi Jack,
 
@@ -42,14 +42,14 @@ Everyone was shocked. My mum didn't recognise me when I came home, but then she 
 By the way, our school prom is in January and I've got no idea what to wear. Should I choose a classic dark suit or something more colourful? What do you think?
 
 Best wishes,
-Kuba`,
+XYZ`,
     },
     {
       id: 'czlowiek-r',
       level: 'R',
       title: 'Wypowiedź pisemna: poziom rozszerzony',
       taskPrompt:
-        'Wybierz jeden z dwóch tematów i napisz wypowiedź pisemną w języku angielskim. Wypowiedź powinna zawierać od 200 do 250 wyrazów.',
+        'Wypowiedz się na jeden z poniższych tematów. Twoja wypowiedź powinna mieć od 200 do 250 wyrazów i spełniać wymogi formy wskazanej w temacie.',
       usefulPhrases: [
         'It is widely believed that…',
         'On the one hand, … On the other hand, …',
@@ -68,31 +68,31 @@ Kuba`,
             'wady uznawania influencerów za autorytety',
           ],
           samplePlan: [
-            'Introduction (35-45 słów): Teza wprowadzająca zarysowująca obecność influencerów w życiu młodzieży i zapowiedź omówienia zalet i wad.',
-            'Body Paragraph 1 (70-80 słów): Zalety — motywacja, rozwijanie pasji, dostępność wzorców.',
-            'Body Paragraph 2 (70-80 słów): Wady — fałszywy obraz rzeczywistości, manipulacja komercyjna, presja rówieśnicza.',
-            'Conclusion (35-45 słów): Wyważona synteza z podsumowaniem konieczności krytycznego myślenia.',
+            'Wstęp (35–45 słów): ogólne wprowadzenie w temat roli influencerów w życiu młodzieży oraz teza zapowiadająca omówienie zalet i wad takiego wyboru.',
+            'Akapit 1 (70–80 słów): zalety — motywacja do rozwoju, promowanie pasji, przystępność wzorców.',
+            'Akapit 2 (70–80 słów): wady — wyidealizowany obraz życia, ukryta reklama i konsumpcjonizm, spadek samooceny.',
+            'Zakończenie (35–45 słów): wyważone podsumowanie argumentów i własny wniosek o potrzebie krytycznego myślenia.',
           ],
-          modelAnswer: `In today's digital era, the nature of role models has undergone a profound transformation. While previous generations looked up to historical figures, scientists, or parents, contemporary teenagers increasingly draw inspiration from social media influencers. This choice has both clear advantages and serious disadvantages.
+          modelAnswer: `In today's digital world, the idea of a role model has changed significantly. While previous generations looked up to scientists, historical figures or parents, more and more teenagers now treat social media influencers as their main authorities. Choosing such role models has both clear advantages and serious disadvantages.
 
-On the one hand, influential online creators can serve as powerful sources of motivation. Many modern influencers actively promote physical fitness, entrepreneurial mindsets, and charity initiatives. Unlike distant historical figures, their relatability makes self-improvement appear accessible to ordinary adolescents. For instance, watching a young programmer document their journey into software engineering can inspire students to pursue ambitious educational paths.
+On the one hand, online creators can be a strong source of motivation. Many influencers encourage regular exercise, learning foreign languages or taking part in charity events. Unlike distant historical figures, influencers seem close to everyday life, which makes self-improvement feel achievable for ordinary teenagers. For instance, watching a young programmer share their path into software engineering can inspire students to set ambitious educational goals.
 
-On the other hand, the superficial nature of much online content poses genuine psychological hazards. Internet personalities frequently present carefully curated, unrealistic lifestyles that lead to unhealthy comparisons and low self-esteem among impressionable followers. Moreover, the commercial side of social media often turns influencers into disguised advertisers promoting unnecessary consumerism. Consequently, teenagers may prioritise material possessions over fundamental human values such as honesty and genuine education.
+On the other hand, treating internet celebrities as authorities carries real risks. Influencers usually show carefully edited, unrealistic lifestyles, which often leads to unhealthy comparisons and low self-esteem among young followers. Moreover, many popular creators are paid to advertise products, encouraging unnecessary shopping. As a result, teenagers may start valuing expensive possessions more than honesty, hard work and solid education.
 
-All things considered, while social media influencers have the undeniable potential to inspire, they can also promote distorted priorities. In my view, it is crucial that young people develop media literacy and critical thinking, so that they can distinguish authentic role models from mere commercial entertainers.`,
+All things considered, looking up to social media influencers can motivate young people, but it can also promote false priorities. In my view, teenagers need critical thinking so that they can tell genuine role models apart from clever advertisers.`,
         },
         {
           type: 'Artykuł',
           title:
-            'Międzynarodowy magazyn internetowy dla młodzieży ogłosił konkurs na artykuł pod hasłem „Pierwsze wrażenie”. Napisz artykuł, w którym opiszesz sytuację, gdy twoje pierwsze wrażenie o jakiejś osobie okazało się mylące, oraz przedstawisz, dlaczego ludzie tak często oceniają innych po wyglądzie.',
+            'Międzynarodowy magazyn internetowy dla młodzieży ogłosił konkurs na artykuł pod hasłem „Pierwsze wrażenie”. Napisz artykuł, w którym opiszesz sytuację, gdy pierwsze wrażenie, jakie zrobiła na tobie jakaś osoba, okazało się mylne, oraz wyjaśnisz, dlaczego ludzie tak często oceniają innych po wyglądzie.',
           elements: [
-            'opis sytuacji, w której pierwsze wrażenie o jakiejś osobie okazało się mylące',
+            'opis sytuacji, w której pierwsze wrażenie dotyczące jakiejś osoby okazało się mylne',
             'przyczyny, dla których ludzie często oceniają innych po wyglądzie',
           ],
           samplePlan: [
             'Tytuł: krótki i przyciągający uwagę, np. „First Impressions Can Be Wrong”.',
             'Wstęp: pytanie do czytelnika i zapowiedź własnej historii.',
-            'Akapit 1 (element 1): sytuacja, w której pierwsze wrażenie okazało się mylące, i to, jak poznałeś/poznałaś prawdę o tej osobie.',
+            'Akapit 1 (element 1): sytuacja, w której pierwsze wrażenie okazało się mylne, i to, jak poznałeś/poznałaś prawdę o tej osobie.',
             'Akapit 2 (element 2): trzy przyczyny oceniania po wyglądzie (szybkie decyzje mózgu, stereotypy w filmach, media społecznościowe).',
             'Zakończenie: wniosek i rada dla czytelnika.',
           ],
@@ -126,7 +126,7 @@ To sum up, first impressions are natural, but they rarely tell the whole truth. 
       ],
       usefulPhrases: [
         'We\'ve just moved to a new flat.',
-        'The moving day was a real challenge.',
+        'Moving day was a real challenge.',
         'It took us nine hours to unpack.',
         'We decided to move because…',
         'Unfortunately, on our third night…',
@@ -141,9 +141,9 @@ To sum up, first impressions are natural, but they rarely tell the whole truth. 
       ],
       modelAnswer: `Hi everyone! We've just moved to a new flat.
 
-The moving day was a real challenge. We got up at six to pack the last boxes. My two uncles helped us carry everything, and it took us nine hours to unpack. In the evening we were so tired that we ate pizza sitting on the floor.
+Moving day was a real challenge. We got up at six to pack the last boxes. My two uncles helped us carry everything, and it took us nine hours to unpack. In the evening we were so tired that we ate pizza sitting on the floor.
 
-We decided to move because our old flat was too small for five people. Besides, the new one is closer to my school.
+We decided to move because our old flat was too small for five people and I had to share a tiny room with my younger brother. Besides, the new place is much closer to my school.
 
 Unfortunately, on our third night the washing machine started leaking and water got into the flat below. Luckily, the damage was small.
 
@@ -160,7 +160,7 @@ Photos coming soon!`,
       type: 'Wpis na forum',
       title: 'Zajęcia pozalekcyjne',
       taskPrompt:
-        'Na międzynarodowym forum dla uczniów trwa dyskusja na temat: „Zajęcia pozalekcyjne — strata czasu czy dobra inwestycja?”. Niedawno zapisałeś się/zapisałaś się na zajęcia pozalekcyjne. Napisz wpis na tym forum, w którym podzielisz się swoim doświadczeniem. W swoim wpisie:',
+        'Na międzynarodowym forum dla uczniów trwa dyskusja na temat: „Zajęcia pozalekcyjne — strata czasu czy dobra inwestycja?”. Niedawno zapisałeś/zapisałaś się na zajęcia pozalekcyjne. Napisz wpis na tym forum, w którym podzielisz się swoim doświadczeniem. W swoim wpisie:',
       bulletPoints: [
         'opisz, jak wyglądały pierwsze zajęcia, w których uczestniczyłeś/uczestniczyłaś,',
         'wyjaśnij, dlaczego wybrałeś/wybrałaś właśnie te zajęcia,',
@@ -185,9 +185,9 @@ Photos coming soon!`,
 
 At the first meeting our teacher divided us into two teams and gave us a topic: should homework be banned? We had only fifteen minutes to prepare. I was nervous, but it was great fun, and our team won!
 
-I chose this club because I want to study law. I also hoped it would help me speak more confidently in public.
+I chose this club because I want to study law, and lawyers need to argue clearly and quickly. I also hoped it would help me speak more confidently in public.
 
-The hardest thing for me is time. Meetings last until six on Thursdays, so I often do homework late at night. Now I plan my week carefully and do some tasks during breaks.
+The hardest thing for me is time. Meetings last until six on Thursdays, so I have less time for homework in the evening. To deal with that, I plan my week carefully and do shorter tasks during breaks.
 
 My advice? Think about what you really enjoy, not about what your friends choose. Go to a trial class before you sign up.`,
     },
@@ -220,7 +220,7 @@ My advice? Think about what you really enjoy, not about what your friends choose
         'Punkt 2: dwa powody podjęcia pracy (kurs prawa jazdy, własne pieniądze).',
         'Punkt 3: niezadowolony klient i twoja reakcja.',
         'Punkt 4: dwa pytania do Toma (praca, plany na lato).',
-        'Zakończenie: formuła pożegnalna i imię.',
+        'Zakończenie: formuła pożegnalna i podpis (XYZ).',
       ],
       modelAnswer: `Hi Tom,
 
@@ -232,10 +232,10 @@ I decided to get a job because I'm saving up for driving lessons. I also wanted 
 
 Last Sunday a customer shouted at me because his cake wasn't fresh. I stayed calm, apologised and brought him another piece for free. In the end he even left me a tip!
 
-What about you? Have you ever had a part-time job? What are your plans for this summer?
+What about you? Have you ever had a part-time job, and if so, what did you do? Also, are you planning to work this summer or travel somewhere?
 
 Take care,
-Ola`,
+XYZ`,
     },
   ],
 
@@ -266,7 +266,7 @@ Ola`,
         'Punkt 2: dlaczego niespodzianka (dziadkowie nie lubią świętować).',
         'Punkt 3: restauracja odwołała rezerwację, tata znalazł inne miejsce.',
         'Punkt 4: dwa pytania do Lucy o rodzinne uroczystości.',
-        'Zakończenie: formuła pożegnalna i imię.',
+        'Zakończenie: formuła pożegnalna i podpis (XYZ).',
       ],
       modelAnswer: `Dear Lucy,
 
@@ -281,7 +281,7 @@ The preparations weren't easy. Two days before the party the restaurant called t
 How does your family celebrate important events? Do you have big parties with all your relatives, or something smaller?
 
 Love,
-Marta`,
+XYZ`,
     },
   ],
 
@@ -295,7 +295,7 @@ Marta`,
         'Postanowiłeś/postanowiłaś przez tydzień jeść wyłącznie posiłki wegetariańskie. Napisz wpis na swoim blogu, w którym opowiesz o tym eksperymencie. W swoim wpisie:',
       bulletPoints: [
         'opisz, jak wyglądał twój jadłospis w czasie tego tygodnia,',
-        'wyjaśnij, dlaczego zdecydowałeś się/zdecydowałaś się na taki eksperyment,',
+        'wyjaśnij, dlaczego zdecydowałeś/zdecydowałaś się na taki eksperyment,',
         'przedstaw trudność, która pojawiła się w trakcie tygodnia,',
         'zaproponuj czytelnikom proste danie wegetariańskie i wyjaśnij, jak je przygotować.',
       ],
@@ -336,7 +336,7 @@ If you want to try something easy, make a vegetable omelette. Just fry some onio
         'Niedawno kupiłeś/kupiłaś w sklepie internetowym produkt, który okazał się wadliwy. Napisz e-mail do kolegi z Anglii, Olivera, w którym opiszesz tę sytuację. W swoim e-mailu:',
       bulletPoints: [
         'opisz, co kupiłeś/kupiłaś i co okazało się nie tak z produktem,',
-        'wyjaśnij, dlaczego zdecydowałeś się/zdecydowałaś się na zakupy właśnie w tym sklepie,',
+        'wyjaśnij, dlaczego zdecydowałeś/zdecydowałaś się na zakupy właśnie w tym sklepie,',
         'przedstaw, jak sklep zareagował na twoją reklamację,',
         'poradź Oliverowi, na co powinien zwracać uwagę, robiąc zakupy w internecie.',
       ],
@@ -349,26 +349,26 @@ If you want to try something easy, make a vegetable omelette. Just fry some onio
         'If you shop online, always…',
       ],
       samplePlan: [
-        'Powitanie i punkt 1: zamówione słuchawki, wada i uszkodzone pudełko (czas przeszły).',
+        'Powitanie i punkt 1: zamówione słuchawki, niedziałająca lewa słuchawka i porysowane etui (czas przeszły).',
         'Punkt 2: dwa powody wyboru sklepu (niższa cena, opinia kolegi).',
         'Punkt 3: reklamacja, telefon i nowa para słuchawek.',
         'Punkt 4: dwie rady dotyczące zakupów w internecie.',
-        'Zakończenie: formuła pożegnalna i imię.',
+        'Zakończenie: formuła pożegnalna i podpis (XYZ).',
       ],
       modelAnswer: `Hi Oliver,
 
 How are you? I've had a really annoying week.
 
-Two weeks ago I ordered wireless headphones online. When the parcel arrived, the left headphone didn't work at all. On top of that, the box was damaged.
+Two weeks ago I ordered black wireless headphones for running. When the parcel arrived, the left earpiece didn't work at all, and the charging case was badly scratched.
 
-I chose that shop because the headphones were forty złoty cheaper than anywhere else. My friend had also bought a phone case there and was happy with it.
+I chose that shop because the headphones were thirty per cent cheaper than anywhere else. My friend had also bought a phone case there and was happy with it.
 
 I wrote to customer service and sent them photos. At first they didn't answer, but after I phoned them, they apologised and promised to send me a new pair. It arrived yesterday and it works perfectly!
 
 If you shop online, always read reviews of the shop, not only of the product. And check how many days you have to return things.
 
 All the best,
-Bartek`,
+XYZ`,
     },
   ],
 
@@ -389,7 +389,7 @@ Bartek`,
       usefulPhrases: [
         'It was an adventure I\'ll never forget.',
         'We stayed at a campsite by a lake.',
-        'During the day we… In the evenings we…',
+        'During the day we… On Friday evening we…',
         'We chose a tent instead of a hotel because…',
         'Unfortunately, on Saturday night…',
         'If you\'re planning a trip like this, take…',
@@ -403,9 +403,9 @@ Bartek`,
       ],
       modelAnswer: `Last weekend four of my friends and I went camping, and it was an adventure I'll never forget.
 
-We stayed at a campsite by a lake in the Masurian Lake District. During the day we swam, went canoeing and explored the forest. In the evenings we sat around the fire and sang songs until late.
+We stayed at a campsite by a lake in the Masurian Lake District. During the day we swam, went canoeing and explored the forest. On Friday evening we sat around the fire and sang songs until late.
 
-We chose a tent instead of a hotel because it was much cheaper. Besides, we wanted to feel close to nature.
+We chose a tent instead of a hotel because we couldn't afford hotel rooms for five people. Besides, we wanted to wake up right by the water, close to nature.
 
 Unfortunately, on Saturday night there was a terrible storm and water started coming into our tent. We ran to the campsite kitchen and spent the night there. In the morning we dried everything in the sun.
 
@@ -430,25 +430,25 @@ If you're planning a trip like this, take a waterproof jacket, a torch and insec
       usefulPhrases: [
         'For me, books are almost always better.',
         'I went to see the film version of…',
-        'I couldn\'t put it down.',
+        'I picked up the book because…',
         'The film disappointed me because…',
         'The director changed the ending.',
         'I\'d love to see a film based on…',
       ],
       samplePlan: [
-        'Wstęp i punkt 1: odpowiedź na pytanie z forum, wyjście do kina z kuzynką (czas przeszły).',
-        'Punkt 2: dlaczego przeczytałeś/przeczytałaś książkę (polecenie nauczyciela, wciągająca fabuła).',
+        'Wstęp i punkt 1: odpowiedź na pytanie z forum, krótki opis obejrzanej ekranizacji i okoliczności wyjścia do kina z kuzynką (czas przeszły).',
+        'Punkt 2: dlaczego sięgnąłeś/sięgnęłaś po książkę (polecenie nauczyciela, dobre recenzje, zamiłowanie do historii o magii).',
         'Punkt 3: trzy rzeczy, które rozczarowały cię w filmie.',
         'Punkt 4: propozycja książki do ekranizacji i dwa uzasadnienia.',
         'Zakończenie: pytanie do innych użytkowników forum.',
       ],
-      modelAnswer: `For me, books are almost always better. Last Friday I went to the cinema with my cousin to see the film version of a fantasy novel I love. The cinema was packed with fans of the book.
+      modelAnswer: `For me, books are almost always better. Last Friday I went to a packed cinema with my cousin to see a two-hour fantasy film full of special effects, based on a novel I love.
 
-I read the book two years ago because my English teacher recommended it. I couldn't put it down, so I finished all five hundred pages in a week.
+I picked up the book two years ago because my English teacher recommended it and it had great reviews online. Besides, I love stories about magic.
 
 However, the film disappointed me. The director cut out my favourite character and changed the ending completely. Also, the main hero looked much older than in the book.
 
-I'd love to see a film based on a detective story I read last summer. It's set in Kraków, so the views would be amazing, and the plot is full of surprises.
+Here's my suggestion for everyone: "The Night Circus" by Erin Morgenstern deserves a film. It's a novel about two young magicians, and its magical black-and-white tents would look amazing on screen. The plot is also full of surprises.
 
 Have you ever enjoyed a film more than the book?`,
     },
@@ -471,7 +471,7 @@ Have you ever enjoyed a film more than the book?`,
       usefulPhrases: [
         'I finally saw my favourite team play live.',
         'The atmosphere in the hall was incredible.',
-        'They came back and won 3:2.',
+        'They came back and won 3–2.',
         'I\'ve supported this team since I was ten.',
         'Our bus broke down on the motorway.',
         'If you\'ve never been to a match, go!',
@@ -485,7 +485,7 @@ Have you ever enjoyed a film more than the book?`,
       ],
       modelAnswer: `On Saturday I finally saw my favourite volleyball team play live, and it was amazing!
 
-The match was really exciting. Our team lost the first two sets, but then they came back and won 3:2. The atmosphere in the hall was incredible. Six thousand fans sang and waved scarves the whole time.
+The match was really exciting. Our team lost the first two sets, but then they came back and won 3–2. The atmosphere in the hall was incredible. Six thousand fans sang and waved scarves the whole time.
 
 I've supported this team since I was ten, because my dad used to take me to their training sessions. Besides, two of the players come from my town.
 
@@ -522,7 +522,7 @@ If you've never been to a match, go! Tickets are sold on the club's website, but
         'Punkt 2: szpital, prześwietlenie i diagnoza lekarki.',
         'Punkt 3: dlaczego nie możesz przyjechać w lutym (zalecenia lekarza, rehabilitacja).',
         'Punkt 4: propozycja wyjazdu w ferie wielkanocne i pytanie o plany Sophie.',
-        'Zakończenie: formuła pożegnalna i imię.',
+        'Zakończenie: formuła pożegnalna i podpis (XYZ).',
       ],
       modelAnswer: `Hi Sophie,
 
@@ -535,7 +535,7 @@ That's why I can't visit you in February. The doctor told me not to walk much fo
 But how about the Easter holidays instead? My ankle should be fine by then, and we could go hiking together. Are you free in April?
 
 Write back soon,
-Kasia`,
+XYZ`,
     },
   ],
 
@@ -549,7 +549,7 @@ Kasia`,
         'Na międzynarodowym forum dla młodzieży trwa dyskusja na temat: „Czy potrafimy żyć bez smartfona?”. Niedawno wziąłeś/wzięłaś udział w szkolnym wyzwaniu „Tydzień bez smartfona”. Napisz wpis na tym forum, w którym podzielisz się swoimi doświadczeniami. W swoim wpisie:',
       bulletPoints: [
         'opisz, jak wyglądał twój tydzień bez telefonu,',
-        'wyjaśnij, dlaczego zdecydowałeś się/zdecydowałaś się wziąć udział w wyzwaniu,',
+        'wyjaśnij, dlaczego zdecydowałeś/zdecydowałaś się wziąć udział w wyzwaniu,',
         'przedstaw sytuację, w której brak smartfona sprawił ci kłopot,',
         'zaproponuj, jak rozsądnie korzystać ze smartfona na co dzień.',
       ],
@@ -565,7 +565,7 @@ Kasia`,
         'Wstęp i punkt 1: odpowiedź na pytanie z forum, pierwsze dni wyzwania i zmiany w zachowaniu (czas przeszły).',
         'Punkt 2: dwa powody udziału (za dużo czasu z telefonem, gorsze oceny).',
         'Punkt 3: zgubienie się w centrum miasta bez mapy w telefonie.',
-        'Punkt 4: dwie praktyczne rady.',
+        'Punkt 4: trzy praktyczne rady (limit czasu przed ekranem, wyłączone powiadomienia, telefon poza sypialnią).',
         'Zakończenie: krótka zachęta do spróbowania.',
       ],
       modelAnswer: `Yes, we can, but it isn't easy! Last month our school organised a "Week Without Smartphones" challenge, and I took part.
@@ -576,7 +576,7 @@ I joined the challenge because I used to spend over six hours a day on my phone.
 
 The worst moment came on Wednesday. I got lost in the city centre and couldn't use a map app. I had to ask strangers for directions, and I was late for my guitar lesson.
 
-My advice is simple: turn off notifications and don't keep your phone in your bedroom at night. Try it!`,
+My advice is simple: set a daily screen-time limit, turn off notifications and leave your phone outside your bedroom at night so you sleep better. Try it!`,
     },
   ],
 
@@ -590,7 +590,7 @@ My advice is simple: turn off notifications and don't keep your phone in your be
         'Niedawno wziąłeś/wzięłaś udział w akcji sprzątania lasu w okolicy twojego miasta. Napisz wpis na swoim blogu, w którym opowiesz o tym wydarzeniu. W swoim wpisie:',
       bulletPoints: [
         'opisz, jak przebiegała akcja,',
-        'wyjaśnij, dlaczego zdecydowałeś się/zdecydowałaś się w niej uczestniczyć,',
+        'wyjaśnij, dlaczego zdecydowałeś/zdecydowałaś się w niej uczestniczyć,',
         'przedstaw, co cię najbardziej zaskoczyło podczas sprzątania,',
         'zaproponuj czytelnikom, co mogą robić na co dzień, aby chronić przyrodę.',
       ],
@@ -600,7 +600,7 @@ My advice is simple: turn off notifications and don't keep your phone in your be
         'I was tired of seeing litter everywhere.',
         'What shocked me most was…',
         'You don\'t need to… to help nature.',
-        'Take your rubbish home.',
+        'Sort your rubbish at home.',
       ],
       samplePlan: [
         'Wstęp i punkt 1: przebieg akcji (zbiórka, rękawiczki, praca w grupach, wynik) w czasie przeszłym.',
@@ -616,7 +616,7 @@ I joined because I often run in that forest and was tired of seeing litter every
 
 What shocked me most was what people leave there. We found old tyres, a broken fridge and even a sofa! We also found a hedgehog trapped in a plastic bag.
 
-You don't need to join a big event to help nature. Take your rubbish home, use a reusable bottle and never leave litter after a barbecue.`,
+You don't need to join a big event to help nature. Sort your rubbish at home, carry a reusable water bottle and take cloth bags when you go shopping.`,
     },
   ],
 
@@ -630,7 +630,7 @@ You don't need to join a big event to help nature. Take your rubbish home, use a
         'Na anglojęzycznym forum dla młodzieży trwa dyskusja na temat: „Jak młodzi ludzie mogą pomagać innym?”. Niedawno wziąłeś/wzięłaś udział w zbiórce żywności dla potrzebujących. Napisz wpis na tym forum, w którym podzielisz się swoim doświadczeniem. W swoim wpisie:',
       bulletPoints: [
         'opisz, jak przebiegała zbiórka,',
-        'wyjaśnij, dlaczego zaangażowałeś się/zaangażowałaś się w tę akcję,',
+        'wyjaśnij, dlaczego zaangażowałeś/zaangażowałaś się w tę akcję,',
         'przedstaw reakcje osób robiących zakupy,',
         'zaproponuj użytkownikom forum, jak mogą pomóc innym w swojej okolicy.',
       ],
@@ -646,8 +646,8 @@ You don't need to join a big event to help nature. Take your rubbish home, use a
         'Wstęp i punkt 1: odpowiedź na pytanie z forum, przebieg zbiórki w supermarkecie (czas przeszły).',
         'Punkt 2: dlaczego się zaangażowałeś/zaangażowałaś (ciocia w banku żywności, starsi ludzie zimą).',
         'Punkt 3: reakcje klientów sklepu, hojne i obojętne.',
-        'Punkt 4: propozycja kontaktu z organizacją lub schroniskiem.',
-        'Zakończenie: krótka zachęta do wolontariatu.',
+        'Punkt 4: konkretne propozycje pomocy innym w okolicy (zakupy dla starszego sąsiada, korepetycje, lokalna organizacja charytatywna).',
+        'Zakończenie: krótka zachęta do działania.',
       ],
       modelAnswer: `There are lots of ways to help, and volunteering is one of them. Before Christmas I helped at a food collection organised by a local charity.
 
@@ -657,7 +657,7 @@ I got involved because my aunt works at a food bank. She often tells me how many
 
 Most shoppers were really generous. Some bought whole bags of food, and one old man thanked us with tears in his eyes. Only a few people ignored us.
 
-If you want to help, contact a local charity or an animal shelter. They always need volunteers!`,
+If you want to help people in your area, contact a local charity, do shopping for an elderly neighbour or offer free tutoring to younger children. Small actions really matter!`,
     },
   ],
 };
