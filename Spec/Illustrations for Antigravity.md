@@ -11,7 +11,9 @@ The Matura Angielski app shows one English reading text per CKE subtopic in the 
 
 ## Style (one set for all 19, so the module feels like one book)
 
-- Clean editorial flat-vector illustration with soft shading. Calm, modern, slightly warm. Think a quality language-course textbook, not clip art and not photorealism.
+- **Status 2026-12-21:** images 1–10 are in the new style (hand-drawn look, soft ink outlines, flat watercolour-like fills, light muted palette with pale blue-grey skies and walls). The owner wants **11–19 redrawn in the same style**, so the whole section matches; use 1–10 and the oral task 3 pictures in `app/public/images/stimulus/` as the reference.
+- Hand-drawn illustration with soft ink outlines and watercolour-like fills. Calm, modern, slightly warm. Think a quality language-course textbook, not clip art and not photorealism.
+- The picture fills the whole frame: no light margin or rounded vignette around the scene.
 - Palette: light backgrounds (`#F0F6F9` / white), one accent blue `#0056D2` used sparingly, muted secondary colours. No neon, no gradients across the whole image, no dark moody scenes.
 - People: realistic proportions, diverse, everyday clothing, expressive faces where the text is about emotions. Teenagers and young adults as the default cast, since the learners are 18–19.
 - Setting: contemporary Poland / Central Europe (trams, terraced houses, school corridors, Baltic-style coast) unless the text says otherwise.
