@@ -28,6 +28,7 @@ export const StudentPlanPanel: React.FC<{ student: ClassStudent; onRemoved: () =
   return (
     <section className="grid max-w-xl gap-4">
       <p className="text-sm leading-5 text-ink-2">{student.email}</p>
+      {!student.level && <p className="text-sm leading-5 text-warning">{t('level.setHint')}</p>}
       <ExamFields plan={plan} onChange={setPlan} />
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={save}>

@@ -53,6 +53,13 @@ export const INFORMATOR: Source = {
   checkedOn: '2026-12-20',
 };
 
+/** The rules of the 2023 and 2024 papers: the Informator 2022/2023 amended for those two years. Historical, for old papers only. */
+export const ANEKS: Source = {
+  source: 'Aneks do Informatora o egzaminie maturalnym z języka angielskiego na lata szkolne 2022/2023 i 2023/2024 (CKE)',
+  sourceUrl: 'https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informatory/2023/Aneks_2023_2024_jezyk_angielski_EM.pdf',
+  checkedOn: '2026-12-21',
+};
+
 /** The pass rule is set by law, not by the Informator: the transitional rule for 2025–2027. */
 export const PASS_RULE: Source = {
   source: 'Ustawa z 21 listopada 2024 r. o zmianie ustawy o systemie oświaty (Dz.U. 2024 poz. 1933), art. 9 ust. 1',
@@ -161,6 +168,10 @@ export const examFacts = {
   ppWritingWords: { label: 'Długość wypowiedzi pisemnej, poziom podstawowy', value: '100–150 słów', ...INFORMATOR },
   prWritingWords: { label: 'Długość wypowiedzi pisemnej, poziom rozszerzony', value: '200–250 słów', ...INFORMATOR },
   prWritingLengthScored: { label: 'Punkt za długość wypowiedzi pisemnej, poziom rozszerzony', value: '180–280 słów', ...ZASADY_PR, page: 's. 28' },
+  ppWritingWords2023: { label: 'Długość wypowiedzi pisemnej, poziom podstawowy, arkusze 2023 i 2024', value: '80–130 słów', ...ANEKS },
+  ppWritingContentOnly2023: { label: 'Wypowiedź oceniana tylko za treść, poziom podstawowy, arkusze 2023 i 2024', value: '60 słów lub mniej', ...ANEKS },
+  ppListening2023: { label: 'Zadania ze słuchu, poziom podstawowy, arkusze 2023 i 2024', value: 'prawda/fałsz, dobieranie i wybór wielokrotny, po 5 pkt, wszystkie zamknięte', ...ANEKS },
+  ppListening2025: { label: 'Zadania ze słuchu, poziom podstawowy, od 2025', value: 'dobieranie (5 pkt), wybór wielokrotny (6 pkt) i zadanie otwarte z lukami po angielsku (4 pkt)', ...ZASADY_PP, page: 'zadania 1–3' },
   ppWritingContentOnly: { label: 'Wypowiedź pisemna oceniana tylko za treść, poziom podstawowy', value: 'mniej niż 80 słów', ...INFORMATOR },
   prWritingContentOnly: { label: 'Wypowiedź pisemna oceniana tylko za zgodność z poleceniem, poziom rozszerzony', value: 'mniej niż 160 słów', ...INFORMATOR },
   prWritingForm: { label: 'Cechy formy wypowiedzi pisemnej, poziom rozszerzony', value: 'teza we wstępie rozprawki, tytuł artykułu, zwroty na początek i koniec listu formalnego', ...ZASADY_PR, page: 's. 28' },

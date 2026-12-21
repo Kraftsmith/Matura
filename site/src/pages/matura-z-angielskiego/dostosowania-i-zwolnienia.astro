@@ -1,0 +1,68 @@
+---
+import Page from '../../layouts/Page.astro';
+import Fact from '../../components/Fact.astro';
+import Sources from '../../components/Sources.astro';
+import { matura, openModules } from '../../../site.config';
+import { appLink, moduleById } from '../../lib/content';
+
+const open = moduleById(openModules[0]!)!;
+const crumbs = [
+  { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
+  { name: 'Dostosowania i zwolnienia', href: '/matura-z-angielskiego/dostosowania-i-zwolnienia' },
+];
+const title = 'Dysleksja na maturze z angielskiego, dostosowania i zwolnienia: czy certyfikat zwalnia z matury';
+---
+
+<Page title={title} heading="Dostosowania i zwolnienia na maturze z angielskiego" description="Co daje dysleksja na maturze z angielskiego, jakie są inne dostosowania i do kiedy złożyć dokumenty, kto jest zwolniony z części ustnej, czy certyfikat Cambridge zwalnia z matury i co daje olimpiada." crumbs={crumbs} updated="2026-12-21" lead="Dostosowania nie zmieniają egzaminu, tylko warunki, w których się go pisze. Trzeba o nie zadbać zimą, razem z deklaracją. Zwolnień jest mało, a certyfikat językowy do nich nie należy.">
+  <h2>Co komu przysługuje?</h2>
+  <table>
+    <thead><tr><th>Sytuacja</th><th>Co przysługuje</th></tr></thead>
+    <tbody>
+      <tr><td>Dysleksja, dysgrafia, dysortografia</td><td><Fact id="dyslexiaCriteria" /></td></tr>
+      <tr><td>Wybrane grupy zdających, np. z niepełnosprawnością</td><td>Nagranie z wydłużonymi przerwami, <Fact id="listeningExtraTime" /></td></tr>
+      <tr><td>Zdający słabosłyszący</td><td><Fact id="hardOfHearingNoListening" /></td></tr>
+      <tr><td>Wydłużenie części ustnej</td><td><Fact id="oralExtraTime" /></td></tr>
+      <tr><td>Zwolnienie z części ustnej</td><td><Fact id="deafOralExempt" /></td></tr>
+      <tr><td>Certyfikat językowy</td><td><Fact id="noCertificateExemption" /></td></tr>
+      <tr><td>Olimpiada</td><td><Fact id="olympiad100" /></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Jak dostać dostosowania na maturze?</h2>
+  <p>Dostosowania trzeba zgłosić z wyprzedzeniem. Podstawą jest dokument: <Fact id="adaptationDocs" />. Dokument składa się w szkole.</p>
+  <p>Potem jest drugi krok, o którym łatwo zapomnieć: <Fact id="adaptationAccept" />. Warto pilnować tych dat razem z rodzicem.</p>
+  <p>Kto ma opinię z poradni sprzed kilku lat, powinien sprawdzić w szkole, czy jest wystarczająca. Lepiej zrobić to jesienią niż w lutym.</p>
+
+  <h2>Czy dysleksja daje więcej czasu na maturze z angielskiego?</h2>
+  <p>Sama dysleksja nie. Zasada brzmi: <Fact id="dyslexiaCriteria" />. Zdający z dysleksją pisze ten sam arkusz, w tym samym czasie i słucha tego samego nagrania.</p>
+  <p>Różnica jest przy ocenie. Szczególne kryteria dotyczą zadań otwartych, czyli takich, w których trzeba coś napisać: słowo, zdanie albo wypowiedź pisemną. Szczegóły kryteriów są w osobnym dokumencie CKE.</p>
+  <p>Jeśli zdający ma oprócz dysleksji inne trudności, na przykład chorobę przewlekłą albo zaburzenia, które opisuje zaświadczenie lekarskie, może mieć inne dostosowania. O tym decydują dokumenty, które złoży.</p>
+
+  <h2>Co to jest nagranie z wydłużonymi przerwami?</h2>
+  <p>To osobna wersja nagrania do zadań ze słuchu. Teksty są te same, ale przerwy na odpowiedź są dłuższe. Szczegóły: <Fact id="listeningExtraTime" />. Lista grup jest w komunikacie CKE o dostosowaniach. Szkoła powie, czy dana opinia lub zaświadczenie mieści się w tej liście.</p>
+
+  <h2>Co z osobą słabosłyszącą?</h2>
+  <p>Zdający słabosłyszący <Fact id="hardOfHearingNoListening" />. Druga możliwość oznacza, że w arkuszu nie ma części ze słuchu. Wybór warto omówić w szkole na podstawie tego, jak dana osoba radzi sobie z nagraniami na co dzień.</p>
+
+  <h2>Kto jest zwolniony z matury ustnej z angielskiego?</h2>
+  <p>Zwolnienie z części ustnej dotyczy dwóch grup: <Fact id="deafOralExempt" />. Inne trudności, na przykład silny stres, nie zwalniają z egzaminu ustnego. Mogą dawać dostosowania, na przykład dłuższy czas. Część ustną można wydłużyć, ale <Fact id="oralExtraTime" />.</p>
+
+  <h2>Czy certyfikat Cambridge zwalnia z matury z angielskiego?</h2>
+  <p>Nie. Certyfikaty językowe <Fact id="noCertificateExemption" />. Kto ma FCE, CAE albo IELTS, i tak zdaje maturę z angielskiego, pisemną i ustną. Przygotowanie do certyfikatu przydaje się jednak na maturze, zwłaszcza na poziomie rozszerzonym, którego wynik liczy się w rekrutacji na studia.</p>
+
+  <h2>Co daje olimpiada z angielskiego?</h2>
+  <p>Laureaci i finaliści olimpiady przedmiotowej <Fact id="olympiad100" />. Wykaz olimpiad na bieżący rok szkolny ogłasza Minister Edukacji. Z angielskiego jest na nim <Fact id="olympiadList" />. Inne konkursy językowe, nawet ogólnopolskie, nie zwalniają z egzaminu.</p>
+  <p>Gdy tylko znasz wynik olimpiady, zapytaj w szkole, co zrobić z deklaracją.</p>
+
+  <h2>Kalendarz na rok {matura.year}</h2>
+  <ul>
+    <li><strong>Jesień</strong>: sprawdzić w szkole, czy opinia z poradni lub zaświadczenie są aktualne.</li>
+    <li><strong>Do terminu deklaracji</strong>: złożyć dokumenty razem z deklaracją. Deklaracja: <Fact id="declarationOnly" />.</li>
+    <li><strong>Luty</strong>: odebrać informację ze szkoły i przyjąć albo odrzucić dostosowania.</li>
+  </ul>
+
+  <h2>Jak to ćwiczyć u nas</h2>
+  <p>Zadania ze słuchu w temacie „{open.titlePl}” mają tryb egzaminu, jak na maturze, i tryb ćwiczeń z pauzą, cofaniem i wolniejszym tempem. W ustawieniach jest przełącznik „Pokaż transkrypcję od razu” dla osób z wadą słuchu. Tryb ćwiczeń nie zastępuje dostosowania na egzaminie, ale pozwala oswoić się z nagraniem krok po kroku. <a href={appLink(`${open.id}/sluchanie`)}>Otwórz zadania ze słuchu w temacie „{open.titlePl}”</a>.</p>
+
+  <Sources ids={['dyslexiaCriteria', 'listeningExtraTime', 'hardOfHearingNoListening', 'oralExtraTime', 'deafOralExempt', 'noCertificateExemption', 'olympiad100', 'adaptationDocs', 'adaptationAccept', 'olympiadList', 'declarationOnly']} />
+</Page>

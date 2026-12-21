@@ -1,8 +1,9 @@
 import React from 'react';
+import { matura } from '../data/exam';
 import { ChevronRight, Users } from 'lucide-react';
 import type { MaturaModule } from '../types';
-import type { UserProfile } from '../users';
-import { Button, Meter, SectionTitle } from './ui';
+import type { ExamPlan, UserProfile } from '../users';
+import { Button, Chip, Meter, SectionTitle } from './ui';
 import { Avatar, GrammarStatusChip } from './GrammarStatusChip';
 import { WorkLine } from './CompletedTasks';
 import { useProgress } from '../useProgress';
@@ -13,7 +14,7 @@ import { formatRelative, summarizeUser, type UserSummary } from '../progressSumm
 
 interface TeacherDashboardViewProps {
   modules: MaturaModule[];
-  students: UserProfile[];
+  students: (UserProfile & ExamPlan)[];
   onOpenStudent: (userId: string) => void;
   /** Extra controls in the header. */
   headerAction?: React.ReactNode;
@@ -23,7 +24,7 @@ interface TeacherDashboardViewProps {
   renderStudentExtra?: (studentId: string) => React.ReactNode;
 }
 
-const StudentCard: React.FC<{ student: UserProfile; summary: UserSummary; modulesCount: number; onOpen: () => void; extra?: React.ReactNode }> = ({
+const StudentCard: React.FC<{ student: UserProfile & ExamPlan; summary: UserSummary; modulesCount: number; onOpen: () => void; extra?: React.ReactNode }> = ({
   student,
   summary: s,
   modulesCount,
@@ -42,6 +43,11 @@ const StudentCard: React.FC<{ student: UserProfile; summary: UserSummary; module
             {t('dash.lastActivity')}: {formatRelative(s.lastActiveAt, t, locale)}
             {s.lastModule ? ` · ${s.lastModule.titlePl}` : ''}
           </p>
+          {!student.level && (
+            <Chip size="sm" tone="warning" className="mt-1">
+              {t('level.unset')}
+            </Chip>
+          )}
         </div>
         <Button variant="secondary" size="sm" onClick={onOpen}>
           {t('teacher.details')}
@@ -105,7 +111,7 @@ export const TeacherDashboardView: React.FC<TeacherDashboardViewProps> = ({ modu
   return (
     <div className="grid gap-8">
       <div className="-mx-4 -mt-4 bg-hero px-4 pt-6 pb-6 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
-        <p className="text-sm text-ink-2">{t('dash.subtitle')}</p>
+        <p className="text-sm text-ink-2">{t('dash.subtitle', { year: matura.year })}</p>
         <div className="flex items-center gap-3">
           <Users className="h-8 w-8 text-primary" />
           <h1 className="text-3xl leading-10 font-medium sm:text-4xl sm:leading-12">{t('teacher.title')}</h1>

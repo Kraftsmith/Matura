@@ -7,6 +7,7 @@ import { useSettings } from '../useSettings';
 import { useUser } from '../useUser';
 import type { I18nKey } from '../i18n';
 import { Button, Callout, Chip } from './ui';
+import { PickLevelCard } from './LevelFilter';
 
 type Level = 'P' | 'R';
 
@@ -140,6 +141,8 @@ export const MaturaView: React.FC = () => {
           ))}
         </div>
       </header>
+
+      {!isTeacher && !user.level && <PickLevelCard hasTeacher={!!user.teacher} />}
 
       <Block title={t('matura.yours')}>
         <dl className="grid gap-3 sm:grid-cols-2">
@@ -276,7 +279,11 @@ export const MaturaView: React.FC = () => {
           ))}
         </ul>
         <p className="text-sm leading-5 text-ink-2">{t('matura.papersNote')}</p>
-        <SourceLine ids={['ppWritingWords']} />
+        <ul className="grid list-disc gap-1 pl-5 text-sm leading-5 text-ink-2">
+          <li>{fact('ppWritingWords2023')} {t('matura.papersThen')} {fact('ppWritingWords')} {t('matura.papersNow')}</li>
+          <li>{fact('ppListening2023')} {t('matura.papersThen')} {fact('ppListening2025')} {t('matura.papersNow')}</li>
+        </ul>
+        <SourceLine ids={['ppWritingWords2023', 'ppListening2023', 'ppWritingWords', 'ppListening2025']} />
       </Block>
     </div>
   );

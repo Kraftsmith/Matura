@@ -1,7 +1,10 @@
 import React from 'react';
+import { matura } from '../data/exam';
 import { BookOpenCheck, ChevronRight, ClipboardCheck, Layers, MessagesSquare, Play, RotateCcw } from 'lucide-react';
 import type { MaturaModule, SectionType } from '../types';
 import { daysUntil, type ExamPlan, type UserProfile } from '../users';
+import { useUser } from '../useUser';
+import { PickLevelCard } from './LevelFilter';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
 import { Avatar, GrammarStatusChip } from './GrammarStatusChip';
 import { CompletedTasks } from './CompletedTasks';
@@ -53,6 +56,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const { allStates, resetUser } = useProgress();
   const { t, uiLang } = useSettings();
+  const { user: account } = useUser();
   const { cardsOf } = useTeacherCards();
   const s = summarizeUser(modules, allStates[user.id], cardsOf(user.id));
   const anyProgress = s.startedModules > 0;
@@ -97,7 +101,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="font-semibold text-ink">{user.name}</span>
           </nav>
         ) : (
-          <p className="text-sm text-ink-2">{t('dash.subtitle')}</p>
+          <p className="text-sm text-ink-2">{t('dash.subtitle', { year: matura.year })}</p>
         )}
         <div className="flex items-center gap-3">
           <Avatar initials={user.initials} size="lg" />
@@ -106,6 +110,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </h1>
         </div>
         {examLine.length > 0 && <p className="mt-2 text-base leading-6 font-semibold text-ink">{examLine.join(' · ')}</p>}
+        {!teacherView && !user.level && <PickLevelCard hasTeacher={!!account.teacher} className="mt-4 max-w-[72ch]" />}
         <p className="mt-2 max-w-[72ch] text-base leading-6 text-ink-2">{t('dash.rules', { n: GRAMMAR_PASS_SCORE, e: EXERCISE_PASS_SCORE })}</p>
         <p className="mt-1 text-sm leading-5 text-ink-2">
           {t('dash.lastActivity')}: <b className="font-semibold text-ink">{formatRelative(s.lastActiveAt, t, locale)}</b>

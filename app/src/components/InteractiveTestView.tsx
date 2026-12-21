@@ -13,6 +13,9 @@ import { withTaskResults } from '../progressOps';
 import { groupTasks } from '../testOrder';
 import { pluralForm } from '../i18n';
 import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
+import { splitByLevel } from '../levelFilter';
+import { FoldedLevel, LevelChip, LevelFilter } from './LevelFilter';
+import { useLevelFilter } from '../useLevelFilter';
 
 interface InteractiveTestViewProps {
   moduleId: string;
@@ -32,6 +35,8 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   const answers = work?.answers ?? {};
   const checkedIds = work?.checked ?? {};
   const [onlyIncorrectFilter, setOnlyIncorrectFilter] = useState(false);
+  const [levelFilter, setLevelFilter] = useLevelFilter();
+  const hasBothLevels = questions.some((q) => q.level === 'R') && questions.some((q) => q.level !== 'R');
 
   const saveWork = (next: Partial<TestWork>) =>
     updateModule(moduleId, (m) => ({ ...m, testWork: { answers: {}, checked: {}, ...m.testWork, ...next } }));
@@ -82,16 +87,19 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   const wrongCount = questions.filter((q) => checkedIds[q.id] && !isQuestionCorrect(q)).length;
 
   // Tasks grouped by the rule they check, in the order of the rules; the rest go into one trailing group.
-  const groups = groupTasks(questions, rules).map((g) => ({
+  const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
+  const groupsOf = (tasks: TestQuestion[]) => groupTasks(tasks, rules).map((g) => ({
     id: g.rule?.id ?? 'other',
     title: g.rule?.title ?? (rules.length > 0 ? t('gram.otherGroup') : ''),
     ruleId: g.rule?.id,
     questions: g.questions,
   }));
+  const groups = groupsOf(mainTasks);
+  const foldedGroups = groupsOf(foldedTasks);
 
-  // Global task numbers follow the grouped order.
+  // Global task numbers follow the order on the page.
   const numberOf = new Map<string, number>();
-  groups.flatMap((g) => g.questions).forEach((q, i) => numberOf.set(q.id, i + 1));
+  [...groups, ...foldedGroups].flatMap((g) => g.questions).forEach((q, i) => numberOf.set(q.id, i + 1));
 
   const ruleTitle = (q: TestQuestion) => rules.find((r) => r.id === q.grammarRef?.ruleId)?.title ?? q.grammarRef?.topic;
 
@@ -144,7 +152,15 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
         </div>
       )}
 
-      {groups.map((g) => {
+      {hasBothLevels && <LevelFilter value={levelFilter} onChange={setLevelFilter} />}
+
+      {renderGroups(groups)}
+      {foldedGroups.length > 0 && <FoldedLevel count={foldedTasks.length}>{renderGroups(foldedGroups)}</FoldedLevel>}
+    </div>
+  );
+
+  function renderGroups(list: typeof groups) {
+    return list.map((g) => {
         const shown = g.questions.filter(visible);
         if (shown.length === 0) return null;
         return (
@@ -169,7 +185,6 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                 const isChecked = !!checkedIds[q.id];
                 const isCorrect = isChecked && isQuestionCorrect(q);
                 const currentAnswer = answers[q.id] || '';
-                const levelKey = q.level === 'R' ? 'level.Rozszerzony' : 'level.Podstawowy';
 
                 return (
                   <div key={q.id} id={taskAnchor(q.id)} className={`card scroll-mt-24 border p-6 ${isChecked ? (isCorrect ? 'border-success' : 'border-error') : 'border-line'}`}>
@@ -180,9 +195,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                             {t('test.task')} {numberOf.get(q.id)}
                           </span>
                           <Chip size="sm">{t(`type.${q.type}` as const)}</Chip>
-                          <span>
-                            {t('test.level')} {t(levelKey)}
-                          </span>
+                          <LevelChip level={q.level} />
                         </div>
                         <h4 className="pt-1 text-base font-semibold text-ink">{q.prompt}</h4>
                       </div>
@@ -303,7 +316,6 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
             </div>
           </section>
         );
-      })}
-    </div>
-  );
+      });
+  }
 };

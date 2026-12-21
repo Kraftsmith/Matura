@@ -1,0 +1,69 @@
+---
+import Page from '../../layouts/Page.astro';
+import Fact from '../../components/Fact.astro';
+import Sources from '../../components/Sources.astro';
+import { matura, openModules } from '../../../site.config';
+import { moduleById, registerLink, topicPath } from '../../lib/content';
+
+const open = moduleById(openModules[0]!)!;
+const crumbs = [
+  { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
+  { name: 'Po egzaminie', href: '/matura-z-angielskiego/po-egzaminie' },
+];
+const formatDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+const formatDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+const title = `Poprawka matury z angielskiego ${matura.year}, wgląd do pracy i odwołanie: co po egzaminie`;
+---
+
+<Page title={title} heading="Co po maturze z angielskiego: wyniki, wgląd, odwołanie i poprawka" description={`Kiedy są wyniki matury ${matura.year}, jak wygląda wgląd do pracy, weryfikacja punktów i odwołanie, co z częścią ustną, kto może zdawać poprawkę i ile lat można poprawiać maturę.`} crumbs={crumbs} updated="2026-12-21" lead="Po egzaminie zostaje kilka spraw z krótkimi terminami: wyniki, wgląd do pracy, ewentualne odwołanie i poprawka. Poniżej, co i kiedy można zrobić.">
+  <h2>Kiedy są wyniki matury z angielskiego {matura.year}?</h2>
+  <p>Wyniki części pisemnej będą <strong>{formatDate(matura.resultsDate)}</strong>, w systemie ZIU i w szkole. Wynik części ustnej jest znany wcześniej: <Fact id="oralResultSameDay" />.</p>
+
+  <h2>Terminy po egzaminie w jednym miejscu</h2>
+  <table>
+    <thead><tr><th>Co</th><th>Termin</th></tr></thead>
+    <tbody>
+      <tr><td>Zastrzeżenie dotyczące przebiegu egzaminu</td><td><Fact id="complaintDays" /></td></tr>
+      <tr><td>Wyniki</td><td>{formatDate(matura.resultsDate)}</td></tr>
+      <tr><td>Wgląd do pracy</td><td><Fact id="reviewWindow" /></td></tr>
+      <tr><td>Wniosek o weryfikację punktów</td><td><Fact id="verificationDays" /></td></tr>
+      <tr><td>Odwołanie do Kolegium Arbitrażu Egzaminacyjnego</td><td><Fact id="appealDays" /></td></tr>
+      <tr><td>Oświadczenie o poprawce</td><td><Fact id="retakeStatement" /></td></tr>
+      <tr><td>Poprawka</td><td>{formatDay(matura.retakeWrittenDate)} (część pisemna), {formatDate(matura.retakeOralDate)} (część ustna)</td></tr>
+      <tr><td>Wyniki poprawki</td><td><Fact id="retakeResults" /></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Jak wygląda wgląd do pracy maturalnej?</h2>
+  <p>Wgląd to możliwość zobaczenia swojej sprawdzonej pracy: arkusza, karty odpowiedzi i punktów za każde zadanie. Przysługuje <Fact id="reviewWindow" />. Wgląd organizuje okręgowa komisja egzaminacyjna (OKE).</p>
+  <p>Na wgląd warto przyjść z zasadami oceniania z danego roku. Publikuje je CKE razem z arkuszem (zob. <a href="/matura-z-angielskiego/arkusze-cke">Arkusze CKE</a>). Najczęściej sprawdza się zadania otwarte: czy odpowiedź, której nie uznano, mieści się w zasadach, oraz wypowiedź pisemną.</p>
+
+  <h2>Jak zweryfikować punkty i złożyć odwołanie?</h2>
+  <p>Jeśli po wglądzie uważasz, że punkty policzono źle albo odpowiedź oceniono niezgodnie z zasadami, możesz złożyć wniosek o weryfikację sumy punktów. Termin: <Fact id="verificationDays" />. W uzasadnieniu wskaż zadanie i wyjaśnij, dlaczego odpowiedź jest poprawna.</p>
+  <p>Jeśli weryfikacja nie zmieni wyniku, zostaje odwołanie do Kolegium Arbitrażu Egzaminacyjnego: <Fact id="appealDays" />. Liczy się argument merytoryczny: dlaczego odpowiedź jest poprawna i zgodna z poleceniem. Prośba o „dodatkowy punkt” bez takiego argumentu nic nie da.</p>
+
+  <h2>Czy można odwołać się od wyniku matury ustnej?</h2>
+  <p>Nie tak, jak od części pisemnej. Zasada: <Fact id="oralNotRecorded" />, więc nie ma czego obejrzeć ani zweryfikować. Wgląd, weryfikacja i odwołanie do Kolegium dotyczą tylko pracy pisemnej.</p>
+  <p>Jeśli w czasie egzaminu ustnego naruszono procedurę, na przykład komisja przerwała wypowiedź bez powodu, można złożyć zastrzeżenie: <Fact id="complaintDays" />. To samo dotyczy egzaminu pisemnego, na przykład gdy nagranie do zadań ze słuchu było niewyraźne. Zastrzeżenie dotyczy przebiegu egzaminu, a nie oceny.</p>
+
+  <h2>Co jeśli zachoruję w dniu matury?</h2>
+  <p>Dla osób, które z powodu choroby albo zdarzenia losowego nie mogły pisać w maju, jest termin dodatkowy. W {matura.year} roku: <Fact id="additionalDate" />. Termin dodatkowy nie jest drugą szansą po słabym wyniku. Dotyczy tylko sytuacji, w której ktoś nie mógł przystąpić do egzaminu. O szczegóły trzeba zapytać w szkole jak najszybciej, najlepiej jeszcze w dniu egzaminu.</p>
+
+  <h2>Kto może zdawać poprawkę matury z angielskiego?</h2>
+  <p>Do poprawki może przystąpić <Fact id="retakeWho" />. Jeśli ktoś nie zdał angielskiego ustnego i jednocześnie matematyki, poprawki w tym roku nie ma. Zostaje egzamin w kolejnym roku.</p>
+  <p>Trzeba złożyć oświadczenie w szkole: <Fact id="retakeStatement" />. Bez oświadczenia nie ma poprawki. W {matura.year} roku część pisemna jest <strong>{formatDay(matura.retakeWrittenDate)}</strong>, a część ustna <strong>{formatDay(matura.retakeOralDate)}</strong>. <Fact id="retakeResults" /> to dzień wyników poprawki.</p>
+
+  <h2>Ile lat można poprawiać maturę?</h2>
+  <p>Kto nie zdał, może w kolejnych latach zdawać tylko niezdane przedmioty. Ten okres to <Fact id="retakeYears" />. Po tym czasie trzeba zdawać cały egzamin od nowa.</p>
+  <p>Pierwsze podejścia są bezpłatne. Opłata: <Fact id="feeThirdAttempt" />.</p>
+
+  <h2>Czy można poprawić wynik, jeśli już mam świadectwo?</h2>
+  <p>Tak, ale z angielskiego jest haczyk. Wynik z języka obcego można podwyższać <Fact id="improveOnlyExtended" />. Kto zdał maturę i chce mieć lepszy wynik z angielskiego do rekrutacji, zdaje poziom rozszerzony.</p>
+  <p>Każde podejście w kolejnym roku wymaga nowej deklaracji: <Fact id="declarationOnly" />.</p>
+
+  <h2>Jak to ćwiczyć u nas</h2>
+  <p>Między wynikami a poprawką jest kilka tygodni. To dość, żeby przejść słownictwo i środki językowe z kilku tematów. Zacznij od tematu <a href={topicPath(open.id)}>„{open.titlePl}”</a>, otwartego w całości bez logowania, a potem <a href={registerLink('po-egzaminie')}>załóż darmowe konto</a>, żeby postęp zapisywał się na koncie.</p>
+
+  <Sources ids={['oralResultSameDay', 'complaintDays', 'reviewWindow', 'verificationDays', 'appealDays', 'retakeStatement', 'retakeResults', 'oralNotRecorded', 'additionalDate', 'retakeWho', 'retakeYears', 'feeThirdAttempt', 'improveOnlyExtended', 'declarationOnly']} />
+  <p class="text-sm text-ink-3">Daty wyników i poprawki: <a href={matura.sourceUrl} rel="noopener" target="_blank">{matura.source}</a> (stan na {formatDate(matura.checkedOn)}).</p>
+</Page>

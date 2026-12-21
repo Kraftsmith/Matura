@@ -1,0 +1,73 @@
+---
+import Page from '../../layouts/Page.astro';
+import Fact from '../../components/Fact.astro';
+import Sources from '../../components/Sources.astro';
+import { openModules } from '../../../site.config';
+import { appLink, moduleById } from '../../lib/content';
+
+const open = moduleById(openModules[0]!)!;
+const crumbs = [
+  { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
+  { name: 'Zasady w dniu egzaminu', href: '/matura-z-angielskiego/zasady' },
+];
+const title = 'Co można mieć na maturze z angielskiego: długopis, słownik, telefon, woda';
+---
+
+<Page title={title} heading="Co można mieć na maturze z angielskiego" description="Co wolno wnieść na egzamin z angielskiego, czy można mieć słownik, smartwatch i wodę, co grozi za telefon, co ze spóźnieniem i jak działa karta odpowiedzi." crumbs={crumbs} updated="2026-12-21" lead="Lista rzeczy, które wolno wnieść na maturę z angielskiego, jest krótka. Łatwo ją zapamiętać, a za jej złamanie można stracić cały egzamin. Poniżej, co wolno, czego nie wolno i jak przebiega część pisemna.">
+  <h2>Co wolno wnieść na maturę z angielskiego?</h2>
+  <p>Na egzaminie pisemnym z angielskiego wolno mieć <Fact id="blackPen" />. To dotyczy każdego poziomu: podstawowego, rozszerzonego i dwujęzycznego. Innych pomocy na angielskim nie ma.</p>
+  <table>
+    <thead><tr><th>Rzecz</th><th>Zasada</th></tr></thead>
+    <tbody>
+      <tr><td>Długopis lub pióro</td><td><Fact id="blackPen" /></td></tr>
+      <tr><td>Słownik</td><td><Fact id="noDictionary" /></td></tr>
+      <tr><td>Telefon i inne urządzenia</td><td><Fact id="noDevices" /></td></tr>
+      <tr><td>Smartwatch</td><td><Fact id="smartwatch" /></td></tr>
+      <tr><td>Woda</td><td><Fact id="waterAllowed" /></td></tr>
+    </tbody>
+  </table>
+  <p>Weź dwa długopisy z czarnym tuszem. Jeśli jeden przestanie pisać w połowie wypowiedzi pisemnej, nie stracisz czasu na szukanie drugiego. Nie bierz pióra ścieralnego, nawet jeśli piszesz nim na co dzień.</p>
+
+  <h2>Czy na maturze z angielskiego można mieć słownik?</h2>
+  <p>Nie: <Fact id="noDictionary" />. Nie ma wyjątku dla trudnych słów w tekstach do czytania ani dla wypowiedzi pisemnej. Arkusz jest ułożony tak, żeby dało się go rozwiązać bez słownika: w zadaniach na rozumienie tekstu zwykle nie trzeba znać każdego słowa, wystarczy zrozumieć zdanie i jego kontekst.</p>
+  <p>W praktyce to znaczy, że słownictwo trzeba mieć w głowie przed egzaminem. Najwięcej dają słowa z <a href="/tematy">zakresów tematycznych</a>, bo z nich budowane są nagrania, teksty i polecenia.</p>
+
+  <h2>Co grozi za telefon albo smartwatch?</h2>
+  <p>Zasada dla telefonu i innych urządzeń telekomunikacyjnych: <Fact id="noDevices" />. Nie ma znaczenia, czy telefon był wyłączony i czy ktoś go użył. Wystarczy, że jest przy Tobie w sali.</p>
+  <p>Ta sama zasada obejmuje zegarki: zegarek z funkcjami komunikacji <Fact id="smartwatch" />. Smartwatch i każdy zegarek, który łączy się z telefonem, zostaje poza salą. Najprościej zostawić te rzeczy w domu albo w miejscu, które wskaże szkoła.</p>
+  <p>Unieważnienie ma skutki także na później: do poprawki w sierpniu może przystąpić tylko <Fact id="retakeWho" />. Dlatego przed wejściem do sali warto sprawdzić kieszenie i piórnik jeszcze raz.</p>
+
+  <h2>Czy można pić wodę na maturze?</h2>
+  <p>Tak, <Fact id="waterAllowed" />. Egzamin pisemny trwa <Fact id="ppMinutes" /> na poziomie podstawowym i <Fact id="prMinutes" /> na rozszerzonym, więc woda się przyda. Butelka powinna stać tak, żeby nie zalać arkusza.</p>
+
+  <h2>Co jeśli spóźnię się na maturę?</h2>
+  <p>Spóźnienie na angielski jest szczególnie ryzykowne. Zasada jest taka: <Fact id="lateArrival" />.</p>
+  <p>Na angielskim ma to dodatkowe znaczenie, bo nagrania do zadań ze słuchu są odtwarzane dla całej sali jednocześnie. Kto wejdzie później, nie usłyszy początku nagrania. Plan na dzień egzaminu jest prosty: być w szkole wcześniej, z zapasem na korki i kolejkę przed salą.</p>
+
+  <h2>Ile razy słychać nagranie na maturze z angielskiego?</h2>
+  <p>W części pisemnej <Fact id="listeningTwice" />. Nagranie trwa <Fact id="ppListeningRecording" /> na poziomie podstawowym i <Fact id="prListeningRecording" /> na rozszerzonym.</p>
+  <p>Dobrze działa prosty schemat. Przed pierwszym odtworzeniem przeczytaj polecenie i zadania, podkreśl słowa kluczowe. Przy pierwszym słuchaniu zaznacz wstępne odpowiedzi. Przy drugim sprawdź te, których nie jesteś pewien, i nie zmieniaj odpowiedzi bez powodu.</p>
+
+  <h2>Jak działa karta odpowiedzi?</h2>
+  <p>Do zadań zamkniętych, czyli takich, w których wybierasz literę, jest osobna karta odpowiedzi. Zasada: <Fact id="answerSheet" />.</p>
+  <p>To znaczy, że zaznaczenie w samym arkuszu nie wystarcza. Najbezpieczniej przenosić odpowiedzi na kartę po każdym zadaniu, a nie wszystkie naraz na końcu, gdy brakuje czasu. Zadania otwarte, czyli takie, w których piszesz słowo albo zdanie, rozwiązuje się w arkuszu, w miejscu na odpowiedź.</p>
+  <p>Jeśli zadanie ma odpowiedź w języku polskim albo angielskim, trzymaj się języka z polecenia. <Fact id="wrongLanguageZero" /> to wynik za odpowiedź w innym języku niż w poleceniu.</p>
+
+  <h2>A część ustna?</h2>
+  <p>W części ustnej też nie ma słownika. Treść zadań nie jest znana wcześniej: <Fact id="oralDraw" />. Przygotowanie: <Fact id="oralNoPrep" />. Więcej o przebiegu egzaminu ustnego jest na stronie <a href="/matura-z-angielskiego/czesc-ustna">Część ustna</a>.</p>
+
+  <h2>Lista na dzień egzaminu</h2>
+  <ul>
+    <li>Dwa długopisy z czarnym tuszem.</li>
+    <li>Butelka wody.</li>
+    <li>Telefon i smartwatch zostają w domu albo poza salą.</li>
+    <li>W szkole jesteś wcześniej, przed rozdaniem arkuszy.</li>
+    <li>Odpowiedzi do zadań zamkniętych przenosisz na kartę na bieżąco.</li>
+  </ul>
+  <p>Co dzieje się po egzaminie, jak zobaczyć swoją pracę i kiedy jest poprawka, opisujemy na stronie <a href="/matura-z-angielskiego/po-egzaminie">Po egzaminie</a>. Terminy sesji są na stronie <a href="/matura-z-angielskiego/terminy">Terminy</a>.</p>
+
+  <h2>Jak to ćwiczyć u nas</h2>
+  <p>W temacie „{open.titlePl}” są zadania ze słuchu w trybie egzaminu: najpierw czas na przeczytanie zadań, potem każde nagranie dwa razy, bez zatrzymywania. Tak przyzwyczaisz się do rytmu, w którym nagranie nie czeka. <a href={appLink(`${open.id}/sluchanie`)}>Otwórz zadania ze słuchu w temacie „{open.titlePl}”</a>.</p>
+
+  <Sources ids={['blackPen', 'noDictionary', 'noDevices', 'smartwatch', 'waterAllowed', 'ppMinutes', 'prMinutes', 'lateArrival', 'listeningTwice', 'ppListeningRecording', 'prListeningRecording', 'answerSheet', 'retakeWho', 'wrongLanguageZero', 'oralDraw', 'oralNoPrep']} />
+</Page>

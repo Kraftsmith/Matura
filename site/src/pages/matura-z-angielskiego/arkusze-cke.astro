@@ -1,0 +1,93 @@
+---
+import Page from '../../layouts/Page.astro';
+import Fact from '../../components/Fact.astro';
+import Sources from '../../components/Sources.astro';
+import { examFacts, openModules } from '../../../site.config';
+import { appLink, moduleById } from '../../lib/content';
+
+const open = moduleById(openModules[0]!)!;
+const crumbs = [
+  { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
+  { name: 'Arkusze CKE', href: '/matura-z-angielskiego/arkusze-cke' },
+];
+const CKE_ARKUSZE = 'https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/arkusze/';
+const years = [
+  { year: 2026, href: `${CKE_ARKUSZE}2026-2/`, rules: 'Informator 2024/2025' },
+  { year: 2025, href: `${CKE_ARKUSZE}2025-2/`, rules: 'Informator 2024/2025' },
+  { year: 2024, href: `${CKE_ARKUSZE}2024-2/`, rules: 'Informator 2022/2023 z Aneksem na lata 2023 i 2024' },
+  { year: 2023, href: `${CKE_ARKUSZE}2023-2/`, rules: 'Informator 2022/2023 z Aneksem na lata 2023 i 2024' },
+];
+const ANEKS = 'https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informatory/2023/Aneks_2023_2024_jezyk_angielski_EM.pdf';
+const MATERIALY = 'https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/materialy-dodatkowe/';
+const informatorUrl = examFacts.ppWritingWords.sourceUrl;
+const title = 'Arkusze maturalne z angielskiego CKE: gdzie je znaleźć i jak je rozwiązywać';
+---
+
+<Page title={title} heading="Arkusze CKE z angielskiego: gdzie są i jak z nich korzystać" description="Gdzie są oficjalne arkusze maturalne z angielskiego z lat 2023–2026, co jest w zestawie CKE, czym arkusze 2023 i 2024 różnią się od nowszych i jak rozwiązać arkusz z zegarem." crumbs={crumbs} updated="2026-12-21" lead="Najlepszy materiał do ćwiczenia przed maturą jest bezpłatny i leży na stronie CKE. Nie kopiujemy go: podajemy linki do oficjalnych stron i piszemy, jak z nich korzystać.">
+  <h2>Gdzie są oficjalne arkusze maturalne z angielskiego?</h2>
+  <p>Centralna Komisja Egzaminacyjna (CKE) publikuje arkusze z każdej sesji majowej na swojej stronie. Dla matury w Formule 2023 jest jedna strona na każdy rok. Na stronie roku są wszystkie przedmioty, a angielski ma osobne pozycje dla poziomu podstawowego, rozszerzonego i dwujęzycznego.</p>
+  <table>
+    <thead><tr><th>Rok</th><th>Strona CKE</th><th>Według jakich zasad</th></tr></thead>
+    <tbody>
+      {years.map((y) => (
+        <tr>
+          <td>{y.year}</td>
+          <td><a href={y.href} rel="noopener" target="_blank">Arkusze {y.year} na cke.gov.pl</a></td>
+          <td>{y.rules}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>Wszystkie lata są też na <a href={CKE_ARKUSZE} rel="noopener" target="_blank">stronie arkuszy CKE</a>. Arkusze pokazowe, diagnostyczne i próbne są w dziale <a href={MATERIALY} rel="noopener" target="_blank">materiały dodatkowe</a>.</p>
+
+  <h2>Co jest w zestawie CKE?</h2>
+  <p>Przy każdym arkuszu z angielskiego CKE publikuje kilka plików. Do ćwiczenia w domu potrzebne są wszystkie:</p>
+  <ul>
+    <li><strong>Arkusz egzaminacyjny</strong>, czyli zadania w takiej formie, w jakiej dostali je zdający.</li>
+    <li><strong>Karta odpowiedzi</strong>, na którą przenosi się odpowiedzi do zadań zamkniętych.</li>
+    <li><strong>Nagranie MP3</strong> do zadań ze słuchu, z poleceniami i przerwami, tak jak w sali.</li>
+    <li><strong>Transkrypcja nagrania</strong>, czyli zapis tego, co słychać.</li>
+    <li><strong>Zasady oceniania</strong>, czyli klucz odpowiedzi, przykłady uznanych i nieuznanych odpowiedzi w zadaniach otwartych i opis oceny wypowiedzi pisemnej.</li>
+    <li>Arkusze w wersjach dostosowanych, dla zdających, którzy mają dostosowania.</li>
+  </ul>
+  <p>Zasady oceniania ukazują się kilka tygodni po egzaminie. Dlatego najnowszy arkusz przez pewien czas nie ma klucza.</p>
+
+  <h2>Czym arkusze z 2023 i 2024 roku różnią się od nowszych?</h2>
+  <p>Od matury 2025 obowiązuje <a href={informatorUrl} rel="noopener" target="_blank">Informator o egzaminie maturalnym z języka angielskiego od roku szkolnego 2024/2025</a>. Arkusze z 2023 i 2024 roku były układane według wcześniejszego Informatora i <a href={ANEKS} rel="noopener" target="_blank">Aneksu na lata 2023 i 2024</a>. Na poziomie podstawowym różnice są widoczne:</p>
+  <table>
+    <thead><tr><th>Poziom podstawowy</th><th>Arkusze 2023 i 2024</th><th>Arkusze od 2025</th></tr></thead>
+    <tbody>
+      <tr><td>Długość wypowiedzi pisemnej</td><td><Fact id="ppWritingWords2023" /></td><td><Fact id="ppWritingWords" /></td></tr>
+      <tr><td>Wypowiedź oceniana tylko za treść</td><td><Fact id="ppWritingContentOnly2023" /></td><td><Fact id="ppWritingContentOnly" /></td></tr>
+      <tr><td>Zadania ze słuchu</td><td><Fact id="ppListening2023" /></td><td><Fact id="ppListening2025" /></td></tr>
+    </tbody>
+  </table>
+  <p>Co z tego wynika w praktyce:</p>
+  <ul>
+    <li>Arkusze z 2023 i 2024 roku nadal są dobrym materiałem do czytania, środków językowych i słuchania.</li>
+    <li>Wypowiedź pisemną z tych lat pisz według obecnego limitu, czyli <Fact id="ppWritingWords" />, a nie według limitu podanego w starym arkuszu.</li>
+    <li>Zadania ze słuchu z 2023 i 2024 roku traktuj jako trening słuchania, a nie jako dokładną próbę formatu. Format, który czeka Cię na egzaminie, pokazują arkusze z 2025 i 2026 roku.</li>
+  </ul>
+  <p>Na poziomie rozszerzonym też zdarzają się zmiany typów zadań między latami, zwłaszcza w środkach językowych. Dlatego warto rozwiązać co najmniej po jednym arkuszu z każdego roku.</p>
+
+  <h2>Jak rozwiązywać arkusz z zegarem?</h2>
+  <ol>
+    <li><strong>Wydrukuj arkusz i kartę odpowiedzi.</strong> Na ekranie pracuje się inaczej niż na papierze, a na egzaminie będzie papier.</li>
+    <li><strong>Ustaw czas egzaminu.</strong> Poziom podstawowy to <Fact id="ppMinutes" />, rozszerzony <Fact id="prMinutes" />. Licz czas od początku nagrania.</li>
+    <li><strong>Puść MP3 od początku do końca, bez zatrzymywania.</strong> Na egzaminie <Fact id="listeningTwice" />. Nie cofaj nagrania w domu, bo to fałszuje wynik.</li>
+    <li><strong>Przenoś odpowiedzi na kartę w trakcie.</strong> Zasada egzaminu: <Fact id="answerSheet" />. Warto ćwiczyć to od pierwszego arkusza.</li>
+    <li><strong>Pisz bez słownika i telefonu.</strong> Na egzaminie obowiązuje zasada: <Fact id="noDictionary" />.</li>
+    <li><strong>Sprawdź według zasad oceniania</strong>, a nie według własnego wyczucia. W otwartych zadaniach ze środków językowych liczy się dokładny zapis: <Fact id="openTaskSpelling" />.</li>
+    <li><strong>Policz wynik osobno dla każdej części</strong> i porównaj z progiem <Fact id="passThreshold" /> na poziomie podstawowym. Więcej o liczeniu jest na stronie <a href="/matura-z-angielskiego/punkty-i-progi">Punkty i progi</a>.</li>
+  </ol>
+  <p>Wypowiedź pisemną najlepiej dać do sprawdzenia nauczycielowi. Samemu trudno ocenić zakres i poprawność językową. Kryteria opisujemy na stronie <a href="/matura-z-angielskiego/wypowiedz-pisemna">Wypowiedź pisemna</a>.</p>
+
+  <h2>Kiedy zacząć rozwiązywać arkusze?</h2>
+  <p>Cały arkusz z zegarem ma sens, gdy słownictwo z większości tematów jest już opanowane. Wcześniej lepiej rozwiązywać pojedyncze zadania z arkusza, na przykład tylko środki językowe albo tylko jedno zadanie ze słuchu. Pełne arkusze najlepiej zostawić na ostatnie miesiące przed egzaminem i rozwiązywać je regularnie, na przykład raz w tygodniu.</p>
+  <p>Arkuszy z poprzednich lat jest niewiele. Nie warto zużyć ich wszystkich jesienią.</p>
+
+  <h2>Jak to ćwiczyć u nas</h2>
+  <p>Zanim usiądziesz do pełnego arkusza, poćwicz zadania ze słuchu w trybie egzaminu: czas na przeczytanie zadań, potem każde nagranie dwa razy, bez zatrzymywania. <a href={appLink(`${open.id}/sluchanie`)}>Otwórz zadania ze słuchu w temacie „{open.titlePl}”</a>.</p>
+
+  <Sources ids={['ppWritingWords', 'ppWritingContentOnly', 'ppMinutes', 'prMinutes', 'listeningTwice', 'answerSheet', 'noDictionary', 'openTaskSpelling', 'passThreshold', 'ppWritingWords2023', 'ppWritingContentOnly2023', 'ppListening2023', 'ppListening2025']} />
+</Page>

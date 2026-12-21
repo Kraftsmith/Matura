@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LevelChip } from './LevelFilter';
 import type { WritingPrompt } from '../types';
 import { CheckCircle2, Sparkles, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react';
 import { SaveWork } from './SaveWork';
@@ -42,9 +43,7 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
         </span>
         <h2 className="text-2xl font-semibold text-ink mt-1">{prompt.title}</h2>
         <div className="flex items-center space-x-2 mt-2">
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-hover border border-line">
-            Poziom {prompt.level}
-          </span>
+          <LevelChip level={prompt.level} />
           <span className="text-xs text-ink-2">
             Limit słów:{' '}
             <strong>
