@@ -22,7 +22,9 @@ export type SectionType =
   /** A learner's lessons and homework. */
   | 'zajecia'
   /** The bell's full list. */
-  | 'powiadomienia';
+  | 'powiadomienia'
+  /** The exam in one place: dates, what passing needs, the exam map, rules (Spec - Egzamin i luki §12). */
+  | 'matura';
 
 export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb' | 'idiom' | 'phrasal_verb' | 'phrase';
 

@@ -16,6 +16,7 @@ import { GrammarSectionView } from './components/GrammarSectionView';
 import { VocabularyView } from './components/VocabularyView';
 import { LanguageUseView } from './components/language-use/LanguageUseView';
 import { ListeningView } from './components/listening/ListeningView';
+import { MaturaView } from './components/MaturaView';
 import { WritingTrainerView } from './components/WritingTrainerView';
 import { GrammarHandbook } from './components/GrammarHandbook';
 import { DesignSystemShowcase } from './components/DesignSystemShowcase';
@@ -104,6 +105,7 @@ export function App() {
   const handleOpenDeck = (moduleId: string) => navigate({ moduleId, section: 'fiszki', fromHub: true });
   const handleOpenReview = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub', item: REVIEW_ITEM });
   const handleOpenHub = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub' });
+  const handleOpenMatura = () => navigate({ moduleId: DEFAULT_MODULE, section: 'matura' });
   const handleOpenStudent = (userId: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard', viewUserId: userId });
   const handleBackToClass = () => navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
   const handleOpenLesson = useCallback((id: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', lessonId: id }), [navigate]);
@@ -236,6 +238,7 @@ export function App() {
           deckSizeMap={deckSizeMap}
           reviewCount={reviewCount}
           fiszkiActive={inFiszkiModule}
+          maturaActive={activeSection === 'matura'}
           testScoresMap={testScoresMap}
           showProgress={!isTeacher}
           dashboardLabel={t('side.myProgress')}
@@ -246,6 +249,7 @@ export function App() {
           onSelectModule={handleModuleChange}
           onSelectDashboard={handleBackToClass}
           onSelectFiszki={handleOpenHub}
+          onSelectMatura={handleOpenMatura}
           onSelectSchedule={handleOpenSchedule}
           onSelectHomework={handleOpenHomework}
           isOpen={sidebarOpen}
@@ -369,6 +373,8 @@ export function App() {
           )}
 
           {activeSection === 'design-system' && <DesignSystemShowcase />}
+
+          {activeSection === 'matura' && <MaturaView />}
 
           {activeSection === 'profile' && <ProfilePage />}
 

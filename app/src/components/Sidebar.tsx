@@ -1,6 +1,7 @@
 import React from 'react';
 import type { MaturaModule } from '../types';
-import { CalendarDays, ClipboardList, Layers, LayoutDashboard, X, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardList, GraduationCap, Layers, LayoutDashboard, X, type LucideIcon } from 'lucide-react';
+import { matura } from '../data/exam';
 import { useSettings } from '../useSettings';
 
 /** The "Kalendarz" and "Zadania domowe" rows of the teacher, or the "Zajęcia" row of a learner with lessons or homework. */
@@ -23,6 +24,8 @@ interface SidebarProps {
   /** Cards marked "Do powtórki" across all decks. */
   reviewCount: number;
   fiszkiActive: boolean;
+  /** The "Matura" section is open. */
+  maturaActive: boolean;
   testScoresMap: Record<string, number>;
   /** False for the teacher: module rows show deck size instead of personal progress. */
   showProgress?: boolean;
@@ -37,6 +40,7 @@ interface SidebarProps {
   onSelectModule: (moduleId: string) => void;
   onSelectDashboard: () => void;
   onSelectFiszki: () => void;
+  onSelectMatura: () => void;
   onSelectSchedule: () => void;
   onSelectHomework: () => void;
   isOpen: boolean;
@@ -63,6 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   deckSizeMap,
   reviewCount,
   fiszkiActive,
+  maturaActive,
   testScoresMap,
   showProgress = true,
   dashboardLabel,
@@ -73,6 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectModule,
   onSelectDashboard,
   onSelectFiszki,
+  onSelectMatura,
   onSelectSchedule,
   onSelectHomework,
   isOpen,
@@ -163,6 +169,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="block truncate">{t('side.flashcards')}</span>
                 {showProgress && reviewCount > 0 && <span className="block truncate text-sm font-normal text-side-muted">{t('side.toReview', { n: reviewCount })}</span>}
               </span>
+            </span>
+          </SideRow>
+
+          <SideRow
+            active={maturaActive}
+            aria-current={maturaActive ? 'page' : undefined}
+            onClick={() => {
+              onSelectMatura();
+              onClose();
+            }}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <GraduationCap className="h-5 w-5 shrink-0 text-side-muted" />
+              <span className="block truncate">{t('matura.nav', { year: matura.year })}</span>
             </span>
           </SideRow>
 
