@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "db:migrate": "node --env-file=.env.local scripts/db-migrate.mjs",
     "user:create": "node --env-file=.env.local scripts/user-create.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audio:build": "node --env-file-if-exists=.env.local scripts/build-audio.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",

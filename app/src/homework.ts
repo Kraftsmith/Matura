@@ -1,5 +1,7 @@
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { listeningSetsByModule } from './data/listening';
+import { isItemCorrect as isListeningItemCorrect, optionsOf } from './listeningCheck';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { autoCounted, parseTarget, targetKind, type CourseTarget } from './courseTargets';
 import { isGapCorrect } from './languageUse';
@@ -43,6 +45,11 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
       return { kind: 'gap', at: work.at, score: { value: work.best ?? 0, of: total, unit: 'count' }, revealed: !!work.revealed };
     }
     case 'exercise': {
+      if (target.section === 'sluchanie') {
+        const result = p?.listening?.[target.item as string];
+        if (!result) return { kind: 'exercise' };
+        return { kind: 'exercise', at: result.lastAt, score: { value: result.best, unit: 'percent' }, warn: result.best < EXERCISE_PASS_SCORE, revealed: !!p?.listeningWork?.[target.item as string]?.revealed };
+      }
       const result = p?.exercises?.[target.item as string];
       if (!result) return { kind: 'exercise' };
       return { kind: 'exercise', at: result.lastAt, score: { value: result.best, unit: 'percent' }, warn: result.best < EXERCISE_PASS_SCORE, revealed: !!p?.exerciseWork?.[target.item as string]?.revealed };
@@ -105,6 +112,18 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       return answers.length ? { answers } : undefined;
     }
     case 'exercise': {
+      if (target.section === 'sluchanie') {
+        const work = p.listeningWork?.[target.item as string];
+        const set = listeningSetsByModule[target.moduleId]?.find((s) => s.id === target.item);
+        if (!work || !set || work.revealed) return undefined;
+        const answers = set.items.flatMap((item): WorkAnswer[] => {
+          const value = work.answers[item.id]?.trim();
+          if (!value) return [];
+          const option = optionsOf(set, item).find((o) => o.letter === value);
+          return [{ label: `${item.id}. ${item.prompt ?? ''}`.trim(), answer: option ? `${option.letter}. ${option.text}` : value, correct: work.checked ? isListeningItemCorrect(set, item, value, work.selfAccepted) : undefined }];
+        });
+        return answers.length ? { answers } : undefined;
+      }
       const work = p.exerciseWork?.[target.item as string];
       const exercise = languageUseExercisesByModule[target.moduleId]?.find((e) => e.id === target.item);
       if (!work || !exercise || work.revealed) return undefined;

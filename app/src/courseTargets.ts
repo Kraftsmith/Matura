@@ -2,6 +2,7 @@ import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { listeningSetsByModule } from './data/listening';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import type { I18nKey } from './i18n';
 import { questionItem } from './pictureAnchors';
@@ -43,7 +44,7 @@ export const targetString = (t: CourseTarget): string => {
 
 export const targetKind = (t: CourseTarget): TargetKind => {
   if (t.section === 'slownictwo' && t.item) return vocabularyExercisesByText[t.item] ? 'gap' : 'manual';
-  if (t.section === 'srodki' && t.item) return 'exercise';
+  if ((t.section === 'srodki' || t.section === 'sluchanie') && t.item) return 'exercise';
   if (t.section === 'gramatyka' && t.item === 'test') return t.task ? 'task' : 'test';
   if (t.section === 'pisanie') return 'essay';
   if (t.section === 'fiszki') return 'deck';
@@ -58,6 +59,7 @@ export const sectionKey: Record<string, I18nKey> = {
   gramatyka: 'tab.grammar',
   slownictwo: 'tab.vocabulary',
   srodki: 'tab.srodki',
+  sluchanie: 'tab.listening',
   pisanie: 'tab.writing',
   fiszki: 'tab.flashcards',
 };
@@ -82,6 +84,10 @@ export const describeTarget = (t: CourseTarget): TargetLabel | undefined => {
     const list = languageUseExercisesByModule[t.moduleId] ?? [];
     const i = list.findIndex((e) => e.id === t.item);
     if (i >= 0) label.item = { text: list[i].functionLabel, key: 'hw.exerciseN', n: i + 1 };
+  } else if (t.section === 'sluchanie') {
+    const list = listeningSetsByModule[t.moduleId] ?? [];
+    const i = list.findIndex((s) => s.id === t.item);
+    if (i >= 0) label.item = { text: list[i].title, key: 'hw.listeningN', n: i + 1 };
   } else if (t.section === 'gramatyka') {
     if (t.task) {
       const tasks = orderedTasks(module);
@@ -113,6 +119,7 @@ export const moduleTargets = (moduleId: string): CourseTarget[] => {
     ...(module.testQuestions.length > 1 ? orderedTasks(module).map((q): CourseTarget => ({ moduleId, section: 'gramatyka', item: 'test', task: q.id })) : []),
     ...(vocabularyTextsByModule[moduleId] ?? []).map((x): CourseTarget => ({ moduleId, section: 'slownictwo', item: x.id })),
     ...(languageUseExercisesByModule[moduleId] ?? []).map((e): CourseTarget => ({ moduleId, section: 'srodki', item: e.id })),
+    ...(listeningSetsByModule[moduleId] ?? []).map((s): CourseTarget => ({ moduleId, section: 'sluchanie', item: s.id })),
     { moduleId, section: 'pisanie' },
     { moduleId, section: 'fiszki' },
   ];

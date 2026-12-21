@@ -40,6 +40,18 @@ export interface LanguageWork {
   at: string; // ISO date
 }
 
+/** One listening set as the learner left it (Spec - Egzamin i luki §9.2). */
+export interface ListeningWork {
+  /** Item id → a letter ('B') or the typed answer. */
+  answers: Record<string, string>;
+  checked: boolean;
+  /** The key was shown, so the answers are no longer the learner's own. */
+  revealed?: boolean;
+  /** Open items the learner counted as right although the key does not list their answer ("Uznaję swoją odpowiedź"). */
+  selfAccepted?: string[];
+  at: string; // ISO date
+}
+
 /** Result of one "Środki językowe" exercise. */
 export interface ExerciseResult {
   best: number; // 0–100
@@ -70,6 +82,10 @@ export interface ModuleProgress {
   exercises?: Record<string, ExerciseResult>;
   /** Answers to the "Środki językowe" exercises, keyed by exercise id. */
   exerciseWork?: Record<string, LanguageWork>;
+  /** Results of the listening sets, keyed by set id: best and last in percent. */
+  listening?: Record<string, ExerciseResult>;
+  /** Answers to the listening sets, keyed by set id. */
+  listeningWork?: Record<string, ListeningWork>;
   /** Notes to the oral exam questions, keyed by question number. */
   pictureNotes?: Record<number, string>;
   essay?: { text: string; at: string };

@@ -9,6 +9,8 @@ export type SectionType =
   | 'gramatyka'
   | 'slownictwo'
   | 'srodki'
+  /** Listening sets as in the exam (Spec - Egzamin i luki §9). */
+  | 'sluchanie'
   | 'pisanie'
   | 'design-system'
   /** Interface and translation languages. */
@@ -277,3 +279,73 @@ export interface MiniDialogueExercise extends LanguageUseExerciseBase {
 }
 
 export type LanguageUseExercise = MatchingExercise | WordBankExercise | MiniDialogueExercise;
+
+/* ---------- Exam-style sets: listening now, reading next (Spec - Egzamin i luki §8.1, §9.1) ---------- */
+
+/** One numbered item of a set (pozycja): 1 point. */
+export interface ExamSetItem {
+  /** '1', '2'… within the set. */
+  id: string;
+  /** The question, the sentence to complete or the line of the note; none for a speaker in a matching set. */
+  prompt?: string;
+  /** Options of a multiple-choice item, in the order A, B, C(, D). A matching set keeps its options on the set. */
+  options?: string[];
+  /** The letter of the right option ('A'), or the accepted answers of an open item. */
+  answer: string | string[];
+  /** Open items: the language the instruction asks for. */
+  answerLanguage?: 'en' | 'pl';
+  /** Open items: „maksymalnie n wyrazów”. */
+  maxWords?: number;
+  /**
+   * Open items whose answer is a number, a time, a date or a frequent word: a spelling slip is an error, as in the
+   * exam („8 peple” = 0; Zasady oceniania PP 2026, s. 6), so the learner cannot accept their own answer.
+   */
+  strict?: boolean;
+  /** Listening: the recording the item is about, for the heading „Tekst 2”. */
+  recordingId?: string;
+  /** The words of the transcript or text where the answer is, verbatim; highlighted after checking. */
+  evidence: string;
+  explanation?: LocalizedText;
+}
+
+export type ListeningFormat = 'speakers' | 'multiple-choice' | 'true-false' | 'open-gaps' | 'sentence-completion';
+
+/** One line of a recording. */
+export interface TranscriptLine {
+  /** Shown in the transcript: 'Speaker 1', 'Woman', 'Presenter'. */
+  speaker?: string;
+  /**
+   * Which voice reads the line, the same name for the same person: 'gb-f-1', 'us-m-2'. The audio script maps it
+   * to an ElevenLabs voice; until the files exist the browser's voice for that accent reads it.
+   */
+  voice: string;
+  text: string;
+}
+
+/** One text of the set, played twice in exam mode. */
+export interface Recording {
+  /** '<set id>-r<n>', also the audio file's name. */
+  id: string;
+  /** 'Tekst 1', 'Wypowiedzi 1–5'. */
+  label?: string;
+  lines: TranscriptLine[];
+}
+
+export interface ListeningSet {
+  /** '<module prefix>-sl-<n>', e.g. 'czl-sl-1'. */
+  id: string;
+  level: 'P' | 'R';
+  format: ListeningFormat;
+  /** A short name of the set, shown in the list: 'Pierwsze wrażenie'. */
+  title: string;
+  /** Polish instruction, worded as in the arkusz. */
+  instructionPl: string;
+  /** Matching sets: the statements A–F, one of them extra. */
+  options?: { id: string; text: string }[];
+  items: ExamSetItem[];
+  recordings: Recording[];
+  /** The requirements of the podstawa the set tests, e.g. ['II.5']; shown as „Co sprawdza”. */
+  requirements: string[];
+  /** Seconds to read the items before the first play in exam mode. */
+  readingSeconds: number;
+}

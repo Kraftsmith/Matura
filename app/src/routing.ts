@@ -2,6 +2,7 @@ import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { listeningSetsByModule } from './data/listening';
 import { questionItem } from './pictureAnchors';
 import { routeOf } from './userRoute';
 
@@ -9,7 +10,7 @@ import { routeOf } from './userRoute';
  * URL scheme: #<moduleId>/<section>[/<item>], e.g. #praca/opis-foto,
  * #czlowiek/slownictwo/czl-txt-2 (one text), #czlowiek/srodki/czl-sj-2 (one exercise), #czlowiek/gramatyka/test,
  * #czlowiek/gramatyka/gram-2 (one rule), #czlowiek/gramatyka/test/test-4 (one task of the test),
- * #czlowiek/opis-foto/pytanie-2 (one question of the examiner).
+ * #czlowiek/opis-foto/pytanie-2 (one question of the examiner), #czlowiek/sluchanie/czl-sl-1 (one listening set).
  * Also accepted: #<section> (default module), #<moduleId> (first tab), #design-system, #profile, #ustawienia (languages),
  * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework),
  * #powiadomienia (the notifications),
@@ -19,7 +20,7 @@ import { routeOf } from './userRoute';
  * An empty hash opens the dashboard.
  */
 
-export const moduleSections: SectionType[] = ['opis-foto', 'gramatyka', 'slownictwo', 'srodki', 'pisanie', 'fiszki'];
+export const moduleSections: SectionType[] = ['opis-foto', 'gramatyka', 'slownictwo', 'srodki', 'sluchanie', 'pisanie', 'fiszki'];
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
 export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia'];
@@ -64,6 +65,7 @@ export const validItem = (moduleId: string, section: SectionType, item?: string)
   if (!item) return undefined;
   if (section === 'slownictwo') return (vocabularyTextsByModule[moduleId] ?? []).some((t) => t.id === item) ? item : undefined;
   if (section === 'srodki') return (languageUseExercisesByModule[moduleId] ?? []).some((e) => e.id === item) ? item : undefined;
+  if (section === 'sluchanie') return (listeningSetsByModule[moduleId] ?? []).some((s) => s.id === item) ? item : undefined;
   if (section === 'opis-foto') return allModules.find((m) => m.id === moduleId)?.pictureDescription.examQuestions.some((q) => questionItem(q.questionNumber) === item) ? item : undefined;
   if (section === 'gramatyka') {
     const module = allModules.find((m) => m.id === moduleId);

@@ -3,6 +3,7 @@ import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { listeningSetsByModule } from './data/listening';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { ModuleHeader } from './components/ModuleHeader';
@@ -14,6 +15,7 @@ import { PictureDescriptionView } from './components/PictureDescriptionView';
 import { GrammarSectionView } from './components/GrammarSectionView';
 import { VocabularyView } from './components/VocabularyView';
 import { LanguageUseView } from './components/language-use/LanguageUseView';
+import { ListeningView } from './components/listening/ListeningView';
 import { WritingTrainerView } from './components/WritingTrainerView';
 import { GrammarHandbook } from './components/GrammarHandbook';
 import { DesignSystemShowcase } from './components/DesignSystemShowcase';
@@ -166,6 +168,7 @@ export function App() {
   const handleScoreSave = (score: number) => saveTestResult(currentModule.id, score);
 
   const currentExercises = languageUseExercisesByModule[currentModule.id] ?? [];
+  const currentListening = listeningSetsByModule[currentModule.id] ?? [];
   const exercisesPassed = currentExercises.filter((e) => (currentProgress?.exercises?.[e.id]?.best ?? 0) >= EXERCISE_PASS_SCORE).length;
 
   const masteredIds = useMemo(() => new Set(currentProgress?.mastered ?? []), [currentProgress]);
@@ -275,6 +278,7 @@ export function App() {
               testScore={testScoresMap[currentModule.id] ?? null}
               exercisesTotal={currentExercises.length}
               exercisesPassed={exercisesPassed}
+              listeningTotal={currentListening.length}
             />
           )}
 
@@ -354,6 +358,10 @@ export function App() {
               onResult={(exerciseId, score) => saveExerciseResult(currentModule.id, exerciseId, score)}
               teacherSignedIn={isTeacher}
             />
+          )}
+
+          {activeSection === 'sluchanie' && (
+            <ListeningView key={currentModule.id} moduleId={currentModule.id} sets={currentListening} setId={route.item} moduleTitle={currentModule.titlePl} results={currentProgress?.listening} />
           )}
 
           {activeSection === 'pisanie' && (

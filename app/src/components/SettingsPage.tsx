@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ClipboardCheck, Globe, Languages, Mail, MessageSquare } from 'lucide-react';
+import { ClipboardCheck, FileText, Globe, Languages, Mail, MessageSquare } from 'lucide-react';
 import type { TranslationLang } from '../types';
 import type { UiLang } from '../i18n';
 import { patchMe } from '../accountApi';
 import { useSettings } from '../useSettings';
 import { useUser } from '../useUser';
+import { setTranscriptEarly, useTranscriptEarly } from '../listeningPrefs';
 
 const uiLangOptions: { id: UiLang; label: string }[] = [
   { id: 'pl', label: 'Polski' },
@@ -114,6 +115,28 @@ const NotificationSettings: React.FC = () => {
   );
 };
 
+/** Listening: the transcript before checking, for learners with hearing loss (Spec - Egzamin i luki §9.3). */
+const ListeningSettings: React.FC = () => {
+  const { t } = useSettings();
+  const early = useTranscriptEarly();
+  return (
+    <section className="grid gap-5 card p-5">
+      <h2 className="text-xl leading-7 font-semibold">{t('settings.listening')}</h2>
+      <Row icon={<FileText className="h-5 w-5" />} title={t('settings.transcriptEarly')} hint={t('settings.transcriptEarlyHint')}>
+        <Segmented
+          options={[
+            { id: 'off', label: t('settings.off') },
+            { id: 'on', label: t('settings.on') },
+          ]}
+          value={early ? 'on' : 'off'}
+          onChange={(v) => setTranscriptEarly(v === 'on')}
+          label={t('settings.transcriptEarly')}
+        />
+      </Row>
+    </section>
+  );
+};
+
 /** #ustawienia: the interface and translation languages, and which mails come. All stored in the account. */
 export const SettingsPage: React.FC = () => {
   const { translationLang, setTranslationLang, uiLang, setUiLang, t } = useSettings();
@@ -133,6 +156,7 @@ export const SettingsPage: React.FC = () => {
         </Row>
         <p className="text-sm leading-5 text-ink-2">{t('settings.saved')}</p>
       </section>
+      <ListeningSettings />
     </div>
   );
 };

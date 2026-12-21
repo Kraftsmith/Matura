@@ -43,6 +43,19 @@ export const opSaveTestResult = (s: ProgressState, moduleId: string, scorePercen
   }));
 };
 
+/** A checked listening set: best of all checks, and the last one. `attempt: false` when the learner only counted an answer of theirs. */
+export const withListeningResult = (m: ModuleProgress, setId: string, scorePercent: number, attempt = true): ModuleProgress => {
+  const score = clampScore(scorePercent);
+  const previous = m.listening?.[setId];
+  return {
+    ...m,
+    listening: {
+      ...m.listening,
+      [setId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + (attempt ? 1 : 0), lastAt: new Date().toISOString() },
+    },
+  };
+};
+
 export const opSaveExerciseResult = (s: ProgressState, moduleId: string, exerciseId: string, scorePercent: number) => {
   const score = clampScore(scorePercent);
   return opUpdateModule(s, moduleId, (m) => {
@@ -117,6 +130,7 @@ export const countGuestWork = (guest: ProgressState): { exercises: number; cards
   for (const m of Object.values(guest.modules)) {
     exercises += Object.values(m.gapWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     exercises += Object.values(m.exerciseWork ?? {}).filter((w) => w.checked && !w.revealed).length;
+    exercises += Object.values(m.listeningWork ?? {}).filter((w) => w.checked && !w.revealed).length;
     if (m.test?.attempts) exercises += 1;
   }
   const cards = Object.values(guest.cards ?? {}).reduce((n, list) => n + list.length, 0);
@@ -132,6 +146,8 @@ const mergeModule = (account: ModuleProgress, guest: ModuleProgress): ModuleProg
     gapWork: { ...guest.gapWork, ...account.gapWork },
     exerciseWork: { ...guest.exerciseWork, ...account.exerciseWork },
     exercises: { ...guest.exercises, ...account.exercises },
+    listeningWork: { ...guest.listeningWork, ...account.listeningWork },
+    listening: { ...guest.listening, ...account.listening },
     testTasks: { ...guest.testTasks, ...account.testTasks },
   };
   if (guest.test && (!account.test || guest.test.best > account.test.best)) merged.test = guest.test;

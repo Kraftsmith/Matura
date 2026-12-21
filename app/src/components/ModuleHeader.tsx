@@ -17,9 +17,11 @@ interface ModuleHeaderProps {
   testScore: number | null;
   exercisesTotal: number;
   exercisesPassed: number;
+  /** Listening sets of the topic; the tab shows only when there are some. */
+  listeningTotal: number;
 }
 
-export const ModuleHeader: React.FC<ModuleHeaderProps> = ({ module, activeSection, onSectionChange, shareRest, deckSize, masteredCardsCount, testScore, exercisesTotal, exercisesPassed }) => {
+export const ModuleHeader: React.FC<ModuleHeaderProps> = ({ module, activeSection, onSectionChange, shareRest, deckSize, masteredCardsCount, testScore, exercisesTotal, exercisesPassed, listeningTotal }) => {
   const { t } = useSettings();
 
   const tabs: { id: SectionType; label: string; count?: number }[] = [
@@ -27,6 +29,7 @@ export const ModuleHeader: React.FC<ModuleHeaderProps> = ({ module, activeSectio
     { id: 'gramatyka', label: t('tab.grammar'), count: module.testQuestions.length },
     { id: 'slownictwo', label: t('tab.vocabulary') },
     { id: 'srodki', label: t('tab.srodki'), count: exercisesTotal },
+    ...(listeningTotal > 0 ? [{ id: 'sluchanie' as const, label: t('tab.listening'), count: listeningTotal }] : []),
     { id: 'pisanie', label: t('tab.writing') },
     { id: 'fiszki', label: t('tab.flashcards'), count: deckSize },
   ];
