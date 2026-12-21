@@ -1,4 +1,153 @@
 import type { ReadingSet } from '../../types/index.ts';
 
 /** Reading sets for „zakupy” (Spec - Egzamin i luki §8, stage 4.7). Texts written for this course, not taken from CKE papers. */
-export const sets: ReadingSet[] = [];
+export const sets: ReadingSet[] = [
+  {
+    id: 'zak-czyt-1',
+    level: 'P',
+    format: 'matching',
+    title: 'Jak robimy zakupy',
+    instructionPl:
+      'Przeczytaj wypowiedzi czterech osób (1–4) na temat robienia zakupów. Do każdej wypowiedzi dobierz zdanie (A–E), które jej dotyczy. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+    requirements: ['III.4', 'III.7'],
+    texts: [
+      {
+        title: 'Ola',
+        body: 'I buy almost everything online, mostly because I hate crowds. But I’ve learned to be careful. Last year I ordered a jacket from a website that looked great, but the jacket never arrived, and the company stopped answering my e-mails. Now I only use shops that I know, and I always read other customers’ reviews first. I also never pay by bank transfer – only by card, so I can get my money back if something goes wrong.',
+      },
+      {
+        title: 'Kuba',
+        body: 'My parents give me pocket money, but it’s never enough, so I’ve become an expert at finding bargains. I wait for sales, compare prices on different websites and use discount codes. Last month I bought headphones for half the normal price. My friends laugh at me because I spend hours looking for the best offer, but I think it’s worth it. Why pay more for exactly the same thing?',
+      },
+      {
+        title: 'Natalia',
+        body: 'I prefer real shops. I want to touch the material and try clothes on before I buy them. Online, the size is often wrong, and sending things back takes ages. Last week I bought a pair of jeans in town and found a hole in them at home. I took them back the next day with my receipt, and the shop assistant gave me a new pair immediately. Online, that would take two weeks.',
+      },
+      {
+        title: 'Bartek',
+        body: 'I hardly ever buy new things. Most of my clothes come from second-hand shops and apps where people sell things they don’t need any more. It’s cheaper, and it’s better for the planet, because making new clothes uses a lot of water and energy. Sometimes I sell things too. Last month I sold my old games console, and with the money I bought a bike from a man in my street.',
+      },
+    ],
+    options: [
+      { id: 'A', text: 'This person complains that returning things bought online takes a long time.' },
+      { id: 'B', text: 'This person has a part-time job to pay for the things they buy.' },
+      { id: 'C', text: 'This person explains how they protect themselves when they shop online.' },
+      { id: 'D', text: 'This person gives an environmental reason for the way they shop.' },
+      { id: 'E', text: 'This person doesn’t mind spending a lot of time to save money.' },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Ola',
+        answer: 'C',
+        evidence: 'I also never pay by bank transfer – only by card, so I can get my money back if something goes wrong',
+        explanation: {
+          pl: 'Po złym doświadczeniu Ola kupuje tylko w znanych sklepach, czyta opinie i płaci kartą, żeby móc odzyskać pieniądze. Natalia też wspomina o kupowaniu w sieci, ale nie mówi, jak się chroni.',
+          ru: 'После неудачного опыта Ола покупает только в знакомых магазинах, читает отзывы и платит картой, чтобы можно было вернуть деньги. Наталья тоже говорит о покупках в интернете, но не о том, как себя защитить.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Kuba',
+        answer: 'E',
+        evidence: 'I spend hours looking for the best offer, but I think it’s worth it',
+        explanation: {
+          pl: 'Kuba spędza godziny na szukaniu najlepszej oferty i uważa, że warto. Zdanie B nie pasuje: Kuba dostaje kieszonkowe od rodziców, nie mówi o pracy.',
+          ru: 'Куба часами ищет лучшее предложение и считает, что оно того стоит. B не подходит: Куба получает карманные деньги от родителей, о работе он не говорит.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Natalia',
+        answer: 'A',
+        evidence: 'Online, the size is often wrong, and sending things back takes ages.',
+        explanation: {
+          pl: 'Natalia narzeka, że odsyłanie rzeczy kupionych w sieci trwa bardzo długo („takes ages”, „would take two weeks”), a w sklepie wymieniono jej dżinsy od razu.',
+          ru: 'Наталья жалуется, что возврат вещей, купленных в интернете, длится очень долго («takes ages», «would take two weeks»), а в магазине джинсы ей поменяли сразу.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Bartek',
+        answer: 'D',
+        evidence: 'it’s better for the planet, because making new clothes uses a lot of water and energy',
+        explanation: {
+          pl: 'Bartek kupuje używane rzeczy, bo to lepsze dla planety: produkcja nowych ubrań zużywa dużo wody i energii. Sprzedaż konsoli nie oznacza pracy na pół etatu (B).',
+          ru: 'Бартек покупает подержанные вещи, потому что это лучше для планеты: производство новой одежды требует много воды и энергии. Продажа приставки — не подработка (B).',
+        },
+      },
+    ],
+  },
+  {
+    id: 'zak-czyt-2',
+    level: 'P',
+    format: 'open-gaps',
+    title: 'Kawiarnia naprawcza',
+    instructionPl:
+      'Przeczytaj tekst. Uzupełnij luki 1–4 w notatce zgodnie z treścią tekstu. Luki należy uzupełnić w języku angielskim. W każdą lukę możesz wpisać maksymalnie cztery wyrazy.',
+    requirements: ['III.4'],
+    texts: [
+      {
+        title: 'Don’t throw it away – fix it!',
+        body: [
+          'On the first Saturday of every month, the community centre in Oak Street turns into a very unusual workshop. People arrive carrying broken lamps, toasters, bikes and torn jeans. This is the town’s Repair Café, and everything here is repaired for free.',
+          'The idea came from Maria Jones, a retired science teacher. ‘Two years ago my hairdryer stopped working,’ she explains. ‘The shop told me that a repair would cost more than a new one. That made me angry, because I knew the problem was probably very small.’ She found the problem herself in ten minutes: a loose wire. A few weeks later, she opened the first Repair Café with three friends.',
+          'Today twenty volunteers help at each event. Some of them are electricians or tailors, others are just good with their hands. Visitors don’t have to pay, but there is a box for donations, and the money is used to buy tools. There is one important rule: you can’t just leave your things and come back later. You have to stay and watch, so that next time you can do the repair yourself.',
+          'Not everything can be saved. Last month a man brought a laptop that had fallen into the bath, and the volunteers could do nothing. But about seven out of ten items leave the café working again. ‘People are surprised how often a simple repair is enough,’ says Maria. ‘They save money, and less rubbish ends up in the bin.’',
+          'The next Repair Café is on Saturday, 4 March, from 10 a.m. to 2 p.m. You don’t need to book, but come early – the queue is often long.',
+        ].join('\n\n'),
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'The Repair Café was started by a former ___',
+        answer: ['science teacher', 'teacher', 'retired science teacher', 'retired teacher'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'The idea came from Maria Jones, a retired science teacher.',
+        explanation: {
+          pl: 'Pomysł miała Maria Jones, emerytowana nauczycielka przedmiotów ścisłych („a retired science teacher”). „Former” w notatce odpowiada słowu „retired”.',
+          ru: 'Идея принадлежит Марии Джонс, учительнице естественных наук на пенсии («a retired science teacher»). «Former» в заметке соответствует слову «retired».',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Money from the donation box is spent on ___',
+        answer: ['tools', 'buying tools', 'new tools'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'there is a box for donations, and the money is used to buy tools',
+        explanation: {
+          pl: 'Pieniądze z datków są przeznaczane na zakup narzędzi („to buy tools”). Same naprawy są darmowe.',
+          ru: 'Деньги из ящика для пожертвований идут на покупку инструментов («to buy tools»). Сам ремонт бесплатный.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'The volunteers could not repair a laptop that had fallen into ___',
+        answer: ['the bath', 'a bath', 'bath', 'the bathtub', 'a bathtub', 'water', 'the water', 'bath water', 'the bath water'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'a laptop that had fallen into the bath, and the volunteers could do nothing',
+        explanation: {
+          pl: 'Laptop wpadł do wanny („into the bath”) i wolontariusze nie mogli nic zrobić.',
+          ru: 'Ноутбук упал в ванну («into the bath»), и волонтёры ничего не смогли сделать.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Items that work again after a visit: about ___ out of ten',
+        answer: ['seven', '7'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        strict: true,
+        evidence: 'about seven out of ten items leave the café working again',
+        explanation: {
+          pl: 'Około siedmiu z dziesięciu przedmiotów wychodzi z kawiarni sprawnych. Liczba dwadzieścia dotyczy wolontariuszy, a nie naprawionych rzeczy.',
+          ru: 'Примерно семь из десяти вещей уходят из кафе исправными. Число двадцать относится к волонтёрам, а не к починенным вещам.',
+        },
+      },
+    ],
+  },
+];
