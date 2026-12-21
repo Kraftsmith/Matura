@@ -34,7 +34,7 @@ export const sets: ReadingSet[] = [
         id: '1',
         prompt: 'Akapit 1',
         answer: 'E',
-        evidence: 'Many of them simply believed that museums were made for older, well-educated people, not for them.',
+        evidence: 'No wonder that for years young people visited museums less than any other age group. Many of them simply believed that museums were made for older, well-educated people, not for them.',
         explanation: {
           pl: 'Akapit wyjaśnia, dlaczego młodzi ludzie długo unikali muzeów: kojarzyły im się z nudną wycieczką i miejscem dla starszych.',
           ru: 'Абзац объясняет, почему молодёжь долго избегала музеев: они ассоциировались со скучной экскурсией и местом для старших.',
@@ -56,8 +56,8 @@ export const sets: ReadingSet[] = [
         answer: 'B',
         evidence: 'Several galleries now stay open late on Friday evenings, with live music, a café and short talks by young artists.',
         explanation: {
-          pl: 'Akapit opisuje piątkowe wieczory w galeriach z muzyką i kawiarnią. Nagłówek C kusi, bo mowa o studentach, ale tekst nic nie mówi o darmowych biletach.',
-          ru: 'Абзац описывает пятничные вечера в галереях с музыкой и кафе. C соблазняет упоминанием студентов, но о бесплатных билетах в тексте ничего нет.',
+          pl: 'Akapit opisuje piątkowe wieczory w galeriach z muzyką i kawiarnią. Nagłówek C kusi, bo mowa o uczniach i studentach, ale tekst nic nie mówi o darmowych biletach.',
+          ru: 'Абзац описывает пятничные вечера в галереях с музыкой и кафе. C соблазняет упоминанием школьников и студентов, но о бесплатных билетах в тексте ничего нет.',
         },
       },
       {
@@ -100,7 +100,7 @@ export const sets: ReadingSet[] = [
         options: [
           'She had worked very hard to learn her part.',
           'She had asked her brother to help her practise.',
-          'She was unhappy with the part she had been given.',
+          'She was unhappy with the part the teacher had given her.',
           'Her teacher was worried that she had not practised enough.',
         ],
         answer: 'A',
@@ -128,7 +128,7 @@ export const sets: ReadingSet[] = [
       },
       {
         id: '3',
-        prompt: 'What happened when the narrator started her big speech?',
+        prompt: 'What happened when it was time for the narrator’s big speech?',
         options: [
           'Mr Hale whispered the first words to her.',
           'She suddenly could not remember anything.',
@@ -136,7 +136,7 @@ export const sets: ReadingSet[] = [
           'She forgot to walk to the front of the stage.',
         ],
         answer: 'B',
-        evidence: 'My head was completely empty.',
+        evidence: 'I walked to the front of the stage, opened my mouth – and nothing came out. My head was completely empty.',
         explanation: {
           pl: 'Narratorka nagle zapomniała całego tekstu („My head was completely empty”). Pan Hale stał za daleko, żeby jej podpowiedzieć (A), a telefon tylko brzęczał, nikt się nie śmiał (C).',
           ru: 'Рассказчица вдруг забыла весь текст. Мистер Хейл стоял слишком далеко, чтобы подсказать (A), а телефон лишь вибрировал, никто не смеялся (C).',
@@ -148,7 +148,7 @@ export const sets: ReadingSet[] = [
         options: [
           'He reminded her of the first words of her speech.',
           'He told the audience that she was not feeling well.',
-          'He reacted to her idea as if it was part of the play.',
+          'He went on with the scene so that her idea looked like part of the play.',
           'He went to get the script from Mr Hale.',
         ],
         answer: 'C',

@@ -34,7 +34,7 @@ export const sets: ReadingSet[] = [
         id: '1',
         prompt: 'Akapit 1',
         answer: 'B',
-        evidence: 'They sold crisps, chocolate bars and sweet fizzy drinks.',
+        evidence: 'the only food you could buy at Westfield High School came from two vending machines in the main hall. They sold crisps, chocolate bars and sweet fizzy drinks. ‘By eleven o’clock I was hungry and in a bad mood, and the only choice was another bag of crisps,’ remembers sixteen-year-old Ella.',
         explanation: {
           pl: 'Akapit opisuje problem: w szkole można było kupić tylko chipsy, batony i słodkie napoje z automatów, więc uczniowie byli głodni.',
           ru: 'Абзац описывает проблему: в школе можно было купить только чипсы, шоколадки и сладкие напитки из автоматов, поэтому ученики ходили голодными.',
@@ -54,7 +54,7 @@ export const sets: ReadingSet[] = [
         id: '3',
         prompt: 'Akapit 3',
         answer: 'F',
-        evidence: 'That evening the team met and made a list of everything that had gone wrong.',
+        evidence: 'That evening the team met and made a list of everything that had gone wrong. After that, they started preparing food the evening before, organised two separate queues and asked a parent to repair the machine.',
         explanation: {
           pl: 'Pierwszy dzień był katastrofą, ale zespół spisał błędy i wprowadził zmiany, czyli wyciągnął z nich naukę.',
           ru: 'Первый день был катастрофой, но команда записала ошибки и внесла изменения, то есть извлекла из них урок.',
@@ -85,7 +85,7 @@ export const sets: ReadingSet[] = [
         literary: true,
         body: [
           'The notebook was older than my mum. Its cover was held together with tape, and the pages had spots of oil and something that looked like beetroot juice. On the first page, in Gran’s careful handwriting, it said: Recipes – do not lend to anyone!',
-          '‘You can borrow it,’ Gran had said on the phone, ‘but only because it’s for a good cause.’ The good cause was Mum’s fortieth birthday. Dad was taking her to the cinema, and I had three hours to prepare a surprise dinner: Gran’s famous mushroom soup and an apple cake.',
+          '‘You can borrow it, Tom,’ Gran had said on the phone, ‘but only because it’s for a good cause.’ The good cause was Mum’s fortieth birthday. Dad was taking her to the cinema, and I had three hours to prepare a surprise dinner: Gran’s famous mushroom soup and an apple cake.',
           'I opened the notebook and my confidence disappeared. Flour – as much as it needs. Salt – not too much. Bake until it smells right. There were no numbers anywhere. I phoned Gran, but she didn’t answer. She was probably at her Tuesday dance class.',
           'So I guessed. The cake went into the oven, and I started on the soup. Forty minutes later the kitchen was full of smoke. The cake was black at the edges, and the soup was so salty that I had to drink a whole glass of water after one spoonful.',
           'At that moment the doorbell rang. It was Gran, still in her dancing shoes. She looked at the smoke, then at me, and laughed until she had to sit down.',

@@ -15,8 +15,8 @@ export const sets: ReadingSet[] = [
         title: 'When teenagers have a say',
         body: [
           'In many European towns, young people now have their own small parliament. In Greenford, the youth council has twenty members aged between fourteen and nineteen. Every two years, students from all the local secondary schools vote for them in a real election, with ballot papers and ballot boxes. Candidates make posters, give speeches during lunch breaks and answer questions from other students, just like adult politicians.',
-          'The council is not just for show. Last year, its members asked young people what bothered them most about the town. The answer was clear: the buses stopped running at nine in the evening, so teenagers could not get home safely from sports clubs or part-time jobs. The council presented the results to the mayor, and six months later, a new late-night bus line was opened.',
-          'However, the work is not always easy. ‘Some adults smile when we speak at meetings, as if we were children playing a game,’ says seventeen-year-old Nadia, the council’s chairperson. Many of the official documents are long and difficult to understand, and members have to find time for meetings after school, when they also have homework and exams to prepare for.',
+          'The council is not just for show. Last year, its members asked young people what bothered them most about the town. The answer was clear: the buses stopped running at nine in the evening, so teenagers could not get home safely from sports clubs or part-time jobs. The council presented the results to the mayor, and six months later, a new late-night bus route was introduced.',
+          'However, the work is not always easy. ‘Some adults smile when we speak at meetings and treat us like children playing a game,’ says seventeen-year-old Nadia, the council’s chairperson. Many of the official documents are long and difficult to understand, and members have to find time for meetings after school, when they also have homework and exams to prepare for.',
           'Despite these difficulties, most members say the experience has changed them. They have learnt how to speak in public, how to work in a team and how to disagree politely. Several former members now study law or politics at university. ‘Before I joined, I thought politics was boring and had nothing to do with me,’ Nadia says. ‘Now I can’t wait until I’m old enough to vote in a national election.’',
         ].join('\n\n'),
       },
@@ -44,17 +44,17 @@ export const sets: ReadingSet[] = [
         id: '2',
         prompt: 'Akapit 2',
         answer: 'F',
-        evidence: 'The council presented the results to the mayor, and six months later, a new late-night bus line was opened.',
+        evidence: 'The council presented the results to the mayor, and six months later, a new late-night bus route was introduced.',
         explanation: {
           pl: 'Rada zapytała młodzież o problemy i dzięki temu uruchomiono nocną linię autobusową. Nagłówek A kusi słowem „mayor”, ale burmistrz się zgodził, a nie odmówił.',
-          ru: 'Совет опросил молодёжь, и в результате открыли ночной автобус. A соблазняет словом «mayor», но мэр согласился, а не отказал.',
+          ru: 'Совет опросил молодёжь, и в результате запустили ночной автобусный маршрут. A соблазняет словом «mayor», но мэр согласился, а не отказал.',
         },
       },
       {
         id: '3',
         prompt: 'Akapit 3',
         answer: 'E',
-        evidence: 'However, the work is not always easy.',
+        evidence: 'Many of the official documents are long and difficult to understand, and members have to find time for meetings after school, when they also have homework and exams to prepare for.',
         explanation: {
           pl: 'Akapit wylicza trudności: dorośli nie traktują radnych poważnie, dokumenty są trudne, brakuje czasu.',
           ru: 'Абзац перечисляет трудности: взрослые не воспринимают членов совета всерьёз, документы сложные, не хватает времени.',
@@ -145,7 +145,7 @@ export const sets: ReadingSet[] = [
         options: [
           'Most of them are fair and do not take too much.',
           'Many of them do not follow the rules.',
-          'Some of them are ashamed to be seen there.',
+          'Some of them feel ashamed when people see them there.',
           'Few of them know that the food is free.',
         ],
         answer: 'A',

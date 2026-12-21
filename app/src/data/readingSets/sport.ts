@@ -63,7 +63,26 @@ export const sets: ReadingSet[] = [
       {
         id: '4',
         prompt: 'Osoby z kontuzją mogą zamiast biegać ___',
-        answer: ['pomagać', 'pomóc', 'pomagać jako wolontariusze', 'pomóc jako wolontariusze', 'zostać wolontariuszami', 'być wolontariuszami', 'pomagać organizatorom', 'pomóc organizatorom', 'pomagać w organizacji', 'pomóc w organizacji'],
+        answer: [
+          'pomagać',
+          'pomóc',
+          'pomagać przy biegu',
+          'pomóc przy biegu',
+          'pomagać jako wolontariusze',
+          'pomóc jako wolontariusze',
+          'zostać wolontariuszami',
+          'być wolontariuszami',
+          'zostać wolontariuszem',
+          'być wolontariuszem',
+          'pracować jako wolontariusze',
+          'działać jako wolontariusze',
+          'pomagać organizatorom',
+          'pomóc organizatorom',
+          'pomagać w organizacji',
+          'pomóc w organizacji',
+          'pomagać przy organizacji',
+          'pomóc przy organizacji',
+        ],
         answerLanguage: 'pl',
         maxWords: 4,
         evidence: 'If you can’t run because of an injury, why not help us instead?',
@@ -92,7 +111,7 @@ export const sets: ReadingSet[] = [
     format: 'matching',
     title: 'Mój sport',
     instructionPl:
-      'Przeczytaj wypowiedzi czterech osób (1–4) na temat sportu, który uprawiają. Do każdej wypowiedzi dobierz zdanie (A–E), które najlepiej oddaje jej treść. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+      'Przeczytaj wypowiedzi czterech osób (1–4) na temat sportu, który uprawiają, oraz zdania (A–E). Do każdej wypowiedzi dobierz właściwe zdanie. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
     requirements: ['III.1', 'III.4'],
     texts: [
       {
@@ -124,10 +143,10 @@ export const sets: ReadingSet[] = [
         id: '1',
         prompt: 'Wypowiedź 1 (Kacper)',
         answer: 'C',
-        evidence: 'I still went to every game and sat on the bench to support the others',
+        evidence: 'Last season I broke my finger in a match and couldn’t play for two months. It was terrible, but I still went to every game and sat on the bench to support the others.',
         explanation: {
           pl: 'Kacper złamał palec, ale i tak chodził na każdy mecz, żeby wspierać drużynę.',
-          ru: 'Каспер сломал палец, но всё равно ходил на каждый матч, чтобы поддержать команду.',
+          ru: 'Кацпер сломал палец, но всё равно ходил на каждый матч, чтобы поддержать команду.',
         },
       },
       {
@@ -144,7 +163,7 @@ export const sets: ReadingSet[] = [
         id: '3',
         prompt: 'Wypowiedź 3 (Oskar)',
         answer: 'A',
-        evidence: 'I tried football, tennis and judo, but every time I got bored after a few months',
+        evidence: 'When I was younger, I tried football, tennis and judo, but every time I got bored after a few months. Then, two years ago, a friend took me to a climbing wall, and I knew immediately that this was it.',
         explanation: {
           pl: 'Oskar próbował kilku dyscyplin, zanim odkrył wspinaczkę, która naprawdę go wciągnęła.',
           ru: 'Оскар перепробовал несколько видов спорта, пока не открыл скалолазание, которое его по-настоящему увлекло.',

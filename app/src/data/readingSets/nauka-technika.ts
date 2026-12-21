@@ -9,7 +9,7 @@ export const sets: ReadingSet[] = [
     title: 'Technologia na co dzień',
     instructionPl:
       'Przeczytaj teksty (1–4). Do każdego tekstu dobierz zdanie (A–E), które najlepiej oddaje intencję jego autora. Wpisz odpowiednią literę obok numeru tekstu. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnego tekstu.',
-    requirements: ['III.2', 'III.3'],
+    requirements: ['III.2'],
     texts: [
       {
         title: 'COMPUTER ROOM – NEW RULES',
@@ -27,7 +27,7 @@ export const sets: ReadingSet[] = [
       },
     ],
     options: [
-      { id: 'A', text: 'The writer describes a situation in which a person did better than a machine.' },
+      { id: 'A', text: 'The writer complains about a tool that proved less helpful than a real person.' },
       { id: 'B', text: 'The writer asks for advice about which device to buy.' },
       { id: 'C', text: 'The writer wants to help someone who is nervous about using technology.' },
       { id: 'D', text: 'The writer announces new conditions for using a place.' },
@@ -70,8 +70,8 @@ export const sets: ReadingSet[] = [
         answer: 'A',
         evidence: 'In the end I phoned the bank and spoke to a real person, who solved the problem in two minutes.',
         explanation: {
-          pl: 'Chatbot nie pomógł przez czterdzieści minut, a pracownik banku rozwiązał problem w dwie minuty: człowiek poradził sobie lepiej niż maszyna.',
-          ru: 'Чат-бот не помог за сорок минут, а сотрудник банка решил проблему за две минуты: человек справился лучше машины.',
+          pl: 'Autor narzeka na chatbota („I’m not impressed”, „not more frustrating”): przez czterdzieści minut nie pomógł, a pracownik banku rozwiązał problem w dwie minuty.',
+          ru: 'Автор жалуется на чат-бота («I’m not impressed», «not more frustrating»): за сорок минут он не помог, а сотрудник банка решил проблему за две минуты.',
         },
       },
     ],

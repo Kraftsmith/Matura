@@ -107,7 +107,16 @@ export const sets: ReadingSet[] = [
       {
         id: '2',
         prompt: 'The recipe is chosen by ___ every week',
-        answer: ['a different person', 'different person', 'someone different', 'a different family member', 'different family member'],
+        answer: [
+          'a different person',
+          'someone different',
+          'somebody different',
+          'someone else',
+          'somebody else',
+          'another person',
+          'a different family member',
+          'another family member',
+        ],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'Each week a different person chooses the recipe',

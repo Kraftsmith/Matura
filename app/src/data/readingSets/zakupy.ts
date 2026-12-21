@@ -9,7 +9,7 @@ export const sets: ReadingSet[] = [
     title: 'Jak robimy zakupy',
     instructionPl:
       'Przeczytaj wypowiedzi czterech osób (1–4) na temat robienia zakupów. Do każdej wypowiedzi dobierz zdanie (A–E), które jej dotyczy. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
-    requirements: ['III.4', 'III.7'],
+    requirements: ['III.4'],
     texts: [
       {
         title: 'Ola',
@@ -43,7 +43,7 @@ export const sets: ReadingSet[] = [
         evidence: 'I also never pay by bank transfer – only by card, so I can get my money back if something goes wrong',
         explanation: {
           pl: 'Po złym doświadczeniu Ola kupuje tylko w znanych sklepach, czyta opinie i płaci kartą, żeby móc odzyskać pieniądze. Natalia też wspomina o kupowaniu w sieci, ale nie mówi, jak się chroni.',
-          ru: 'После неудачного опыта Ола покупает только в знакомых магазинах, читает отзывы и платит картой, чтобы можно было вернуть деньги. Наталья тоже говорит о покупках в интернете, но не о том, как себя защитить.',
+          ru: 'После неудачного опыта Оля покупает только в знакомых магазинах, читает отзывы и платит картой, чтобы можно было вернуть деньги. Наталья тоже говорит о покупках в интернете, но не о том, как себя защитить.',
         },
       },
       {
@@ -102,19 +102,19 @@ export const sets: ReadingSet[] = [
       {
         id: '1',
         prompt: 'The Repair Café was started by a former ___',
-        answer: ['science teacher', 'teacher', 'retired science teacher', 'retired teacher'],
+        answer: ['science teacher', 'teacher', 'teacher of science'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'The idea came from Maria Jones, a retired science teacher.',
         explanation: {
-          pl: 'Pomysł miała Maria Jones, emerytowana nauczycielka przedmiotów ścisłych („a retired science teacher”). „Former” w notatce odpowiada słowu „retired”.',
-          ru: 'Идея принадлежит Марии Джонс, учительнице естественных наук на пенсии («a retired science teacher»). «Former» в заметке соответствует слову «retired».',
+          pl: 'Pomysł miała Maria Jones, emerytowana nauczycielka przedmiotów ścisłych („a retired science teacher”). „Former” w notatce odpowiada słowu „retired”, więc nie powtarzamy go w luce.',
+          ru: 'Идея принадлежит Марии Джонс, учительнице естественных наук на пенсии («a retired science teacher»). «Former» в заметке соответствует слову «retired», поэтому в пропуске его не повторяем.',
         },
       },
       {
         id: '2',
         prompt: 'Money from the donation box is spent on ___',
-        answer: ['tools', 'buying tools', 'new tools'],
+        answer: ['tools', 'buying tools'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'there is a box for donations, and the money is used to buy tools',
@@ -126,7 +126,7 @@ export const sets: ReadingSet[] = [
       {
         id: '3',
         prompt: 'The volunteers could not repair a laptop that had fallen into ___',
-        answer: ['the bath', 'a bath', 'bath', 'the bathtub', 'a bathtub', 'water', 'the water', 'bath water', 'the bath water'],
+        answer: ['the bath', 'a bath', 'his bath', 'the bathtub', 'a bathtub', 'his bathtub', 'water', 'the water', 'bath water', 'the bath water'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'a laptop that had fallen into the bath, and the volunteers could do nothing',

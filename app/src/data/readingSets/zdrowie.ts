@@ -123,7 +123,7 @@ export const sets: ReadingSet[] = [
         id: '3',
         prompt: 'Akapit 3',
         answer: 'E',
-        evidence: 'What we eat and how we live matter too.',
+        evidence: 'Water, fruit and regular meals are a much better choice. Sport is also a great way to reduce stress, because physical activity helps the body to relax.',
         explanation: {
           pl: 'Akapit dotyczy jedzenia, picia i sportu, czyli zdrowych nawyków, które zmniejszają stres. Nagłówek B kusi tematem jedzenia, ale tekst nie mówi nic o śniadaniu w dniu egzaminu.',
           ru: 'Абзац о еде, напитках и спорте, то есть о здоровых привычках, которые снижают стресс. B соблазняет темой еды, но о завтраке в день экзамена в тексте ничего нет.',

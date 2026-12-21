@@ -8,7 +8,7 @@ export const sets: ReadingSet[] = [
     format: 'multiple-choice',
     title: 'Wakacyjna praca ratowniczki',
     instructionPl: 'Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu. Zakreśl literę A, B, C albo D.',
-    requirements: ['III.4', 'III.7'],
+    requirements: ['III.4'],
     texts: [
       {
         title: 'Eyes on the water',
@@ -70,7 +70,7 @@ export const sets: ReadingSet[] = [
           'Starting work early in the morning.',
         ],
         answer: 'B',
-        evidence: 'The weather, surprisingly. When it’s thirty-five degrees and there’s no shade, it’s exhausting.',
+        evidence: 'The weather, surprisingly. When it’s thirty-five degrees and there’s no shade, it’s exhausting. And on rainy days nobody comes, so the hours go really slowly.',
         explanation: {
           pl: 'Najtrudniejsza jest pogoda: upał męczy, a w deszczowe dni czas się dłuży. Niegrzeczni ludzie (A) pojawiają się w odpowiedzi, ale Emma mówi, że niezbyt jej to przeszkadza.',
           ru: 'Труднее всего погода: жара изматывает, а в дождь время тянется. Грубые люди (A) упоминаются, но Эмма говорит, что её это не очень беспокоит.',
@@ -117,7 +117,7 @@ export const sets: ReadingSet[] = [
     title: 'Moja pierwsza praca',
     instructionPl:
       'Przeczytaj wypowiedzi czterech osób (1–4) na temat ich pierwszej pracy oraz zdania (A–E). Do każdej wypowiedzi dobierz właściwe zdanie. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
-    requirements: ['III.4', 'III.7'],
+    requirements: ['III.4'],
     texts: [
       {
         title: 'My first job',
@@ -134,14 +134,14 @@ export const sets: ReadingSet[] = [
       { id: 'B', text: 'This person left the job because of the way someone treated them.' },
       { id: 'C', text: 'This person learnt something that they now do for the people they live with.' },
       { id: 'D', text: 'This person still works for the same employer.' },
-      { id: 'E', text: 'This person was paid less than they had been promised.' },
+      { id: 'E', text: 'This person was promised more money than they actually got.' },
     ],
     items: [
       {
         id: '1',
         prompt: 'Wypowiedź 1 (Ben)',
         answer: 'C',
-        evidence: 'Now I’m at university and share a flat with four people, and I’m the one who cooks for everybody.',
+        evidence: 'they showed me how to make simple dishes like soups and pasta sauces. I only worked there for one summer. Now I’m at university and share a flat with four people, and I’m the one who cooks for everybody.',
         explanation: {
           pl: 'Kucharze nauczyli Bena prostych dań, a teraz gotuje dla współlokatorów. Zdanie D nie pasuje: Ben pracował w restauracji wujka tylko jedno lato.',
           ru: 'Повара научили Бена простым блюдам, и теперь он готовит для соседей по квартире. D не подходит: Бен работал в ресторане дяди только одно лето.',
