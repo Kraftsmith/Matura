@@ -1,3 +1,4 @@
+import { pluralForm } from '../../i18n';
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import type { ExamSetItem } from '../../types';
@@ -39,7 +40,7 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
           <OpenPrompt item={item} value={value} locked={locked} state={!locked ? 'idle' : correct ? 'correct' : 'wrong'} onChange={onChange} />
           {(item.answerLanguage || item.maxWords) && (
             <p className="text-sm leading-5 text-ink-2">
-              {[item.answerLanguage && t(item.answerLanguage === 'pl' ? 'read.answerPl' : 'read.answerEn'), item.maxWords && t('read.maxWords', { n: item.maxWords })].filter(Boolean).join(' · ')}
+              {[item.answerLanguage && t(item.answerLanguage === 'pl' ? 'read.answerPl' : 'read.answerEn'), item.maxWords && t('read.maxWords', { n: item.maxWords, word: t(`plural.word${pluralForm(item.maxWords)}`) })].filter(Boolean).join(' · ')}
             </p>
           )}
         </div>

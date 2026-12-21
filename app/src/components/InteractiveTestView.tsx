@@ -315,7 +315,7 @@ const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; 
       className="mx-1.5"
     />
   );
-  const limit = q.maxWords ? <p className="mt-2 text-sm leading-5 text-ink-2">{t('test.maxWords', { n: q.maxWords })}</p> : null;
+  const limit = q.maxWords ? <p className="mt-2 text-sm leading-5 text-ink-2">{t('test.maxWords', { n: q.maxWords, word: t(`plural.word${pluralForm(q.maxWords)}`) })}</p> : null;
 
   if (hasOptions(q)) {
     return (
