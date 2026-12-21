@@ -177,4 +177,80 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'zyw-czyt-3',
+    level: 'R',
+    format: 'gapped-text',
+    title: 'Kuchnia bez odpadków',
+    instructionPl:
+      'Przeczytaj tekst, z którego usunięto pięć zdań. Wpisz w każdą lukę (1–5) literę, którą oznaczono brakujące zdanie (A–F), tak aby otrzymać spójny i logiczny tekst. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.',
+    requirements: ['III.5'],
+    texts: [
+      {
+        title: 'The chef who never throws anything away',
+        body: [
+          'When Lena Novak opened her restaurant in a former bakery in the centre of Harlow Bridge, she made a promise that most chefs would consider commercial suicide: nothing that came into her kitchen would end up in the bin. [[1]] Three years later, the restaurant is fully booked most weekends, and Lena has become something of a local celebrity.',
+          'Her approach starts long before the cooking. Instead of ordering from large wholesalers, she buys directly from farmers in the area, often taking the vegetables that supermarkets refuse to sell. [[2]] ‘A carrot with two legs tastes exactly the same as a straight one,’ she points out. ‘It just doesn’t look as pretty in a plastic bag.’',
+          'In the kitchen, every part of every ingredient is used. Broccoli stalks, which most of us throw away, are sliced thinly and pickled. Stale bread becomes crispy croutons or a thick tomato soup. [[3]] Even the coffee grounds have a second life: Lena gives them to a community garden down the road, where they are dug into the soil to help the plants grow.',
+          'The menu changes daily, depending on what is available. That can be frustrating for diners who come back hoping to order a dish they enjoyed the week before. [[4]] Lena insists, however, that the unpredictability is part of the appeal. ‘People don’t come here for the same old thing,’ she says. ‘They come to be surprised.’',
+          'Not everyone is convinced that the idea could work on a larger scale. Big restaurant chains need menus that look and taste the same in every branch, and that is hard to achieve if you depend on whatever the local farmer happens to bring. [[5]] If every kitchen wasted even a little less, she argues, the difference would be enormous.',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'These are perfectly good to eat, but they are the wrong shape or size to be put on the shelves.' },
+      { id: 'B', text: 'Lena accepts that, but she believes that big restaurants could still learn a lot from her.' },
+      { id: 'C', text: 'Friends warned her that customers would never pay restaurant prices for what they saw as leftovers.' },
+      { id: 'D', text: 'Supermarkets, on the other hand, have recently started selling such vegetables at lower prices.' },
+      { id: 'E', text: 'Some have even posted disappointed reviews online because their favourite dessert had disappeared.' },
+      { id: 'F', text: 'Vegetable peelings, meanwhile, are boiled for hours to make the stock that forms the base of almost every sauce.' },
+    ],
+    items: [
+      {
+        id: '1',
+        answer: 'C',
+        evidence: 'Three years later, the restaurant is fully booked most weekends',
+        explanation: {
+          pl: 'Ostrzeżenia przyjaciół rozwijają myśl o „komercyjnym samobójstwie”, a następne zdanie pokazuje, że się mylili: po trzech latach restauracja jest pełna. Zdanie D nie pasuje tu, bo o supermarketach mowa dopiero w akapicie 2.',
+          ru: 'Предупреждения друзей развивают мысль о «коммерческом самоубийстве», а следующее предложение показывает, что они ошиблись: через три года ресторан полон. D сюда не подходит: о супермаркетах речь идёт только во втором абзаце.',
+        },
+      },
+      {
+        id: '2',
+        answer: 'A',
+        evidence: 'A carrot with two legs tastes exactly the same as a straight one',
+        explanation: {
+          pl: '„These” to warzywa, których supermarkety nie chcą sprzedawać: są dobre, ale mają zły kształt, co ilustruje marchewka „z dwiema nogami”. Zdanie D kusi słowem „supermarkets”, ale przeczy tekstowi: supermarkety odmawiają sprzedaży takich warzyw.',
+          ru: '«These» — овощи, которые супермаркеты отказываются продавать: они хорошие, но неправильной формы, что иллюстрирует морковка «с двумя ногами». D соблазняет словом «supermarkets», но противоречит тексту: супермаркеты такие овощи продавать отказываются.',
+        },
+      },
+      {
+        id: '3',
+        answer: 'F',
+        evidence: 'Even the coffee grounds have a second life',
+        explanation: {
+          pl: 'Akapit wylicza części produktów, które zwykle się wyrzuca (łodygi brokułów, czerstwy chleb); obierki („meanwhile”) przedłużają tę listę, a „Even the coffee grounds” ją zamyka najbardziej zaskakującym przykładem.',
+          ru: 'Абзац перечисляет то, что обычно выбрасывают (стебли брокколи, чёрствый хлеб); очистки («meanwhile») продолжают список, а «Even the coffee grounds» завершает его самым неожиданным примером.',
+        },
+      },
+      {
+        id: '4',
+        answer: 'E',
+        evidence: 'Lena insists, however, that the unpredictability is part of the appeal.',
+        explanation: {
+          pl: '„Some” to goście, którzy wracają po ulubione danie; rozczarowane opinie w sieci to przykład tej frustracji, a „however” w następnym zdaniu wprowadza odpowiedź Leny.',
+          ru: '«Some» — это гости, которые возвращаются за любимым блюдом; разочарованные отзывы в интернете — пример этой досады, а «however» в следующем предложении вводит ответ Лены.',
+        },
+      },
+      {
+        id: '5',
+        answer: 'B',
+        evidence: 'If every kitchen wasted even a little less, she argues, the difference would be enormous.',
+        explanation: {
+          pl: '„That” w zdaniu B to trudność wielkich sieci z poprzedniego zdania; Lena ją przyznaje, ale uważa, że mogą się od niej uczyć, i dalej („she argues”) podaje argument.',
+          ru: '«That» в предложении B — трудность больших сетей из предыдущего предложения; Лена её признаёт, но считает, что они могут у неё поучиться, и дальше («she argues») приводит довод.',
+        },
+      },
+    ],
+  },
 ];

@@ -1,5 +1,5 @@
 import type { ReadingFormat, ReadingSet } from './types/index.ts';
-import { readingRequirements, readingSetsByModule } from './data/reading.ts';
+import { readingRequirementsOf, readingSetsByModule } from './data/reading.ts';
 
 const FORMATS: ReadingFormat[] = ['headings', 'matching', 'multiple-choice', 'gapped-text', 'open-gaps'];
 
@@ -33,7 +33,7 @@ export const validateReadingSets = (sets: Record<string, ReadingSet[]> = reading
       ids.add(set.id);
       if (!FORMATS.includes(set.format)) problems.push(`${where}: unknown format ${set.format}`);
       if (!set.texts.length || set.texts.some((t) => !t.body.trim())) problems.push(`${where}: no text`);
-      if (!set.requirements.length || set.requirements.some((r) => !readingRequirements[r])) problems.push(`${where}: unknown or missing requirement`);
+      if (!set.requirements.length || set.requirements.some((r) => !readingRequirementsOf(set.level)[r])) problems.push(`${where}: unknown or missing requirement`);
       if (!set.items.length) problems.push(`${where}: no items`);
       if (new Set(set.items.map((i) => i.id)).size !== set.items.length) problems.push(`${where}: an item id is used twice`);
       if (set.format === 'headings') {
@@ -58,7 +58,9 @@ export const validateReadingSets = (sets: Record<string, ReadingSet[]> = reading
       }
       const extra = EXTRA_OPTIONS[set.format];
       if (extra !== undefined && (set.options?.length ?? 0) !== set.items.length + extra) problems.push(`${where}: ${set.format} needs ${set.items.length + extra} options (${extra} extra)`);
-      if (set.format === 'matching' && (set.options?.length ?? 0) < set.items.length) problems.push(`${where}: fewer options than items`);
+      // PR matches questions to paragraphs and one paragraph serves two questions (arkusz PR 2026, zadanie 4), so R may have fewer.
+      if (set.format === 'matching' && set.level === 'P' && (set.options?.length ?? 0) < set.items.length) problems.push(`${where}: fewer options than items`);
+      if (set.format === 'matching' && !set.options?.length) problems.push(`${where}: matching needs options`);
       if (set.format === 'gapped-text') {
         const gaps = set.texts.flatMap((t) => [...t.body.matchAll(GAP)].map((m) => m[1]));
         if (gaps.join() !== set.items.map((i) => i.id).join()) problems.push(`${where}: the gaps [[n]] do not match the items in order`);

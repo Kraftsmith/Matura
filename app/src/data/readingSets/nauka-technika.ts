@@ -177,4 +177,147 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'nt-czyt-3',
+    level: 'R',
+    format: 'multiple-choice',
+    title: 'Robot w domu opieki',
+    instructionPl:
+      'Przeczytaj dwa teksty związane z robotem w domu opieki. W zadaniach 1–4, dotyczących tekstu 1, z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu. Zakreśl jedną z liter: A, B, C albo D. Uzupełnij luki w zdaniach 5–8, dotyczących tekstu 2, zgodnie z treścią tekstu, tak aby jak najbardziej precyzyjnie oddać jego sens. Luki należy uzupełnić w języku angielskim. W każdą lukę możesz wpisać maksymalnie cztery wyrazy.',
+    requirements: ['III.2', 'III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'A robot called Pip keeps lonely residents talking',
+        body: [
+          'For the past six months, the residents of Willow Court, a care home on the edge of a small northern town, have had an unusual new companion. Pip is about the size of a cat, has large blinking eyes on a screen and speaks in a warm, slightly slow voice. It can remind people to take their medicine, play quizzes and old songs, and hold simple conversations about the weather, the news or a resident’s grandchildren, whose names it learns and remembers.',
+          'The home’s manager, Helen Ashby, admits she was sceptical when the company that makes Pip offered a free trial. ‘I imagined our residents would either be frightened of it or ignore it completely,’ she says. Neither happened. Several residents who rarely spoke to anyone now chat to Pip every morning, and staff have noticed that they are more talkative with people, too. ‘It seems to get the ball rolling,’ Ashby says.',
+          'The company behind the robot argues that machines like Pip could help to solve a growing problem. Populations in many countries are ageing, and care homes are struggling to find enough staff. A robot, it says, never gets tired or impatient, and it can answer the same question twenty times without sighing.',
+          'Not all residents are fans, however. Ninety-one-year-old Arthur Bell calls Pip ‘a talking toaster’ and refuses to have it in his room. And when the trial ends next month, the home will have to decide whether it can afford to keep the robots, each of which costs about as much as a small car.',
+        ].join('\n\n'),
+      },
+      {
+        title: 'Letter to the editor: Robots can’t hold a hand',
+        body: [
+          'I read your article about Pip the robot with a mixture of interest and unease. I have worked as a nurse in care homes for twenty years, and I do not doubt that the residents of Willow Court enjoy their new friend. Anything that brings a smile to someone who spends most of the day alone has some value.',
+          'My worry is what happens next. Care homes are under enormous financial pressure, and I can easily imagine a manager deciding that if a robot keeps residents ‘company’, one carer fewer is needed on the afternoon shift. The company insists that Pip is meant to support staff, not replace them. I would find that more reassuring if the people who decide how the money is spent had ever worked a night shift.',
+          'There is also something uncomfortable about a machine pretending to care. When Pip asks a resident how her grandson’s football match went, it is not interested in the answer; it is simply following a program. Some people with dementia may not realise this at all. Is it really kind to let them believe they have a friend who does not exist?',
+          'What older people need most is not a cleverer gadget but more time from human beings: someone to hold their hand, to notice that they have not eaten, or simply to sit with them in silence. No robot, however charming, can do that. If there is money to spend, let us spend it on people.',
+        ].join('\n\n'),
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Tekst 1: Before the trial, Helen Ashby expected that the residents would',
+        options: [
+          'enjoy playing quizzes with the robot.',
+          'react to the robot badly or not at all.',
+          'talk to the robot more than to the staff.',
+          'ask the company to take the robot away.',
+        ],
+        answer: 'B',
+        evidence: '‘I imagined our residents would either be frightened of it or ignore it completely,’',
+        explanation: {
+          pl: 'Ashby sądziła, że mieszkańcy będą się robota bać albo całkiem go zignorują, czyli zareagują źle albo wcale. Odpowiedź C opisuje to, co stało się naprawdę, a nie jej oczekiwania („Neither happened”).',
+          ru: 'Эшби думала, что жильцы будут бояться робота или совсем его не заметят, то есть отреагируют плохо или никак. C описывает то, что случилось на самом деле, а не её ожидания («Neither happened»).',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Tekst 1: When Helen Ashby says that Pip ‘seems to get the ball rolling’, she means that the robot',
+        options: [
+          'encourages residents to take more exercise.',
+          'helps quiet residents to communicate more.',
+          'entertains residents with games and quizzes.',
+          'makes the staff’s work faster and easier.',
+        ],
+        answer: 'B',
+        evidence: 'staff have noticed that they are more talkative with people, too',
+        explanation: {
+          pl: '„Get the ball rolling” to idiom: „rozkręcić coś, dać czemuś początek”. Mieszkańcy, którzy rzadko z kimkolwiek rozmawiali, gadają z Pipem, a potem częściej rozmawiają też z ludźmi. Gry i quizy (C) Pip rzeczywiście prowadzi, ale o nich mowa w akapicie 1, a nie w wypowiedzi Ashby.',
+          ru: '«Get the ball rolling» — идиома: «сдвинуть дело с места, дать начало». Жильцы, которые почти ни с кем не говорили, болтают с Пипом, а потом чаще разговаривают и с людьми. Игры и викторины (C) Пип действительно проводит, но о них речь в первом абзаце, а не в словах Эшби.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Tekst 1: The company that makes Pip claims that robots like it',
+        options: [
+          'cost less than employing carers.',
+          'could help care homes that are short of workers.',
+          'will soon replace most care home staff.',
+          'are popular with all elderly people.',
+        ],
+        answer: 'B',
+        evidence: 'care homes are struggling to find enough staff',
+        explanation: {
+          pl: 'Firma przekonuje, że roboty pomogą rozwiązać rosnący problem: domom opieki brakuje pracowników. O cenie (A) firma nic nie mówi, a z ostatniego akapitu wynika, że robot kosztuje tyle co mały samochód.',
+          ru: 'Фирма утверждает, что роботы помогут решить растущую проблему: домам престарелых не хватает персонала. О цене (A) фирма ничего не говорит, а из последнего абзаца следует, что робот стоит как небольшой автомобиль.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Tekst 1: Which of the following is true about the trial at Willow Court?',
+        options: [
+          'It has already cost the care home a lot of money.',
+          'Every resident has agreed to take part in it.',
+          'Whether the robots stay depends partly on their price.',
+          'It was the manager’s idea to try the robots.',
+        ],
+        answer: 'C',
+        evidence: 'the home will have to decide whether it can afford to keep the robots',
+        explanation: {
+          pl: 'Po zakończeniu próby dom opieki zdecyduje, czy stać go na roboty, które kosztują tyle co mały samochód. Odpowiedź A nie pasuje, bo próba była darmowa („a free trial”), B, bo Arthur Bell nie chce robota w pokoju, a D, bo próbę zaproponowała firma.',
+          ru: 'После окончания испытания дом престарелых решит, может ли он позволить себе роботов, которые стоят как небольшой автомобиль. A не подходит: испытание бесплатное («a free trial»), B — Артур Белл не пускает робота в комнату, D — испытание предложила фирма.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Tekst 2: The writer accepts that anything which makes a lonely person ___ has some value.',
+        answer: ['smile', 'happy', 'happier', 'smile a little', 'feel happier', 'feel better'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'Anything that brings a smile to someone who spends most of the day alone has some value.',
+        explanation: {
+          pl: 'Pielęgniarka przyznaje, że wszystko, co wywołuje uśmiech u kogoś, kto większość dnia spędza sam, ma jakąś wartość („brings a smile to someone”).',
+          ru: 'Медсестра признаёт, что всё, что вызывает улыбку у человека, который большую часть дня проводит один, имеет ценность («brings a smile to someone»).',
+        },
+      },
+      {
+        id: '6',
+        prompt: 'Tekst 2: The writer fears that, thanks to robots, a manager might employ ___ on the afternoon shift.',
+        answer: ['one carer fewer', 'one fewer carer', 'one less carer', 'one carer less', 'fewer carers', 'fewer staff', 'fewer people', 'one person fewer', 'one fewer person'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'one carer fewer is needed on the afternoon shift',
+        explanation: {
+          pl: 'Pielęgniarka wyobraża sobie kierownika, który uzna, że skoro robot dotrzymuje mieszkańcom towarzystwa, na popołudniowej zmianie wystarczy o jednego opiekuna mniej („one carer fewer”).',
+          ru: 'Медсестра представляет себе руководителя, который решит, что раз робот составляет жильцам компанию, на дневной смене хватит на одну сиделку меньше («one carer fewer»).',
+        },
+      },
+      {
+        id: '7',
+        prompt: 'Tekst 2: The writer feels uneasy because Pip only ___, while in fact it is just following a program.',
+        answer: ['pretends to care', 'pretends to be interested', 'seems to care', 'appears to care', 'acts as if it cares', 'pretends to care about them'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'There is also something uncomfortable about a machine pretending to care.',
+        explanation: {
+          pl: 'Autorce przeszkadza, że maszyna udaje troskę („pretending to care”): gdy pyta o mecz wnuka, odpowiedź wcale jej nie interesuje, tylko wykonuje program.',
+          ru: 'Автору неприятно, что машина изображает заботу («pretending to care»): спрашивая о матче внука, она не интересуется ответом, а просто выполняет программу.',
+        },
+      },
+      {
+        id: '8',
+        prompt: 'Tekst 2: In the writer’s opinion, what older people need more than a cleverer gadget is ___.',
+        answer: ['more time from human beings', 'time from human beings', 'more time from people', 'time from people', 'more time from humans', 'time with people', 'more human contact', 'human contact', 'more human time'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'What older people need most is not a cleverer gadget but more time from human beings',
+        explanation: {
+          pl: 'Według autorki starszym ludziom najbardziej brakuje czasu, który poświęcają im inni ludzie: kogoś, kto potrzyma za rękę albo posiedzi w ciszy.',
+          ru: 'По мнению автора, пожилым людям больше всего не хватает времени, которое им уделяют другие люди: кого-то, кто подержит за руку или посидит рядом молча.',
+        },
+      },
+    ],
+  },
 ];

@@ -190,4 +190,80 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'edu-czyt-3',
+    level: 'R',
+    format: 'gapped-text',
+    title: 'Jak uczyć się mądrzej',
+    instructionPl:
+      'Przeczytaj tekst, z którego usunięto pięć zdań. Wpisz w każdą lukę (1–5) literę, którą oznaczono brakujące zdanie (A–F), tak aby otrzymać spójny i logiczny tekst. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.',
+    requirements: ['III.5'],
+    texts: [
+      {
+        title: 'Why I stopped highlighting',
+        body: [
+          'Last spring I was the kind of student teachers love. I rewrote my notes in three colours, highlighted every textbook until the pages glowed yellow and spent whole weekends rereading chapters before tests. [[1]] When the results of my mock exams came back, I had failed biology and barely scraped through chemistry.',
+          'At first I blamed the exam. Then I blamed my teachers. It was only when my older cousin, a medical student, asked me how exactly I studied that I began to suspect the problem might be me. [[2]] ‘Rereading makes material feel familiar,’ she said, ‘but feeling familiar isn’t the same as remembering. You think you know it because you recognise it.’',
+          'Her alternative sounded almost too simple. Instead of reading my notes again, I was supposed to close the book and try to recall what I had learnt, writing down everything I could remember on a blank sheet of paper. [[3]] The gaps showed me exactly what I didn’t know, which is far more useful than a pretty page of highlighted sentences that tells you nothing.',
+          'The second trick was timing. Rather than cramming everything into the night before a test, I began to return to each topic after a day, then after a week, then after a month. Psychologists call this spaced practice. [[4]] Apparently, the effort of pulling information back out of your memory just as you are about to forget it is precisely what makes it stick.',
+          'None of this felt pleasant. Testing myself was harder and far more frustrating than colouring in my notes, and for the first few weeks I kept wondering whether I was wasting my time. [[5]] In the final exams in June I got the best biology result in my class. I still own my highlighters, though. These days I use them to decorate birthday cards.',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'The first time I tried it, the results were embarrassing: half a page about a chapter I had ‘revised’ four times.' },
+      { id: 'B', text: 'Unfortunately, my cousin was far too busy with her own exams to help me.' },
+      { id: 'C', text: 'It sounds counter-productive, because each time you come back you have already forgotten a fair amount.' },
+      { id: 'D', text: 'And yet, all that effort seemed to make very little difference.' },
+      { id: 'E', text: 'Gradually, however, my test scores began to climb, and so did my confidence.' },
+      { id: 'F', text: 'She listened to my description with a growing smile, then told me that most of what I was doing was a waste of time.' },
+    ],
+    items: [
+      {
+        id: '1',
+        answer: 'D',
+        evidence: 'When the results of my mock exams came back, I had failed biology and barely scraped through chemistry.',
+        explanation: {
+          pl: '„And yet” przeciwstawia ogromny wysiłek (notatki w trzech kolorach, całe weekendy nauki) słabym wynikom, o których mówi następne zdanie. Zdanie E nie pasuje: rosnące wyniki przeczą oblanemu egzaminowi próbnemu.',
+          ru: '«And yet» противопоставляет огромные усилия (конспекты в три цвета, целые выходные за учёбой) плохим результатам из следующего предложения. E не подходит: растущие оценки противоречат проваленному пробному экзамену.',
+        },
+      },
+      {
+        id: '2',
+        answer: 'F',
+        evidence: 'Rereading makes material feel familiar',
+        explanation: {
+          pl: '„She” to kuzynka z poprzedniego zdania: wysłuchała opisu i powiedziała, że większość tej pracy to strata czasu, a potem w cytacie wyjaśnia dlaczego. Zdanie B kusi słowem „cousin”, ale przeczy tekstowi: kuzynka jednak pomogła.',
+          ru: '«She» — это двоюродная сестра из предыдущего предложения: она выслушала описание и сказала, что почти всё это пустая трата времени, а в цитате объясняет почему. B соблазняет словом «cousin», но противоречит тексту: сестра всё-таки помогла.',
+        },
+      },
+      {
+        id: '3',
+        answer: 'A',
+        evidence: 'The gaps showed me exactly what I didn’t know',
+        explanation: {
+          pl: '„It” to metoda z poprzedniego zdania (zapisywanie z pamięci na czystej kartce). Pół strony o rozdziale powtórzonym cztery razy to właśnie te „luki”, o których mówi następne zdanie.',
+          ru: '«It» — метод из предыдущего предложения (записать по памяти на чистом листе). Полстраницы о главе, повторённой четыре раза, — это и есть те «пробелы», о которых говорит следующее предложение.',
+        },
+      },
+      {
+        id: '4',
+        answer: 'C',
+        evidence: 'the effort of pulling information back out of your memory just as you are about to forget it is precisely what makes it stick',
+        explanation: {
+          pl: 'Zdanie C zgłasza wątpliwość (wracając do tematu, już sporo zapomniałeś), a następne zdanie ją rozwiewa słowem „Apparently”: właśnie wysiłek przypominania sprawia, że wiedza zostaje w pamięci.',
+          ru: 'Предложение C высказывает сомнение (возвращаясь к теме, ты уже многое забыл), а следующее его снимает словом «Apparently»: именно усилие вспомнить помогает знаниям закрепиться.',
+        },
+      },
+      {
+        id: '5',
+        answer: 'E',
+        evidence: 'In the final exams in June I got the best biology result in my class.',
+        explanation: {
+          pl: '„However” zmienia kierunek po zwątpieniu z pierwszych tygodni, a rosnące wyniki prowadzą do najlepszego wyniku z biologii w czerwcu. Zdanie D („And yet… very little difference”) przeczyłoby temu sukcesowi.',
+          ru: '«However» меняет направление после сомнений первых недель, а растущие оценки ведут к лучшему результату по биологии в июне. D («And yet… very little difference») противоречило бы этому успеху.',
+        },
+      },
+    ],
+  },
 ];

@@ -17,7 +17,8 @@ import { sets as panstwoSpoleczenstwo } from './readingSets/panstwo-spoleczenstw
 /**
  * Reading sets by module (Spec - Egzamin i luki §8). Texts are written for this course, not taken from CKE papers.
  * Formats as in the PP paper: headings A–F to four paragraphs (two extra), matching and open gaps, multiple choice
- * A–D on a literary text, a gapped text with sentences A–E removed (one extra). R sets come after the 2027 exam.
+ * A–D on a literary text, a gapped text with sentences A–E removed (one extra). R sets (one per topic): questions to
+ * paragraphs (matching), a gapped text A–F, two texts with multiple choice and open items (owner's decision 2026-12-21).
  */
 
 /** Requirement III of the podstawa, III.1.P, in Polish: shown as „Co sprawdza” (Dz.U. 2024 poz. 1019). */
@@ -32,6 +33,17 @@ export const readingRequirements: Record<string, string> = {
   'III.8': 'odróżnianie informacji o faktach od opinii',
   'III.9': 'rozróżnianie formalnego i nieformalnego stylu tekstu',
 };
+
+/** Requirement III of the podstawa, III.1.R: R words III.2 differently, adds III.9 and moves the style to III.10. */
+export const readingRequirementsR: Record<string, string> = {
+  ...readingRequirements,
+  'III.2': 'określanie intencji, nastawienia i postaw nadawcy lub autora tekstu',
+  'III.9': 'rozpoznawanie informacji wyrażonych pośrednio oraz znaczeń przenośnych',
+  'III.10': 'rozróżnianie formalnego i nieformalnego stylu tekstu',
+};
+
+/** The requirement list of a set's level. */
+export const readingRequirementsOf = (level: 'P' | 'R'): Record<string, string> => (level === 'R' ? readingRequirementsR : readingRequirements);
 
 const czlowiek: ReadingSet[] = [
   {
@@ -209,9 +221,156 @@ const czlowiek: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'czl-czyt-3',
+    level: 'R',
+    format: 'multiple-choice',
+    title: 'Cisi ludzie',
+    instructionPl:
+      'Przeczytaj dwa teksty związane z osobowością. W zadaniach 1–4, dotyczących tekstu 1, z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu. Zakreśl jedną z liter: A, B, C albo D. Uzupełnij luki w zdaniach 5–8, dotyczących tekstu 2, zgodnie z treścią tekstu, tak aby jak najbardziej precyzyjnie oddać jego sens. Luki należy uzupełnić w języku angielskim. W każdą lukę możesz wpisać maksymalnie cztery wyrazy.',
+    requirements: ['III.2', 'III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'The Speech',
+        literary: true,
+        body: [
+          'When Mr Doyle announced that I would be giving the end-of-year speech, the whole class turned round to stare at me, as if he had read out the wrong name. I could hardly blame them. In four years I had said perhaps a hundred words in his lessons, most of them ‘present’ and ‘sorry’.',
+          '‘There must be some mistake,’ I told him after the bell, clutching my bag like a shield. ‘Tom loves talking. Ask Tom.’',
+          '‘Tom loves talking,’ Mr Doyle agreed. ‘That isn’t quite the same thing as having something to say.’ He handed me back my essay on loneliness, the one I had almost not handed in. Across the top, in his tiny green handwriting, he had written: People need to hear this.',
+          'For the next three weeks I lived on a diet of nerves and toast. I wrote the speech eleven times. I practised it in front of the bathroom mirror, to the cat and to my little brother, who fell asleep halfway through the second paragraph and later claimed he had only been ‘resting his eyes’.',
+          'On the night itself, the hall was packed. My knees were shaking so badly that I was sure the front row could hear them. I unfolded my notes, looked up and, for one terrible moment, could not remember a single word. Then I spotted Mum near the back, giving me two thumbs up and mouthing something that looked suspiciously like ‘breathe’.',
+          'So I breathed. And I talked, not loudly, not brilliantly, but honestly. When I finished, there was a silence long enough for me to wish the floor would swallow me up. Then the applause started, and it went on and on.',
+          'Afterwards, a boy I had never spoken to came up to me. ‘I thought I was the only one who felt like that,’ he said quietly.',
+        ].join('\n\n'),
+      },
+      {
+        title: 'The quiet power of introverts',
+        body: [
+          'Ask people to describe an introvert, and you will probably hear words like ‘shy’, ‘antisocial’ or even ‘unfriendly’. Yet psychologists insist that these labels miss the point. Introversion, they explain, is not about fear of people but about energy. While extroverts tend to recharge their batteries in company, introverts recover by spending time alone. An introvert may enjoy a party just as much as anyone else; it is simply that they will need a quiet evening afterwards.',
+          'Shyness is a different matter altogether. A shy person wants to join in but is held back by anxiety about what others might think. Many introverts are not shy at all, and some extroverts are, which explains why the loudest person in the room is not always the most confident one.',
+          'Schools and workplaces, however, often seem to have been designed with extroverts in mind. Open-plan offices, group projects and marks for ‘class participation’ all reward those who think out loud. Teachers sometimes mistake silence for a lack of interest, when in fact a quiet student may simply be thinking before speaking. ‘Some of my best ideas came from students who hardly ever put their hands up,’ admits Rachel Moore, a secondary school teacher with twenty years’ experience. ‘I just had to learn to give them time, or ask them to write their answers down first.’',
+          'Not that introverts should hide away. Experts agree that they can learn to speak in public, lead teams and make useful contacts, as long as they do it on their own terms. Preparing carefully, taking short breaks somewhere quiet and choosing one-to-one conversations over large groups can all help. Rather than trying to turn into somebody else, introverts are better off playing to their strengths: listening, concentrating and thinking deeply.',
+        ].join('\n\n'),
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Tekst 1: Why did the class turn round to stare at the narrator?',
+        options: [
+          'They thought she had done something wrong.',
+          'They were surprised that such a quiet student had been chosen.',
+          'They wanted to congratulate her on her essay.',
+          'They knew she had written the best essay in the class.',
+        ],
+        answer: 'B',
+        evidence: 'as if he had read out the wrong name',
+        explanation: {
+          pl: 'Klasa patrzy na narratorkę, „jakby nauczyciel przeczytał złe nazwisko”: przez cztery lata prawie się nie odzywała, więc nikt nie spodziewał się, że to ona wygłosi przemówienie. Odpowiedź D nie pasuje: tekst nie mówi, że klasa znała jej wypracowanie, a zdziwienie pokazuje, że nikt się tego wyboru nie spodziewał.',
+          ru: 'Класс смотрит на рассказчицу, «как будто учитель прочитал не то имя»: за четыре года она почти ничего не говорила, поэтому никто не ожидал, что речь поручат ей. D не подходит: в тексте не сказано, что класс знал её сочинение, а удивление показывает, что такого выбора никто не ждал.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Tekst 1: What does Mr Doyle suggest when he says ‘That isn’t quite the same thing as having something to say’?',
+        options: [
+          'Tom would give a better speech than the narrator.',
+          'Talking a lot does not mean that a person’s ideas are worth hearing.',
+          'The narrator should take a more active part in his lessons.',
+          'He has not decided yet who will give the speech.',
+        ],
+        answer: 'B',
+        evidence: 'That isn’t quite the same thing as having something to say.',
+        explanation: {
+          pl: 'Nauczyciel przyznaje, że Tom lubi mówić, ale dodaje, że to co innego niż mieć coś do powiedzenia: wiele mówić nie znaczy mówić rzeczy warte wysłuchania. Odpowiedź A powtarza imię Toma, ale pan Doyle sugeruje coś przeciwnego i oddaje narratorce wypracowanie z dopiskiem „People need to hear this”.',
+          ru: 'Учитель соглашается, что Том любит поговорить, но добавляет, что это не то же самое, что иметь что сказать: много говорить не значит говорить то, что стоит слушать. A повторяет имя Тома, но мистер Дойл имеет в виду обратное и возвращает рассказчице сочинение с пометкой «People need to hear this».',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Tekst 1: The narrator mentions her little brother in order to',
+        options: [
+          'show that he did not like her speech.',
+          'explain why she could not practise at home.',
+          'add a humorous detail about how she prepared.',
+          'show that her family did not support her.',
+        ],
+        answer: 'C',
+        evidence: 'who fell asleep halfway through the second paragraph and later claimed he had only been ‘resting his eyes’',
+        explanation: {
+          pl: 'Brat zasnął w połowie drugiego akapitu, a potem twierdził, że tylko „dawał odpocząć oczom”: to zabawny szczegół z przygotowań. Odpowiedź A nie pasuje: brat nie ocenił przemówienia, po prostu zasnął. Rodzina ją wspierała (D odpada): mama dodaje jej otuchy na sali.',
+          ru: 'Брат уснул на середине второго абзаца, а потом утверждал, что только «давал глазам отдохнуть»: это забавная деталь подготовки. A не подходит: брат речь не оценивал, он просто уснул. Семья её поддерживала (D отпадает): мама подбадривает её в зале.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Tekst 1: At the end of the story the narrator',
+        options: [
+          'learns that her speech meant a lot to someone.',
+          'regrets that she did not speak more loudly.',
+          'is disappointed by the reaction of the audience.',
+          'decides to make friends with Tom.',
+        ],
+        answer: 'A',
+        evidence: '‘I thought I was the only one who felt like that,’ he said quietly.',
+        explanation: {
+          pl: 'Nieznajomy chłopiec mówi, że myślał, iż tylko on tak się czuje: przemówienie o samotności do niego trafiło. Odpowiedź C kusi zdaniem o ciszy, w której narratorka chciała zapaść się pod ziemię, ale potem były długie oklaski. B też nie pasuje: mówiła cicho („not loudly”), lecz niczego nie żałuje.',
+          ru: 'Незнакомый мальчик говорит, что думал, будто только он так себя чувствует: речь об одиночестве его тронула. C соблазняет фразой о тишине, когда рассказчице хотелось провалиться сквозь землю, но потом были долгие аплодисменты. B тоже не подходит: она говорила негромко («not loudly»), но ни о чём не жалеет.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Tekst 2: After spending time with other people, introverts usually need ___ to recover.',
+        answer: ['time alone', 'some time alone', 'time on their own', 'some time on their own', 'time by themselves', 'to be alone', 'to spend time alone', 'solitude', 'a quiet evening', 'quiet time', 'some quiet time', 'peace and quiet'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'introverts recover by spending time alone',
+        explanation: {
+          pl: 'Introwertycy odzyskują energię, spędzając czas w samotności („by spending time alone”); po imprezie potrzebują spokojnego wieczoru. To ekstrawertycy ładują baterie w towarzystwie.',
+          ru: 'Интроверты восстанавливают силы, проводя время в одиночестве («by spending time alone»); после вечеринки им нужен спокойный вечер. Это экстраверты заряжаются в компании.',
+        },
+      },
+      {
+        id: '6',
+        prompt: 'Tekst 2: The author points out that the most confident person in a group is not necessarily ___.',
+        answer: ['the loudest', 'the loudest one', 'the loudest person', 'the loudest member', 'the noisiest', 'the noisiest one', 'the noisiest person'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'the loudest person in the room is not always the most confident one',
+        explanation: {
+          pl: 'Nieśmiałość i introwersja to różne rzeczy, dlatego najgłośniejsza osoba w pokoju nie zawsze jest najbardziej pewna siebie. W luce trzeba odwrócić zdanie z tekstu: najpewniejszy nie musi być najgłośniejszy.',
+          ru: 'Застенчивость и интроверсия — разные вещи, поэтому самый громкий человек в комнате не всегда самый уверенный. В пропуске нужно перевернуть фразу текста: самый уверенный не обязательно самый громкий.',
+        },
+      },
+      {
+        id: '7',
+        prompt: 'Tekst 2: Some teachers wrongly believe that a student who says nothing ___.',
+        answer: ['is not interested', 'isn’t interested', 'is uninterested', 'lacks interest', 'has no interest', 'is bored', 'does not care', 'doesn’t care', 'is not engaged', 'isn’t engaged'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'Teachers sometimes mistake silence for a lack of interest',
+        explanation: {
+          pl: 'Nauczyciele czasem biorą milczenie za brak zainteresowania („mistake silence for a lack of interest”), a cichy uczeń może po prostu myśleć, zanim się odezwie. W luce potrzebne jest orzeczenie, np. „is not interested”.',
+          ru: 'Учителя иногда принимают молчание за отсутствие интереса («mistake silence for a lack of interest»), а тихий ученик может просто думать, прежде чем говорить. В пропуске нужно сказуемое, например «is not interested».',
+        },
+      },
+      {
+        id: '8',
+        prompt: 'Tekst 2: According to the author, instead of trying to become somebody else, introverts should ___.',
+        answer: ['play to their strengths', 'use their strengths', 'focus on their strengths', 'build on their strengths', 'rely on their strengths', 'make use of their strengths', 'develop their strengths', 'use their natural strengths'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'introverts are better off playing to their strengths',
+        explanation: {
+          pl: '„Play to your strengths” znaczy wykorzystywać swoje mocne strony (tu: słuchanie, koncentrację, głębokie myślenie). Tekst nie radzi introwertykom, żeby unikali wystąpień: mogą się ich nauczyć „on their own terms”.',
+          ru: '«Play to your strengths» значит опираться на свои сильные стороны (здесь: умение слушать, сосредоточенность, глубокое мышление). Текст не советует интровертам избегать выступлений: они могут научиться им «on their own terms».',
+        },
+      },
+    ],
+  },
 ];
 
-/** Reading sets per topic (Spec - Egzamin i luki §8). P first; R after the 2027 exam. */
+/** Reading sets per topic (Spec - Egzamin i luki §8): two P sets and one R set per topic. */
 export const readingSetsByModule: Record<string, ReadingSet[]> = Object.fromEntries(
   Object.entries({
     czlowiek,

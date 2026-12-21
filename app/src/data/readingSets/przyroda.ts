@@ -206,4 +206,82 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'prz-czyt-3',
+    level: 'R',
+    format: 'matching',
+    title: 'Bobry wracają',
+    instructionPl:
+      'Przeczytaj tekst, który został podzielony na cztery części (A–D), oraz pytania go dotyczące (1–5). Do każdego pytania dopasuj właściwą część tekstu. Wpisz odpowiednią literę obok numeru pytania. Uwaga: w jednej części tekstu znajdują się odpowiedzi na dwa pytania.',
+    requirements: ['III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'The engineers are back',
+        body: [
+          'A – Twenty years ago, nobody in the Lesna valley had ever seen a beaver. The animals had been hunted almost to extinction across much of Europe for their fur and meat, and the last local ones had disappeared long before anyone now living was born. Then, one spring, a fisherman noticed a strange pile of branches across a stream and a tree stump that looked as if it had been sharpened like a pencil. Today at least a dozen beaver families live along the river, and the landscape they have created would be unrecognisable to anyone who knew the valley two decades ago.',
+          'B – Beavers are often called nature’s engineers, and for good reason. By building dams, they turn fast-flowing streams into chains of ponds and marshes. These hold water like a sponge, releasing it slowly during dry summers and slowing it down after heavy rain. In the Lesna valley, the stream used to dry up almost every August; for the last three summers it has kept flowing. The ponds have also attracted frogs, dragonflies, kingfishers and otters, and scientists counting species in the area say that biodiversity has risen sharply since the first dam appeared.',
+          'C – Not everyone has welcomed the newcomers with open arms. Jan Kos, whose family has farmed at the bottom of the valley for three generations, has lost part of a potato field to flooding twice in the last five years. ‘People in the city love beavers because they see them on nature programmes,’ he says. ‘They don’t have to pay for the damage.’ Because beavers are protected by law, farmers cannot simply remove a dam without permission, and compensation, he complains, takes months to arrive and rarely covers the full loss.',
+          'D – Some regions have found a middle way. Instead of destroying dams, local authorities install simple pipes that keep the water in a beaver pond below a certain level, so that nearby fields stay dry while the animals stay put. Others pay farmers to leave a strip of land along the river wild. Such solutions are cheap compared with repairing flood damage or building concrete reservoirs. Whether the Lesna valley will try them remains to be seen: the next meeting between farmers and conservationists is planned for March, and neither side expects it to be easy.',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'Akapit A' },
+      { id: 'B', text: 'Akapit B' },
+      { id: 'C', text: 'Akapit C' },
+      { id: 'D', text: 'Akapit D' },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'In which paragraph does the writer explain how beavers can help an area to cope with periods without rain?',
+        answer: 'B',
+        evidence: 'These hold water like a sponge, releasing it slowly during dry summers',
+        explanation: {
+          pl: 'Stawy bobrów trzymają wodę jak gąbka i oddają ją powoli w suche lata, dlatego potok w dolinie przestał wysychać w sierpniu. Akapit D wspomina zbiorniki retencyjne („concrete reservoirs”), ale tylko jako drogą alternatywę, nie jako działanie bobrów.',
+          ru: 'Пруды бобров держат воду, как губка, и медленно отдают её в сухое лето, поэтому ручей в долине перестал пересыхать в августе. В абзаце D упоминаются бетонные водохранилища («concrete reservoirs»), но лишь как дорогая альтернатива, а не как работа бобров.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'In which paragraph is it suggested that people’s attitude to beavers depends on whether they are personally affected by them?',
+        answer: 'C',
+        evidence: '‘They don’t have to pay for the damage.’',
+        explanation: {
+          pl: 'Rolnik mówi, że ludzie z miasta kochają bobry, bo widzą je w telewizji i nie płacą za szkody. Sugeruje więc, że sympatia zależy od tego, czy ktoś sam ponosi straty. To informacja wyrażona pośrednio.',
+          ru: 'Фермер говорит, что горожане любят бобров, потому что видят их по телевизору и не платят за ущерб. Значит, симпатия зависит от того, несёт ли человек потери сам. Это информация, выраженная косвенно.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'In which paragraph do we find out how people first realised that beavers had returned?',
+        answer: 'A',
+        evidence: 'a fisherman noticed a strange pile of branches across a stream',
+        explanation: {
+          pl: 'Rybak zauważył stertę gałęzi w poprzek potoku i pień „zaostrzony jak ołówek”, czyli ślady bobrów. Akapit B mówi o „the first dam”, ale nie o tym, kto i jak go odkrył.',
+          ru: 'Рыбак заметил кучу веток поперёк ручья и пень, «заточенный, как карандаш», — следы бобров. В абзаце B есть «the first dam», но не сказано, кто и как его обнаружил.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'In which paragraph does the writer describe a solution that protects farmland without harming the animals?',
+        answer: 'D',
+        evidence: 'so that nearby fields stay dry while the animals stay put',
+        explanation: {
+          pl: 'Rury w tamie utrzymują wodę poniżej pewnego poziomu, więc pola zostają suche, a bobry zostają na miejscu („stay put”). Akapit C mówi o odszkodowaniach, ale rolnik narzeka, że są spóźnione i za niskie, więc to nie jest rozwiązanie dobre dla obu stron.',
+          ru: 'Трубы в плотине держат воду ниже определённого уровня, поэтому поля остаются сухими, а бобры — на месте («stay put»). В абзаце C говорится о компенсациях, но фермер жалуется, что они запаздывают и слишком малы, так что это не решение, выгодное обеим сторонам.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'In which paragraph does the writer suggest that the conflict is unlikely to be solved quickly?',
+        answer: 'D',
+        evidence: 'neither side expects it to be easy',
+        explanation: {
+          pl: 'Nie wiadomo, czy dolina wypróbuje te rozwiązania („remains to be seen”), a żadna ze stron nie spodziewa się łatwego spotkania. Akapit C kusi słowem „months”, ale chodzi tam o czekanie na odszkodowanie, nie o rozwiązanie konfliktu.',
+          ru: 'Неизвестно, попробует ли долина эти решения («remains to be seen»), и ни одна сторона не ждёт лёгкой встречи. Абзац C соблазняет словом «months», но там речь об ожидании компенсации, а не о решении конфликта.',
+        },
+      },
+    ],
+  },
 ];

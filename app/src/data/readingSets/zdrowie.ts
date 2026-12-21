@@ -141,4 +141,80 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'zd-czyt-3',
+    level: 'R',
+    format: 'gapped-text',
+    title: 'Chór na receptę',
+    instructionPl:
+      'Przeczytaj tekst, z którego usunięto pięć zdań. Wpisz w każdą lukę (1–5) literę, którą oznaczono brakujące zdanie (A–F), tak aby otrzymać spójny i logiczny tekst. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.',
+    requirements: ['III.5'],
+    texts: [
+      {
+        title: 'Prescription: one choir, twice a week',
+        body: [
+          'When Ruth, a 68-year-old widow, went to her doctor complaining of headaches and sleepless nights, she expected to leave with a prescription for pills. Instead, she left with the phone number of a community choir. [[1]] ‘I thought she was joking,’ Ruth says. ‘I hadn’t sung since school, and even then the music teacher asked me to just move my lips.’',
+          'Ruth’s doctor was practising what is known as social prescribing, an approach that has spread across Britain over the last decade and is now being tried in other countries. The idea is simple. Many of the patients who visit their family doctor every week are not, strictly speaking, ill. [[2]] For them, another course of tablets may do little good, whereas a walking group, a gardening club or a cookery class might do a great deal.',
+          'In practice, the doctor does not organise these activities personally. [[3]] This person, often called a link worker, spends time finding out what the patient enjoys, what they used to do and what worries them, and then looks for something suitable nearby. ‘We don’t just hand people a leaflet,’ says one link worker. ‘Sometimes I go along with them the first time, because walking through that door alone is the hardest part.’',
+          'Does it work? The evidence so far is encouraging, if not conclusive. Some surgeries report that patients who take part visit their doctor less often and feel more in control of their lives. [[4]] Critics point out that many of the studies have been small and short, and that it is hard to say whether people improve because of the activity itself or simply because someone has finally listened to them.',
+          'There is also the question of money. Choirs and walking groups are often run by volunteers or small charities, and when local funding is cut, they are among the first things to disappear. [[5]] Ruth’s choir, for example, now has a waiting list and survives only thanks to a small grant that has to be renewed every year. For now, though, she has no plans to stop. ‘My headaches haven’t gone completely,’ she admits. ‘But I sleep better, and on Tuesdays and Thursdays I have somewhere to be.’',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'Instead, the patient is referred to a specially trained member of staff.' },
+      { id: 'B', text: 'Nevertheless, it is still too early to call social prescribing a cure.' },
+      { id: 'C', text: 'It was, her doctor explained, the best medicine she could offer.' },
+      { id: 'D', text: 'Ironically, the more patients doctors send to them, the harder it becomes for these groups to cope.' },
+      { id: 'E', text: 'Patients are then expected to find and join a suitable group on their own.' },
+      { id: 'F', text: 'What they are really suffering from is loneliness, stress or a lack of purpose, which can show up as very real physical symptoms.' },
+    ],
+    items: [
+      {
+        id: '1',
+        answer: 'C',
+        evidence: '‘I thought she was joking,’ Ruth says.',
+        explanation: {
+          pl: 'Lekarka dała Ruth numer do chóru i wyjaśniła, że to najlepsze lekarstwo, jakie może zaproponować (zdanie C). Dopiero po takim zdaniu ma sens reakcja Ruth: „I thought she was joking”.',
+          ru: 'Врач дала Рут номер хора и объяснила, что это лучшее лекарство, какое она может предложить (предложение C). Только после этого понятна реакция Рут: «I thought she was joking».',
+        },
+      },
+      {
+        id: '2',
+        answer: 'F',
+        evidence: 'For them, another course of tablets may do little good',
+        explanation: {
+          pl: 'Przed luką czytamy, że wielu pacjentów nie jest właściwie chorych; zdanie F wyjaśnia, na co naprawdę cierpią: samotność, stres, brak celu. Zaimek „them” po luce odnosi się do tych pacjentów, a „another course of tablets” ma sens, bo ich objawy są realne.',
+          ru: 'Перед пропуском сказано, что многие пациенты, строго говоря, не больны; F объясняет, чем они на самом деле страдают: одиночество, стресс, отсутствие цели. «Them» после пропуска относится к этим пациентам, а «another course of tablets» понятно, потому что симптомы у них реальные.',
+        },
+      },
+      {
+        id: '3',
+        answer: 'A',
+        evidence: 'This person, often called a link worker',
+        explanation: {
+          pl: '„This person” po luce wymaga, by wcześniej padła wzmianka o konkretnej osobie; zdanie A mówi o przeszkolonym pracowniku, do którego lekarz kieruje pacjenta. Zdanie E kusi, bo pasuje do „the doctor does not organise”, ale przeczy dalszej części: pacjent nie szuka grupy sam, a „We don’t just hand people a leaflet”.',
+          ru: '«This person» после пропуска требует, чтобы раньше был упомянут конкретный человек; A говорит об обученном сотруднике, к которому врач направляет пациента. E соблазняет, потому что подходит к «the doctor does not organise», но противоречит дальнейшему: пациент не ищет группу сам, а «We don’t just hand people a leaflet».',
+        },
+      },
+      {
+        id: '4',
+        answer: 'B',
+        evidence: 'Critics point out that many of the studies have been small and short',
+        explanation: {
+          pl: 'Po dobrych wynikach („encouraging”) zdanie B wprowadza zastrzeżenie („Nevertheless… too early”), które rozwija następne zdanie o krytykach i zbyt małych badaniach.',
+          ru: 'После обнадёживающих результатов («encouraging») B вводит оговорку («Nevertheless… too early»), которую развивает следующее предложение о критиках и слишком маленьких исследованиях.',
+        },
+      },
+      {
+        id: '5',
+        answer: 'D',
+        evidence: 'Ruth’s choir, for example, now has a waiting list',
+        explanation: {
+          pl: 'Akapit mówi o kłopotach finansowych grup; zdanie D dodaje paradoks: im więcej pacjentów kierują lekarze, tym trudniej grupom sobie radzić. Chór Ruth z listą oczekujących i rocznym grantem jest przykładem („for example”) właśnie tego.',
+          ru: 'Абзац говорит о денежных проблемах групп; D добавляет парадокс: чем больше пациентов направляют врачи, тем труднее группам справляться. Хор Рут с листом ожидания и ежегодным грантом — пример («for example») именно этого.',
+        },
+      },
+    ],
+  },
 ];

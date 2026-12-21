@@ -1,11 +1,24 @@
 // The extension is spelled out because vite.config.ts imports this file to check the data at build time.
 import type { ListeningFormat, ListeningSet } from '../types/index.ts';
 import { normalise } from '../text.ts';
+import { sets as miejsceZamieszkania } from './listeningSets/miejsce-zamieszkania.ts';
+import { sets as edukacja } from './listeningSets/edukacja.ts';
+import { sets as praca } from './listeningSets/praca.ts';
+import { sets as zyciePrywatne } from './listeningSets/zycie-prywatne.ts';
+import { sets as zywienie } from './listeningSets/zywienie.ts';
+import { sets as zakupy } from './listeningSets/zakupy.ts';
+import { sets as podroze } from './listeningSets/podroze.ts';
+import { sets as kultura } from './listeningSets/kultura.ts';
+import { sets as sport } from './listeningSets/sport.ts';
+import { sets as zdrowie } from './listeningSets/zdrowie.ts';
+import { sets as naukaTechnika } from './listeningSets/nauka-technika.ts';
+import { sets as przyroda } from './listeningSets/przyroda.ts';
+import { sets as panstwoSpoleczenstwo } from './listeningSets/panstwo-spoleczenstwo.ts';
 
 /**
  * Listening sets by module (Spec - Egzamin i luki §9). Texts are written for this course, not taken from CKE papers.
  * Formats as in the exam: P has five speakers to statements A–F (one extra), three texts with options A–C, and
- * a note with gaps in English (Informator 2024/2025, s. 15–16). R sets come after the 2027 exam (§19, decision 5).
+ * a note with gaps in English (Informator 2024/2025, s. 15–16). One P set per topic; R sets come after the 2027 exam (§19, decision 5).
  *
  * Until the recordings are made (app/scripts/build-audio.mjs), the browser's voice reads the lines.
  */
@@ -76,35 +89,35 @@ const czlowiek: ListeningSet[] = [
     items: [
       {
         id: '1',
-        prompt: 'Speaker 1',
+        prompt: 'Wypowiedź 1',
         answer: 'A',
         evidence: 'I was completely mistaken about him',
         explanation: { pl: 'Mówiąca uznała kolegę za niegrzecznego, a potem okazało się, że jest nieśmiały: „I was completely mistaken about him”.', ru: 'Она сочла коллегу грубым, а потом оказалось, что он просто застенчивый.' },
       },
       {
         id: '2',
-        prompt: 'Speaker 2',
+        prompt: 'Wypowiedź 2',
         answer: 'C',
         evidence: 'When a stranger asks me a question, my face goes red and I forget what I wanted to say.',
         explanation: { pl: 'Towarzyscy są rodzice, nie mówiący. On sam przy obcych czerwieni się i zapomina, co chciał powiedzieć.', ru: 'Общительны его родители, а сам он при незнакомых краснеет и забывает, что хотел сказать.' },
       },
       {
         id: '3',
-        prompt: 'Speaker 3',
+        prompt: 'Wypowiedź 3',
         answer: 'E',
         evidence: 'What you wear says nothing about who you are.',
         explanation: { pl: 'Mowa o ubraniach i o tym, że nie świadczą o człowieku. Zdanie A nie pasuje: to koledzy ocenili chłopca źle, nie mówiący.', ru: 'Речь об одежде, которая ничего не говорит о человеке. A не подходит: ошиблись одноклассники, а не говорящий.' },
       },
       {
         id: '4',
-        prompt: 'Speaker 4',
+        prompt: 'Wypowiedź 4',
         answer: 'F',
         evidence: 'I couldn’t believe how alike we were.',
         explanation: { pl: 'Ten sam płaszcz, fryzura i zespół: „how alike we were”. Mówiąca nie miała wcześniej żadnej opinii o Kasi, więc zdanie A nie pasuje, a wygląd się nie zmienił, więc nie pasuje D.', ru: 'Одинаковые пальто, стрижка и группа. Мнения о Касе у неё заранее не было, поэтому A не подходит, а внешность никто не менял, поэтому не подходит D.' },
       },
       {
         id: '5',
-        prompt: 'Speaker 5',
+        prompt: 'Wypowiedź 5',
         answer: 'B',
         evidence: 'Looking neat shows that you take the meeting seriously, and it gives me confidence, too.',
         explanation: { pl: 'Mówiąca wyjaśnia, dlaczego zawsze dba o wygląd na rozmowie o pracę. Zdanie E mówi co innego: że nie należy oceniać po ubraniu.', ru: 'Она объясняет, почему всегда хорошо одевается на собеседование. E говорит обратное.' },
@@ -275,9 +288,25 @@ const czlowiek: ListeningSet[] = [
   },
 ];
 
-export const listeningSetsByModule: Record<string, ListeningSet[]> = {
-  czlowiek,
-};
+/** Listening sets per topic; a topic without sets has no Słuchanie tab (§9.1). */
+export const listeningSetsByModule: Record<string, ListeningSet[]> = Object.fromEntries(
+  Object.entries({
+    czlowiek,
+    'miejsce-zamieszkania': miejsceZamieszkania,
+    'edukacja': edukacja,
+    'praca': praca,
+    'zycie-prywatne': zyciePrywatne,
+    'zywienie': zywienie,
+    'zakupy': zakupy,
+    'podroze': podroze,
+    'kultura': kultura,
+    'sport': sport,
+    'zdrowie': zdrowie,
+    'nauka-technika': naukaTechnika,
+    'przyroda': przyroda,
+    'panstwo-spoleczenstwo': panstwoSpoleczenstwo,
+  }).filter(([, list]) => list.length),
+);
 
 const FORMATS: ListeningFormat[] = ['speakers', 'multiple-choice', 'true-false', 'open-gaps', 'sentence-completion'];
 const letter = (i: number) => String.fromCharCode(65 + i);

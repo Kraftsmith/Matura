@@ -181,4 +181,82 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'sp-czyt-3',
+    level: 'R',
+    format: 'matching',
+    title: 'Sędzia na boisku',
+    instructionPl:
+      'Przeczytaj tekst, który został podzielony na cztery części (A–D), oraz pytania go dotyczące (1–5). Do każdego pytania dopasuj właściwą część tekstu. Wpisz odpowiednią literę obok numeru pytania. Uwaga: w jednej części tekstu znajdują się odpowiedzi na dwa pytania.',
+    requirements: ['III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'The loneliest person on the pitch',
+        body: [
+          'A – When Natalia Wróbel blew her whistle for the first time, she was sixteen and terrified. The match was between two under-twelve teams on a muddy pitch behind a village school, and she had spent the night before reading the rulebook under her duvet. ‘I thought the hardest part would be knowing the rules,’ she laughs. ‘It turned out the hardest part was the adults.’ Within ten minutes, a father on the touchline was shouting that she needed glasses. By half-time, two more had joined in. She went home, cried, and told her mother she would never do it again.',
+          'B – Her experience is far from unusual. Referees’ associations in several countries say that large numbers of new officials give up every season, many within their first year, and abuse from spectators is the reason they mention most often. The irony is that the worst behaviour rarely comes from the players. Children, coaches say, quickly forget a bad decision; it is the parents who keep arguing long after the final whistle. Some local leagues have responded with so-called ‘silent weekends’, when spectators may clap but not shout instructions or comments.',
+          'C – Natalia did, of course, go back, partly because she hates to lose and partly because an experienced referee from her club offered to watch her matches and give her feedback. ‘He told me to stop trying to be liked,’ she says. ‘A referee who wants everyone to be happy is in the wrong job.’ He also taught her a few tricks: to stand where she can see the whole penalty area, to explain decisions calmly rather than argue, and never, ever to look at the stands. Three years on, she referees adult matches in the regional league and hopes to qualify for national level.',
+          'D – Asked whether the job is worth the stress, she hesitates. Refereeing pays little, and her weekends are spent driving to small towns she would never otherwise visit. Yet it has given her things no classroom could: the ability to make a decision in a split second and stick to it, and a thick skin that has proved surprisingly useful at university. ‘Last month a player I’d sent off came up to me after the game and shook my hand,’ she says. ‘He said I’d got it right. Moments like that make up for a lot of shouting.’',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'Akapit A' },
+      { id: 'B', text: 'Akapit B' },
+      { id: 'C', text: 'Akapit C' },
+      { id: 'D', text: 'Akapit D' },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'In which paragraph are we told how some competitions try to make matches less stressful for referees?',
+        answer: 'B',
+        evidence: 'Some local leagues have responded with so-called ‘silent weekends’',
+        explanation: {
+          pl: 'W akapicie B czytamy o „silent weekends”: kibice mogą klaskać, ale nie wolno im krzyczeć. To sposób lig na ograniczenie presji na sędziów. W akapicie C też jest mowa o pomocy, ale udziela jej jedna osoba z klubu, a nie rozgrywki.',
+          ru: 'В абзаце B говорится о «silent weekends»: зрители могут хлопать, но не кричать. Так лиги снижают давление на судей. В абзаце C тоже есть помощь, но её оказывает один человек из клуба, а не соревнования.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'In which paragraph does the writer suggest that young players are more forgiving than adults?',
+        answer: 'B',
+        evidence: 'Children, coaches say, quickly forget a bad decision',
+        explanation: {
+          pl: 'Dzieci szybko zapominają złą decyzję sędziego, a rodzice kłócą się jeszcze długo po meczu. Akapit A mówi o krzyczących ojcach, ale nic nie mówi o tym, jak reagują dzieci, więc porównania tam nie ma.',
+          ru: 'Дети быстро забывают плохое решение судьи, а родители спорят ещё долго после матча. В абзаце A есть кричащие отцы, но ничего не сказано о реакции детей, так что сравнения там нет.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'In which paragraph do we learn why Natalia did not give up refereeing?',
+        answer: 'C',
+        evidence: 'partly because she hates to lose and partly because an experienced referee from her club offered to watch her matches',
+        explanation: {
+          pl: 'Akapit C podaje dwa powody powrotu: Natalia nie lubi przegrywać, a doświadczony sędzia zaproponował jej pomoc. Słowa „give up” stoją w akapicie B, ale tam chodzi o innych sędziów, którzy rezygnują.',
+          ru: 'Абзац C называет две причины, по которым Наталья вернулась: она не любит проигрывать, а опытный судья предложил ей помощь. Слова «give up» стоят в абзаце B, но там речь о других судьях, которые бросают это дело.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'In which paragraph does Natalia admit that she was wrong about what the job would be like?',
+        answer: 'A',
+        evidence: '‘I thought the hardest part would be knowing the rules,’',
+        explanation: {
+          pl: 'Natalia myślała, że najtrudniejsza będzie znajomość przepisów, a okazało się, że najtrudniejsi są dorośli. Tak przyznaje, że się pomyliła. W akapicie D waha się, czy praca jest warta stresu, ale nie mówi o błędnych oczekiwaniach.',
+          ru: 'Наталья думала, что самое трудное — знать правила, а оказалось, что самое трудное — взрослые. Так она признаёт свою ошибку. В абзаце D она колеблется, стоит ли работа стресса, но о неверных ожиданиях не говорит.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'In which paragraph is it suggested that refereeing has helped Natalia in areas of her life outside sport?',
+        answer: 'D',
+        evidence: 'a thick skin that has proved surprisingly useful at university',
+        explanation: {
+          pl: '„A thick skin” (dosłownie „gruba skóra”) to odporność na krytykę; Natalia mówi, że przydaje się jej na studiach. Akapit A wspomina szkołę, ale tylko jako miejsce meczu.',
+          ru: '«A thick skin» (букв. «толстая кожа») — устойчивость к критике; Наталья говорит, что это пригодилось ей в университете. В абзаце A упоминается школа, но лишь как место матча.',
+        },
+      },
+    ],
+  },
 ];

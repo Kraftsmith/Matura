@@ -151,4 +151,82 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'zp-czyt-3',
+    level: 'R',
+    format: 'matching',
+    title: 'Przyjaciele na zawsze?',
+    instructionPl:
+      'Przeczytaj tekst, który został podzielony na cztery części (A–D), oraz pytania go dotyczące (1–5). Do każdego pytania dopasuj właściwą część tekstu. Wpisz odpowiednią literę obok numeru pytania. Uwaga: w jednej części tekstu znajdują się odpowiedzi na dwa pytania.',
+    requirements: ['III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'Friends for life?',
+        body: [
+          'A – Ask a group of eighteen-year-olds whether they will still be close to their best friends in ten years’ time, and almost all of them will say yes without a moment’s hesitation. Reality tends to be less romantic. Researchers who study friendship have found that many of the people we call our closest friends at eighteen are no longer part of our lives a decade later. The biggest shake-up usually comes when school ends and people scatter to different cities, universities and jobs. ‘It isn’t that people stop caring,’ says Dr Helen Marsh, a sociologist who has interviewed hundreds of young adults. ‘It’s that friendship, unlike family, has nothing holding it together except the effort we put into it.’',
+          'B – Twenty-three-year-old Zosia knows this from experience. At school she and her friend Marta were inseparable: they sat together in every lesson, spent their summers at each other’s houses and even had matching haircuts. Then Marta went to study in Edinburgh, while Zosia stayed in Poznań. ‘There was no argument, no big drama,’ Zosia says. ‘We just drifted apart. Our messages got shorter, then less frequent, and one day I realised I had no idea what her flatmates were called or what she was studying for her exams. Somehow that hurt more than a row would have.’',
+          'C – So what separates the friendships that survive from those that wither? Dr Marsh’s research points to something surprisingly ordinary: routine. Friends who keep in touch on a regular basis, even briefly, are far more likely to stay close than those who wait for a birthday or a special occasion to get in touch. ‘A two-minute voice message every few days does more than a three-hour phone call twice a year,’ she explains. Shared rituals help too, whether it is a weekly online game, a film watched at the same time in two different countries or a summer camping trip that nobody is allowed to miss.',
+          'D – Dr Marsh is quick to add that losing touch with some friends is not necessarily a tragedy. As we grow up, our interests and values change, and it is natural that some relationships no longer fit the people we have become. Making room for new friends is part of growing up. As for Zosia, she recently got back in touch with Marta, who is moving back to Poland next year. ‘We’ve agreed to meet for coffee,’ she says. ‘Maybe we’ll discover we have nothing in common any more. But I’d rather find that out than spend my life wondering.’',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'Akapit A' },
+      { id: 'B', text: 'Akapit B' },
+      { id: 'C', text: 'Akapit C' },
+      { id: 'D', text: 'Akapit D' },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'In which paragraph does the author describe how a close relationship slowly faded?',
+        answer: 'B',
+        evidence: 'Our messages got shorter, then less frequent',
+        explanation: {
+          pl: 'Zosia i Marta nie pokłóciły się, tylko stopniowo się od siebie oddaliły („drifted apart”): wiadomości stawały się coraz krótsze i rzadsze. W akapicie D Zosia też występuje, ale tam odnawia kontakt.',
+          ru: 'Зося и Марта не поссорились, а постепенно отдалились друг от друга («drifted apart»): сообщения становились всё короче и реже. В абзаце D Зося тоже появляется, но там она возобновляет общение.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'In which paragraph does the author explain why friendships may be more fragile than family ties?',
+        answer: 'A',
+        evidence: 'friendship, unlike family, has nothing holding it together except the effort we put into it',
+        explanation: {
+          pl: 'Przyjaźń, w odróżnieniu od rodziny, trzyma się tylko dzięki wysiłkowi, który w nią wkładamy. Akapit C mówi, jak dbać o przyjaźń, ale nie porównuje jej z rodziną.',
+          ru: 'Дружбу, в отличие от семьи, держат вместе только усилия, которые мы в неё вкладываем. Абзац C говорит, как поддерживать дружбу, но не сравнивает её с семьёй.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'In which paragraph does the author mention someone who is ready to face a possible disappointment?',
+        answer: 'D',
+        evidence: 'But I’d rather find that out than spend my life wondering.',
+        explanation: {
+          pl: 'Zosia przyznaje, że przy kawie może się okazać, iż nic już ich nie łączy, ale woli to sprawdzić, niż całe życie się zastanawiać. Akapit A mówi o optymizmie osiemnastolatków, ale nikt tam nie godzi się na ryzyko rozczarowania.',
+          ru: 'Зося допускает, что за кофе может выясниться, что у них больше нет ничего общего, но предпочитает это узнать, чем всю жизнь гадать. В абзаце A говорится об оптимизме восемнадцатилетних, но никто там не идёт на риск разочарования.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'In which paragraph does the author give examples of habits that help friends stay close despite the distance?',
+        answer: 'C',
+        evidence: 'whether it is a weekly online game, a film watched at the same time in two different countries or a summer camping trip that nobody is allowed to miss',
+        explanation: {
+          pl: 'Krótkie, regularne wiadomości głosowe i wspólne rytuały (gra online, film oglądany jednocześnie w dwóch krajach, letni biwak, którego nikt nie może opuścić) pomagają utrzymać przyjaźń na odległość. W akapicie B jest mowa o wiadomościach, ale o tym, jak zanikały.',
+          ru: 'Короткие регулярные голосовые сообщения и общие ритуалы (онлайн-игра, фильм, который смотрят одновременно в двух странах, летний поход, который никто не пропускает) помогают сохранить дружбу на расстоянии. В абзаце B тоже есть сообщения, но о том, как они сошли на нет.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'In which paragraph does the author suggest that ending some friendships is a normal part of becoming an adult?',
+        answer: 'D',
+        evidence: 'it is natural that some relationships no longer fit the people we have become',
+        explanation: {
+          pl: 'Utrata kontaktu z niektórymi przyjaciółmi to nie tragedia: zmieniamy się, a robienie miejsca dla nowych przyjaciół jest częścią dorastania. Akapit A opisuje, że przyjaźnie się kończą, ale nie ocenia tego jako czegoś naturalnego.',
+          ru: 'Потеря связи с некоторыми друзьями — не трагедия: мы меняемся, а освобождать место для новых друзей — часть взросления. Абзац A описывает, что дружба заканчивается, но не называет это естественным.',
+        },
+      },
+    ],
+  },
 ];

@@ -1,4 +1,5 @@
 import { readingSetsByModule } from './data/reading';
+import { listeningSetsByModule } from './data/listening';
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { describe, expect, it } from 'vitest';
@@ -17,7 +18,8 @@ describe('the Matura section', () => {
     const state = emptyProgressState();
     state.modules.czlowiek = { ...emptyModuleProgress(), listening: { 'czl-sl-1': { best: 80, last: 80, attempts: 1, lastAt: '2026-12-21' } } };
     const listening = courseCoverage('P', state).find((c) => c.part === 'listening')!;
-    expect(listening).toEqual({ part: 'listening', total: 3, done: 1, next: 'czlowiek/sluchanie/czl-sl-2' });
+    const pListening = Object.values(listeningSetsByModule).flat().filter((s) => s.level === 'P').length;
+    expect(listening).toEqual({ part: 'listening', total: pListening, done: 1, next: 'czlowiek/sluchanie/czl-sl-2' });
     expect(courseCoverage('R', state).find((c) => c.part === 'listening')!.total).toBe(0);
   });
 

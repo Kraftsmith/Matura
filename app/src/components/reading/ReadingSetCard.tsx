@@ -3,7 +3,7 @@ import { CheckCircle2, Eye, RotateCcw } from 'lucide-react';
 import type { ReadingSet, ReadingText } from '../../types';
 import { EXERCISE_PASS_SCORE, type ExerciseResult, type ListeningWork } from '../../progress-context';
 import { scoreOfSet, solvedAnswers, type SetAnswers } from '../../listeningCheck';
-import { readingRequirements } from '../../data/reading';
+import { readingRequirementsOf } from '../../data/reading';
 import { GAP } from '../../readingCheck';
 import { withSetResult } from '../../progressOps';
 import { useProgress } from '../../useProgress';
@@ -143,7 +143,7 @@ export const ReadingSetCard: React.FC<ReadingSetCardProps> = ({ moduleId, set, n
       </header>
 
       <p className="text-sm leading-5 text-ink-2">
-        <span className="font-semibold text-ink">{t('read.requirement')}:</span> {set.requirements.map((r) => `${r} ${readingRequirements[r]}`).join('; ')}
+        <span className="font-semibold text-ink">{t('read.requirement')}:</span> {set.requirements.map((r) => `${r} ${readingRequirementsOf(set.level)[r]}`).join('; ')}
       </p>
       <p className="text-base leading-6 font-semibold text-ink">{set.instructionPl}</p>
 

@@ -136,4 +136,82 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'dom-czyt-3',
+    level: 'R',
+    format: 'matching',
+    title: 'Osobno, ale razem',
+    instructionPl:
+      'Przeczytaj tekst, który został podzielony na cztery części (A–D), oraz pytania go dotyczące (1–5). Do każdego pytania dopasuj właściwą część tekstu. Wpisz odpowiednią literę obok numeru pytania. Uwaga: w jednej części tekstu znajdują się odpowiedzi na dwa pytania.',
+    requirements: ['III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'Living together, apart',
+        body: [
+          'A – From the street, Fenwick Green looks like any other new housing development: red-brick buildings, balconies full of flowerpots, bicycles leaning against the railings. Look more closely, however, and you will notice that there are no garages and no fences between the gardens. At the centre stands a common house with a big kitchen, a dining hall, a laundry and two guest rooms that any of the twenty-four households can book. Visitors often ask whether this is some kind of commune where everything is shared, bank accounts included. ‘That’s the first thing people get wrong,’ laughs Ellen Bright, who has lived here from the start. ‘Every family has its own front door, its own kitchen and its own bills. We simply choose to share some things.’',
+          'B – The idea was born fifteen years ago around a kitchen table, when four couples realised that they barely knew the names of their own neighbours. Turning that conversation into bricks and mortar took far longer than any of them had expected. It took three years to find a suitable plot of land, and two banks turned them down before a third finally agreed to lend them the money. One of the group’s earliest decisions was to leave all cars in a car park at the edge of the site. ‘We wanted the paths between the houses to belong to children and neighbours, not to traffic,’ Ellen explains. ‘And if you have to walk to your car, you bump into people on the way.’',
+          'C – Life at Fenwick Green is organised by the residents themselves, who meet once a month to decide everything from the colour of the new benches to whether a second lawnmower is really necessary. Decisions are made by consensus, so a single objection can send everyone back to the drawing board. ‘Some of our meetings have gone on until midnight over the price of a dishwasher,’ admits Tom Okafor, who moved in four years ago. ‘There are evenings when I’d happily trade democracy for a quiet night in front of the TV.’',
+          'D – Living like this does not come cheap at first: because the land and the common house are owned jointly, buying into Fenwick Green costs about as much as an ordinary flat in town. In the long run, though, the savings add up. The flats are smaller than average, so heating bills are lower, and instead of each family owning a drill, a ladder and a lawnmower, there is one well-stocked tool shed for everybody. Two shared electric cars have allowed several households to sell their own. Perhaps that is why more than sixty names are now on the waiting list.',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'Akapit A' },
+      { id: 'B', text: 'Akapit B' },
+      { id: 'C', text: 'Akapit C' },
+      { id: 'D', text: 'Akapit D' },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'In which paragraph does the author mention difficulties that delayed the project?',
+        answer: 'B',
+        evidence: 'two banks turned them down before a third finally agreed to lend them the money',
+        explanation: {
+          pl: 'Szukanie działki trwało trzy lata, a dwa banki odmówiły kredytu; całość trwała dłużej, niż ktokolwiek się spodziewał. W akapicie D też jest mowa o pieniądzach, ale o kosztach zamieszkania, a nie o przeszkodach przy budowie.',
+          ru: 'Поиск участка занял три года, а два банка отказали в кредите; всё заняло больше времени, чем кто-либо ожидал. В абзаце D тоже говорится о деньгах, но о стоимости жизни там, а не о препятствиях при строительстве.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'In which paragraph does the author describe how sharing things reduces the residents’ expenses?',
+        answer: 'D',
+        evidence: 'instead of each family owning a drill, a ladder and a lawnmower, there is one well-stocked tool shed for everybody',
+        explanation: {
+          pl: 'Wspólna szopa z narzędziami i dwa wspólne samochody elektryczne pozwalają oszczędzać (część rodzin sprzedała własne auta). W akapicie C też pada słowo „lawnmower”, ale chodzi tam o długą dyskusję na zebraniu, nie o oszczędności.',
+          ru: 'Общий сарай с инструментами и две общие электромашины помогают экономить (некоторые семьи продали свои автомобили). В абзаце C тоже есть слово «lawnmower», но там речь о долгом обсуждении на собрании, а не об экономии.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'In which paragraph does the author correct a common misunderstanding about the way the community works?',
+        answer: 'A',
+        evidence: '‘That’s the first thing people get wrong,’ laughs Ellen Bright',
+        explanation: {
+          pl: 'Goście pytają, czy to komuna, w której wszystko jest wspólne, a Ellen wyjaśnia, że każda rodzina ma własne drzwi, kuchnię i rachunki. Akapit B opowiada o początkach, ale nie prostuje żadnego błędnego wyobrażenia.',
+          ru: 'Гости спрашивают, не коммуна ли это, где всё общее, а Эллен объясняет, что у каждой семьи своя дверь, кухня и свои счета. Абзац B рассказывает о начале проекта, но никакого ошибочного представления не исправляет.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'In which paragraph does the author suggest that reaching an agreement can be slow and tiring?',
+        answer: 'C',
+        evidence: 'Some of our meetings have gone on until midnight over the price of a dishwasher',
+        explanation: {
+          pl: 'Decyzje zapadają jednomyślnie, więc jeden sprzeciw każe zaczynać od nowa („back to the drawing board”), a zebrania trwają do północy. Tom żartuje, że chętnie zamieniłby demokrację na wieczór przed telewizorem: informacja wyrażona pośrednio.',
+          ru: 'Решения принимаются единогласно, поэтому одно возражение заставляет начинать сначала («back to the drawing board»), а собрания тянутся до полуночи. Том шутит, что охотно променял бы демократию на вечер у телевизора: мысль выражена косвенно.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'In which paragraph does the author explain the reason behind a decision about the layout of the site?',
+        answer: 'B',
+        evidence: 'We wanted the paths between the houses to belong to children and neighbours, not to traffic',
+        explanation: {
+          pl: 'Samochody zostawia się na parkingu na skraju osiedla, żeby ścieżki należały do dzieci i sąsiadów, a ludzie spotykali się po drodze. Akapit A tylko stwierdza, że nie ma garaży, ale nie podaje powodu.',
+          ru: 'Машины оставляют на парковке на краю участка, чтобы дорожки принадлежали детям и соседям, а люди встречались по пути. В абзаце A только сказано, что гаражей нет, но причина не названа.',
+        },
+      },
+    ],
+  },
 ];

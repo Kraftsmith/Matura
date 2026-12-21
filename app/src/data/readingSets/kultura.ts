@@ -176,4 +176,148 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'kul-czyt-3',
+    level: 'R',
+    format: 'multiple-choice',
+    title: 'Czy słuchanie to czytanie?',
+    instructionPl:
+      'Przeczytaj dwa teksty związane z audiobookami. W zadaniach 1–4, dotyczących tekstu 1, z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu. Zakreśl jedną z liter: A, B, C albo D. Uzupełnij luki w zdaniach 5–8, dotyczących tekstu 2, zgodnie z treścią tekstu, tak aby jak najbardziej precyzyjnie oddać jego sens. Luki należy uzupełnić w języku angielskim. W każdą lukę możesz wpisać maksymalnie cztery wyrazy.',
+    requirements: ['III.2', 'III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'Does listening count as reading?',
+        body: [
+          'Audiobooks have never been more popular. Publishers report that sales have been rising steadily for years, and for many people a novel is now something that plays through their headphones on the way to work rather than something they hold in their hands. Yet the boom has reopened an old argument: if you listen to a book instead of reading it, can you honestly say you have read it?',
+          'For some teachers, the answer is a firm no. ‘Reading is a skill you build by working out words on a page,’ says Martin Hale, who has taught English at a secondary school for twenty years. ‘When students listen, the narrator does half of the work for them: the pace, the tone, even the jokes. They never have to stop, go back and puzzle out a difficult sentence.’ Hale does not ban audiobooks, but he insists that the books set for exams are read on paper.',
+          'Researchers paint a more complicated picture. Studies comparing the two have found that, for straightforward stories, listeners remember about as much as readers do. The difference appears with harder material, such as textbooks or long arguments, where readers can slow down, reread a passage and take notes. Listeners, on the other hand, tend to let their minds wander, especially when they are doing something else at the same time, like driving or washing up.',
+          'Perhaps the more useful question is not whether listening is ‘real’ reading, but what each way of reading is good for. A gripping thriller on a long train journey is one thing; a chapter on the causes of a war, the night before a history test, is quite another.',
+        ].join('\n\n'),
+      },
+      {
+        title: 'Confessions of a former audiobook snob',
+        body: [
+          'I’ll admit it: for years I looked down on audiobooks. In my view, they were for people who couldn’t be bothered to read properly, and whenever a friend said they had ‘read’ something on their headphones, I’d roll my eyes. Then, last spring, I broke my wrist and couldn’t hold a book for six weeks. Out of sheer boredom, I downloaded a novel I’d been meaning to read for ages.',
+          'I was hooked within ten minutes. The narrator gave each character a slightly different voice, and a scene I would probably have skimmed on paper, an argument between two sisters, made me laugh out loud on the bus. I got through four books before the plaster came off, which is more than I’d read in the previous three months.',
+          'That said, I haven’t gone over to the other side completely. I tried listening to a history book for my coursework and it was a disaster: every time my attention drifted, I lost the thread and had no idea how far back to go. In the end I borrowed the paper copy and covered it in sticky notes.',
+          'So these days I do both. Fiction goes in my ears while I’m walking the dog or tidying my room; anything I need to study stays on my desk, with a pencil in my hand. And I’ve stopped rolling my eyes at my friends. After all, nobody accuses you of cheating when your grandmother reads you a bedtime story.',
+        ].join('\n\n'),
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Tekst 1: Martin Hale believes that students who listen to books',
+        options: [
+          'understand the jokes better than those who read them.',
+          'avoid some of the effort that reading involves.',
+          'should not be allowed to use audiobooks at all.',
+          'remember difficult sentences more easily.',
+        ],
+        answer: 'B',
+        evidence: 'the narrator does half of the work for them',
+        explanation: {
+          pl: 'Według Hale’a lektor „robi za ucznia połowę pracy”: tempo, ton, żarty, a słuchacz nie musi wracać do trudnych zdań. Odpowiedź C kusi, ale Hale nie zakazuje audiobooków („does not ban audiobooks”), wymaga tylko lektur egzaminacyjnych na papierze.',
+          ru: 'По словам Хейла, чтец «делает за ученика половину работы»: темп, интонацию, шутки, а слушателю не приходится возвращаться к трудным предложениям. C соблазняет, но Хейл аудиокниги не запрещает («does not ban audiobooks»), он лишь требует читать экзаменационные книги на бумаге.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Tekst 1: According to the research mentioned in the text, readers do better than listeners when',
+        options: [
+          'the story is simple and exciting.',
+          'the book is read by a professional narrator.',
+          'the text is demanding and has to be studied.',
+          'they are travelling rather than at home.',
+        ],
+        answer: 'C',
+        evidence: 'The difference appears with harder material, such as textbooks or long arguments',
+        explanation: {
+          pl: 'Różnica pojawia się przy trudnym materiale, np. podręcznikach, gdzie czytelnik może zwolnić i robić notatki. Odpowiedź A to odwrotność tekstu: przy prostych historiach słuchacze pamiętają tyle samo co czytelnicy.',
+          ru: 'Разница появляется на трудном материале, например учебниках, где читатель может замедлиться и делать заметки. A — обратное тексту: в простых историях слушатели запоминают столько же, сколько читатели.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Tekst 1: According to the text, listeners are most likely to lose concentration when they',
+        options: [
+          'listen to a simple, gripping story.',
+          'combine listening with another activity.',
+          'stop the recording to reread a passage.',
+          'try to take notes while listening.',
+        ],
+        answer: 'B',
+        evidence: 'especially when they are doing something else at the same time, like driving or washing up',
+        explanation: {
+          pl: 'Myśli słuchaczy błądzą zwłaszcza wtedy, gdy robią coś jeszcze, np. prowadzą samochód albo zmywają. Odpowiedzi C i D kuszą słowami z tekstu („reread”, „take notes”), ale tekst przypisuje je czytelnikom, a nie słuchaczom.',
+          ru: 'Мысли слушателей блуждают особенно тогда, когда они одновременно заняты чем-то ещё, например ведут машину или моют посуду. C и D соблазняют словами из текста («reread», «take notes»), но текст относит их к читателям, а не к слушателям.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Tekst 1: In the last paragraph, the author suggests that',
+        options: [
+          'audiobooks are the best way to prepare for a test.',
+          'listening to a book cannot be called real reading.',
+          'whether to listen or read depends on the situation.',
+          'history books should not be recorded as audiobooks.',
+        ],
+        answer: 'C',
+        evidence: 'but what each way of reading is good for',
+        explanation: {
+          pl: 'Autor proponuje pytać, do czego nadaje się każdy sposób czytania: thriller w pociągu to co innego niż rozdział z historii przed sprawdzianem. Odpowiedź B nie pasuje, bo autor właśnie odchodzi od sporu, czy słuchanie to „prawdziwe” czytanie.',
+          ru: 'Автор предлагает спрашивать, для чего годится каждый способ чтения: триллер в поезде — одно, глава по истории перед контрольной — другое. B не подходит: автор как раз уходит от спора, «настоящее» ли это чтение.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Tekst 2: In the past, when friends told her they had ‘read’ a book on their headphones, the writer would ___.',
+        answer: ['roll her eyes', 'roll her eyes at them', 'look down on them', 'laugh at them', 'make fun of them', 'not take them seriously'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'whenever a friend said they had ‘read’ something on their headphones, I’d roll my eyes',
+        explanation: {
+          pl: 'Autorka przewracała oczami („I’d roll my eyes”), czyli okazywała lekceważenie. Pasuje też „look down on them”, bo tak opisuje swoją dawną postawę.',
+          ru: 'Автор закатывала глаза («I’d roll my eyes»), то есть показывала пренебрежение. Подходит и «look down on them»: так она описывает своё прежнее отношение.',
+        },
+      },
+      {
+        id: '6',
+        prompt: 'Tekst 2: While her arm was in plaster, the writer finished ___.',
+        answer: ['four books', '4 books', 'four audiobooks', '4 audiobooks', 'four novels', '4 novels'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        strict: true,
+        evidence: 'I got through four books before the plaster came off',
+        explanation: {
+          pl: '„Got through four books before the plaster came off” znaczy, że zanim zdjęto gips, autorka skończyła cztery książki. Liczby „six” i „three” dotyczą tygodni i miesięcy, nie książek.',
+          ru: '«Got through four books before the plaster came off» значит, что до снятия гипса автор прослушала четыре книги. Числа «six» и «three» относятся к неделям и месяцам, а не к книгам.',
+        },
+      },
+      {
+        id: '7',
+        prompt: 'Tekst 2: Listening to a history book did not work for the writer because whenever she ___, she could not follow it any more.',
+        answer: ['lost concentration', 'lost her concentration', 'lost focus', 'lost her focus', 'got distracted', 'was distracted', 'became distracted', 'stopped paying attention', 'stopped concentrating', 'lost attention', 'stopped listening'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'every time my attention drifted, I lost the thread',
+        explanation: {
+          pl: '„My attention drifted” znaczy, że autorka się rozpraszała, a „lost the thread” (dosłownie „gubiła wątek”) to obraz tego, że przestawała rozumieć, o czym mowa. W lukę trzeba więc wpisać, że traciła koncentrację.',
+          ru: '«My attention drifted» значит, что автор отвлекалась, а «lost the thread» (букв. «теряла нить») — образ того, что она переставала понимать, о чём речь. В пропуск нужно вписать, что она теряла концентрацию.',
+        },
+      },
+      {
+        id: '8',
+        prompt: 'Tekst 2: These days the writer listens to fiction, but she reads anything she has to ___ at her desk.',
+        answer: ['study', 'learn', 'study for school', 'learn for school', 'revise', 'study for'],
+        answerLanguage: 'en',
+        maxWords: 4,
+        evidence: 'anything I need to study stays on my desk, with a pencil in my hand',
+        explanation: {
+          pl: 'Beletrystyki autorka słucha na spacerze z psem, a to, czego musi się uczyć („anything I need to study”), czyta przy biurku z ołówkiem w ręku.',
+          ru: 'Художественную литературу автор слушает на прогулке с собакой, а то, что нужно учить («anything I need to study»), читает за столом с карандашом в руке.',
+        },
+      },
+    ],
+  },
 ];

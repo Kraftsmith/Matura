@@ -150,4 +150,82 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'zak-czyt-3',
+    level: 'R',
+    format: 'matching',
+    title: 'Pułapki supermarketu',
+    instructionPl:
+      'Przeczytaj tekst, który został podzielony na cztery części (A–D), oraz pytania go dotyczące (1–5). Do każdego pytania dopasuj właściwą część tekstu. Wpisz odpowiednią literę obok numeru pytania. Uwaga: w jednej części tekstu znajdują się odpowiedzi na dwa pytania.',
+    requirements: ['III.4', 'III.7', 'III.9'],
+    texts: [
+      {
+        title: 'Why you never leave with just the milk',
+        body: [
+          'A – Most of us have done it: popped into the supermarket for a carton of milk and walked out twenty minutes later with a bag full of things we had no intention of buying. It is tempting to blame our own lack of willpower, but retail experts say that is only half the story. Very little in a modern supermarket is left to chance. From the width of the aisles to the height of the shelves, almost every detail has been carefully planned with two aims in mind: to keep us in the shop for as long as possible and to persuade us to spend more while we are there.',
+          'B – The journey usually begins at the entrance, where shoppers are greeted by colourful displays of fresh fruit, vegetables and flowers. These create an impression of freshness and quality that puts customers in a good mood and slows them down from the moment they walk in. Everyday essentials such as milk, eggs and bread, on the other hand, tend to be placed at the far end of the shop. That way, anyone who needs them has to walk past hundreds of other products first, and few people manage to resist all of them.',
+          'C – Where a product sits on the shelf matters, too. The most expensive brands are often placed at eye level, while cheaper alternatives are hidden near the floor, where fewer shoppers bother to look. Sweets and brightly coloured cereals, meanwhile, are frequently displayed lower down, exactly where small children can see them and grab them. And not every special offer is quite as special as it seems. A ‘three for two’ deal on yoghurts is only a bargain if you were going to eat three yoghurts before they go off; otherwise, you have simply paid for something you will end up throwing away.',
+          'D – Supermarkets also appeal to our senses. Many shops play slow, relaxing music in the belief that it makes customers walk more slowly, and the smell of bread baking in an in-store bakery can make even someone who has just had lunch feel peckish. So how can we fight back? The advice is old-fashioned but effective: write a list and stick to it, never go shopping on an empty stomach, and pick up a basket rather than a trolley. After all, a trolley that looks half empty is a very persuasive argument for filling it up.',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'Akapit A' },
+      { id: 'B', text: 'Akapit B' },
+      { id: 'C', text: 'Akapit C' },
+      { id: 'D', text: 'Akapit D' },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'In which paragraph does the author warn that a promotion may not be good value?',
+        answer: 'C',
+        evidence: 'not every special offer is quite as special as it seems',
+        explanation: {
+          pl: 'Promocja „trzy w cenie dwóch” to okazja tylko wtedy, gdy zjesz wszystkie jogurty przed upływem terminu; inaczej płacisz za coś, co wyrzucisz. Akapit A mówi o wydawaniu większych pieniędzy, ale nie o promocjach.',
+          ru: 'Акция «три по цене двух» выгодна, только если ты съешь все йогурты до того, как они испортятся; иначе платишь за то, что выбросишь. В абзаце A говорится о лишних тратах, но не об акциях.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'In which paragraph does the author explain why some basic products are placed far from the entrance?',
+        answer: 'B',
+        evidence: 'That way, anyone who needs them has to walk past hundreds of other products first',
+        explanation: {
+          pl: 'Mleko, jajka i chleb stoją w głębi sklepu, żeby klient musiał przejść obok setek innych produktów. Akapit C też mówi o rozmieszczeniu towarów, ale na półkach (wysokość), a nie w sklepie.',
+          ru: 'Молоко, яйца и хлеб стоят в глубине магазина, чтобы покупатель прошёл мимо сотен других товаров. Абзац C тоже о расположении товаров, но на полках (по высоте), а не в магазине.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'In which paragraph does the author describe how a smell can make people feel like eating?',
+        answer: 'D',
+        evidence: 'the smell of bread baking in an in-store bakery can make even someone who has just had lunch feel peckish',
+        explanation: {
+          pl: 'Zapach pieczonego chleba sprawia, że nawet ktoś tuż po obiedzie robi się głodny („peckish”). Akapit B wspomina chleb i dobry nastrój przy wejściu, ale nie zapach ani głód.',
+          ru: 'Запах свежего хлеба вызывает лёгкий голод («peckish») даже у того, кто только что пообедал. В абзаце B упоминаются хлеб и хорошее настроение у входа, но не запах и не голод.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'In which paragraph does the author suggest that shoppers are not entirely to blame for buying too much?',
+        answer: 'A',
+        evidence: 'It is tempting to blame our own lack of willpower, but retail experts say that is only half the story.',
+        explanation: {
+          pl: '„Only half the story” znaczy, że brak silnej woli to tylko część wyjaśnienia; resztę robi starannie zaplanowany sklep. Akapit D daje rady, jak się bronić, ale nie mówi, kto jest winny.',
+          ru: '«Only half the story» значит, что слабая воля — лишь часть объяснения; остальное делает тщательно спланированный магазин. Абзац D даёт советы, как защититься, но не говорит, кто виноват.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'In which paragraph does the author give practical tips on how to avoid unplanned purchases?',
+        answer: 'D',
+        evidence: 'write a list and stick to it, never go shopping on an empty stomach, and pick up a basket rather than a trolley',
+        explanation: {
+          pl: 'Rady: lista zakupów, nie robić zakupów na głodno, brać koszyk zamiast wózka. Akapit C ostrzega przed promocjami, ale nie mówi, co robić.',
+          ru: 'Советы: список покупок, не ходить в магазин голодным, брать корзинку вместо тележки. Абзац C предостерегает от акций, но не говорит, что делать.',
+        },
+      },
+    ],
+  },
 ];

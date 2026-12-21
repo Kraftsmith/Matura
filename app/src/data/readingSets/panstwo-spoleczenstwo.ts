@@ -173,4 +173,80 @@ export const sets: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'pan-czyt-3',
+    level: 'R',
+    format: 'gapped-text',
+    title: 'Wylosowani obywatele',
+    instructionPl:
+      'Przeczytaj tekst, z którego usunięto pięć zdań. Wpisz w każdą lukę (1–5) literę, którą oznaczono brakujące zdanie (A–F), tak aby otrzymać spójny i logiczny tekst. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.',
+    requirements: ['III.5'],
+    texts: [
+      {
+        title: 'Fifty strangers and a difficult question',
+        body: [
+          'Last spring, a letter landed on the doormats of ten thousand randomly chosen households in the city of Northbridge. It invited one person from each home to apply for a place on a citizens’ assembly that would spend four weekends deciding how traffic in the city centre could be reduced. Around six hundred people replied. [[1]] The result was a group of fifty residents that looked remarkably like the city itself: young and old, rich and poor, drivers and cyclists, people who had voted in every election and people who had never voted at all.',
+          'The idea behind citizens’ assemblies is not new. In ancient Athens, many public officials were chosen by lot rather than elected, on the grounds that elections favour the rich and the well-connected. In recent decades, countries such as Ireland have used assemblies of ordinary people to prepare decisions on some of their most divisive issues. [[2]] Supporters believe this makes them far less likely to think about the next election and far more likely to think about the next generation.',
+          'For the first two weekends, the Northbridge assembly did little but listen. Traffic engineers, shop owners, doctors and environmental campaigners took turns to present evidence and answer questions. [[3]] One of them was Dorota, a 58-year-old taxi driver who admits she came along mainly to defend her right to drive wherever she liked. ‘I was ready for a fight,’ she says. ‘But when a doctor showed us how many children in our area have asthma, I went home and couldn’t sleep.’',
+          'The final two weekends were spent arguing, voting and arguing again. Not only did members have to agree on what to recommend, but they also had to find a way of paying for it. [[4]] Among the assembly’s recommendations were a ban on through traffic in the old town, cheaper night buses and free car parks on the edge of the centre, an idea put forward by Dorota herself. Only one proposal, a charge for all cars entering the city, failed to win enough support.',
+          'Critics are not convinced. Some councillors argue that fifty people chosen by chance have no democratic mandate, and that decisions should be made by those who can be voted out if they get things wrong. [[5]] Northbridge’s council has promised to respond to every recommendation within six months, explaining which it will adopt and why it has rejected the others. Whether it keeps that promise will show if the assembly was democracy in action or just an expensive public relations exercise.',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'Others fear that politicians will simply ignore any recommendations they find inconvenient.' },
+      { id: 'B', text: 'Unlike politicians, the members of such assemblies do not need to win votes to keep their seats.' },
+      { id: 'C', text: 'Most of them, however, refused to change their minds, whatever the experts said.' },
+      { id: 'D', text: 'From this pool, the final members were drawn by lot, with quotas for age, gender, education and district.' },
+      { id: 'E', text: 'In the end, they agreed on twelve proposals, most of them by a large majority.' },
+      { id: 'F', text: 'Some members found that what they heard made them question opinions they had held for years.' },
+    ],
+    items: [
+      {
+        id: '1',
+        answer: 'D',
+        evidence: 'The result was a group of fifty residents that looked remarkably like the city itself',
+        explanation: {
+          pl: 'Z sześciuset chętnych („this pool”) wylosowano członków z uwzględnieniem wieku, płci, wykształcenia i dzielnicy (zdanie D). Dlatego następne zdanie może mówić o wyniku: grupie, która przypomina całe miasto.',
+          ru: 'Из шестисот желающих («this pool») участников выбрали жребием с квотами по возрасту, полу, образованию и району (предложение D). Поэтому следующее предложение может говорить о результате: группе, похожей на весь город.',
+        },
+      },
+      {
+        id: '2',
+        answer: 'B',
+        evidence: 'Supporters believe this makes them far less likely to think about the next election',
+        explanation: {
+          pl: 'Zdanie B mówi, że członkowie zgromadzeń nie muszą zdobywać głosów, by zachować miejsce. Do tego odnosi się „this” po luce, a „them” to członkowie zgromadzeń: dlatego nie myślą o następnych wyborach.',
+          ru: 'B говорит, что членам собраний не нужно завоёвывать голоса, чтобы сохранить место. К этому относится «this» после пропуска, а «them» — это члены собраний: поэтому они не думают о следующих выборах.',
+        },
+      },
+      {
+        id: '3',
+        answer: 'F',
+        evidence: 'One of them was Dorota, a 58-year-old taxi driver',
+        explanation: {
+          pl: '„One of them” wymaga wcześniej grupy osób; w zdaniu F są to członkowie, którzy pod wpływem ekspertów zaczęli wątpić w swoje poglądy. Dorota jest przykładem: przyszła bronić swojego prawa do jazdy, a po wykładzie lekarza nie mogła spać. Zdanie C mówi coś odwrotnego (nikt nie zmienił zdania), więc do historii Doroty nie pasuje.',
+          ru: '«One of them» требует, чтобы раньше была названа группа людей; в F это участники, которые под влиянием экспертов засомневались в своих взглядах. Дорота — пример: пришла защищать своё право ездить, а после доклада врача не могла уснуть. C говорит обратное (никто не передумал), поэтому к истории Дороты не подходит.',
+        },
+      },
+      {
+        id: '4',
+        answer: 'E',
+        evidence: 'Among the assembly’s recommendations were a ban on through traffic in the old town',
+        explanation: {
+          pl: 'Po kłótniach i głosowaniach zdanie E podaje wynik: dwanaście propozycji. Następne zdanie wymienia niektóre z nich („Among the assembly’s recommendations…”), a na końcu tę jedną, która przepadła.',
+          ru: 'После споров и голосований E сообщает итог: двенадцать предложений. Следующее предложение перечисляет некоторые из них («Among the assembly’s recommendations…»), а в конце — одно, которое не прошло.',
+        },
+      },
+      {
+        id: '5',
+        answer: 'A',
+        evidence: 'Northbridge’s council has promised to respond to every recommendation within six months',
+        explanation: {
+          pl: 'Akapit wylicza zarzuty krytyków; „Others fear” w zdaniu A dodaje drugi: politycy mogą zignorować niewygodne zalecenia. Obietnica rady po luce jest odpowiedzią właśnie na tę obawę.',
+          ru: 'Абзац перечисляет возражения критиков; «Others fear» в A добавляет второе: политики могут проигнорировать неудобные рекомендации. Обещание совета после пропуска — ответ именно на это опасение.',
+        },
+      },
+    ],
+  },
 ];
