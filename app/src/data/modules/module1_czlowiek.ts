@@ -810,6 +810,69 @@ export const module1Czlowiek: MaturaModule = {
       grammarRef: {
         topic: 'Przedimki: a lot of'
       }
+    },
+    // Poziom rozszerzony: formaty PR, których wyżej brakowało (polecenia jak w Informatorze 2024/2025, zad. 11–12)
+    {
+      id: 'czl-r1',
+      type: 'words-in-brackets',
+      prompt: 'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. W lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.',
+      words: ['look', 'down', 'on'],
+      sentencePrefix: 'Ever since she became famous, Monika ',
+      sentenceSuffix: ' her old friends from school.',
+      correctAnswers: ['has looked down on'],
+      maxWords: 4,
+      explanation: 'Czasownik frazowy „look down on somebody” znaczy „patrzeć na kogoś z góry”. „Ever since” (odkąd) liczy czas od zdarzenia w przeszłości do dziś, więc potrzebny jest Present Perfect: „has looked down on”.',
+      level: 'R',
+      grammarRef: {
+        topic: 'Phrasal verbs: look down on; Present Perfect z ever since'
+      }
+    },
+    {
+      id: 'czl-r2',
+      type: 'words-in-brackets',
+      prompt: 'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. W lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.',
+      words: ['would', 'tell', 'we'],
+      sentencePrefix: 'When we were little, our grandfather ',
+      sentenceSuffix: ' ghost stories every time we stayed at his house.',
+      correctAnswers: ['would tell us', 'would always tell us'],
+      maxWords: 4,
+      explanation: '„Would + bezokolicznik” opisuje czynność powtarzaną w przeszłości („every time we stayed”). Po „would” stoi bezokolicznik bez „to”, a „we” jako dopełnienie zmienia się w „us”.',
+      level: 'R',
+      grammarRef: {
+        topic: 'Would dla powtarzających się czynności w przeszłości'
+      }
+    },
+    {
+      id: 'czl-r3',
+      type: 'grammaticalisation',
+      prompt: 'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie.',
+      words: ['it', 'be', 'her', 'honesty', 'that', 'make'],
+      sentencePrefix: '',
+      sentenceSuffix: ' everyone trust her, not her charm.',
+      correctAnswers: ['It was her honesty that made', 'It is her honesty that makes'],
+      maxWords: 6,
+      explanation: 'Zdanie rozszczepione „It is / was + wyróżniony element + that…” podkreśla, co sprawiło, że jej ufano. Po „make somebody” stoi bezokolicznik bez „to” („made everyone trust”), a czasowniki „be” i „make” muszą być w tym samym czasie.',
+      level: 'R',
+      grammarRef: {
+        topic: 'Zdania rozszczepione: It was … that',
+        ruleId: 'gram-4',
+      }
+    },
+    {
+      id: 'czl-r4',
+      type: 'lexical-set',
+      prompt: 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.',
+      sentences: [
+        'My little brother has ___ hair and blue eyes, just like our dad.',
+        'It isn’t ___ that I always have to do the washing-up!',
+        'We met a lot of interesting people at the book ___ in Kraków.'
+      ],
+      correctAnswers: ['fair'],
+      explanation: '„Fair” to jasny (o włosach i cerze), sprawiedliwy („It isn’t fair”), a rzeczownik „fair” to targi („book fair”). „Blond” pasuje tylko do pierwszego zdania.',
+      level: 'R',
+      grammarRef: {
+        topic: 'Słownictwo: fair (jasny / sprawiedliwy / targi)'
+      }
     }
   ],
 

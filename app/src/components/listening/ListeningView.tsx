@@ -4,7 +4,10 @@ import type { ListeningSet } from '../../types';
 import type { ExerciseResult } from '../../progress-context';
 import { pluralForm } from '../../i18n';
 import { useSettings } from '../../useSettings';
+import { useLevelFilter } from '../../useLevelFilter';
+import { splitByLevel } from '../../levelFilter';
 import { Button, SectionTitle } from '../ui';
+import { FoldedLevel, LevelFilter } from '../LevelFilter';
 import { ListeningSetCard } from './ListeningSetCard';
 
 interface ListeningViewProps {
@@ -16,12 +19,15 @@ interface ListeningViewProps {
   results?: Record<string, ExerciseResult>;
 }
 
-/** The "Słuchanie" tab of a topic: listening sets as in the exam (Spec - Egzamin i luki §9). */
+/** The "Słuchanie" tab of a topic: listening sets as in the exam, filtered by the learner's level (Spec - Egzamin i luki §9). */
 export const ListeningView: React.FC<ListeningViewProps> = ({ moduleId, sets, setId, moduleTitle, results }) => {
   const { t, translationLang } = useSettings();
   const [showTranslations, setShowTranslations] = useState(false);
   const sectionRoute = `${moduleId}/sluchanie`;
   const focused = sets.find((s) => s.id === setId);
+  const [level, setLevel] = useLevelFilter();
+  const bothLevels = sets.some((s) => s.level === 'P') && sets.some((s) => s.level === 'R');
+  const { shown, folded } = splitByLevel(sets, bothLevels ? level : 'all');
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -65,7 +71,11 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ moduleId, sets, se
       ) : sets.length === 0 ? (
         <p className="card p-10 text-center text-base leading-6 font-semibold text-ink">{t('listen.empty')}</p>
       ) : (
-        <div className="grid gap-8">{sets.map(card)}</div>
+        <>
+          {bothLevels && <LevelFilter value={level} onChange={setLevel} />}
+          <div className="grid gap-8">{shown.map(card)}</div>
+          <FoldedLevel count={folded.length}>{folded.map(card)}</FoldedLevel>
+        </>
       )}
     </div>
   );

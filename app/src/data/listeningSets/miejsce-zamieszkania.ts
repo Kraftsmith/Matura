@@ -105,4 +105,142 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'dom-sl-2',
+    level: 'R',
+    format: 'multiple-choice',
+    title: 'Szukając miejsca do życia',
+    instructionPl:
+      'Usłyszysz dwukrotnie cztery teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią nagrania. W zadaniach 1–2 zaznacz jedną z liter: A, B albo C. W zadaniach 3–6 zaznacz jedną z liter: A, B, C albo D.',
+    requirements: ['II.3', 'II.4', 'II.5', 'II.7', 'II.8', 'II.9'],
+    readingSeconds: 90,
+    recordings: [
+      {
+        id: 'dom-sl-2-r1',
+        label: 'Tekst 1',
+        lines: [
+          {
+            speaker: 'Karen',
+            voice: 'gb-f-1',
+            text: 'Hi, it’s Karen from Brookside Lettings, about the flat on Elm Street you’re due to see on Thursday. The landlord has just had an offer from another couple, and he’s asked us to move all the remaining viewings to tomorrow at half past five. I know it’s very short notice, and if you can’t make it, I completely understand. But to be honest, if I were you, I’d drop everything and come. Flats like this don’t stay on the market for long. Give me a ring back when you can.',
+          },
+        ],
+      },
+      {
+        id: 'dom-sl-2-r2',
+        label: 'Tekst 2',
+        lines: [
+          { speaker: 'Woman', voice: 'us-f-1', text: 'Look at this one. A cottage with three bedrooms, and the rent is less than we pay for this flat.' },
+          { speaker: 'Man', voice: 'gb-m-2', text: 'That’s because it’s miles from anywhere. Forty minutes to the nearest station.' },
+          { speaker: 'Woman', voice: 'us-f-1', text: 'Thirty-five, it says here. And I’d be working from home most days anyway.' },
+          { speaker: 'Man', voice: 'gb-m-2', text: 'You’d go mad out there. There’s nothing to do in the evenings.' },
+          { speaker: 'Woman', voice: 'us-f-1', text: 'You always say that. It’s got a garden twice the size of this whole flat.' },
+          { speaker: 'Man', voice: 'gb-m-2', text: 'And twice the work, I bet.' },
+        ],
+      },
+      {
+        id: 'dom-sl-2-r3',
+        label: 'Tekst 3',
+        lines: [
+          { speaker: 'Interviewer', voice: 'gb-f-3', text: 'Owen, for the last four years your home has been a narrowboat on a London canal. Why?' },
+          {
+            speaker: 'Owen',
+            voice: 'gb-m-1',
+            text: 'People assume I did it for the romance – the ducks, the sunsets, the freedom. The truth is much less poetic. Rents in London had gone through the roof, and I was spending two-thirds of my salary on one room in a shared house. The boat cost less than a year’s rent.',
+          },
+          { speaker: 'Interviewer', voice: 'gb-f-3', text: 'And what’s it like in winter?' },
+          {
+            speaker: 'Owen',
+            voice: 'gb-m-1',
+            text: 'Let’s just say you learn to love wool. I chop wood for the stove every evening, and when the water tank freezes, I shower at the gym. Would I go back to living in a flat? Ask me in February.',
+          },
+        ],
+      },
+      {
+        id: 'dom-sl-2-r4',
+        label: 'Tekst 4',
+        lines: [
+          {
+            speaker: 'Speaker',
+            voice: 'us-m-1',
+            text: 'Good evening, ladies and gentlemen, and thank you for attending tonight’s consultation. I’m here on behalf of the council’s planning department to present the proposals for the former brickworks site. I’m aware that many of you have concerns, particularly about traffic on Station Road, so I’d like to address those first. The plans include a new access road from the bypass, which means that construction vehicles will not use Station Road at all. I should also stress that nothing has been decided yet. The design of the green space, the playground and the number of homes, currently two hundred and forty, are all open to comment until the end of March. After the presentation there will be time for questions.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        recordingId: 'dom-sl-2-r1',
+        prompt: 'Karen is calling mainly to',
+        options: ['cancel the viewing because the flat has already been rented.', 'persuade the listener to see the flat earlier than planned.', 'apologise for a mistake in the advertisement.'],
+        answer: 'B',
+        evidence: 'But to be honest, if I were you, I’d drop everything and come.',
+        explanation: {
+          pl: 'Karen przenosi oglądanie na jutro i namawia, żeby przyjść (II.3, intencja nadawcy). Mieszkanie nie jest jeszcze wynajęte, jest tylko inna oferta, więc A nie pasuje.',
+          ru: 'Карен переносит просмотр на завтра и уговаривает прийти. Квартира ещё не сдана, есть только другое предложение, поэтому A не подходит.',
+        },
+      },
+      {
+        id: '2',
+        recordingId: 'dom-sl-2-r2',
+        prompt: 'Which of the following is stated in the dialogue as a fact, not an opinion?',
+        options: ['The rent for the cottage is lower than for their flat.', 'Living in the cottage would be boring.', 'Looking after the garden would be too much work.'],
+        answer: 'A',
+        evidence: 'the rent is less than we pay for this flat',
+        explanation: {
+          pl: 'Niższy czynsz wynika z ogłoszenia, to fakt (II.8). B i C to opinie mężczyzny: „You’d go mad out there”, „I bet”.',
+          ru: 'Более низкая аренда указана в объявлении — это факт. B и C — мнения мужчины: «You’d go mad out there», «I bet».',
+        },
+      },
+      {
+        id: '3',
+        recordingId: 'dom-sl-2-r3',
+        prompt: 'Why did Owen start living on a boat?',
+        options: ['He wanted a more romantic lifestyle.', 'He could no longer afford to rent in London.', 'His landlord had sold the shared house.', 'He wanted to travel around the country.'],
+        answer: 'B',
+        evidence: 'Rents in London had gone through the roof, and I was spending two-thirds of my salary on one room in a shared house.',
+        explanation: {
+          pl: 'Powodem były wysokie czynsze. Romantyzm to tylko to, co „people assume”, a Owen temu zaprzecza.',
+          ru: 'Причина — высокая аренда. Романтика — лишь то, что «people assume», а Оуэн это опровергает.',
+        },
+      },
+      {
+        id: '4',
+        recordingId: 'dom-sl-2-r3',
+        prompt: 'What does Owen suggest about winter on the boat?',
+        options: ['It is his favourite time of year on the canal.', 'It sometimes makes him doubt his decision.', 'He spends it in a flat with friends.', 'It is easy because the boat has central heating.'],
+        answer: 'B',
+        evidence: 'Would I go back to living in a flat? Ask me in February.',
+        explanation: {
+          pl: '„Ask me in February” sugeruje, że w środku zimy Owen ma wątpliwości, czy dobrze wybrał (II.9). Ogrzewa łódź piecem na drewno, nie centralnym ogrzewaniem.',
+          ru: '«Ask me in February» намекает, что посреди зимы Оуэн сомневается в своём выборе. Лодку он топит печкой на дровах.',
+        },
+      },
+      {
+        id: '5',
+        recordingId: 'dom-sl-2-r4',
+        prompt: 'The speaker is most probably',
+        options: ['a resident complaining about a new building project.', 'a council official speaking at a public meeting.', 'an estate agent advertising new homes.', 'a journalist reporting on local news.'],
+        answer: 'B',
+        evidence: 'I’m here on behalf of the council’s planning department to present the proposals for the former brickworks site.',
+        explanation: {
+          pl: 'Mówca reprezentuje wydział planowania rady miasta i przedstawia plany na konsultacjach (II.4, uczestnicy). Formalny styl („ladies and gentlemen”, „I should also stress”) pasuje do zebrania publicznego.',
+          ru: 'Говорящий представляет отдел планирования горсовета и выступает на общественных слушаниях. Формальный стиль подходит для публичного собрания.',
+        },
+      },
+      {
+        id: '6',
+        recordingId: 'dom-sl-2-r4',
+        prompt: 'What can be concluded from the speaker’s presentation?',
+        options: ['Lorries will drive along Station Road during the building work.', 'The number of new homes may still change.', 'The playground is no longer part of the plans.', 'Residents can comment on the plans until the end of the year.'],
+        answer: 'B',
+        evidence: 'I should also stress that nothing has been decided yet.',
+        explanation: {
+          pl: 'Nic nie jest przesądzone, a liczbę domów można jeszcze komentować, więc może się zmienić (II.7, wniosek). Uwagi zbiera się do końca marca, nie roku, a ciężarówki nie pojadą Station Road.',
+          ru: 'Ничего не решено, а число домов ещё можно обсуждать, значит, оно может измениться. Замечания принимают до конца марта, а грузовики по Station Road не поедут.',
+        },
+      },
+    ],
+  },
 ];

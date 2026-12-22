@@ -4,7 +4,21 @@ const CLOSEST = 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragme
 const TWO_SENTENCES = 'Wpisz w obie luki ten sam wyraz, tak aby otrzymać logiczne i gramatycznie poprawne zdania.';
 const CLOZE = 'Uzupełnij lukę w tekście jednym wyrazem.';
 
-/** New P items of the topic test for „kultura” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. */
+/** Instructions of the R tasks, after the PR samples of the Informator 2024/2025 (s. 110–114). */
+const R_BANK =
+  'Przeczytaj tekst. Uzupełnij lukę, przekształcając jeden z wyrazów z ramki w taki sposób, aby powstał spójny i logiczny tekst. Wymagana jest pełna poprawność gramatyczna i ortograficzna. Uwaga: dwa wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.';
+const R_BRACKETS =
+  'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.';
+const R_GRAMMAR =
+  'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna.';
+const R_TRANSLATION =
+  'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie pięć wyrazów.';
+const R_WORD_FORMATION = 'Uzupełnij lukę, wpisując poprawną formę wyrazu podanego w nawiasie. Wymagana jest pełna poprawność gramatyczna i ortograficzna.';
+const R_SET = 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.';
+const rTransformation = (source: string) =>
+  `Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie pięć wyrazów, wliczając w to wyraz podany. Zdanie wyjściowe: ${source}`;
+
+/** New P items of the topic test for „kultura” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. The R items follow them. */
 export const questions: TestQuestion[] = [
   {
     id: 'kul-p1',
@@ -175,6 +189,170 @@ export const questions: TestQuestion[] = [
     level: 'P',
     grammarRef: { topic: 'Słownictwo: stage (scena / etap)' },
   },
+  // R items (poziom rozszerzony): a text with a word box, then single sentences.
+  {
+    id: 'kul-r1',
+    type: 'word-bank-form',
+    passageId: 'kul-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'The new ',
+    sentenceSuffix: ' at the National Museum in Kraków, which opened in May, shows over a hundred paintings and sculptures by young Polish artists.',
+    correctAnswers: ['exhibition'],
+    explanation: 'Po „the new” potrzebny jest rzeczownik oznaczający wydarzenie, które „shows” obrazy i rzeźby: „exhibit” → „exhibition” (wystawa). Sam „exhibit” to pojedynczy eksponat, a polecenie wymaga przekształcenia wyrazu.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ion' },
+  },
+  {
+    id: 'kul-r2',
+    type: 'word-bank-form',
+    passageId: 'kul-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: '… shows over a hundred paintings and sculptures by young Polish ',
+    sentenceSuffix: '.',
+    correctAnswers: ['artists'],
+    explanation: 'Obrazy i rzeźby tworzą ludzie, więc z „art” robimy rzeczownik osobowy „artist”. Po „over a hundred paintings … by young Polish” potrzebna jest liczba mnoga: „artists”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: rzeczowniki osobowe -ist' },
+  },
+  {
+    id: 'kul-r3',
+    type: 'word-bank-form',
+    passageId: 'kul-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'Although the organisers had worried that few people would come, the show has turned out to be ',
+    sentenceSuffix: ' popular: on some weekends visitors have had to queue for over an hour.',
+    correctAnswers: ['unexpectedly'],
+    explanation: 'Przed przymiotnikiem „popular” stoi przysłówek. Organizatorzy bali się małej frekwencji, więc sukces był nieoczekiwany: „expect” → „unexpectedly” (przedrostek un-, przyrostki -ed i -ly).',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przedrostek un- i przysłówek -ly' },
+  },
+  {
+    id: 'kul-r4',
+    type: 'word-bank-form',
+    passageId: 'kul-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'It has also been ',
+    sentenceSuffix: ' acclaimed, and several of the works are said to have been bought by collectors from abroad.',
+    correctAnswers: ['critically'],
+    explanation: '„Critically acclaimed” to stała kolokacja: „entuzjastycznie przyjęty przez krytyków”. Przed imiesłowem „acclaimed” stoi przysłówek: „critic” → „critical” → „critically”.',
+    level: 'R',
+    grammarRef: { topic: 'Kolokacje: critically acclaimed' },
+  },
+  {
+    id: 'kul-r5',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'The old theatre ',
+    sentenceSuffix: ', so this season all the plays are being staged in the school hall.',
+    words: ['currently', 'renovate'],
+    correctAnswers: ['is currently being renovated'],
+    maxWords: 4,
+    explanation: 'Teatru nikt nie remontuje sam z siebie – to on jest remontowany, i to teraz, więc potrzebna jest strona bierna w Present Continuous: is + being + III forma. Przysłówek „currently” stoi po „is”.',
+    level: 'R',
+    grammarRef: { topic: 'Strona bierna w czasie Present Continuous' },
+  },
+  {
+    id: 'kul-r6',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'I really regret ',
+    sentenceSuffix: ' the concert – everyone says it was the best show of the year.',
+    words: ['not', 'go'],
+    correctAnswers: ['not going to', 'not having gone to'],
+    maxWords: 4,
+    explanation: '„Regret” w znaczeniu „żałować czegoś, co się stało” łączy się z formą -ing; przeczenie „not” stoi przed nią: „regret not going” albo z gerundium dokonanym „not having gone”. Przed „the concert” trzeba dodać „to”.',
+    level: 'R',
+    grammarRef: { topic: 'Regret + -ing' },
+  },
+  {
+    id: 'kul-r7',
+    type: 'key-word-transformation',
+    prompt: rTransformation('Someone was filming the concert when the stage collapsed.'),
+    sentencePrefix: 'The concert ',
+    sentenceSuffix: ' when the stage collapsed.',
+    targetWord: 'BEING',
+    correctAnswers: ['was being filmed'],
+    maxWords: 5,
+    explanation: 'Zdanie czynne w Past Continuous („was filming”) zamieniamy na stronę bierną w tym samym czasie: was + being + III forma.',
+    level: 'R',
+    grammarRef: { topic: 'Strona bierna w czasie Past Continuous' },
+  },
+  {
+    id: 'kul-r8',
+    type: 'key-word-transformation',
+    prompt: rTransformation('I have never seen such a moving performance.'),
+    sentencePrefix: 'Never ',
+    sentenceSuffix: ' such a moving performance.',
+    targetWord: 'HAVE',
+    correctAnswers: ['have I seen', 'have I watched'],
+    maxWords: 5,
+    explanation: 'Gdy zdanie zaczyna się od „Never”, następuje inwersja: operator „have” stoi przed podmiotem: „Never have I seen”.',
+    level: 'R',
+    grammarRef: { topic: 'Inwersja po przysłówkach przeczących: Never have I …' },
+  },
+  {
+    id: 'kul-r9',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'The novel ',
+    sentenceSuffix: ' (została przetłumaczona) into over thirty languages so far.',
+    correctAnswers: ['has been translated'],
+    maxWords: 5,
+    explanation: '„So far” (jak dotąd) wymaga Present Perfect, a powieść ktoś przetłumaczył, więc potrzebna jest strona bierna: has + been + III forma. „Was translated” nie pasuje do „so far”.',
+    level: 'R',
+    grammarRef: { topic: 'Strona bierna w czasie Present Perfect' },
+  },
+  {
+    id: 'kul-r10',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'I’d rather you ',
+    sentenceSuffix: ' (nie mówił mi) how the film ends – I haven’t seen it yet.',
+    correctAnswers: ["didn't tell me", 'did not tell me'],
+    maxWords: 5,
+    explanation: 'Po „I’d rather” + inna osoba stoi Past Simple, choć chodzi o teraźniejszość: „I’d rather you didn’t tell me”. „Tell” wymaga dopełnienia osobowego bez przyimka.',
+    level: 'R',
+    grammarRef: { topic: 'Would rather + Past Simple' },
+  },
+  {
+    id: 'kul-r11',
+    type: 'word-formation',
+    prompt: R_WORD_FORMATION,
+    sentencePrefix: 'Many critics praised the young actress for her ',
+    sentenceSuffix: ' portrayal of a woman fighting for her rights. (CONVINCE)',
+    targetWord: 'CONVINCE',
+    correctAnswers: ['convincing'],
+    explanation: 'Między „her” a rzeczownikiem „portrayal” potrzebny jest przymiotnik: „convince” → „convincing” (przekonujący). „Convinced” znaczyłoby „przekonany” i opisuje osobę, a nie rolę.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przymiotniki -ing / -ed' },
+  },
+  {
+    id: 'kul-r12',
+    type: 'grammaticalisation',
+    prompt: R_GRAMMAR,
+    sentencePrefix: 'The painting, which was stolen in 1990, ',
+    sentenceSuffix: ' in a private collection in Switzerland.',
+    words: ['believe', 'be', 'hide'],
+    correctAnswers: ['is believed to be hidden', 'is believed to have been hidden', 'is now believed to be hidden'],
+    maxWords: 7,
+    explanation: 'Konstrukcja osobowa w stronie biernej: podmiot + is believed + bezokolicznik. Obraz jest ukryty teraz, więc „to be hidden”; „to have been hidden” mówi o ukryciu w przeszłości i też jest poprawne.',
+    level: 'R',
+    grammarRef: { topic: 'Personal Passive: is believed to be', ruleId: 'kul-g1' },
+  },
+  {
+    id: 'kul-r13',
+    type: 'lexical-set',
+    prompt: R_SET,
+    sentences: [
+      'The final ___ of the film, set on a night train, made the whole audience cry.',
+      'Police arrived at the ___ of the accident within minutes.',
+      'She has been an important figure on the Polish jazz ___ for over twenty years.',
+    ],
+    correctAnswers: ['scene'],
+    explanation: '„Scene” to „scena (filmu, sztuki)”, „miejsce zdarzenia” (the scene of the accident) oraz „środowisko, scena muzyczna” (the jazz scene).',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: scene' },
+  },
 ];
 
 /** Texts with gaps for the items above that carry a passageId. */
@@ -183,5 +361,11 @@ export const passages: TestPassage[] = [
     id: 'kul-p-cloze',
     title: 'A book everyone is talking about',
     body: 'Have you heard of the novel ‘Blue Island’? It {{kul-p6}} written in 2024 by a sixteen-year-old girl from Gdańsk, and it has become one of the most popular books among Polish teenagers. The story is about two friends {{kul-p7}} spend a summer looking for a boy who has disappeared. Last year the book was translated into English, and soon it will be made {{kul-p8}} a film. I have read it twice, and I think it is better than many books by famous writers.',
+  },
+  {
+    id: 'kul-r-bank',
+    title: 'A surprise hit',
+    body: 'The new {{kul-r1}} at the National Museum in Kraków, which opened in May, shows over a hundred paintings and sculptures by young Polish {{kul-r2}}. Although the organisers had worried that few people would come, the show has turned out to be {{kul-r3}} popular: on some weekends visitors have had to queue for over an hour. It has also been {{kul-r4}} acclaimed, and several of the works are said to have been bought by collectors from abroad. If you haven’t seen it yet, hurry up – it closes at the end of September.',
+    words: ['art', 'critic', 'enjoy', 'exhibit', 'expect', 'origin'],
   },
 ];

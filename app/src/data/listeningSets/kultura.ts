@@ -144,4 +144,107 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'kul-sl-2',
+    level: 'R',
+    format: 'speakers',
+    title: 'Książka czy film?',
+    instructionPl:
+      'Usłyszysz dwukrotnie pięć wypowiedzi na temat ekranizacji książek. Do każdej wypowiedzi (1–5) dopasuj odpowiadające jej zdanie (A–F). Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+    requirements: ['II.3', 'II.5', 'II.9'],
+    readingSeconds: 60,
+    options: [
+      { id: 'A', text: 'The speaker preferred the film because it left out parts of the book.' },
+      { id: 'B', text: 'The speaker refuses to see a film so as not to spoil their own picture of a story.' },
+      { id: 'C', text: 'The speaker discovered a book only after seeing a screen version of it.' },
+      { id: 'D', text: 'The speaker thinks that changing the ending of a story was the right decision.' },
+      { id: 'E', text: 'The speaker was disappointed with the choice of an actor.' },
+      { id: 'F', text: 'The speaker criticises film studios for adapting only bestsellers.' },
+    ],
+    recordings: [
+      {
+        id: 'kul-sl-2-r1',
+        label: 'Wypowiedzi 1–5',
+        lines: [
+          {
+            speaker: 'Speaker 1',
+            voice: 'gb-f-1',
+            text: 'I’d never even heard of the novel. I watched the series on a long flight to Toronto, mostly because there was nothing else on, and by the second episode I was hooked. The lead actress was perfect, by the way. When we landed, I went straight to the airport bookshop and bought the book, all six hundred pages of it. I finished it in a week. Now I’ve read everything else the author has written, and I’d never have picked up any of it without that flight.',
+          },
+          {
+            speaker: 'Speaker 2',
+            voice: 'us-m-1',
+            text: 'I’ve read the trilogy three times. In the books, the hero is this huge, bear-like man with a broken nose, someone people cross the street to avoid. And who did they cast? A slim, pretty boy who looks like he’s never been in a fight in his life. I just couldn’t take him seriously. To be fair, they kept the original ending, which I really appreciated, and the scenery was stunning. But every time he came on screen, I thought: that’s not him.',
+          },
+          {
+            speaker: 'Speaker 3',
+            voice: 'gb-m-2',
+            text: 'I know this is a controversial thing to say, but the book drags. There are fifty pages about the weather in the first chapter alone, and a whole section about the hero’s cousins that goes absolutely nowhere. The director cut all of that, and the result is tight and exciting from start to finish. I went in expecting to be annoyed, as I usually am with adaptations, but for once I’d say the film is better than the novel.',
+          },
+          {
+            speaker: 'Speaker 4',
+            voice: 'us-f-1',
+            text: 'My friends keep telling me I have to watch it. They’ve even offered to buy me the ticket. But I’ve had these characters in my head since I was twelve – I know exactly how they talk, what their kitchen looks like, everything. I don’t want somebody else’s faces replacing them. It’s not that I’m against adaptations in general; some are brilliant. It’s just that this book is too close to my heart. So, thanks, but no thanks.',
+          },
+          {
+            speaker: 'Speaker 5',
+            voice: 'gb-f-3',
+            text: 'In the novel, the younger sister dies in the last chapter. In the film, she survives. Fans of the book were furious – there were angry posts all over the internet. But the novel was written seventy years ago, in a very different world. The director said she wanted young viewers to leave the cinema with some hope, and I think she had a point. It’s still the same story about loyalty and courage, and the new ending suits it better for today’s audience.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Wypowiedź 1',
+        answer: 'C',
+        evidence: 'When we landed, I went straight to the airport bookshop and bought the book',
+        explanation: {
+          pl: 'Mówiąca nie znała powieści, kupiła ją dopiero po obejrzeniu serialu w samolocie. Zdanie E nie pasuje: główna aktorka była „perfect”.',
+          ru: 'Она не знала роман и купила его только после сериала в самолёте. E не подходит: главная актриса была «perfect».',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Wypowiedź 2',
+        answer: 'E',
+        evidence: 'I just couldn’t take him seriously.',
+        explanation: {
+          pl: 'Aktor w ogóle nie przypomina bohatera z książki i mówiący jest rozczarowany obsadą. Zdanie D nie pasuje: zakończenia nie zmieniono („they kept the original ending”).',
+          ru: 'Актёр совсем не похож на героя книги, и он разочарован выбором. D не подходит: концовку не меняли.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Wypowiedź 3',
+        answer: 'A',
+        evidence: 'The director cut all of that, and the result is tight and exciting from start to finish.',
+        explanation: {
+          pl: 'Reżyser wyciął nudne fragmenty powieści, dlatego mówiący woli film.',
+          ru: 'Режиссёр вырезал скучные части романа, поэтому ему больше нравится фильм.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Wypowiedź 4',
+        answer: 'B',
+        evidence: 'I don’t want somebody else’s faces replacing them.',
+        explanation: {
+          pl: 'Mówiąca nie pójdzie na film, bo nie chce, żeby twarze aktorów zastąpiły jej własne wyobrażenie bohaterów (II.9, odmowa wyrażona pośrednio: „thanks, but no thanks”). Nie krytykuje ekranizacji w ogóle, więc F nie pasuje.',
+          ru: 'Она не пойдёт на фильм, чтобы лица актёров не заменили её собственное представление о героях. Экранизации в целом она не критикует, поэтому F не подходит.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Wypowiedź 5',
+        answer: 'D',
+        evidence: 'I think she had a point',
+        explanation: {
+          pl: 'W filmie siostra przeżyła, a mówiąca uważa, że to dobra zmiana dla dzisiejszych widzów (II.3, postawa). Wściekli byli fani książki, nie ona.',
+          ru: 'В фильме сестра выживает, и она считает это удачным изменением для сегодняшних зрителей. Возмущались фанаты книги, а не она.',
+        },
+      },
+    ],
+  },
 ];

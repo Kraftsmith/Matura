@@ -4,7 +4,20 @@ const CLOSEST = 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragme
 const TWO_SENTENCES = 'Wpisz w obie luki ten sam wyraz, tak aby otrzymać logiczne i gramatycznie poprawne zdania.';
 const BANK = 'Uzupełnij lukę w tekście, wpisując w odpowiedniej formie wyraz wybrany z ramki. Jeden wyraz został podany dodatkowo.';
 
-/** New P items of the topic test for „sport” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. */
+/** Instructions of the R tasks, after the PR samples of the Informator 2024/2025 (s. 110–114). */
+const R_CLOZE = 'Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, tak aby otrzymać logiczny i gramatycznie poprawny tekst.';
+const R_BRACKETS =
+  'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.';
+const R_GRAMMAR =
+  'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna.';
+const R_TRANSLATION =
+  'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie pięć wyrazów.';
+const R_WORD_FORMATION = 'Uzupełnij lukę, wpisując poprawną formę wyrazu podanego w nawiasie. Wymagana jest pełna poprawność gramatyczna i ortograficzna.';
+const R_SET = 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.';
+const rTransformation = (source: string) =>
+  `Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie pięć wyrazów, wliczając w to wyraz podany. Zdanie wyjściowe: ${source}`;
+
+/** New P items of the topic test for „sport” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. The R items follow them. */
 export const questions: TestQuestion[] = [
   {
     id: 'sp-p1',
@@ -163,6 +176,174 @@ export const questions: TestQuestion[] = [
     level: 'P',
     grammarRef: { topic: 'Słownictwo: goal (gol / bramka / cel)' },
   },
+  // R items (poziom rozszerzony): a text with gaps A–D, then single sentences.
+  {
+    id: 'sp-r1',
+    type: 'cloze-abcd',
+    passageId: 'sp-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Many athletes would have retired, but Marta refused to ',
+    sentenceSuffix: ' hope.',
+    options: ['lose', 'miss', 'drop', 'leave'],
+    correctAnswers: ['lose'],
+    explanation: '„Lose hope” to stała kolokacja: „stracić nadzieję”. „Miss” to „przegapić, tęsknić”, a „drop” i „leave” nie łączą się z „hope” w tym znaczeniu.',
+    level: 'R',
+    grammarRef: { topic: 'Kolokacje: lose hope' },
+  },
+  {
+    id: 'sp-r2',
+    type: 'cloze-abcd',
+    passageId: 'sp-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'She spent months doing painful exercises, and the more she trained, ',
+    sentenceSuffix: ' she felt.',
+    options: ['more confident', 'the more confident', 'the most confident', 'the confident more'],
+    correctAnswers: ['the more confident'],
+    explanation: 'Konstrukcja „im …, tym …” to: the + stopień wyższy …, the + stopień wyższy. Pierwsza część to „the more she trained”, więc druga też potrzebuje „the”: „the more confident she felt”.',
+    level: 'R',
+    grammarRef: { topic: 'The + comparative …, the + comparative', ruleId: 'sp-g1' },
+  },
+  {
+    id: 'sp-r3',
+    type: 'cloze-abcd',
+    passageId: 'sp-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Her coach now admits that she ',
+    sentenceSuffix: ' come back so early last season, because she got injured again in her very first race.',
+    options: ['must', 'should have', 'might not', 'shouldn’t have'],
+    correctAnswers: ['shouldn’t have'],
+    explanation: 'Trener ocenia błąd z przeszłości: powrót był za wczesny, bo skończył się kolejną kontuzją. Krytykę przeszłej czynności wyraża „shouldn’t have + III forma” („come” to III forma). „Should have come back” znaczyłoby, że powinna była wrócić.',
+    level: 'R',
+    grammarRef: { topic: 'Modals in the past: shouldn’t have + III forma' },
+  },
+  {
+    id: 'sp-r4',
+    type: 'cloze-abcd',
+    passageId: 'sp-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Last Sunday she won the national 800 metres title, and she is now ',
+    sentenceSuffix: ' to be one of the favourites for a medal at the European Championships.',
+    options: ['thought', 'thinking', 'considering', 'believing'],
+    correctAnswers: ['thought'],
+    explanation: 'Konstrukcja osobowa w stronie biernej: podmiot + is thought + to be („uważa się, że jest”). Formy -ing tworzyłyby stronę czynną, a „she is thinking to be” jest niegramatyczne.',
+    level: 'R',
+    grammarRef: { topic: 'Personal Passive: is thought to be' },
+  },
+  {
+    id: 'sp-r5',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'Our team ',
+    sentenceSuffix: ' the match if our goalkeeper hadn’t been sent off in the first half.',
+    words: ['might', 'win'],
+    correctAnswers: ['might have won'],
+    maxWords: 4,
+    explanation: 'Część z „if” stoi w Past Perfect („hadn’t been sent off”), więc to trzeci tryb warunkowy. W drugiej części zamiast „would” może stać „might”: might + have + III forma („win” → „won”).',
+    level: 'R',
+    grammarRef: { topic: 'Trzeci tryb warunkowy z might have' },
+  },
+  {
+    id: 'sp-r6',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'Despite the heavy rain, the organisers ',
+    sentenceSuffix: ' the marathon, and over two thousand runners took part.',
+    words: ['go', 'ahead'],
+    correctAnswers: ['went ahead with'],
+    maxWords: 4,
+    explanation: '„Go ahead with something” znaczy „przeprowadzić coś zgodnie z planem (mimo przeszkód)”. Czas Past Simple („went”), a przed dopełnieniem „the marathon” trzeba dodać „with”.',
+    level: 'R',
+    grammarRef: { topic: 'Phrasal verbs: go ahead with' },
+  },
+  {
+    id: 'sp-r7',
+    type: 'key-word-transformation',
+    prompt: rTransformation('I’m sure Kuba didn’t forget about the training – he never misses it.'),
+    sentencePrefix: 'Kuba ',
+    sentenceSuffix: ' about the training – he never misses it.',
+    targetWord: 'CAN’T',
+    correctAnswers: ["can't have forgotten"],
+    maxWords: 5,
+    explanation: 'Pewność, że coś się w przeszłości nie stało, wyraża „can’t have + III forma” („forget” → „forgotten”). „Mustn’t have” nie służy do dedukcji.',
+    level: 'R',
+    grammarRef: { topic: 'Modale dedukcji o przeszłości: can’t have + III forma' },
+  },
+  {
+    id: 'sp-r8',
+    type: 'key-word-transformation',
+    prompt: rTransformation('My coach made me run ten extra laps.'),
+    sentencePrefix: 'I ',
+    sentenceSuffix: ' ten extra laps by my coach.',
+    targetWord: 'MADE',
+    correctAnswers: ['was made to run'],
+    maxWords: 5,
+    explanation: 'W stronie czynnej „make somebody do” nie ma „to”, ale w stronie biernej trzeba je dodać: „I was made to run”.',
+    level: 'R',
+    grammarRef: { topic: 'Strona bierna: be made to do' },
+  },
+  {
+    id: 'sp-r9',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'The match ',
+    sentenceSuffix: ' (musiał zostać przerwany) because of the storm, and it will be replayed next week.',
+    correctAnswers: ['had to be stopped', 'had to be interrupted', 'had to be suspended', 'had to be abandoned'],
+    maxWords: 5,
+    explanation: 'Konieczność w przeszłości to „had to”, a mecz ktoś przerwał, więc dalej stoi bezokolicznik bierny: be + III forma. „Must have been stopped” znaczyłoby „musiał zostać przerwany” w sensie domysłu.',
+    level: 'R',
+    grammarRef: { topic: 'Strona bierna z had to: had to be + III forma' },
+  },
+  {
+    id: 'sp-r10',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'It’s no use ',
+    sentenceSuffix: ' (narzekać na sędziego) – the result won’t change.',
+    correctAnswers: ['complaining about the referee', 'moaning about the referee'],
+    maxWords: 5,
+    explanation: 'Po „It’s no use” stoi forma -ing. „Narzekać na” to „complain about”, a przed „referee” potrzebny jest przedimek „the”, bo chodzi o konkretnego sędziego.',
+    level: 'R',
+    grammarRef: { topic: 'It’s no use + -ing' },
+  },
+  {
+    id: 'sp-r11',
+    type: 'word-formation',
+    prompt: R_WORD_FORMATION,
+    sentencePrefix: 'Thanks to his ',
+    sentenceSuffix: ' and hard work, he became the youngest captain in the club’s history. (DETERMINE)',
+    targetWord: 'DETERMINE',
+    correctAnswers: ['determination'],
+    explanation: 'Po „his” i obok rzeczownika „hard work” potrzebny jest rzeczownik: „determine” → „determination” (determinacja, upór). Końcowe „-e” znika przed „-ation”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ation' },
+  },
+  {
+    id: 'sp-r12',
+    type: 'grammaticalisation',
+    prompt: R_GRAMMAR,
+    sentencePrefix: 'The ',
+    sentenceSuffix: ', the more nervous I get before a race.',
+    words: ['close', 'start', 'get'],
+    correctAnswers: ['closer the start gets', 'closer to the start it gets', 'closer the start of the race gets'],
+    maxWords: 7,
+    explanation: 'Druga część („the more nervous I get”) pokazuje konstrukcję „im …, tym …”, więc pierwsza też zaczyna się od stopnia wyższego: „close” → „closer”. Dalej podmiot i czasownik: „the closer the start gets”.',
+    level: 'R',
+    grammarRef: { topic: 'The + comparative …, the + comparative', ruleId: 'sp-g1' },
+  },
+  {
+    id: 'sp-r13',
+    type: 'lexical-set',
+    prompt: R_SET,
+    sentences: [
+      'She broke the world ___ by almost two seconds.',
+      'The band is going to ___ their new album in a studio in Berlin.',
+      'Doctors keep a ___ of every visit a patient makes.',
+    ],
+    correctAnswers: ['record'],
+    explanation: '„Record” to „rekord” (break the world record), „nagrywać” (record an album) oraz „zapis, dokumentacja” (keep a record).',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: record' },
+  },
 ];
 
 /** Texts with gaps for the items above that carry a passageId. */
@@ -172,5 +353,10 @@ export const passages: TestPassage[] = [
     title: 'A young champion',
     body: 'My cousin Ania is only fifteen, but she is already one of the {{sp-p5}} swimmers in our region. She trains six days a week and gets up at five o’clock, which is much {{sp-p6}} than most teenagers. It isn’t easy, but she says she loves the feeling of being in the water before the rest of the town wakes up. Last month she {{sp-p7}} her first gold medal at the national championships, and now her coach thinks she could swim for Poland one day.',
     words: ['early', 'fast', 'tired', 'win'],
+  },
+  {
+    id: 'sp-r-cloze',
+    title: 'Back on the track',
+    body: 'When Marta tore a ligament in her knee two years ago, doctors warned her that she might never run professionally again. Many athletes would have retired, but Marta refused to {{sp-r1}} hope. She spent months doing painful exercises, and the more she trained, {{sp-r2}} she felt. Her coach now admits that she {{sp-r3}} come back so early last season, because she got injured again in her very first race. This year, however, everything has gone to plan. Last Sunday she won the national 800 metres title, and she is now {{sp-r4}} to be one of the favourites for a medal at the European Championships.',
   },
 ];

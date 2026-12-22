@@ -1,6 +1,20 @@
 import type { TestPassage, TestQuestion } from '../../types/index.ts';
 
-/** New P items of the topic test for „zdrowie” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. */
+/** Instructions of the R tasks, after the PR samples of the Informator 2024/2025 (s. 110–114). */
+const R_BANK =
+  'Przeczytaj tekst. Uzupełnij lukę, przekształcając jeden z wyrazów z ramki w taki sposób, aby powstał spójny i logiczny tekst. Wymagana jest pełna poprawność gramatyczna i ortograficzna. Uwaga: dwa wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.';
+const R_BRACKETS =
+  'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.';
+const R_GRAMMAR =
+  'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna.';
+const R_TRANSLATION =
+  'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie pięć wyrazów.';
+const R_WORD_FORMATION = 'Uzupełnij lukę, wpisując poprawną formę wyrazu podanego w nawiasie. Wymagana jest pełna poprawność gramatyczna i ortograficzna.';
+const R_SET = 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.';
+const rTransformation = (source: string) =>
+  `Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie pięć wyrazów, wliczając w to wyraz podany. Zdanie wyjściowe: ${source}`;
+
+/** New P items of the topic test for „zdrowie” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. The R items follow them. */
 export const questions: TestQuestion[] = [
   {
     id: 'zd-p1',
@@ -161,6 +175,170 @@ export const questions: TestQuestion[] = [
     explanation: '"Take medicine" (zażywać lek), "it won\'t take long" (to nie potrwa długo) i "take a deep breath" (weź głęboki oddech). "Be" pasuje tylko do drugiego zdania.',
     level: 'P',
   },
+  // R items (poziom rozszerzony): a text with a word box, then single sentences.
+  {
+    id: 'zd-r1',
+    type: 'word-bank-form',
+    passageId: 'zd-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'Sleep ',
+    sentenceSuffix: ' has become so common that some doctors call it a silent epidemic.',
+    correctAnswers: ['deprivation'],
+    explanation: 'Po „sleep” potrzebny jest rzeczownik, który razem z nim nazywa problem: „sleep deprivation” (niedobór snu). „Deprive” → „deprivation”: końcowe „-e” znika przed „-ation”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ation' },
+  },
+  {
+    id: 'zd-r2',
+    type: 'word-bank-form',
+    passageId: 'zd-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'Young people who go to bed after midnight find it harder to stay focused, and their ',
+    sentenceSuffix: ' levels at school drop.',
+    correctAnswers: ['concentration'],
+    explanation: 'Przed „levels” stoi rzeczownik w funkcji przymiotnika: „concentration levels” (poziom koncentracji). „Concentrate” → „concentration”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ation' },
+  },
+  {
+    id: 'zd-r3',
+    type: 'word-bank-form',
+    passageId: 'zd-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'Experts agree that switching off screens an hour before bedtime is one of the most ',
+    sentenceSuffix: ' ways to fall asleep faster.',
+    correctAnswers: ['effective'],
+    explanation: 'Po „one of the most” i przed rzeczownikiem „ways” potrzebny jest przymiotnik w stopniu najwyższym: „effect” → „effective” (skuteczny). „Efficient” to inny wyraz i nie powstaje z „effect”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ive' },
+  },
+  {
+    id: 'zd-r4',
+    type: 'word-bank-form',
+    passageId: 'zd-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'If the problem continues for months, however, it may require medical ',
+    sentenceSuffix: ', so it is high time we started taking tiredness seriously.',
+    correctAnswers: ['treatment'],
+    explanation: 'Po „require medical” potrzebny jest rzeczownik: „treat” → „treatment” (leczenie). To rzeczownik niepoliczalny w tym znaczeniu, więc bez „a” i bez „-s”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ment' },
+  },
+  {
+    id: 'zd-r5',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'If I ',
+    sentenceSuffix: ' a helmet, I would have been seriously injured in that accident.',
+    words: ['not', 'wear'],
+    correctAnswers: ["hadn't been wearing", 'had not been wearing', "hadn't worn", 'had not worn'],
+    maxWords: 4,
+    explanation: 'Druga część („would have been injured”) to trzeci tryb warunkowy, więc po „if” stoi Past Perfect: „hadn’t worn” albo, bo kask był na głowie przez całą jazdę, Past Perfect Continuous: „hadn’t been wearing”.',
+    level: 'R',
+    grammarRef: { topic: 'Trzeci tryb warunkowy' },
+  },
+  {
+    id: 'zd-r6',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'Your cough is getting worse and worse. It’s ',
+    sentenceSuffix: ' something about it.',
+    words: ['high', 'you', 'do'],
+    correctAnswers: ['high time you did'],
+    maxWords: 4,
+    explanation: 'Po „It’s high time” + podmiot stoi Past Simple, choć chodzi o teraźniejszość: „It’s high time you did something”. Trzeba dodać „time”.',
+    level: 'R',
+    grammarRef: { topic: 'It is high time + Past Simple', ruleId: 'zd-g1' },
+  },
+  {
+    id: 'zd-r7',
+    type: 'key-word-transformation',
+    prompt: rTransformation('I took the medicine because I didn’t know about its side effects.'),
+    sentencePrefix: 'If ',
+    sentenceSuffix: ' about its side effects, I wouldn’t have taken the medicine.',
+    targetWord: 'KNOWN',
+    correctAnswers: ['I had known', "I'd known"],
+    maxWords: 5,
+    explanation: 'Fakty z przeszłości (nie wiedziałem, więc wziąłem lek) odwracamy w trzecim trybie warunkowym: po „if” Past Perfect („I had known”), a w drugiej części „wouldn’t have taken”.',
+    level: 'R',
+    grammarRef: { topic: 'Trzeci tryb warunkowy' },
+  },
+  {
+    id: 'zd-r8',
+    type: 'key-word-transformation',
+    prompt: rTransformation('“I’m sorry I didn’t listen to the doctor’s advice,” said Tom.'),
+    sentencePrefix: 'Tom regretted ',
+    sentenceSuffix: ' the doctor’s advice.',
+    targetWord: 'NOT',
+    correctAnswers: ['not listening to', 'not having listened to', 'not following', 'not having followed'],
+    maxWords: 5,
+    explanation: 'Po „regret” (żałować czegoś, co się stało) stoi forma -ing, a przeczenie „not” przed nią: „regretted not listening to”. Można użyć gerundium dokonanego: „not having listened to”. „Listen” wymaga „to”.',
+    level: 'R',
+    grammarRef: { topic: 'Regret + -ing' },
+  },
+  {
+    id: 'zd-r9',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'The patient ',
+    sentenceSuffix: ' (jest właśnie badany) by two specialists, so you will have to wait.',
+    correctAnswers: ['is being examined', 'is currently being examined', 'is now being examined'],
+    maxWords: 5,
+    explanation: 'Badanie trwa teraz, a pacjent jest jego przedmiotem, więc potrzebna jest strona bierna w Present Continuous: is + being + III forma. „Właśnie” można oddać przez „currently” lub „now” albo pominąć.',
+    level: 'R',
+    grammarRef: { topic: 'Strona bierna w czasie Present Continuous' },
+  },
+  {
+    id: 'zd-r10',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'I would never have recovered so quickly ',
+    sentenceSuffix: ' (gdyby nie twoja pomoc).',
+    correctAnswers: ['without your help', 'but for your help', 'if not for your help'],
+    maxWords: 5,
+    explanation: '„Gdyby nie …” w zdaniu o przeszłości oddajemy przez „without” lub bardziej formalne „but for” + rzeczownik. Pełne „if it hadn’t been for your help” jest poprawne, ale ma więcej niż pięć wyrazów.',
+    level: 'R',
+    grammarRef: { topic: 'Trzeci tryb warunkowy: without / but for' },
+  },
+  {
+    id: 'zd-r11',
+    type: 'word-formation',
+    prompt: R_WORD_FORMATION,
+    sentencePrefix: 'Regular exercise can reduce the risk of heart disease and ',
+    sentenceSuffix: '. (OBESE)',
+    targetWord: 'OBESE',
+    correctAnswers: ['obesity'],
+    explanation: 'Po „the risk of heart disease and” potrzebny jest drugi rzeczownik nazywający chorobę: „obese” (otyły) → „obesity” (otyłość). Końcowe „-e” znika przed „-ity”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ity' },
+  },
+  {
+    id: 'zd-r12',
+    type: 'grammaticalisation',
+    prompt: R_GRAMMAR,
+    sentencePrefix: 'After my back operation, the ',
+    sentenceSuffix: ' anything heavy for six weeks.',
+    words: ['doctor', 'advise', 'against', 'lift'],
+    correctAnswers: ['doctor advised me against lifting', 'doctor advised against lifting', 'doctor has advised me against lifting', 'doctor has advised against lifting'],
+    maxWords: 6,
+    explanation: 'Po „advise (somebody) against” stoi forma -ing: „advised me against lifting” (odradził mi dźwiganie). Czas Past Simple, bo rada padła po operacji; Present Perfect też pasuje.',
+    level: 'R',
+    grammarRef: { topic: 'Czasowniki relacjonujące: advise against + -ing' },
+  },
+  {
+    id: 'zd-r13',
+    type: 'lexical-set',
+    prompt: R_SET,
+    sentences: [
+      'The patient is in a stable ___ after the operation.',
+      'You can borrow my bike on one ___: you bring it back by six.',
+      'Asthma is a ___ that affects millions of children.',
+    ],
+    correctAnswers: ['condition'],
+    explanation: '„Condition” to „stan (zdrowia)”, „warunek” (on one condition) oraz „schorzenie, choroba przewlekła” (a medical condition).',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: condition' },
+  },
 ];
 
 /** Texts with gaps for the items above that carry a passageId. */
@@ -169,5 +347,11 @@ export const passages: TestPassage[] = [
     id: 'zd-p-cloze',
     title: 'Flu week',
     body: 'Last Monday I woke up {{zd-p6}} a high temperature and a terrible cough, so my mum took me to see our family doctor. She listened to my chest and said it was only flu, nothing serious. She wrote me a prescription for some medicine and told me to drink plenty {{zd-p7}} water. ‘You’d {{zd-p8}} stay at home for a few days,’ she added, ‘or you’ll give the flu to everyone in your class.’ I spent the rest of the week in bed watching films, and now I’m fine again.',
+  },
+  {
+    id: 'zd-r-bank',
+    title: 'The medicine nobody takes',
+    body: 'Most teenagers need eight to ten hours of sleep a night, but surveys show that many of them get far less. Sleep {{zd-r1}} has become so common that some doctors call it a silent epidemic. Young people who go to bed after midnight find it harder to stay focused, and their {{zd-r2}} levels at school drop. Experts agree that switching off screens an hour before bedtime is one of the most {{zd-r3}} ways to fall asleep faster. If the problem continues for months, however, it may require medical {{zd-r4}}, so it is high time we started taking tiredness seriously.',
+    words: ['allergy', 'concentrate', 'deprive', 'effect', 'treat', 'weigh'],
   },
 ];

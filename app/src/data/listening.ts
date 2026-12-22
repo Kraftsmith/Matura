@@ -18,7 +18,8 @@ import { sets as panstwoSpoleczenstwo } from './listeningSets/panstwo-spoleczens
 /**
  * Listening sets by module (Spec - Egzamin i luki §9). Texts are written for this course, not taken from CKE papers.
  * Formats as in the exam: P has five speakers to statements A–F (one extra), three texts with options A–C, and
- * a note with gaps in English (Informator 2024/2025, s. 15–16). One P set per topic; R sets come after the 2027 exam (§19, decision 5).
+ * a note with gaps in English; R has texts with options A–C or A–D, speakers to statements (one extra) and sentences
+ * to complete in English (Informator 2024/2025, s. 15–16, 89–95). One P set and one R set per topic.
  *
  * Until the recordings are made (app/scripts/build-audio.mjs), the browser's voice reads the lines.
  */
@@ -34,6 +35,18 @@ export const listeningRequirements: Record<string, string> = {
   'II.7': 'wyciąganie wniosków z informacji zawartych w wypowiedzi',
   'II.8': 'rozróżnianie formalnego i nieformalnego stylu wypowiedzi',
 };
+
+/** The requirements for listening at R, III.1.R II (same act): II.3 adds attitudes, II.8–II.10 differ from P. */
+export const listeningRequirementsR: Record<string, string> = {
+  ...listeningRequirements,
+  'II.3': 'określanie intencji, nastawienia i postaw nadawcy',
+  'II.8': 'odróżnianie informacji o faktach od opinii',
+  'II.9': 'rozpoznawanie informacji wyrażonych pośrednio',
+  'II.10': 'rozróżnianie formalnego i nieformalnego stylu wypowiedzi',
+};
+
+/** The requirement list of a set's level. */
+export const listeningRequirementsOf = (level: 'P' | 'R'): Record<string, string> => (level === 'R' ? listeningRequirementsR : listeningRequirements);
 
 const czlowiek: ListeningSet[] = [
   {
@@ -286,6 +299,109 @@ const czlowiek: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'czl-sl-4',
+    level: 'R',
+    format: 'speakers',
+    title: 'Cechy charakteru',
+    instructionPl:
+      'Usłyszysz dwukrotnie pięć wypowiedzi na temat cech charakteru. Do każdej wypowiedzi (1–5) dopasuj odpowiadające jej zdanie (A–F). Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+    requirements: ['II.3', 'II.5', 'II.9'],
+    readingSeconds: 60,
+    options: [
+      { id: 'A', text: 'The speaker admits that other people noticed a change in them before they did.' },
+      { id: 'B', text: 'The speaker suggests that a trait often seen as a weakness has helped them at work.' },
+      { id: 'C', text: 'This speaker mentions a piece of advice that turned out to be useless.' },
+      { id: 'D', text: 'The speaker regrets reacting too emotionally to criticism.' },
+      { id: 'E', text: 'The speaker describes a trait they share with a family member, although they would not admit it to them.' },
+      { id: 'F', text: 'The speaker has stopped trying to change something about themselves.' },
+    ],
+    recordings: [
+      {
+        id: 'czl-sl-4-r1',
+        label: 'Wypowiedzi 1–5',
+        lines: [
+          {
+            speaker: 'Speaker 1',
+            voice: 'gb-f-1',
+            text: 'For as long as I can remember, people have told me I’m too stubborn. Teachers, boyfriends, my flatmates – you name it. I spent years trying to fix it. I read all those self-help books, and one of them suggested counting to ten before arguing, which, to be fair, did help a bit. But at some point I realised I was exhausting myself trying to be someone else. These days I’ve made my peace with it. I’m stubborn, full stop. I’d rather put that energy into choosing which battles are worth fighting.',
+          },
+          {
+            speaker: 'Speaker 2',
+            voice: 'us-m-1',
+            text: 'My friends tease me constantly for being a worrier. I check the oven three times before I leave the house, I read the small print on everything, and on holiday I’m the guy who arrives at the airport four hours early. They think it’s hilarious. But I’m a pharmacist, and in my line of work, double-checking everything is exactly what you want. One wrong label could put someone in hospital. My manager actually told me last year that my attention to detail was the main reason I got promoted.',
+          },
+          {
+            speaker: 'Speaker 3',
+            voice: 'gb-m-1',
+            text: 'At school I was painfully shy. I joined the drama club to become more outgoing, and it didn’t work at all – I just got stage fright on top of everything else. Then after my exams I spent a year volunteering abroad, and honestly, I didn’t think I’d changed a bit. It was my sister who pointed it out at Christmas. She said, “Since when do you chat to strangers in the queue?” And my old friends said the same thing when we met up. Only then did it sink in that I wasn’t that shy boy any more.',
+          },
+          {
+            speaker: 'Speaker 4',
+            voice: 'us-f-1',
+            text: 'I can’t stand waiting. Slow queues, slow drivers, slow internet – it all drives me up the wall. And every time I sigh at the woman in front of me counting out coins, I hear my dad. He does exactly the same thing: the heavy sigh, the drumming fingers, the eyes rolling to the ceiling. My boyfriend says we’re like two peas in a pod. He’s right, of course, but if Dad ever asked me, I’d deny it completely. I spent my teens telling him to calm down, so I can’t exactly start agreeing with him now.',
+          },
+          {
+            speaker: 'Speaker 5',
+            voice: 'gb-f-2',
+            text: 'In my first job, my manager went through my report in front of the whole team and pointed out a few mistakes. I felt humiliated. My face went bright red, I said something really sharp to her and walked out of the meeting. I spent the rest of the day hiding in the toilets. When I read her comments again a week later, I had to admit they were completely fair. I wish I’d just taken notes and gone to talk to her afterwards. I did apologise, but I think it took her quite a while to trust me again.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Wypowiedź 1',
+        answer: 'F',
+        evidence: 'These days I’ve made my peace with it. I’m stubborn, full stop.',
+        explanation: {
+          pl: 'Mówiąca pogodziła się ze swoim uporem i nie próbuje go już zmieniać. Zdanie C nie pasuje: rada z książki („counting to ten”) trochę pomogła, więc nie była bezużyteczna.',
+          ru: 'Она смирилась со своим упрямством и больше не пытается его менять. C не подходит: совет из книги немного помог, значит, бесполезным он не был.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Wypowiedź 2',
+        answer: 'B',
+        evidence: 'My manager actually told me last year that my attention to detail was the main reason I got promoted.',
+        explanation: {
+          pl: 'Znajomi śmieją się z jego zamartwiania się, a w pracy farmaceuty ta cecha pomogła mu dostać awans. To, że uchodzi za wadę, wynika pośrednio z kpin przyjaciół (II.9).',
+          ru: 'Друзья смеются над его тревожностью, а в работе фармацевта эта черта помогла ему получить повышение. Что её считают недостатком, понятно из насмешек друзей.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Wypowiedź 3',
+        answer: 'A',
+        evidence: 'It was my sister who pointed it out at Christmas.',
+        explanation: {
+          pl: 'Mówiący nie zauważył, że przestał być nieśmiały, dopóki nie powiedziały mu tego siostra i przyjaciele. Zdanie F nie pasuje: kółko teatralne było dawną próbą zmiany, a zmiana w końcu nastąpiła.',
+          ru: 'Он не замечал, что перестал быть застенчивым, пока ему не сказали сестра и друзья. F не подходит: театральный кружок был давней попыткой, а перемена в итоге произошла.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Wypowiedź 4',
+        answer: 'E',
+        evidence: 'He’s right, of course, but if Dad ever asked me, I’d deny it completely.',
+        explanation: {
+          pl: 'Mówiąca jest niecierpliwa tak samo jak tata, ale nigdy by mu tego nie przyznała (II.3, postawa).',
+          ru: 'Она так же нетерпелива, как отец, но никогда бы ему в этом не призналась.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Wypowiedź 5',
+        answer: 'D',
+        evidence: 'I wish I’d just taken notes and gone to talk to her afterwards.',
+        explanation: {
+          pl: '„I wish I’d…” wyraża żal: mówiąca żałuje, że zareagowała na krytykę szefowej zbyt emocjonalnie. Nikt nie dał jej rady, więc zdanie C nie pasuje.',
+          ru: '«I wish I’d…» выражает сожаление: она жалеет, что слишком эмоционально отреагировала на критику. Совета ей никто не давал, поэтому C не подходит.',
+        },
+      },
+    ],
+  },
 ];
 
 /** Listening sets per topic; a topic without sets has no Słuchanie tab (§9.1). */
@@ -322,7 +438,7 @@ export const validateListeningSets = (sets: Record<string, ListeningSet[]> = lis
       ids.add(set.id);
       if (!FORMATS.includes(set.format)) problems.push(`${where}: unknown format ${set.format}`);
       if (!set.recordings.length) problems.push(`${where}: no recordings`);
-      if (set.requirements.some((r) => !listeningRequirements[r])) problems.push(`${where}: unknown requirement`);
+      if (set.requirements.some((r) => !listeningRequirementsOf(set.level)[r])) problems.push(`${where}: unknown requirement for level ${set.level}`);
       const recordingIds = new Set(set.recordings.map((r) => r.id));
       if (recordingIds.size !== set.recordings.length) problems.push(`${where}: a recording id is used twice`);
       for (const r of set.recordings) if (!r.lines.length || r.lines.some((l) => !l.text.trim() || !l.voice)) problems.push(`${where}/${r.id}: an empty line or a line without a voice`);
@@ -337,6 +453,7 @@ export const validateListeningSets = (sets: Record<string, ListeningSet[]> = lis
         } else if (item.maxWords) {
           for (const a of item.answer) if (wordCount(a) > item.maxWords) problems.push(`${at}: the accepted answer "${a}" is longer than ${item.maxWords} words`);
         }
+        if (!closed && set.format === 'sentence-completion' && (item.prompt ?? '').split('___').length !== 2) problems.push(`${at}: a sentence to complete needs exactly one gap ___`);
         const recordings = item.recordingId ? set.recordings.filter((r) => r.id === item.recordingId) : set.recordings;
         if (item.recordingId && !recordings.length) problems.push(`${at}: unknown recording ${item.recordingId}`);
         const transcript = normalise(recordings.flatMap((r) => r.lines.map((l) => l.text)).join(' '));

@@ -4,7 +4,21 @@ const CLOSEST = 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragme
 const ONE_WORD_TWO = 'Przeczytaj dwa zdania. Wpisz w lukę jeden wyraz, który poprawnie uzupełnia oba zdania.';
 const CLOZE = 'Uzupełnij lukę w tekście jednym wyrazem.';
 
-/** New P items of the topic test for „przyroda” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. */
+/** Instructions of the R tasks, after the PR samples of the Informator 2024/2025 (s. 110–114). */
+const R_BANK =
+  'Przeczytaj tekst. Uzupełnij lukę, przekształcając jeden z wyrazów z ramki w taki sposób, aby powstał spójny i logiczny tekst. Wymagana jest pełna poprawność gramatyczna i ortograficzna. Uwaga: dwa wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.';
+const R_BRACKETS =
+  'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.';
+const R_GRAMMAR =
+  'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna.';
+const R_TRANSLATION =
+  'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie pięć wyrazów.';
+const R_WORD_FORMATION = 'Uzupełnij lukę, wpisując poprawną formę wyrazu podanego w nawiasie. Wymagana jest pełna poprawność gramatyczna i ortograficzna.';
+const R_SET = 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.';
+const rTransformation = (source: string) =>
+  `Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie pięć wyrazów, wliczając w to wyraz podany. Zdanie wyjściowe: ${source}`;
+
+/** New P items of the topic test for „przyroda” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. The R items follow them. */
 export const questions: TestQuestion[] = [
   {
     id: 'prz-p1',
@@ -176,6 +190,188 @@ export const questions: TestQuestion[] = [
     level: 'P',
     grammarRef: { topic: 'Słownictwo: ochrona środowiska' },
   },
+  // R items (poziom rozszerzony): a text with a word box, then single sentences.
+  {
+    id: 'prz-r1',
+    type: 'word-bank-form',
+    passageId: 'prz-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'A hundred years ago the European bison was on the edge of ',
+    sentenceSuffix: ': the last wild animals had been shot by the late 1920s, and only a few dozen survived in zoos.',
+    correctAnswers: ['extinction'],
+    explanation: 'Po przyimku „of” potrzebny jest rzeczownik: „extinct” (wymarły) → „extinction” (wymarcie). „On the edge of extinction” to stałe wyrażenie: „na skraju wyginięcia”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ion' },
+  },
+  {
+    id: 'prz-r2',
+    type: 'word-bank-form',
+    passageId: 'prz-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'Although their numbers are growing, the bison is still regarded as an ',
+    sentenceSuffix: ' species.',
+    correctAnswers: ['endangered'],
+    explanation: 'Przed rzeczownikiem „species” stoi przymiotnik, a „an” wskazuje wyraz na samogłoskę: „danger” → „endangered” (zagrożony wyginięciem). „Dangerous” znaczy „niebezpieczny” i nie pasuje do sensu ani do „an”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przedrostek en- i przyrostek -ed' },
+  },
+  {
+    id: 'prz-r3',
+    type: 'word-bank-form',
+    passageId: 'prz-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'Scientists warn that its long-term ',
+    sentenceSuffix: ' depends on genetic variety, because all today’s animals come from just twelve ancestors.',
+    correctAnswers: ['survival'],
+    explanation: 'Po „its long-term” potrzebny jest rzeczownik: „survive” → „survival” (przetrwanie). Końcowe „-e” znika przed „-al”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -al' },
+  },
+  {
+    id: 'prz-r4',
+    type: 'word-bank-form',
+    passageId: 'prz-r-bank',
+    prompt: R_BANK,
+    sentencePrefix: 'That is why herds are being moved between ',
+    sentenceSuffix: ' areas all over Europe, from the Białowieża Forest to the Carpathians.',
+    correctAnswers: ['protected'],
+    explanation: 'Przed rzeczownikiem „areas” stoi przymiotnik; żubry przenosi się między obszarami chronionymi: „protect” → „protected”. „Protective” znaczy „ochronny” (np. strój) i nie pasuje do sensu.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: imiesłów -ed jako przymiotnik' },
+  },
+  {
+    id: 'prz-r5',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'If the campers ',
+    sentenceSuffix: ' in the forest, the fire would never have started.',
+    words: ['not', 'leave', 'rubbish'],
+    correctAnswers: ["hadn't left rubbish", 'had not left rubbish', "hadn't left their rubbish", "hadn't left any rubbish"],
+    maxWords: 4,
+    explanation: 'Druga część („would never have started”) to trzeci tryb warunkowy, więc po „if” stoi Past Perfect: „hadn’t left” („leave” → „left”). „Rubbish” jest niepoliczalny, więc bez „a” i bez „-s”.',
+    level: 'R',
+    grammarRef: { topic: 'Trzeci tryb warunkowy' },
+  },
+  {
+    id: 'prz-r6',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'Last year many residents ',
+    sentenceSuffix: ' a car park in place of the old orchard, and the plan was dropped.',
+    words: ['object', 'build'],
+    correctAnswers: ['objected to building'],
+    maxWords: 4,
+    explanation: '„Object to” (sprzeciwiać się) kończy się przyimkiem „to”, więc dalej stoi forma -ing, a nie bezokolicznik: „objected to building”. Past Simple, bo „last year”.',
+    level: 'R',
+    grammarRef: { topic: 'Object to + -ing' },
+  },
+  {
+    id: 'prz-r7',
+    type: 'key-word-transformation',
+    prompt: rTransformation('Perhaps the fire was started by a cigarette.'),
+    sentencePrefix: 'The fire ',
+    sentenceSuffix: ' by a cigarette.',
+    targetWord: 'MAY',
+    correctAnswers: ['may have been started', 'may have been caused'],
+    maxWords: 5,
+    explanation: 'Przypuszczenie o przeszłości to „may have + III forma”, a ogień ktoś lub coś wywołało, więc potrzebna jest strona bierna: may have been + III forma.',
+    level: 'R',
+    grammarRef: { topic: 'Modale w stronie biernej: may have been + III forma' },
+  },
+  {
+    id: 'prz-r8',
+    type: 'key-word-transformation',
+    prompt: rTransformation('Most people don’t realise how much water they waste every day.'),
+    sentencePrefix: 'Little ',
+    sentenceSuffix: ' how much water they waste every day.',
+    targetWord: 'DO',
+    correctAnswers: ['do most people realise', 'do most people realize', 'do people realise', 'do people realize'],
+    maxWords: 5,
+    explanation: 'Zdanie zaczynające się od „Little” (w znaczeniu „wcale nie”) wymaga inwersji: operator „do” przed podmiotem, a czasownik w formie podstawowej: „Little do most people realise”.',
+    level: 'R',
+    grammarRef: { topic: 'Inwersja po przysłówkach przeczących: Little do …' },
+  },
+  {
+    id: 'prz-r9',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'I wish people ',
+    sentenceSuffix: ' (nie wyrzucali) so much food – it’s such a waste.',
+    correctAnswers: [
+      "wouldn't throw away",
+      'would not throw away',
+      "didn't throw away",
+      'did not throw away',
+      "wouldn't throw out",
+      'would not throw out',
+      "didn't throw out",
+      'did not throw out',
+    ],
+    maxWords: 5,
+    explanation: 'Narzekanie na cudze zachowanie, które chcielibyśmy zmienić, wyraża „wish + would”: „I wish people wouldn’t throw away”. „Wish + Past Simple” („didn’t throw away”) też jest poprawne.',
+    level: 'R',
+    grammarRef: { topic: 'Wish + would / wish + Past Simple' },
+  },
+  {
+    id: 'prz-r10',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'Wolves ',
+    sentenceSuffix: ' (zostały ponownie wprowadzone) into Yellowstone National Park in 1995, and since then the whole ecosystem has changed.',
+    correctAnswers: ['were reintroduced', 'were re-introduced', 'were introduced again'],
+    maxWords: 5,
+    explanation: 'Data „in 1995” wymaga Past Simple, a wilki ktoś sprowadził, więc potrzebna jest strona bierna: were + III forma. „Ponownie” oddaje przedrostek „re-” albo „again”.',
+    level: 'R',
+    grammarRef: { topic: 'Strona bierna w czasie Past Simple' },
+  },
+  {
+    id: 'prz-r11',
+    type: 'word-formation',
+    prompt: R_WORD_FORMATION,
+    sentencePrefix: 'Most scientists agree that climate change is largely caused by human ',
+    sentenceSuffix: '. (ACT)',
+    targetWord: 'ACT',
+    correctAnswers: ['activity', 'activities'],
+    explanation: 'Po przymiotniku „human” potrzebny jest rzeczownik: „act” → „activity” (działalność człowieka); liczba mnoga „activities” też jest poprawna.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ity' },
+  },
+  {
+    id: 'prz-r12',
+    type: 'grammaticalisation',
+    prompt: R_GRAMMAR,
+    sentencePrefix: 'Before the storm finally came, ',
+    sentenceSuffix: '.',
+    words: ['temperature', 'rise', 'steady', 'week'],
+    correctAnswers: [
+      'temperatures had been rising steadily for weeks',
+      'the temperature had been rising steadily for weeks',
+      'temperatures had risen steadily for weeks',
+      'the temperature had risen steadily for weeks',
+      'temperatures had been rising steadily for several weeks',
+      'the temperature had been rising steadily for several weeks',
+      'temperatures had been rising steadily for many weeks',
+      'the temperature had been rising steadily for many weeks',
+    ],
+    maxWords: 9,
+    explanation: 'Wzrost trwał przez jakiś czas aż do chwili w przeszłości (przyjścia burzy), więc najlepiej pasuje Past Perfect Continuous: „had been rising”. „Steady” zmienia się w przysłówek „steadily”, a przed „weeks” trzeba dodać „for”.',
+    level: 'R',
+    grammarRef: { topic: 'Past Perfect Continuous' },
+  },
+  {
+    id: 'prz-r13',
+    type: 'lexical-set',
+    prompt: R_SET,
+    sentences: [
+      'Many birds return to Poland in early ___.',
+      'The village gets its drinking water from a mountain ___.',
+      'A broken ___ was sticking out of the old mattress.',
+    ],
+    correctAnswers: ['spring'],
+    explanation: '„Spring” to „wiosna”, „źródło” (a mountain spring) oraz „sprężyna”.',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: spring' },
+  },
 ];
 
 /** Texts with gaps for the items above that carry a passageId. */
@@ -184,5 +380,11 @@ export const passages: TestPassage[] = [
     id: 'prz-p-cloze',
     title: 'Our plastic-free school',
     body: 'Last year our school decided to stop selling drinks in plastic bottles. At first, many students complained, but now most of them bring {{prz-p6}} own bottles from home. There are three water fountains in the corridors, so you can fill your bottle whenever you want. Our environment club has also put special bins in every classroom. Now paper, glass and plastic {{prz-p7}} collected separately and taken to a recycling centre every Friday. Thanks to these changes, we produce half as much rubbish as before. Next month we are going to visit a local beach and pick up all the rubbish that {{prz-p8}} been left there over the summer.',
+  },
+  {
+    id: 'prz-r-bank',
+    title: 'Bringing back the bison',
+    body: 'A hundred years ago the European bison was on the edge of {{prz-r1}}: the last wild animals had been shot by the late 1920s, and only a few dozen survived in zoos. Thanks to a careful breeding programme, there are now more than two thousand bison in Poland alone. Although their numbers are growing, the bison is still regarded as an {{prz-r2}} species. Scientists warn that its long-term {{prz-r3}} depends on genetic variety, because all today’s animals come from just twelve ancestors. That is why herds are being moved between {{prz-r4}} areas all over Europe, from the Białowieża Forest to the Carpathians.',
+    words: ['danger', 'extinct', 'loud', 'protect', 'recycle', 'survive'],
   },
 ];

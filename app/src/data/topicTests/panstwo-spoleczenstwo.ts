@@ -4,7 +4,20 @@ const CLOSEST = 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragme
 const ONE_WORD_TWO = 'Przeczytaj dwa zdania. Wpisz w lukę jeden wyraz, który poprawnie uzupełnia oba zdania.';
 const BANK = 'Uzupełnij lukę w tekście, wpisując w odpowiedniej formie wyraz wybrany z ramki. Jeden wyraz został podany dodatkowo.';
 
-/** New P items of the topic test for „panstwo-spoleczenstwo” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. */
+/** Instructions of the R tasks, after the PR samples of the Informator 2024/2025 (s. 110–114). */
+const R_CLOZE = 'Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, tak aby otrzymać logiczny i gramatycznie poprawny tekst.';
+const R_BRACKETS =
+  'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.';
+const R_GRAMMAR =
+  'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna.';
+const R_TRANSLATION =
+  'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie pięć wyrazów.';
+const R_WORD_FORMATION = 'Uzupełnij lukę, wpisując poprawną formę wyrazu podanego w nawiasie. Wymagana jest pełna poprawność gramatyczna i ortograficzna.';
+const R_SET = 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.';
+const rTransformation = (source: string) =>
+  `Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie pięć wyrazów, wliczając w to wyraz podany. Zdanie wyjściowe: ${source}`;
+
+/** New P items of the topic test for „panstwo-spoleczenstwo” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. The R items follow them. */
 export const questions: TestQuestion[] = [
   {
     id: 'pan-p1',
@@ -177,6 +190,183 @@ export const questions: TestQuestion[] = [
     level: 'P',
     grammarRef: { topic: 'Słownictwo: prawo' },
   },
+  // R items (poziom rozszerzony): a text with gaps A–D, then single sentences.
+  {
+    id: 'pan-r1',
+    type: 'cloze-abcd',
+    passageId: 'pan-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Since then, not only ',
+    sentenceSuffix: ' teenagers a real say in local decisions, but it has also taught them how democracy works in practice.',
+    options: ['it has given', 'has it given', 'did it give', 'it gave'],
+    correctAnswers: ['has it given'],
+    explanation: 'Zdanie zaczyna się od „not only”, więc następuje inwersja: operator przed podmiotem. „Since then” i druga część („it has also taught”) wymagają Present Perfect: „not only has it given”. „Did it give” to zły czas.',
+    level: 'R',
+    grammarRef: { topic: 'Inwersja: Not only … but also', ruleId: 'pan-g1' },
+  },
+  {
+    id: 'pan-r2',
+    type: 'cloze-abcd',
+    passageId: 'pan-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Last spring the council demanded that a new bus line ',
+    sentenceSuffix: ' to the industrial estate, where many young people have summer jobs.',
+    options: ['be opened', 'is opening', 'opens', 'will open'],
+    correctAnswers: ['be opened'],
+    explanation: 'Po „demand that” stoi tryb łączący (subjunctive): czasownik w formie podstawowej, bez końcówek i bez zmiany czasu. Linię ktoś otworzy, więc forma bierna: „be opened”.',
+    level: 'R',
+    grammarRef: { topic: 'Tryb łączący: demand that + be + III forma' },
+  },
+  {
+    id: 'pan-r3',
+    type: 'cloze-abcd',
+    passageId: 'pan-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'To support their demand, the members ',
+    sentenceSuffix: ' a petition, which was signed by over three thousand residents in just two weeks.',
+    options: ['set off', 'took over', 'brought up', 'launched'],
+    correctAnswers: ['launched'],
+    explanation: '„Launch a petition” to kolokacja: „rozpocząć zbieranie podpisów pod petycją”. „Set off” to „wyruszyć”, „take over” – „przejąć”, a „bring up” – „poruszyć temat, wychować”.',
+    level: 'R',
+    grammarRef: { topic: 'Kolokacje: launch a petition' },
+  },
+  {
+    id: 'pan-r4',
+    type: 'cloze-abcd',
+    passageId: 'pan-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'In the end, the mayor ',
+    sentenceSuffix: ' to consider the idea, and the first buses may start running next year.',
+    options: ['agreed', 'admitted', 'accepted', 'approved'],
+    correctAnswers: ['agreed'],
+    explanation: 'Po „agree” stoi bezokolicznik z „to”: „agreed to consider”. „Admit” łączy się z formą -ing („admitted considering”), a „accept” i „approve” nie łączą się z bezokolicznikiem.',
+    level: 'R',
+    grammarRef: { topic: 'Czasowniki z bezokolicznikiem: agree to do' },
+  },
+  {
+    id: 'pan-r5',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'Under no circumstances ',
+    sentenceSuffix: ' to vote on behalf of another person.',
+    words: ['you', 'allow'],
+    correctAnswers: ['are you allowed', 'will you be allowed'],
+    maxWords: 4,
+    explanation: 'Po „Under no circumstances” następuje inwersja: operator przed podmiotem. Głosowanie za kogoś to coś, na co komuś „nie pozwala się”, więc strona bierna: „are you allowed”.',
+    level: 'R',
+    grammarRef: { topic: 'Inwersja: Under no circumstances', ruleId: 'pan-g1' },
+  },
+  {
+    id: 'pan-r6',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'The minister ',
+    sentenceSuffix: ' money from the company, but few journalists believed him.',
+    words: ['deny', 'take'],
+    correctAnswers: ['denied taking', 'denied having taken', 'denied he had taken', "denied he'd taken", 'denied he took', 'denied that he took'],
+    maxWords: 4,
+    explanation: 'Po „deny” stoi forma -ing („denied taking”) albo gerundium dokonane („denied having taken”); możliwe jest też zdanie podrzędne („denied (that) he had taken”). „Denied to take” to typowy błąd.',
+    level: 'R',
+    grammarRef: { topic: 'Czasowniki relacjonujące: deny + -ing' },
+  },
+  {
+    id: 'pan-r7',
+    type: 'key-word-transformation',
+    prompt: rTransformation('It is reported that the president has left the country.'),
+    sentencePrefix: 'The president ',
+    sentenceSuffix: ' the country.',
+    targetWord: 'REPORTED',
+    correctAnswers: ['is reported to have left'],
+    maxWords: 5,
+    explanation: 'Konstrukcja osobowa w stronie biernej: podmiot + is reported + bezokolicznik. Wyjazd nastąpił przed chwilą relacji („has left”), więc bezokolicznik dokonany: „to have left”.',
+    level: 'R',
+    grammarRef: { topic: 'Personal Passive: is reported to have + III forma' },
+  },
+  {
+    id: 'pan-r8',
+    type: 'key-word-transformation',
+    prompt: rTransformation('We persuaded the local council to install more street lights.'),
+    sentencePrefix: 'We got ',
+    sentenceSuffix: ' more street lights.',
+    targetWord: 'COUNCIL',
+    correctAnswers: ['the local council to install', 'the council to install'],
+    maxWords: 5,
+    explanation: '„Get somebody to do something” znaczy „nakłonić kogoś do zrobienia czegoś”; po „get” + osoba stoi bezokolicznik z „to” (inaczej niż po „have somebody do”).',
+    level: 'R',
+    grammarRef: { topic: 'Konstrukcja kauzatywna: get somebody to do' },
+  },
+  {
+    id: 'pan-r9',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'The organisers insisted that every volunteer ',
+    sentenceSuffix: ' (nosił żółtą kamizelkę) during the march.',
+    correctAnswers: ['wear a yellow vest', 'should wear a yellow vest', 'wore a yellow vest'],
+    maxWords: 5,
+    explanation: 'Po „insist that” stoi tryb łączący: czasownik w formie podstawowej, bez „-s” i bez zmiany czasu („every volunteer wear”), albo „should wear”. W brytyjskiej angielszczyźnie potocznie spotyka się też Past Simple („wore”).',
+    level: 'R',
+    grammarRef: { topic: 'Tryb łączący: insist that' },
+  },
+  {
+    id: 'pan-r10',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'If more young people ',
+    sentenceSuffix: ' (poszli na wybory), the result would have been completely different.',
+    correctAnswers: ['had voted', 'had gone to vote', 'had turned out to vote', 'had gone to the polls', 'had come out to vote'],
+    maxWords: 5,
+    explanation: 'Druga część („would have been”) to trzeci tryb warunkowy, więc po „if” stoi Past Perfect. „Pójść na wybory” to po angielsku „vote”, „go to vote” albo „go to the polls”; „go to the elections” to kalka z polskiego.',
+    level: 'R',
+    grammarRef: { topic: 'Trzeci tryb warunkowy' },
+  },
+  {
+    id: 'pan-r11',
+    type: 'word-formation',
+    prompt: R_WORD_FORMATION,
+    sentencePrefix: 'Many young people feel that politicians ignore their problems, which leads to growing ',
+    sentenceSuffix: ' with democracy. (SATISFY)',
+    targetWord: 'SATISFY',
+    correctAnswers: ['dissatisfaction'],
+    explanation: 'Po przymiotniku „growing” potrzebny jest rzeczownik, a sens (politycy ignorują problemy) wymaga przeczenia: „satisfy” → „satisfaction” → „dissatisfaction” (niezadowolenie). Przedrostek „dis-” daje podwójne „s”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przedrostek dis- i przyrostek -tion' },
+  },
+  {
+    id: 'pan-r12',
+    type: 'grammaticalisation',
+    prompt: R_GRAMMAR,
+    sentencePrefix: 'Not until ',
+    sentenceSuffix: ' how serious the problem of homelessness in our city was.',
+    words: ['I', 'volunteer', 'shelter', 'I', 'realise'],
+    correctAnswers: [
+      'I volunteered at a shelter did I realise',
+      'I volunteered at a shelter did I realize',
+      'I volunteered in a shelter did I realise',
+      'I volunteered in a shelter did I realize',
+      'I had volunteered at a shelter did I realise',
+      'I had volunteered at a shelter did I realize',
+      'I had volunteered in a shelter did I realise',
+      'I had volunteered in a shelter did I realize',
+    ],
+    maxWords: 9,
+    explanation: 'Po „Not until” + zdanie czasowe inwersja następuje dopiero w zdaniu głównym: „did I realise”. W zdaniu z „until” szyk jest zwykły: „I volunteered at a shelter”. Trzeba dodać „at/in a” przed „shelter”.',
+    level: 'R',
+    grammarRef: { topic: 'Inwersja: Not until … did I', ruleId: 'pan-g1' },
+  },
+  {
+    id: 'pan-r13',
+    type: 'lexical-set',
+    prompt: R_SET,
+    sentences: [
+      'Parliament voted against the ___ by a large majority.',
+      'Could we have the ___, please? We need to catch a train.',
+      'Our electricity ___ has doubled since last winter.',
+    ],
+    correctAnswers: ['bill'],
+    explanation: '„Bill” to „projekt ustawy”, „rachunek w restauracji” oraz „rachunek za media” (electricity bill).',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: bill' },
+  },
 ];
 
 /** Texts with gaps for the items above that carry a passageId. */
@@ -186,5 +376,10 @@ export const passages: TestPassage[] = [
     title: 'Saturdays at the food bank',
     body: 'Last winter, my friends and I {{pan-p6}} that we wanted to do something useful for our town, so we started helping at a local food bank every Saturday. Our job was to sort the food that people had {{pan-p7}} during the week and pack it into boxes for families in need. It was hard work, but it was also one of the most {{pan-p8}} experiences of my life, because I could see that we were really making a difference. Next month our class is going to organise a food collection at school, and I hope many students will join us.',
     words: ['decide', 'donate', 'elect', 'reward'],
+  },
+  {
+    id: 'pan-r-cloze',
+    title: 'Young voices in the town hall',
+    body: 'Two years ago our town set up a youth council made up of twenty students from local secondary schools. Since then, not only {{pan-r1}} teenagers a real say in local decisions, but it has also taught them how democracy works in practice. Last spring the council demanded that a new bus line {{pan-r2}} to the industrial estate, where many young people have summer jobs. To support their demand, the members {{pan-r3}} a petition, which was signed by over three thousand residents in just two weeks. In the end, the mayor {{pan-r4}} to consider the idea, and the first buses may start running next year.',
   },
 ];

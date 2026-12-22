@@ -29,7 +29,15 @@ describe('listening data', () => {
   });
 
   it('adds up to the 15 points of the basic-level listening: 5 + 6 + 4, as in the 2026 paper', () => {
-    expect(listeningSetsByModule.czlowiek.map((s) => s.items.length)).toEqual([5, 6, 4]);
+    expect(listeningSetsByModule.czlowiek.filter((s) => s.level === 'P').map((s) => s.items.length)).toEqual([5, 6, 4]);
+  });
+
+  it('takes II.9 only at the extended level and wants one gap in a sentence to complete', () => {
+    const p = set('czl-sl-3');
+    expect(validateListeningSets({ test: [{ ...p, id: 'x-sl-1', requirements: ['II.9'] }] }).some((m) => m.includes('requirement'))).toBe(true);
+    expect(validateListeningSets({ test: [{ ...p, id: 'x-sl-1', level: 'R', requirements: ['II.9'] }] })).toEqual([]);
+    const noGap: ListeningSet = { ...p, id: 'x-sl-2', level: 'R', format: 'sentence-completion', items: [{ ...p.items[0], prompt: 'The first meeting is on Thursday.' }] };
+    expect(validateListeningSets({ test: [noGap] }).some((m) => m.includes('one gap'))).toBe(true);
   });
 });
 
@@ -92,7 +100,7 @@ describe('listening progress and homework', () => {
     const target = parseTarget('czlowiek/sluchanie/czl-sl-2')!;
     expect(targetKind(target)).toBe('exercise');
     expect(describeTarget(target)?.item).toEqual({ text: 'Wygląd i charakter', key: 'hw.listeningN', n: 2 });
-    expect(moduleTargets('czlowiek').filter((t) => t.section === 'sluchanie').map((t) => t.item)).toEqual(['czl-sl-1', 'czl-sl-2', 'czl-sl-3']);
+    expect(moduleTargets('czlowiek').filter((t) => t.section === 'sluchanie').map((t) => t.item)).toEqual(['czl-sl-1', 'czl-sl-2', 'czl-sl-3', 'czl-sl-4']);
   });
 
   it('shows the teacher the result and the answers of a listening set', () => {

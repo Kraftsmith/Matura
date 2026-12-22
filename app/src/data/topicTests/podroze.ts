@@ -4,7 +4,20 @@ const CLOSEST = 'Wybierz wyrażenie najbliższe znaczeniem wyróżnionemu fragme
 const TWO_SENTENCES = 'Wpisz w obie luki ten sam wyraz, tak aby otrzymać logiczne i gramatycznie poprawne zdania.';
 const BANK = 'Uzupełnij lukę w tekście, wpisując w odpowiedniej formie wyraz wybrany z ramki. Jeden wyraz został podany dodatkowo.';
 
-/** New P items of the topic test for „podroze” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. */
+/** Instructions of the R tasks, after the PR samples of the Informator 2024/2025 (s. 110–114). */
+const R_CLOZE = 'Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, tak aby otrzymać logiczny i gramatycznie poprawny tekst.';
+const R_BRACKETS =
+  'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.';
+const R_GRAMMAR =
+  'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna.';
+const R_TRANSLATION =
+  'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie pięć wyrazów.';
+const R_WORD_FORMATION = 'Uzupełnij lukę, wpisując poprawną formę wyrazu podanego w nawiasie. Wymagana jest pełna poprawność gramatyczna i ortograficzna.';
+const R_SET = 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.';
+const rTransformation = (source: string) =>
+  `Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie pięć wyrazów, wliczając w to wyraz podany. Zdanie wyjściowe: ${source}`;
+
+/** New P items of the topic test for „podroze” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. The R items follow them. */
 export const questions: TestQuestion[] = [
   {
     id: 'pod-p1',
@@ -163,6 +176,179 @@ export const questions: TestQuestion[] = [
     level: 'P',
     grammarRef: { topic: 'Słownictwo: miss' },
   },
+  // R items (poziom rozszerzony): a text with gaps A–D, then single sentences.
+  {
+    id: 'pod-r1',
+    type: 'cloze-abcd',
+    passageId: 'pod-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Hardly ',
+    sentenceSuffix: ' through security when we heard that it had been cancelled because of a strike.',
+    options: ['we had got', 'had we got', 'have we got', 'we got'],
+    correctAnswers: ['had we got'],
+    explanation: 'Zdanie zaczyna się od „Hardly” i kończy na „when”, więc to inwersja: Hardly + had + podmiot + III forma … when + Past Simple. Szyk „we had got” jest zwykłym szykiem zdania oznajmującego, a „have we got” to zły czas: cała historia dzieje się w przeszłości.',
+    level: 'R',
+    grammarRef: { topic: 'Inwersja: Hardly had … when', ruleId: 'pod-g1' },
+  },
+  {
+    id: 'pod-r2',
+    type: 'cloze-abcd',
+    passageId: 'pod-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'In the end we ',
+    sentenceSuffix: ' sleeping on the floor of the terminal, with our backpacks as pillows.',
+    options: ['ended up', 'turned out', 'made up', 'took up'],
+    correctAnswers: ['ended up'],
+    explanation: '„End up doing something” znaczy „skończyć na czymś, w końcu musieć coś zrobić” i łączy się z formą -ing. „Turn out” wymaga „to be” albo „that”, „make up” to „wymyślić, pogodzić się”, a „take up” to „zacząć uprawiać (hobby)”.',
+    level: 'R',
+    grammarRef: { topic: 'Phrasal verbs: end up + -ing' },
+  },
+  {
+    id: 'pod-r3',
+    type: 'cloze-abcd',
+    passageId: 'pod-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Looking back, I think we should have ',
+    sentenceSuffix: ' travel insurance before we left, because it would have covered the cost of a room in the city.',
+    options: ['taken out', 'put on', 'set up', 'made out'],
+    correctAnswers: ['taken out'],
+    explanation: 'Ubezpieczenie się „wykupuje”: „take out insurance”. „Set up” to „założyć (firmę)”, „put on” to „założyć (ubranie)”, a „make out” to „odczytać, dostrzec”.',
+    level: 'R',
+    grammarRef: { topic: 'Kolokacje: take out insurance' },
+  },
+  {
+    id: 'pod-r4',
+    type: 'cloze-abcd',
+    passageId: 'pod-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Still, I don’t regret the trip at all: Lisbon turned out to be well ',
+    sentenceSuffix: ' the wait, and we are already planning to go back next year.',
+    options: ['worthy', 'worth', 'valuable', 'deserving'],
+    correctAnswers: ['worth'],
+    explanation: '„Well worth something” znaczy „zdecydowanie warte czegoś”; po „worth” stoi rzeczownik bez przyimka. „Worthy” i „deserving” wymagają „of”, a „valuable” nie łączy się z dopełnieniem.',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: (well) worth + rzeczownik' },
+  },
+  {
+    id: 'pod-r5',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'On our first day in Rome, the tour guide ',
+    sentenceSuffix: ' the old town on foot, because most of its streets are closed to cars.',
+    words: ['suggest', 'explore'],
+    correctAnswers: ['suggested exploring', 'suggested that we explore', 'suggested we explore', 'suggested we should explore'],
+    maxWords: 4,
+    explanation: 'Po „suggest” stoi forma -ing („suggested exploring”) albo zdanie z „that” i bezokolicznikiem bez „to” lub z „should” („suggested (that) we (should) explore”). „Suggested to explore” to typowy błąd. Past Simple, bo mowa o pierwszym dniu wycieczki.',
+    level: 'R',
+    grammarRef: { topic: 'Suggest + -ing / suggest that' },
+  },
+  {
+    id: 'pod-r6',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'We ',
+    sentenceSuffix: ' a room in advance, because the hotel turned out to be half empty.',
+    words: ['need', 'book'],
+    correctAnswers: ["needn't have booked", 'need not have booked', "didn't need to book"],
+    maxWords: 4,
+    explanation: 'Pokój był zarezerwowany niepotrzebnie, więc najlepiej pasuje „needn’t have booked” (zrobiliśmy coś, czego nie trzeba było robić). „Didn’t need to book” też jest poprawne: mówi tylko, że rezerwacja nie była konieczna.',
+    level: 'R',
+    grammarRef: { topic: 'Modals in the past: needn’t have + III forma' },
+  },
+  {
+    id: 'pod-r7',
+    type: 'key-word-transformation',
+    prompt: rTransformation('It was a mistake not to check the departure time before we left the hotel.'),
+    sentencePrefix: 'We ',
+    sentenceSuffix: ' the departure time before we left the hotel.',
+    targetWord: 'OUGHT',
+    correctAnswers: ['ought to have checked'],
+    maxWords: 5,
+    explanation: 'Krytykę czynności niewykonanej w przeszłości wyraża „ought to have + III forma” (tak jak „should have”): „We ought to have checked”. Po „ought” zawsze stoi „to”.',
+    level: 'R',
+    grammarRef: { topic: 'Modals in the past: ought to have + III forma' },
+  },
+  {
+    id: 'pod-r8',
+    type: 'key-word-transformation',
+    prompt: rTransformation('We didn’t realise we were on the wrong train until we reached Gdynia.'),
+    sentencePrefix: 'It was ',
+    sentenceSuffix: ' Gdynia that we realised we were on the wrong train.',
+    targetWord: 'WHEN',
+    correctAnswers: ['only when we reached', 'only when we got to', 'only when we arrived in', 'only when we arrived at'],
+    maxWords: 5,
+    explanation: '„Not … until” zamieniamy na zdanie z wyróżnieniem: „It was only when … that …” (dopiero kiedy). Przed „Gdynia” potrzebny jest czasownik z odpowiednim przyimkiem: „reached” (bez przyimka), „got to” albo „arrived in/at”.',
+    level: 'R',
+    grammarRef: { topic: 'Zdanie z wyróżnieniem: It was only when … that' },
+  },
+  {
+    id: 'pod-r9',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'By the time we got to the beach, the sun ',
+    sentenceSuffix: ' (zdążyło już zajść), so we went straight back to the hotel.',
+    correctAnswers: ['had already set', 'had already gone down', 'had set already', 'had gone down already'],
+    maxWords: 5,
+    explanation: 'Zachód słońca nastąpił przed naszym przyjściem na plażę, więc potrzebny jest Past Perfect: „had already set” lub „had already gone down”. „By the time” + Past Simple to typowy sygnał tego czasu.',
+    level: 'R',
+    grammarRef: { topic: 'Past Perfect z by the time' },
+  },
+  {
+    id: 'pod-r10',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'If we ',
+    sentenceSuffix: ' (nie zgubili się) in the mountains, we would have reached the hostel before dark.',
+    correctAnswers: ["hadn't got lost", 'had not got lost', "hadn't gotten lost", 'had not gotten lost', "hadn't lost our way", 'had not lost our way'],
+    maxWords: 5,
+    explanation: 'Druga część zdania („would have reached”) pokazuje trzeci tryb warunkowy, więc po „if” stoi Past Perfect: „hadn’t got lost” (amerykańskie „gotten”) albo „hadn’t lost our way”.',
+    level: 'R',
+    grammarRef: { topic: 'Trzeci tryb warunkowy' },
+  },
+  {
+    id: 'pod-r11',
+    type: 'word-formation',
+    prompt: R_WORD_FORMATION,
+    sentencePrefix: 'Finding cheap ',
+    sentenceSuffix: ' in the city centre in August is almost impossible. (ACCOMMODATE)',
+    targetWord: 'ACCOMMODATE',
+    correctAnswers: ['accommodation'],
+    explanation: 'Po przymiotniku „cheap” potrzebny jest rzeczownik: „accommodate” → „accommodation” (zakwaterowanie). To rzeczownik niepoliczalny, więc bez „-s”; pisownia: podwójne „c” i podwójne „m”.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -tion' },
+  },
+  {
+    id: 'pod-r12',
+    type: 'grammaticalisation',
+    prompt: R_GRAMMAR,
+    sentencePrefix: 'By the time the guards finally let us through, ',
+    sentenceSuffix: '.',
+    words: ['we', 'wait', 'at', 'border', 'two', 'hours'],
+    correctAnswers: [
+      'we had been waiting at the border for two hours',
+      "we'd been waiting at the border for two hours",
+      'we had waited at the border for two hours',
+      "we'd waited at the border for two hours",
+    ],
+    maxWords: 10,
+    explanation: 'Czekanie trwało do chwili w przeszłości („by the time the guards let us through”), więc najlepiej pasuje Past Perfect Continuous: „we had been waiting”; Past Perfect „had waited” też jest poprawny. Trzeba dodać „the” przed „border” i „for” przed okresem czasu.',
+    level: 'R',
+    grammarRef: { topic: 'Past Perfect Continuous' },
+  },
+  {
+    id: 'pod-r13',
+    type: 'lexical-set',
+    prompt: R_SET,
+    sentences: [
+      'Passengers are requested to ___ the plane through gate 12.',
+      'The price of the hotel includes full ___, so all our meals are already paid for.',
+      'Our teacher wrote the timetable of the school trip on the ___.',
+    ],
+    correctAnswers: ['board'],
+    explanation: '„Board” to „wsiadać na pokład” (board the plane), „wyżywienie” (full board – pełne wyżywienie) oraz „tablica”.',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: board' },
+  },
 ];
 
 /** Texts with gaps for the items above that carry a passageId. */
@@ -172,5 +358,10 @@ export const passages: TestPassage[] = [
     title: 'A holiday to remember',
     body: 'Last August my family {{pod-p6}} two weeks in Croatia. We went there by car, and because it was a long journey, we stopped for the night in a small hotel in Austria. The next morning, while we were {{pod-p7}} along a mountain road, the engine suddenly made a terrible noise and the car stopped. Luckily, a friendly farmer helped us and took us to a garage in the nearest village. The repair took two days, but we didn’t mind: the village was beautiful and the food was much {{pod-p8}} than in the tourist resorts on the coast.',
     words: ['arrive', 'cheap', 'drive', 'spend'],
+  },
+  {
+    id: 'pod-r-cloze',
+    title: 'A night at the airport',
+    body: 'Last spring my brother and I set off for Lisbon on a cheap flight that was supposed to leave at six in the morning. Hardly {{pod-r1}} through security when we heard that it had been cancelled because of a strike. The airline offered us seats on the next day’s plane, but all the hotels near the airport were full. In the end we {{pod-r2}} sleeping on the floor of the terminal, with our backpacks as pillows. Looking back, I think we should have {{pod-r3}} travel insurance before we left, because it would have covered the cost of a room in the city. Still, I don’t regret the trip at all: Lisbon turned out to be well {{pod-r4}} the wait, and we are already planning to go back next year.',
   },
 ];

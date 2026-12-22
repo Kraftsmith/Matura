@@ -116,14 +116,13 @@ describe('saved essays', () => {
     expect(essaysOf(m, 'czlowiek')).toEqual({ 'czlowiek-r': { text: 'Old text', at: '2026-11-01' } });
   });
 
-  it('shows the old essay under the topic\'s other task while the task of its level does not exist yet', () => {
-    expect(writingPromptsByModule.edukacja.some((p) => p.level === 'R')).toBe(false);
-    expect(legacyPromptId('edukacja')).toBe('edukacja-p');
-    expect(legacyPromptId('edukacja', [...writingPromptsByModule.edukacja, { ...writingPromptsByModule.czlowiek[1], id: 'edukacja-r' }])).toBe('edukacja-r');
+  it('shows the old essay under the topic\'s other task when the task of its level is missing', () => {
+    const onlyP = writingPromptsByModule.edukacja.filter((p) => p.level === 'P');
+    expect(legacyPromptId('edukacja', onlyP)).toBe('edukacja-p');
+    expect(legacyPromptId('edukacja')).toBe('edukacja-r');
     const m = { ...emptyModuleProgress(), essay: { text: 'Old text of the essay', at: '2026-12-10' } };
-    expect(essaysOf(m, 'edukacja')['edukacja-p']?.text).toBe('Old text of the essay');
-    expect(essayForTarget(writingPromptsByModule.edukacja, m, 'edukacja', undefined)?.essay?.text).toBe('Old text of the essay');
-    expect(essayForTarget(writingPromptsByModule.edukacja, m, 'edukacja', 'edukacja-p')?.essay?.at).toBe('2026-12-10');
+    expect(essaysOf(m, 'edukacja')['edukacja-r']?.text).toBe('Old text of the essay');
+    expect(essayForTarget(writingPromptsByModule.edukacja, m, 'edukacja', 'edukacja-r')?.essay?.at).toBe('2026-12-10');
   });
 
   it('keeps the time of writing when only the self-check or the topic changes', () => {

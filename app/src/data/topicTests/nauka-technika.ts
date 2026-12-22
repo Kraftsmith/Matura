@@ -1,6 +1,19 @@
 import type { TestPassage, TestQuestion } from '../../types/index.ts';
 
-/** New P items of the topic test for „nauka-technika” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. */
+/** Instructions of the R tasks, after the PR samples of the Informator 2024/2025 (s. 110–114). */
+const R_CLOZE = 'Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, tak aby otrzymać logiczny i gramatycznie poprawny tekst.';
+const R_BRACKETS =
+  'Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie podane wyrazy. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeżeli jest to konieczne – dodać inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.';
+const R_GRAMMAR =
+  'Uzupełnij zdanie, wykorzystując podane wyrazy w odpowiedniej formie. Nie zmieniaj kolejności wyrazów; jeśli to konieczne, dodaj inne wyrazy, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna.';
+const R_TRANSLATION =
+  'Przetłumacz na język angielski fragment podany w nawiasie, tak aby otrzymać logiczne i gramatycznie poprawne zdanie. Wymagana jest pełna poprawność ortograficzna. Uwaga: w lukę możesz wpisać maksymalnie pięć wyrazów.';
+const R_WORD_FORMATION = 'Uzupełnij lukę, wpisując poprawną formę wyrazu podanego w nawiasie. Wymagana jest pełna poprawność gramatyczna i ortograficzna.';
+const R_SET = 'Wpisz wyraz, który poprawnie uzupełnia wszystkie trzy zdania. Wymagana jest pełna poprawność ortograficzna.';
+const rTransformation = (source: string) =>
+  `Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie pięć wyrazów, wliczając w to wyraz podany. Zdanie wyjściowe: ${source}`;
+
+/** New P items of the topic test for „nauka-technika” (Spec - Egzamin i luki §10, stage 7.3). Added after the items in modulesData. The R items follow them. */
 export const questions: TestQuestion[] = [
   {
     id: 'nt-p1',
@@ -158,6 +171,174 @@ export const questions: TestQuestion[] = [
     explanation: '"Post photos online" (opublikować zdjęcia w sieci), "a post" (stanowisko pracy) i "the post" (poczta, przesyłki). "Upload" pasuje tylko do pierwszego zdania, a "job" tylko do drugiego.',
     level: 'P',
   },
+  // R items (poziom rozszerzony): a text with gaps A–D, then single sentences.
+  {
+    id: 'nt-r1',
+    type: 'cloze-abcd',
+    passageId: 'nt-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Experts predict that by 2040 artificial intelligence ',
+    sentenceSuffix: ' the way we learn more than any invention since the printing press.',
+    options: ['will have changed', 'would change', 'has changed', 'had changed'],
+    correctAnswers: ['will have changed'],
+    explanation: '„By 2040” to punkt w przyszłości, przed którym zmiana się dokona, więc potrzebny jest Future Perfect: will have + III forma. „Has changed” i „had changed” nie mówią o przyszłości, a po „predict” w czasie teraźniejszym nie stoi „would”.',
+    level: 'R',
+    grammarRef: { topic: 'Future Perfect: will have + III forma', ruleId: 'nt-g1' },
+  },
+  {
+    id: 'nt-r2',
+    type: 'cloze-abcd',
+    passageId: 'nt-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Some schools in South Korea are already testing robot assistants ',
+    sentenceSuffix: ' teachers can spend more time with pupils who need extra help.',
+    options: ['so that', 'in case', 'as long as', 'in order to'],
+    correctAnswers: ['so that'],
+    explanation: 'Druga część zdania podaje cel testów, a ma własny podmiot („teachers”) i czasownik modalny „can”, więc pasuje „so that”. „In order to” wymaga bezokolicznika, „in case” znaczy „na wypadek, gdyby”, a „as long as” – „pod warunkiem, że”.',
+    level: 'R',
+    grammarRef: { topic: 'Zdania celu: so that' },
+  },
+  {
+    id: 'nt-r3',
+    type: 'cloze-abcd',
+    passageId: 'nt-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'Critics, however, point out that no machine can ',
+    sentenceSuffix: ' the place of a good teacher.',
+    options: ['take', 'make', 'get', 'have'],
+    correctAnswers: ['take'],
+    explanation: '„Take the place of somebody” to stałe wyrażenie: „zastąpić kogoś, zająć czyjeś miejsce”. Pozostałe czasowniki nie tworzą z „the place of” takiego znaczenia.',
+    level: 'R',
+    grammarRef: { topic: 'Kolokacje: take the place of' },
+  },
+  {
+    id: 'nt-r4',
+    type: 'cloze-abcd',
+    passageId: 'nt-r-cloze',
+    prompt: R_CLOZE,
+    sentencePrefix: 'They also warn that pupils who let chatbots write their essays may never learn to ',
+    sentenceSuffix: ' their own ideas.',
+    options: ['come up with', 'look up to', 'put up with', 'run out of'],
+    correctAnswers: ['come up with'],
+    explanation: '„Come up with an idea” znaczy „wymyślić, wpaść na pomysł”. „Look up to” to „podziwiać kogoś”, „put up with” – „znosić, tolerować”, a „run out of” – „wyczerpać zapas”; żadne nie pasuje do sensu zdania.',
+    level: 'R',
+    grammarRef: { topic: 'Phrasal verbs: come up with' },
+  },
+  {
+    id: 'nt-r5',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'By the time the conference starts, the team ',
+    sentenceSuffix: ' the results of the experiment.',
+    words: ['will', 'publish'],
+    correctAnswers: ['will have published'],
+    maxWords: 4,
+    explanation: 'Publikacja zakończy się przed rozpoczęciem konferencji („by the time the conference starts”), więc potrzebny jest Future Perfect: will have + III forma.',
+    level: 'R',
+    grammarRef: { topic: 'Future Perfect: will have + III forma', ruleId: 'nt-g1' },
+  },
+  {
+    id: 'nt-r6',
+    type: 'words-in-brackets',
+    prompt: R_BRACKETS,
+    sentencePrefix: 'Unfortunately, the new version of the game ',
+    sentenceSuffix: ' older models of the console, so I’ll have to buy a new one.',
+    words: ['not', 'compatible'],
+    correctAnswers: ["isn't compatible with", 'is not compatible with', "won't be compatible with"],
+    maxWords: 4,
+    explanation: 'Przymiotnik „compatible” (zgodny, kompatybilny) łączy się z przyimkiem „with”. Trzeba też dodać czasownik „be”: „isn’t compatible with”.',
+    level: 'R',
+    grammarRef: { topic: 'Przyimki po przymiotnikach: compatible with' },
+  },
+  {
+    id: 'nt-r7',
+    type: 'key-word-transformation',
+    prompt: rTransformation('The engineers expect that they will finish testing the drone before the end of May.'),
+    sentencePrefix: 'The engineers expect ',
+    sentenceSuffix: ' the drone by the end of May.',
+    targetWord: 'HAVE',
+    correctAnswers: ['to have finished testing', 'to have completed testing', 'to have tested'],
+    maxWords: 5,
+    explanation: 'Po „expect” stoi bezokolicznik. Czynność ma się zakończyć przed terminem („by the end of May”), więc potrzebny jest bezokolicznik dokonany: to have + III forma.',
+    level: 'R',
+    grammarRef: { topic: 'Bezokolicznik dokonany: to have + III forma' },
+  },
+  {
+    id: 'nt-r8',
+    type: 'key-word-transformation',
+    prompt: rTransformation('Scientists think that the virus came from bats.'),
+    sentencePrefix: 'The virus ',
+    sentenceSuffix: ' from bats.',
+    targetWord: 'THOUGHT',
+    correctAnswers: ['is thought to have come', 'is thought to have originated'],
+    maxWords: 5,
+    explanation: 'Konstrukcja osobowa w stronie biernej: podmiot + is thought + bezokolicznik. Naukowcy myślą teraz („think”), a pochodzenie wirusa to przeszłość („came”), więc „is thought to have come”.',
+    level: 'R',
+    grammarRef: { topic: 'Personal Passive: is thought to have + III forma' },
+  },
+  {
+    id: 'nt-r9',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'I took notes during the lecture ',
+    sentenceSuffix: ' (żeby nie zapomnieć) the most important formulas.',
+    correctAnswers: ['so as not to forget', 'in order not to forget', "so that I wouldn't forget", "so I wouldn't forget"],
+    maxWords: 5,
+    explanation: 'Cel przeczący wyrażamy przez „so as not to” lub „in order not to” + bezokolicznik albo przez „so (that) I wouldn’t”. Samo „to not forget” brzmi nienaturalnie, a „for not forgetting” jest błędne.',
+    level: 'R',
+    grammarRef: { topic: 'Zdania celu: so as not to / so that' },
+  },
+  {
+    id: 'nt-r10',
+    type: 'translation',
+    prompt: R_TRANSLATION,
+    sentencePrefix: 'This time tomorrow we ',
+    sentenceSuffix: ' (będziemy lecieć) over the Atlantic on our way to the space centre in Florida.',
+    correctAnswers: ['will be flying', 'are going to be flying'],
+    maxWords: 5,
+    explanation: '„This time tomorrow” wskazuje czynność w toku w konkretnym momencie przyszłości, więc potrzebny jest Future Continuous: will be + -ing.',
+    level: 'R',
+    grammarRef: { topic: 'Future Continuous: will be + -ing', ruleId: 'nt-g1' },
+  },
+  {
+    id: 'nt-r11',
+    type: 'word-formation',
+    prompt: R_WORD_FORMATION,
+    sentencePrefix: 'The new vaccine was developed in record time thanks to international scientific ',
+    sentenceSuffix: '. (COOPERATE)',
+    targetWord: 'COOPERATE',
+    correctAnswers: ['cooperation', 'co-operation'],
+    explanation: 'Po przymiotnikach „international scientific” potrzebny jest rzeczownik: „cooperate” → „cooperation” (współpraca). Pisownia z łącznikiem „co-operation” też jest poprawna.',
+    level: 'R',
+    grammarRef: { topic: 'Słowotwórstwo: przyrostek -ation' },
+  },
+  {
+    id: 'nt-r12',
+    type: 'grammaticalisation',
+    prompt: R_GRAMMAR,
+    sentencePrefix: 'By next June, my brother ',
+    sentenceSuffix: ' for ten years.',
+    words: ['will', 'work', 'same', 'company'],
+    correctAnswers: ['will have been working for the same company', 'will have worked for the same company'],
+    maxWords: 8,
+    explanation: 'Praca trwa od dawna i w czerwcu minie dziesięć lat, więc potrzebny jest Future Perfect Continuous: will have been + -ing (Future Perfect „will have worked” też jest poprawny). Trzeba dodać „for the” przed „same company”.',
+    level: 'R',
+    grammarRef: { topic: 'Future Perfect Continuous' },
+  },
+  {
+    id: 'nt-r13',
+    type: 'lexical-set',
+    prompt: R_SET,
+    sentences: [
+      'This program won’t ___ on older computers.',
+      'Her parents ___ a small company that repairs drones.',
+      'If the lab’s computers ___ out of power, a backup generator starts automatically.',
+    ],
+    correctAnswers: ['run'],
+    explanation: '„Run” to „działać (o programie)”, „prowadzić (firmę)” oraz część wyrażenia „run out of” (wyczerpać zapas).',
+    level: 'R',
+    grammarRef: { topic: 'Słownictwo: run' },
+  },
 ];
 
 /** Texts with gaps for the items above that carry a passageId. */
@@ -167,5 +348,10 @@ export const passages: TestPassage[] = [
     title: 'From phone boxes to smartphones',
     body: 'Most people know that Alexander Graham Bell {{nt-p6}} the telephone in 1876, but for a long time only rich families could afford one. My grandfather still remembers queuing at a phone box in the street to call his girlfriend. Today almost every teenager has a smartphone, and these small devices are thousands of times {{nt-p7}} than the computers that helped astronauts land on the Moon in 1969. Of course, they have a dark side too: many parents worry that their children spend too much time {{nt-p8}} them instead of meeting friends face to face.',
     words: ['discover', 'fast', 'invent', 'use'],
+  },
+  {
+    id: 'nt-r-cloze',
+    title: 'Robots in the classroom?',
+    body: 'Experts predict that by 2040 artificial intelligence {{nt-r1}} the way we learn more than any invention since the printing press. Some schools in South Korea are already testing robot assistants {{nt-r2}} teachers can spend more time with pupils who need extra help. Critics, however, point out that no machine can {{nt-r3}} the place of a good teacher. They also warn that pupils who let chatbots write their essays may never learn to {{nt-r4}} their own ideas. The debate is far from over, but one thing is certain: this time next year, many more of us will be using AI at school.',
   },
 ];

@@ -86,7 +86,7 @@ describe('homework links (Spec - Egzamin i luki §15)', () => {
     expect(homeworkHref('czlowiek/pisanie', 'rozszerzona')).toBe('#czlowiek/pisanie/czlowiek-r');
     expect(homeworkHref('czlowiek/pisanie', 'podstawowa')).toBe('#czlowiek/pisanie/czlowiek-p');
     expect(homeworkHref('czlowiek/pisanie')).toBe('#czlowiek/pisanie/czlowiek-p');
-    expect(homeworkHref('edukacja/pisanie', 'rozszerzona')).toBe('#edukacja/pisanie/edukacja-p');
+    expect(homeworkHref('edukacja/pisanie', 'rozszerzona')).toBe('#edukacja/pisanie/edukacja-r');
     expect(homeworkHref('czlowiek/gramatyka/test')).toBe('#czlowiek/gramatyka/test');
     expect(homeworkHref('czlowiek/pisanie/czlowiek-r', 'podstawowa')).toBe('#czlowiek/pisanie/czlowiek-r');
   });

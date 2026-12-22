@@ -20,13 +20,13 @@ describe('the Matura section', () => {
     const listening = courseCoverage('P', state).find((c) => c.part === 'listening')!;
     const pListening = Object.values(listeningSetsByModule).flat().filter((s) => s.level === 'P').length;
     expect(listening).toEqual({ part: 'listening', total: pListening, done: 1, next: 'czlowiek/sluchanie/czl-sl-2' });
-    expect(courseCoverage('R', state).find((c) => c.part === 'listening')!.total).toBe(0);
+    expect(courseCoverage('R', state).find((c) => c.part === 'listening')!.total).toBe(Object.values(listeningSetsByModule).flat().filter((s) => s.level === 'R').length);
   });
 
   it('counts reading sets and writing tasks at the level', () => {
     const pReading = Object.values(readingSetsByModule).flat().filter((s) => s.level === 'P').length;
     expect(courseCoverage('P', undefined).find((c) => c.part === 'reading')).toEqual({ part: 'reading', total: pReading, done: 0, next: 'czlowiek/czytanie/czl-czyt-1' });
-    expect(courseCoverage('R', undefined).find((c) => c.part === 'writing')).toMatchObject({ total: 1, next: 'czlowiek/pisanie/czlowiek-r' });
+    expect(courseCoverage('R', undefined).find((c) => c.part === 'writing')).toMatchObject({ total: 14, next: 'czlowiek/pisanie/czlowiek-r' });
     expect(courseCoverage('P', undefined).find((c) => c.part === 'writing')!.total).toBe(14);
   });
 

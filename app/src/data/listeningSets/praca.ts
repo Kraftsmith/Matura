@@ -87,4 +87,141 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'praca-sl-2',
+    level: 'R',
+    format: 'multiple-choice',
+    title: 'Zmiany w karierze',
+    instructionPl:
+      'Usłyszysz dwukrotnie cztery teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią nagrania. W zadaniach 1–2 zaznacz jedną z liter: A, B albo C. W zadaniach 3–6 zaznacz jedną z liter: A, B, C albo D.',
+    requirements: ['II.3', 'II.5', 'II.7', 'II.8', 'II.9'],
+    readingSeconds: 90,
+    recordings: [
+      {
+        id: 'praca-sl-2-r1',
+        label: 'Tekst 1',
+        lines: [
+          {
+            speaker: 'Rob',
+            voice: 'gb-m-2',
+            text: 'Hello, this is a message for Ania Kowalska. It’s Rob Daniels from Hartley Logistics. Thanks again for coming in on Tuesday. I’m afraid I can’t give you a final answer just yet, because the manager who has to sign everything off is away until Monday. But between you and me, the team were very impressed. In the meantime, could you email me copies of your certificates? We forgot to take them at the interview. I’ll be in touch early next week. Bye for now.',
+          },
+        ],
+      },
+      {
+        id: 'praca-sl-2-r2',
+        label: 'Tekst 2',
+        lines: [
+          { speaker: 'Helen', voice: 'gb-f-1', text: 'Have you seen the email? From March the company is trying out a four-day week.' },
+          { speaker: 'Simon', voice: 'gb-m-1', text: 'I saw it. Same pay, Fridays off, for six months. Sounds too good to be true.' },
+          { speaker: 'Helen', voice: 'gb-f-1', text: 'I think it’ll do wonders for morale. People will come in on Monday actually rested.' },
+          { speaker: 'Simon', voice: 'gb-m-1', text: 'Maybe. But did you read the second paragraph? We’ll be doing nine-hour days instead of seven and a half. Personally, I reckon by Thursday afternoon everyone will be falling asleep at their desks.' },
+          { speaker: 'Helen', voice: 'gb-f-1', text: 'Oh, come on, Simon. It’s worth a try, surely.' },
+        ],
+      },
+      {
+        id: 'praca-sl-2-r3',
+        label: 'Tekst 3',
+        lines: [
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'Clara, three years ago you were an accountant in a big firm. Now you make furniture. What happened?' },
+          {
+            speaker: 'Clara',
+            voice: 'gb-f-2',
+            text: 'People assume I must have been miserable, but I wasn’t. I was good at the job and the money was great. I just felt I was watching my life go by from behind a screen. Handing in my notice was absolutely terrifying, but there was a little voice in my head saying: if not now, when?',
+          },
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'And how did the first year go?' },
+          {
+            speaker: 'Clara',
+            voice: 'gb-f-2',
+            text: 'Let’s just say I ate a lot of pasta. I sold six tables in twelve months, and my parents kept asking when I’d get a proper job again. Did I ever think about going back to the office? Not once. Now I’ve got orders for the next eight months.',
+          },
+        ],
+      },
+      {
+        id: 'praca-sl-2-r4',
+        label: 'Tekst 4',
+        lines: [
+          {
+            speaker: 'Career coach',
+            voice: 'gb-f-3',
+            text: 'A workation – working remotely from a place where you’d normally go on holiday – sounds like a dream, doesn’t it? Your laptop, a beach, a coffee. But before you book that flight, think about three things. First, check your contract. Many employers allow remote work, but only within the country, often for tax reasons. Second, time zones. A meeting at ten in London is a meeting at five in the afternoon in Bali. And third, the one people always underestimate: loneliness. On my first workation, I spent the first week answering emails at three in the morning and the second week wondering why I felt so low, with nobody to talk to. Would I do it again? Absolutely. But I’d go for a month, not two weeks, and I’d choose a place with a co-working space full of people in the same situation.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        recordingId: 'praca-sl-2-r1',
+        prompt: 'What can be inferred from Rob’s message?',
+        options: ['Ania is likely to be offered the job.', 'Ania made a poor impression on the manager.', 'The company has already chosen another candidate.'],
+        answer: 'A',
+        evidence: 'But between you and me, the team were very impressed.',
+        explanation: {
+          pl: 'Rob nie składa oferty wprost, ale daje do zrozumienia, że zespół był pod wrażeniem, więc Ania ma duże szanse (II.9). Kierownik jest nieobecny, nie miał jeszcze zdania, więc B nie pasuje.',
+          ru: 'Роб прямо не предлагает работу, но даёт понять, что команда впечатлена, значит, шансы у Ани большие. Менеджер отсутствует, поэтому B не подходит.',
+        },
+      },
+      {
+        id: '2',
+        recordingId: 'praca-sl-2-r2',
+        prompt: 'Which of the following is stated in the dialogue as a fact, not an opinion?',
+        options: ['The trial will improve how staff feel about their work.', 'During the trial employees will work longer days.', 'Employees will be too tired at the end of the week.'],
+        answer: 'B',
+        evidence: 'We’ll be doing nine-hour days instead of seven and a half.',
+        explanation: {
+          pl: 'Dłuższy dzień pracy to informacja z maila firmy, czyli fakt (II.8). A i C to opinie: „I think…”, „Personally, I reckon…”.',
+          ru: 'Более длинный рабочий день — информация из письма компании, то есть факт. A и C — мнения: «I think…», «Personally, I reckon…».',
+        },
+      },
+      {
+        id: '3',
+        recordingId: 'praca-sl-2-r3',
+        prompt: 'How did Clara feel when she left her job as an accountant?',
+        options: ['Relieved to escape a job she hated.', 'Frightened but determined to make a change.', 'Guilty about letting her colleagues down.', 'Confident that she would soon earn more.'],
+        answer: 'B',
+        evidence: 'Handing in my notice was absolutely terrifying, but there was a little voice in my head saying: if not now, when?',
+        explanation: {
+          pl: 'Odejście było „terrifying”, ale Clara była zdecydowana: „if not now, when?” (II.3). A nie pasuje: lubiła tę pracę i była w niej dobra.',
+          ru: 'Уходить было страшно, но Клара была настроена решительно. A не подходит: она не была несчастна на той работе.',
+        },
+      },
+      {
+        id: '4',
+        recordingId: 'praca-sl-2-r3',
+        prompt: 'What does Clara suggest about her first year as a furniture maker?',
+        options: ['She had very little money.', 'Her parents supported her financially.', 'She quickly received a lot of orders.', 'She considered returning to accounting.'],
+        answer: 'A',
+        evidence: 'Let’s just say I ate a lot of pasta. I sold six tables in twelve months',
+        explanation: {
+          pl: 'Dużo makaronu i sześć stołów w rok oznaczają, że brakowało jej pieniędzy (II.9, informacja wyrażona pośrednio). D nie pasuje: „Not once”. Dużo zamówień ma dopiero teraz.',
+          ru: 'Много макарон и шесть столов за год значат, что денег было мало. D не подходит: «Not once». Много заказов у неё только сейчас.',
+        },
+      },
+      {
+        id: '5',
+        recordingId: 'praca-sl-2-r4',
+        prompt: 'The speaker talks about her first workation in order to',
+        options: ['show that workations suit only experienced workers.', 'illustrate some of the problems she has described.', 'recommend a particular place for remote work.', 'explain why she would never go on a workation again.'],
+        answer: 'B',
+        evidence: 'On my first workation, I spent the first week answering emails at three in the morning and the second week wondering why I felt so low',
+        explanation: {
+          pl: 'Własne doświadczenie ilustruje dwa wymienione problemy: strefy czasowe i samotność (II.7). D nie pasuje: „Would I do it again? Absolutely”.',
+          ru: 'Её опыт иллюстрирует две названные проблемы: часовые пояса и одиночество. D не подходит: «Would I do it again? Absolutely».',
+        },
+      },
+      {
+        id: '6',
+        recordingId: 'praca-sl-2-r4',
+        prompt: 'According to the speaker, which aspect of a workation do people often underestimate?',
+        options: ['Tax rules.', 'Differences in time.', 'Feeling isolated.', 'The cost of the trip.'],
+        answer: 'C',
+        evidence: 'And third, the one people always underestimate: loneliness.',
+        explanation: {
+          pl: 'Ludzie nie doceniają samotności („loneliness”). Podatki i strefy czasowe też padają, ale bez tego zastrzeżenia.',
+          ru: 'Люди недооценивают одиночество. Налоги и часовые пояса тоже упомянуты, но без этой оговорки.',
+        },
+      },
+    ],
+  },
 ];

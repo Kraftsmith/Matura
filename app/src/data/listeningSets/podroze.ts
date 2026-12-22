@@ -105,4 +105,105 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'pod-sl-2',
+    level: 'R',
+    format: 'sentence-completion',
+    title: 'Do Singapuru bez samolotu',
+    instructionPl:
+      'Usłyszysz dwukrotnie rozmowę z podróżniczką. Na podstawie informacji zawartych w nagraniu uzupełnij luki w zdaniach 1–4, tak aby jak najbardziej precyzyjnie oddać sens wysłuchanego tekstu. Luki należy uzupełnić w języku angielskim.',
+    requirements: ['II.5', 'II.7'],
+    readingSeconds: 45,
+    recordings: [
+      {
+        id: 'pod-sl-2-r1',
+        label: 'Rozmowa',
+        lines: [
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'Freya Hollis has just got back from a rather long journey: London to Singapore without getting on a plane once. Freya, why put yourself through that?' },
+          {
+            speaker: 'Freya',
+            voice: 'gb-f-2',
+            text: 'Everyone asks me that. Partly for environmental reasons, obviously, although I’m not against flying – I flew to Lisbon for a wedding last year. But to be honest, it all began as a bet. A friend of mine bet me fifty pounds that I couldn’t get as far as Istanbul without flying. I got there in four days and thought, well, why stop now?',
+          },
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'How long did the whole trip take?' },
+          {
+            speaker: 'Freya',
+            voice: 'gb-f-2',
+            text: 'Nine weeks, door to door. Mostly trains, quite a few long-distance buses, and one ferry across the Caspian Sea, which was supposed to take one day and took three, because the ship doesn’t leave the port until it’s full.',
+          },
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'Three days! You must have been furious.' },
+          {
+            speaker: 'Freya',
+            voice: 'gb-f-2',
+            text: 'At first, yes. But you can’t argue with a ship. In the end I spent those days playing cards with lorry drivers, and I learnt more Russian on that boat than in a whole year of evening classes.',
+          },
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'Was it more expensive than flying?' },
+          {
+            speaker: 'Freya',
+            voice: 'gb-f-2',
+            text: 'Much more, if you count everything – about three times the price of a plane ticket, mostly because of hotels and visas. I was lucky: my employer let me work remotely for most of the trip, so I was answering emails on trains across Kazakhstan. And I travelled light, just one small backpack. I wore the same three T-shirts for nine weeks, and my mum refused to hug me when I got home until I’d had a shower.',
+          },
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'Was there a low point?' },
+          {
+            speaker: 'Freya',
+            voice: 'gb-f-2',
+            text: 'Definitely. Someone stole my passport from my bag in a café in Almaty. The embassy staff were brilliant, but getting a new passport and a new visa for China held me up for ten days.',
+          },
+          { speaker: 'Interviewer', voice: 'us-m-1', text: 'Would you recommend travelling like this?' },
+          {
+            speaker: 'Freya',
+            voice: 'gb-f-2',
+            text: 'Not if you’re in a hurry. But if you’ve got the time, travelling overland means you actually see the landscape, the food and the languages change, little by little. When you fly, you skip all of that.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Freya’s journey started as a result of a ___ with a friend.',
+        answer: ['bet', 'wager', 'dare', 'challenge', '50-pound bet', 'fifty-pound bet', 'fifty pound bet', 'bet of fifty pounds', 'bet of £50', '£50 bet'],
+        answerLanguage: 'en',
+        evidence: 'But to be honest, it all began as a bet.',
+        explanation: {
+          pl: 'Podróż zaczęła się od zakładu o 50 funtów. Ochrona środowiska to tylko „partly”, i nie dotyczy kolegi.',
+          ru: 'Поездка началась с пари на 50 фунтов. Экология — лишь «partly» и с другом не связана.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'The ferry journey took longer than planned because the ship only leaves when ___.',
+        answer: ['it is full', 'it’s full', 'it is completely full', 'the ship is full', 'it fills up', 'it gets full', 'it has filled up', 'there are enough passengers', 'all the places are taken', 'all the space is taken', 'it is fully loaded'],
+        answerLanguage: 'en',
+        evidence: 'because the ship doesn’t leave the port until it’s full',
+        explanation: {
+          pl: '„Doesn’t leave until it’s full” = odpływa dopiero wtedy, gdy jest pełny (II.7). Trzeba przekształcić przeczenie z „until” na zdanie twierdzące.',
+          ru: '«Doesn’t leave until it’s full» = отплывает, только когда заполнен. Отрицание с «until» нужно превратить в утверждение.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'While she was on the ferry, Freya improved her ___.',
+        answer: ['Russian', 'knowledge of Russian', 'Russian language', 'Russian skills', 'spoken Russian', 'Russian a lot'],
+        answerLanguage: 'en',
+        evidence: 'I learnt more Russian on that boat than in a whole year of evening classes',
+        explanation: {
+          pl: 'Na promie nauczyła się więcej rosyjskiego niż przez rok kursu. Gra w karty z kierowcami to sposób, nie to, co poprawiła.',
+          ru: 'На пароме она выучила больше русского, чем за год курсов. Игра в карты — способ, а не то, что она улучшила.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Getting new documents after the theft delayed Freya by ___.',
+        answer: ['ten days', '10 days', 'ten', '10'],
+        answerLanguage: 'en',
+        strict: true,
+        evidence: 'getting a new passport and a new visa for China held me up for ten days',
+        explanation: {
+          pl: '„Held me up for ten days” = opóźniło mnie o dziesięć dni. Dziewięć tygodni to czas całej podróży, a trzy dni dotyczą promu.',
+          ru: '«Held me up for ten days» = задержало на десять дней. Девять недель — вся поездка, три дня — паром.',
+        },
+      },
+    ],
+  },
 ];

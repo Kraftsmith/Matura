@@ -130,4 +130,91 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'nt-sl-2',
+    level: 'R',
+    format: 'speakers',
+    title: 'Cyfrowy detoks',
+    instructionPl:
+      'Usłyszysz dwukrotnie cztery wypowiedzi na temat ograniczania czasu spędzanego przed ekranem. Do każdej wypowiedzi (1–4) dopasuj odpowiadające jej zdanie (A–E). Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+    requirements: ['II.3', 'II.5', 'II.7'],
+    readingSeconds: 50,
+    options: [
+      { id: 'A', text: 'This speaker mentions a benefit of spending less time online that they had not expected.' },
+      { id: 'B', text: 'The speaker gave up an attempt to limit screen time because of their work.' },
+      { id: 'C', text: 'The speaker doubts whether a fashionable solution really works.' },
+      { id: 'D', text: 'The speaker uses technology to control the time they spend on their phone.' },
+      { id: 'E', text: 'This speaker mentions problems caused by losing a phone.' },
+    ],
+    recordings: [
+      {
+        id: 'nt-sl-2-r1',
+        label: 'Wypowiedzi 1–4',
+        lines: [
+          {
+            speaker: 'Speaker 1',
+            voice: 'gb-m-1',
+            text: 'I know it sounds ridiculous, but I use an app to stop me using apps. After thirty minutes on social media, it locks them for the rest of the day, and the only way to unlock them is to ask my girlfriend for the password. I tried just relying on willpower first, and I lasted about two days. With the app, I’ve cut my screen time by more than half. It’s a bit like hiding the biscuits on the top shelf – you still could get them, but it’s just enough effort to make you stop.',
+          },
+          {
+            speaker: 'Speaker 2',
+            voice: 'us-f-1',
+            text: 'In January I deleted Instagram for a month. Everyone said I’d feel calmer and happier. Honestly? Not really – I mostly felt like I was missing out on what my friends were doing. But something else happened that I didn’t see coming at all. I started reading again. Proper books, on the bus, in bed, in the bath. I got through six novels that month, which is more than I’d read in the previous two years. I’m back on Instagram now, but the books have stayed.',
+          },
+          {
+            speaker: 'Speaker 3',
+            voice: 'gb-f-2',
+            text: 'Last summer I decided to spend a whole weekend without my phone. I put it in a drawer on Friday evening and planned to take it out on Monday morning. The thing is, I’m a freelance photographer, and clients often send jobs at the last minute. On Saturday a wedding planner called me four times about a shoot the next day, and when she couldn’t reach me, she booked someone else. That was a big job, and I lost it. So that was the end of my little experiment.',
+          },
+          {
+            speaker: 'Speaker 4',
+            voice: 'us-m-1',
+            text: 'Everybody’s talking about digital detox retreats these days – you hand in your phone at the door and spend a week doing yoga in the woods. I’m not convinced. You pay a fortune, you feel wonderful for seven days, and then you come back to five hundred emails and spend twice as long online catching up. Maybe it works for some people, I don’t know. But before I spent that kind of money, I’d want to see some proof that the effect lasts longer than the suntan.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Wypowiedź 1',
+        answer: 'D',
+        evidence: 'I use an app to stop me using apps',
+        explanation: {
+          pl: 'Mówiący ogranicza korzystanie z telefonu za pomocą aplikacji, która blokuje media społecznościowe po 30 minutach.',
+          ru: 'Он ограничивает время в телефоне с помощью приложения, которое блокирует соцсети через 30 минут.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Wypowiedź 2',
+        answer: 'A',
+        evidence: 'But something else happened that I didn’t see coming at all. I started reading again.',
+        explanation: {
+          pl: 'Oczekiwany spokój nie przyszedł, ale niespodziewanie mówiąca znów zaczęła czytać książki.',
+          ru: 'Ожидаемого спокойствия не было, но неожиданно она снова начала читать книги.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Wypowiedź 3',
+        answer: 'B',
+        evidence: 'So that was the end of my little experiment.',
+        explanation: {
+          pl: 'Fotografka straciła zlecenie, bo nie odbierała telefonu, i przerwała eksperyment (II.7, wniosek). Zdanie E nie pasuje: telefon nie zginął, leżał w szufladzie.',
+          ru: 'Фотограф потеряла заказ, потому что не отвечала на звонки, и прекратила эксперимент. E не подходит: телефон не пропал, он лежал в ящике.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Wypowiedź 4',
+        answer: 'C',
+        evidence: 'I’m not convinced.',
+        explanation: {
+          pl: 'Mówiący wątpi, czy modne obozy „cyfrowego detoksu” dają trwały efekt, i chciałby zobaczyć dowody (II.3, postawa).',
+          ru: 'Он сомневается, что модные ретриты «цифрового детокса» дают долгий эффект, и хотел бы увидеть доказательства.',
+        },
+      },
+    ],
+  },
 ];

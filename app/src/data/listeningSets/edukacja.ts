@@ -127,4 +127,107 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'edu-sl-2',
+    level: 'R',
+    format: 'speakers',
+    title: 'Oceny i egzaminy',
+    instructionPl:
+      'Usłyszysz dwukrotnie pięć wypowiedzi na temat oceniania w szkole. Do każdej wypowiedzi (1–5) dopasuj odpowiadające jej zdanie (A–F). Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+    requirements: ['II.3', 'II.5', 'II.7'],
+    readingSeconds: 60,
+    options: [
+      { id: 'A', text: 'The speaker believes that marks can stop students from taking risks.' },
+      { id: 'B', text: 'This speaker mentions a test result that led to a change of plans.' },
+      { id: 'C', text: 'The speaker disagrees with a decision made by the head of a school.' },
+      { id: 'D', text: 'This speaker mentions a way of assessing students that they were sceptical about at first.' },
+      { id: 'E', text: 'The speaker argues that adults exaggerate how stressful exams are.' },
+      { id: 'F', text: 'The speaker explains why they have kept some old school documents.' },
+    ],
+    recordings: [
+      {
+        id: 'edu-sl-2-r1',
+        label: 'Wypowiedzi 1–5',
+        lines: [
+          {
+            speaker: 'Speaker 1',
+            voice: 'gb-m-2',
+            text: 'Last year our head teacher asked us to try peer assessment, where students mark each other’s essays using a checklist. I’ll be honest, I thought it was a gimmick. Teenagers marking teenagers? I expected them to give their friends top marks and be done with it. Well, I was proved wrong. They’re actually harsher than I am, and they spot things I’d miss. Better still, reading someone else’s work seems to teach them more about writing than any comment of mine ever did.',
+          },
+          {
+            speaker: 'Speaker 2',
+            voice: 'us-f-1',
+            text: 'At my school, literally everything gets a grade – projects, presentations, even the posters we make for the corridor. And you know what that means? Nobody ever chooses the difficult topic. Why would you go for something original and risk getting a B, when you can play it safe and get an A? I did that myself in my science project this year. I had a much more exciting idea, but I dropped it. It’s a shame, really, because school is supposed to be the place where you’re allowed to fail.',
+          },
+          {
+            speaker: 'Speaker 3',
+            voice: 'gb-f-3',
+            text: 'My son’s school has just replaced the written end-of-year reports with an app that shows a number for each subject. I understand that teachers are overworked, and I don’t blame them for a second. But I really think the head has got this one wrong. A number tells me nothing. When I read “Seven out of ten in history”, I don’t know whether he’s lazy, struggling or simply bored. The old reports said who my child was, not just what he scored.',
+          },
+          {
+            speaker: 'Speaker 4',
+            voice: 'gb-m-1',
+            text: 'I’d always assumed I’d study medicine – both my parents are doctors, and so is my grandfather. Then I failed my chemistry mock rather spectacularly. Everyone told me not to panic, that mocks don’t count, and they were right, technically. But it made me ask myself a question I’d never asked: did I actually enjoy science, or was I just doing what was expected? The honest answer was no. I applied for architecture instead, and I haven’t looked back since.',
+          },
+          {
+            speaker: 'Speaker 5',
+            voice: 'us-m-1',
+            text: 'When my mother moved house, she gave me a folder with all my school reports. My first thought was to throw them away. But I didn’t, and I’m glad. Whenever my daughter comes home upset about a bad mark, I take out the folder and read her what my teachers wrote about me: “Lazy, easily distracted, unlikely to achieve much.” I run my own company now. It reminds us both that a report shows one moment, not the rest of your life.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Wypowiedź 1',
+        answer: 'D',
+        evidence: 'I’ll be honest, I thought it was a gimmick.',
+        explanation: {
+          pl: 'Nauczyciel uważał ocenianie koleżeńskie za chwyt („a gimmick”), a potem zmienił zdanie. Zdanie C nie pasuje: pomysł dyrektora ostatecznie chwali, nie krytykuje.',
+          ru: 'Учитель считал взаимное оценивание уловкой («a gimmick»), а потом передумал. C не подходит: идею директора он в итоге хвалит.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Wypowiedź 2',
+        answer: 'A',
+        evidence: 'Why would you go for something original and risk getting a B, when you can play it safe and get an A?',
+        explanation: {
+          pl: 'Uczniowie wybierają bezpieczne tematy, żeby nie stracić dobrej oceny, czyli oceny zniechęcają do ryzyka.',
+          ru: 'Ученики выбирают безопасные темы, чтобы не потерять хорошую оценку: оценки отбивают охоту рисковать.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Wypowiedź 3',
+        answer: 'C',
+        evidence: 'But I really think the head has got this one wrong.',
+        explanation: {
+          pl: 'Matka krytykuje decyzję dyrektora o zastąpieniu opisowych świadectw liczbami w aplikacji. Nauczycieli nie obwinia („I don’t blame them”).',
+          ru: 'Мать критикует решение директора заменить описательные отчёты цифрами в приложении. Учителей она не винит.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Wypowiedź 4',
+        answer: 'B',
+        evidence: 'Then I failed my chemistry mock rather spectacularly.',
+        explanation: {
+          pl: 'Oblana próbna matura z chemii sprawiła, że mówiący zamiast medycyny wybrał architekturę. Zdanie E nie pasuje: to inni mówili mu, żeby się nie przejmował, a on nie twierdzi, że dorośli przesadzają.',
+          ru: 'Проваленный пробный экзамен по химии заставил его выбрать архитектуру вместо медицины. E не подходит: это другие говорили ему не паниковать.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Wypowiedź 5',
+        answer: 'F',
+        evidence: 'It reminds us both that a report shows one moment, not the rest of your life.',
+        explanation: {
+          pl: 'Mówiący zachował stare świadectwa, bo pokazuje je córce, gdy ta martwi się złą oceną (II.7, wniosek z wypowiedzi).',
+          ru: 'Он сохранил старые табели, потому что показывает их дочери, когда она расстраивается из-за плохой оценки.',
+        },
+      },
+    ],
+  },
 ];

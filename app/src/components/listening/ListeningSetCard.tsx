@@ -4,7 +4,7 @@ import type { ExamSetItem, ListeningSet } from '../../types';
 import { EXERCISE_PASS_SCORE, type ExerciseResult, type ListeningWork } from '../../progress-context';
 import { scoreOfSet, solvedAnswers, type SetAnswers } from '../../listeningCheck';
 import { ExamItemRow, type SetPhase } from '../exam/ExamItemRow';
-import { listeningRequirements } from '../../data/listening';
+import { listeningRequirementsOf } from '../../data/listening';
 import { withListeningResult } from '../../progressOps';
 import { useTranscriptEarly } from '../../listeningPrefs';
 import { useProgress } from '../../useProgress';
@@ -122,7 +122,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
       </header>
 
       <p className="text-sm leading-5 text-ink-2">
-        <span className="font-semibold text-ink">{t('read.requirement')}:</span> {set.requirements.map((r) => `${r} ${listeningRequirements[r]}`).join('; ')}
+        <span className="font-semibold text-ink">{t('read.requirement')}:</span> {set.requirements.map((r) => `${r} ${listeningRequirementsOf(set.level)[r]}`).join('; ')}
       </p>
       <p className="text-base leading-6 font-semibold text-ink">{set.instructionPl}</p>
 

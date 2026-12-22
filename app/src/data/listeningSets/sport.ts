@@ -77,4 +77,145 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'sp-sl-2',
+    level: 'R',
+    format: 'multiple-choice',
+    title: 'Na boisku i poza nim',
+    instructionPl:
+      'Usłyszysz dwukrotnie cztery teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią nagrania. W zadaniach 1–2 zaznacz jedną z liter: A, B albo C. W zadaniach 3–6 zaznacz jedną z liter: A, B, C albo D.',
+    requirements: ['II.3', 'II.5', 'II.7', 'II.8', 'II.9'],
+    readingSeconds: 90,
+    recordings: [
+      {
+        id: 'sp-sl-2-r1',
+        label: 'Tekst 1',
+        lines: [
+          {
+            speaker: 'Presenter',
+            voice: 'us-f-1',
+            text: 'And now the sports news. Nineteen-year-old tennis player Marta Lis has pulled out of next week’s tournament in Rome. Lis hurt her wrist slightly in training on Tuesday, but her coach insists the decision is purely a precaution. “She could play, and she wants to play,” he told reporters, “but why risk the whole season for one tournament?” Lis is expected to be back in time for Paris at the end of the month.',
+          },
+        ],
+      },
+      {
+        id: 'sp-sl-2-r2',
+        label: 'Tekst 2',
+        lines: [
+          { speaker: 'Man', voice: 'gb-m-1', text: 'Did you see the match last night? Three penalties!' },
+          { speaker: 'Woman', voice: 'gb-f-2', text: 'I know. And all three were given after the referee went to look at the video replay. Honestly, VAR is ruining football. The game stops every five minutes.' },
+          { speaker: 'Man', voice: 'gb-m-1', text: 'Oh, I don’t know. Without it we’d have lost. And the second one was a clear foul.' },
+          { speaker: 'Woman', voice: 'gb-f-2', text: 'Clear? He barely touched him. The guy went down like he’d been shot.' },
+        ],
+      },
+      {
+        id: 'sp-sl-2-r3',
+        label: 'Tekst 3',
+        lines: [
+          { speaker: 'Interviewer', voice: 'gb-f-3', text: 'Dan, you won two Olympic medals in rowing. Now you coach teenagers. What do you tell them?' },
+          {
+            speaker: 'Dan',
+            voice: 'gb-m-2',
+            text: 'Not to do what I did, mostly. By fifteen I was training twice a day, six days a week, and nothing else. Don’t get me wrong, I’m proud of my medals. But my knees remind me every single morning what they cost, and I had my first operation at twenty-two.',
+          },
+          { speaker: 'Interviewer', voice: 'gb-f-3', text: 'A lot of parents want their children to focus on one sport as early as possible.' },
+          {
+            speaker: 'Dan',
+            voice: 'gb-m-2',
+            text: 'I understand where they’re coming from. They see a talent and they don’t want to waste it. But I think they’re mistaken. Kids who try lots of different sports get injured less, and they’re far less likely to give up sport altogether at sixteen. There’s plenty of time to specialise later.',
+          },
+        ],
+      },
+      {
+        id: 'sp-sl-2-r4',
+        label: 'Tekst 4',
+        lines: [
+          {
+            speaker: 'Referee',
+            voice: 'us-m-1',
+            text: 'I’ve been refereeing youth soccer for twelve years. Last season I kept count: in nine games out of ten, somebody on the sidelines shouted at me, usually a parent. Most of it is harmless – “Open your eyes, ref!” – and I can live with that. But in March, after a game, a father followed me all the way to my car, shouting, and stood in front of the door so I couldn’t get in. That was the day I nearly quit. What kept me going? The kids. The next week, a twelve-year-old from the team that had lost came up and thanked me for the game. So here’s what I’m asking. If you’re a parent, by all means cheer, as loudly as you like. But leave the refereeing to the referee. Because without us, there’s no game on Saturday.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        recordingId: 'sp-sl-2-r1',
+        prompt: 'Why will Marta Lis not play in Rome?',
+        options: ['She has been seriously injured.', 'Her coach does not want to take any risks.', 'She has decided to rest before the season.'],
+        answer: 'B',
+        evidence: 'but why risk the whole season for one tournament?',
+        explanation: {
+          pl: 'Uraz jest lekki („slightly”), a rezygnacja to ostrożność trenera: „purely a precaution”. A nie pasuje, bo uraz nie jest poważny.',
+          ru: 'Травма лёгкая («slightly»), а отказ — мера предосторожности тренера. A не подходит: травма не серьёзная.',
+        },
+      },
+      {
+        id: '2',
+        recordingId: 'sp-sl-2-r2',
+        prompt: 'Which of the following is stated in the dialogue as a fact, not an opinion?',
+        options: ['VAR is ruining football.', 'All three penalties were given after the referee watched a replay.', 'The second penalty was a clear foul.'],
+        answer: 'B',
+        evidence: 'And all three were given after the referee went to look at the video replay.',
+        explanation: {
+          pl: 'To, że sędzia przed każdym karnym obejrzał powtórkę, jest faktem (II.8). A i C to opinie, z którymi rozmówca się nie zgadza.',
+          ru: 'То, что судья перед каждым пенальти смотрел повтор, — факт. A и C — мнения, с которыми собеседник не согласен.',
+        },
+      },
+      {
+        id: '3',
+        recordingId: 'sp-sl-2-r3',
+        prompt: 'What does Dan suggest about his own training as a teenager?',
+        options: ['His medals were not worth the effort.', 'It damaged his health in the long term.', 'He wishes he had trained even harder.', 'He started rowing too late.'],
+        answer: 'B',
+        evidence: 'But my knees remind me every single morning what they cost',
+        explanation: {
+          pl: 'Kolana bolą go do dziś, a operację miał w wieku 22 lat, więc trening szkodził zdrowiu (II.9). A nie pasuje: „I’m proud of my medals”.',
+          ru: 'Колени болят до сих пор, а операцию он перенёс в 22 года: тренировки навредили здоровью. A не подходит: «I’m proud of my medals».',
+        },
+      },
+      {
+        id: '4',
+        recordingId: 'sp-sl-2-r3',
+        prompt: 'What is Dan’s attitude to parents who want their children to specialise early?',
+        options: [
+          'He agrees that talent must be developed as early as possible.',
+          'He understands their reasons but disagrees with them.',
+          'He blames them for most injuries in young athletes.',
+          'He is not interested in their point of view.',
+        ],
+        answer: 'B',
+        evidence: 'I understand where they’re coming from. They see a talent and they don’t want to waste it. But I think they’re mistaken.',
+        explanation: {
+          pl: 'Dan rozumie rodziców, ale uważa, że się mylą (II.3, postawa). Nie obwinia ich o kontuzje, tylko mówi, że wszechstronność chroni przed urazami.',
+          ru: 'Дэн понимает родителей, но считает, что они ошибаются. Он не винит их в травмах, а говорит, что разнообразие защищает от них.',
+        },
+      },
+      {
+        id: '5',
+        recordingId: 'sp-sl-2-r4',
+        prompt: 'What made the speaker think about giving up refereeing?',
+        options: ['The comments he hears from the sidelines in most games.', 'The threatening behaviour of one parent.', 'A wrong decision he made in an important game.', 'A lack of support from young players.'],
+        answer: 'B',
+        evidence: 'a father followed me all the way to my car, shouting, and stood in front of the door so I couldn’t get in. That was the day I nearly quit.',
+        explanation: {
+          pl: 'Prawie zrezygnował po tym, jak ojciec zawodnika poszedł za nim do samochodu i zagrodził mu drogę. Krzyki z trybun są „harmless”, więc A nie pasuje, a dzieci go wspierają.',
+          ru: 'Он чуть не ушёл после того, как отец игрока преследовал его до машины. Крики с трибун «harmless», поэтому A не подходит, а дети его поддерживают.',
+        },
+      },
+      {
+        id: '6',
+        recordingId: 'sp-sl-2-r4',
+        prompt: 'The speaker’s main purpose is to',
+        options: ['explain why he became a referee.', 'ask parents to change how they behave at games.', 'complain about the attitude of young players.', 'encourage young people to become referees.'],
+        answer: 'B',
+        evidence: 'If you’re a parent, by all means cheer, as loudly as you like. But leave the refereeing to the referee.',
+        explanation: {
+          pl: 'Całość kończy się apelem do rodziców (II.3, intencja nadawcy). Młodych zawodników chwali, a nie krytykuje.',
+          ru: 'Всё заканчивается обращением к родителям. Юных игроков он хвалит, а не критикует.',
+        },
+      },
+    ],
+  },
 ];

@@ -1,19 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { allModules } from './data/modulesData';
 import { writingPromptsByModule } from './data/writingPrompts';
+import { listeningSetsByModule } from './data/listening';
+import { readingSetsByModule } from './data/reading';
+import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { coverageReport, formatShortfalls, missingInTopic, validateTopicTests, validateWriting } from './coverageCheck';
 import type { MaturaModule, TestQuestion } from './types';
 
 describe('course coverage (Spec - Egzamin i luki §17, criteria 1 and 2)', () => {
+  /** The course with Człowiek's R listening taken out, so that one topic is below the minimum. */
+  const short = {
+    modules: allModules,
+    listening: { ...listeningSetsByModule, czlowiek: listeningSetsByModule.czlowiek.filter((s) => s.level === 'P') },
+    reading: readingSetsByModule,
+    writing: writingPromptsByModule,
+    rolePlay: rolePlayByModule,
+    stimulus: stimulusByModule,
+  };
+
+  it('has every topic at the minimum of §5', () => {
+    expect(allModules.flatMap((m) => missingInTopic(m).map((x) => `${m.id}: ${x}`))).toEqual([]);
+  });
+
   it('only warns while no topic is marked finished', () => {
-    const report = coverageReport([]);
+    const report = coverageReport([], short);
     expect(report.errors).toEqual([]);
-    expect(report.warnings.length).toBeGreaterThan(0);
+    expect(report.warnings).toContain('czlowiek: słuchanie R 0/1');
   });
 
   it('stops the build for a finished topic below the minimum', () => {
-    const report = coverageReport(['czlowiek']);
-    expect(report.errors.some((e) => e.startsWith('czlowiek:'))).toBe(true);
+    const report = coverageReport(['czlowiek'], short);
+    expect(report.errors).toContain('czlowiek: słuchanie R 0/1');
     expect(report.warnings.some((w) => w.startsWith('czlowiek:'))).toBe(false);
   });
 
