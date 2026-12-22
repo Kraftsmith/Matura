@@ -94,7 +94,7 @@ export const sets: ListeningSet[] = [
     title: 'Zmiany w karierze',
     instructionPl:
       'Usłyszysz dwukrotnie cztery teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią nagrania. W zadaniach 1–2 zaznacz jedną z liter: A, B albo C. W zadaniach 3–6 zaznacz jedną z liter: A, B, C albo D.',
-    requirements: ['II.3', 'II.5', 'II.7', 'II.8', 'II.9'],
+    requirements: ['II.3', 'II.5', 'II.8', 'II.9'],
     readingSeconds: 90,
     recordings: [
       {
@@ -206,7 +206,7 @@ export const sets: ListeningSet[] = [
         answer: 'B',
         evidence: 'On my first workation, I spent the first week answering emails at three in the morning and the second week wondering why I felt so low',
         explanation: {
-          pl: 'Własne doświadczenie ilustruje dwa wymienione problemy: strefy czasowe i samotność (II.7). D nie pasuje: „Would I do it again? Absolutely”.',
+          pl: 'Własne doświadczenie ilustruje dwa wymienione problemy: strefy czasowe i samotność (II.3, intencja nadawcy). D nie pasuje: „Would I do it again? Absolutely”.',
           ru: 'Её опыт иллюстрирует две названные проблемы: часовые пояса и одиночество. D не подходит: «Would I do it again? Absolutely».',
         },
       },

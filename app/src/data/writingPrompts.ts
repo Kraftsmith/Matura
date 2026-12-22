@@ -175,13 +175,13 @@ Photos coming soon!`,
             'propozycja wykorzystania pustego budynku dawnej poczty',
           ],
           samplePlan: [
-            'Zwrot rozpoczynający (Dear Mayor Kowalska,) i wstęp: w czyim imieniu piszesz i cel listu.',
+            'Zwrot rozpoczynający (Dear Ms Kowalska,) i wstęp: w czyim imieniu piszesz i cel listu.',
             'Akapit 1 (element 1): brak miejsc spotkań, daleko do centrum, młodzież na parkingach i przed komputerem, brak pieniędzy na prywatne zajęcia.',
             'Akapit 2 (element 2): młodzieżowe centrum w budynku poczty: kawiarnia z grami i biblioteczką, sale do tańca, próby zespołów, odrabianie lekcji; pomoc wolontariuszy.',
             'Zakończenie: korzyści dla dzielnicy i prośba o rozpatrzenie propozycji.',
             'Zwrot kończący (Yours sincerely,) i podpis (XYZ).',
           ],
-          modelAnswer: `Dear Mayor Kowalska,
+          modelAnswer: `Dear Ms Kowalska,
 
 I am writing on behalf of the young people living on the Słoneczne estate to draw your attention to the lack of places where teenagers can spend their free time, and to suggest how the empty former post office on Leśna Street could be used.
 
@@ -208,11 +208,11 @@ XYZ`,
             'Akapit 2 (element 2, 70–80 słów): samodzielność w codziennych sprawach, podejmowanie decyzji, rozwiązywanie problemów bez rodziców.',
             'Zakończenie (35–45 słów): podsumowanie zgodne z tezą: samodzielność jest warta swojej ceny.',
           ],
-          modelAnswer: `In Poland, many young people continue to live with their parents long after they finish school. Others believe that eighteen-year-olds should move out as soon as they leave secondary school. In my view, although living alone is expensive, moving out is the best way to become a truly independent adult.
+          modelAnswer: `In Poland, many young people continue to live with their parents long after they finish school. However, some people believe that eighteen-year-olds should move out as soon as they leave secondary school. In my view, although living away from home is expensive, moving out is the best way to become a truly independent adult.
 
-Admittedly, the cost of living is the strongest argument against leaving home early. Rents in big cities have risen dramatically, and a student also has to pay for bills, food and public transport. Many young people can only afford it by sharing a flat or taking a part-time job, which leaves them less time for studying. However, these difficulties teach them how to plan a budget and spend money wisely, a skill that many adults still lack.
+Admittedly, the cost of living is the strongest argument against leaving home early. Rents in big cities have risen dramatically, and a student also has to cover bills, food and public transport. Many young people can only afford it by sharing a flat or taking a part-time job, which leaves them less time for studying. However, these difficulties teach them how to plan a budget and spend money wisely, a skill that many adults still lack.
 
-More importantly, living on your own develops independence. When there is no one to cook dinner, do the laundry or wake you up for an early lecture, you quickly learn to take responsibility for your everyday life. Young people who move out also have to solve problems, such as dealing with a landlord or fixing a leaking tap, without asking their parents for help. As a result, they become more confident and mature.
+More importantly, living away from family develops independence. When there is no one to cook dinner, do the laundry or wake them up for an early lecture, teenagers quickly learn to take responsibility for their everyday lives. Young people who move out also have to solve problems, such as dealing with a landlord or fixing a leaking tap, without asking their parents for help. As a result, they become more confident and mature.
 
 To sum up, moving out after secondary school is certainly a financial challenge. Nevertheless, I am convinced that the independence young people gain is worth the price and prepares them for adult life far better than staying at home.`,
         },
@@ -267,9 +267,9 @@ My advice? Think about what you really enjoy, not about what your friends choose
       usefulPhrases: [
         'I believe that this change…',
         'Firstly, … Secondly, …',
-        'As a result, …',
+        'I am writing on behalf of…',
         'In our opinion, … could become…',
-        'Last but not least, …',
+        'Thank you for considering our ideas.',
         'All things considered, I am convinced that…',
       ],
       topics: [
@@ -282,16 +282,16 @@ My advice? Think about what you really enjoy, not about what your friends choose
             'wpływ oceniania opisowego na przygotowanie do egzaminów',
           ],
           samplePlan: [
-            'Wstęp (40–50 słów): czym jest ocenianie opisowe; teza: taka zmiana zwiększa motywację i lepiej przygotowuje do egzaminów.',
+            'Wstęp (50–60 słów): czym jest ocenianie opisowe; teza: taka zmiana zwiększa motywację i lepiej przygotowuje do egzaminów.',
             'Akapit 1 (element 1, 70–80 słów): stopnie zniechęcają słabszych uczniów, nauka dla oceny; komentarz pokazuje postęp i docenia wysiłek.',
             'Akapit 2 (element 2, 70–80 słów): kontrargument (matura w punktach) i odpowiedź: konkretna informacja, co ćwiczyć; testy próbne z punktami.',
             'Zakończenie (30–40 słów): podsumowanie zgodne z tezą i warunek: regularne, szczegółowe komentarze.',
           ],
           modelAnswer: `Traditional marks from one to six have been part of Polish schools for decades. Recently, however, some schools have replaced them with descriptive feedback, in which teachers explain in words what a student has done well and what needs improvement. I believe that this change benefits students, as it increases their motivation and helps them prepare for exams more effectively.
 
-Firstly, numbers often discourage young people from learning. A student who keeps getting twos soon decides that he is simply "bad at maths" and stops trying. Moreover, many teenagers learn only for the mark and forget everything a week after the test. Descriptive feedback, on the other hand, shows progress even when the final result is not perfect, so students feel that their effort is noticed. As a result, they are more willing to work.
+Firstly, numbers often discourage young people from learning. A student who keeps getting twos soon decides that they are simply "bad at maths" and stops trying. Moreover, many teenagers learn only for the mark and forget everything a week after the test. Descriptive feedback, on the other hand, shows progress even when the final result is not perfect, so students feel that their effort is noticed. As a result, they are more willing to work.
 
-Secondly, some people claim that without marks students will not be ready for the matura, which is assessed in points. In my opinion, the opposite is true. A comment such as "your essays lack linking words and a clear conclusion" tells a learner exactly what to practise, whereas a three tells them nothing. Of course, teachers can still use practice tests with points before the exam, so that students know what to expect.
+Secondly, some people claim that without marks students will not be ready for the matura exam, which is assessed in points. In my opinion, the opposite is true. A comment such as "your essays lack linking words and a clear conclusion" tells a learner exactly what to practise, whereas a three tells them nothing. Of course, teachers can still use practice tests with points before the exam, so that students know what to expect.
 
 All things considered, I am convinced that descriptive feedback motivates students more than traditional marks and prepares them better for exams, provided that teachers give it regularly and in detail.`,
         },
@@ -314,7 +314,7 @@ All things considered, I am convinced that descriptive feedback motivates studen
 
 I am writing on behalf of the Student Council in response to the news that our school has received funding to modernise the library. We would like to explain why the library does not meet students' needs at the moment and to suggest some changes.
 
-To begin with, the library is open only until 2 p.m., so students who have lessons in the afternoon cannot use it at all. Secondly, most of the books are old, and there are very few novels that young people actually want to read, let alone books in English. Finally, the room is dark and crowded with shelves, and there are only four tables, so it is impossible to study there in a group. As a result, most students visit the library only when they have to borrow set texts.
+To begin with, the library is open only until 2 p.m., so students whose lessons finish in the afternoon cannot use it after classes. Secondly, most of the books are old, and there are very few novels that young people actually want to read, let alone books in English. Finally, the room is dark and crowded with shelves, and there are only four tables, so it is impossible to study there in a group. As a result, most students visit the library only when they have to borrow set texts.
 
 In our opinion, the library could become the heart of the school. First of all, we suggest buying new fiction and matura preparation books, chosen with the help of a student survey. We would also like a quiet zone with comfortable chairs and a separate area with computers and large tables for group projects. Last but not least, if the library stayed open until 5 p.m., it could be a place to revise after lessons. Several students have offered to help there as volunteers.
 
@@ -406,11 +406,11 @@ XYZ`,
 
 What do people really do at work all day? Until last month, I only knew the answer from films. Then our school organised a job-shadowing day, and I finally saw a real workplace from the inside.
 
-I chose to spend the day in the laboratory of our local hospital, because I am thinking of studying medical analysis. My guide, a young lab technician called Marta, met me at seven in the morning. First, she showed me how blood samples are labelled and tested, and I was surprised how much depends on accuracy: a single mistake could lead to a wrong diagnosis. Later, I watched her team deal with an emergency, when results for a patient in intensive care were needed within twenty minutes. By the afternoon I was exhausted, but I knew I had made the right choice.
+I chose to spend the day in the laboratory of our local hospital, because I am thinking of studying biomedical science. My guide, a young lab technician called Marta, met me at seven in the morning. First, she showed me how blood samples are labelled and tested, and I was surprised how much depends on accuracy: a single mistake could lead to a wrong diagnosis. Later, I watched her team deal with an emergency, when results for a patient in intensive care were needed within twenty minutes. By the afternoon I was exhausted, but I knew I had made the right choice.
 
-Why should more schools organise such days? Firstly, they help students choose their future careers wisely. It is better to discover at seventeen that a job is not for you than after three years of studies. Secondly, students see that school subjects have a practical purpose, which makes them more motivated to learn. Finally, meeting professionals teaches young people how to behave at work, from being punctual to asking the right questions.
+Why should more schools organise such days? Firstly, they help students choose their future careers wisely. It is better to discover at seventeen that a job is not for you than after three years at university. Secondly, students see that school subjects have a practical purpose, which makes them more motivated to learn. Finally, meeting professionals teaches young people how to behave at work, from being punctual to asking the right questions.
 
-In short, one day at work taught me more than many hours of career lessons. If your school offers job shadowing, don't miss the chance!`,
+In short, one day at work taught me more than many hours of careers lessons. If your school offers job shadowing, don't miss the chance!`,
         },
         {
           type: 'List formalny',
@@ -431,9 +431,9 @@ In short, one day at work taught me more than many hours of career lessons. If y
 
 I am writing to apply for the position of camp counsellor at the International Language Camp in Mielno, which I saw advertised on your website. I would also like to ask for some information about the working conditions.
 
-I am eighteen years old and in my final year at a secondary school in Gdańsk, where I attend an extended English class. Last year I passed the B2 First exam, so I can communicate confidently with children from abroad. As for experience, for the past two summers I have helped at a day camp run by our local sports club, where I organised games and art workshops for children aged seven to twelve. I also have a first aid certificate from a course run by the Red Cross. I am patient, well organised and I genuinely enjoy working with children.
+I am eighteen years old and in my final year at a secondary school in Gdańsk, where I take extended-level English. Last year I passed the B2 First exam, so I can communicate confidently with children from abroad. As for experience, for the past two summers I have helped at a day camp run by our local sports club, where I organised games and art workshops for children aged seven to twelve. I also have a first aid certificate from a course run by the Red Cross. I am patient, well organised and I genuinely enjoy working with children.
 
-Before I make a final decision, I would be grateful if you could answer a few questions. Firstly, could you tell me how many hours a day counsellors are expected to work and whether they have any days off? Secondly, I would like to know whether accommodation and meals are provided free of charge. Finally, is there any training for counsellors before the camp starts?
+I would also be grateful if you could answer a few questions about the job. Firstly, could you tell me how many hours a day counsellors are expected to work and whether they have any days off? Secondly, I would like to know whether accommodation and meals are provided free of charge. Finally, is there any training for counsellors before the camp starts?
 
 I enclose my CV and a reference from the day camp coordinator. I look forward to hearing from you.
 
@@ -497,7 +497,7 @@ XYZ`,
       usefulPhrases: [
         'On the one hand, … On the other hand, …',
         'What is more, …',
-        'Furthermore, …',
+        'Why not start one of your own?',
         'So why is it worth…?',
         'Firstly, … Secondly, … Finally, …',
         'All in all, …',
@@ -544,7 +544,7 @@ All in all, online friendships can enrich teenagers' lives, but they also carry 
 
 Do family traditions still matter when everyone is busy and glued to their phones? In my family, one tradition proves that they do.
 
-Every year on Christmas Eve, my grandmother takes out an old notebook with a faded red cover. It contains recipes written by her own mother, and each year a different family member is chosen to cook one dish from it with her. Last December it was my turn. We spent the whole morning making pierogi with cabbage and mushrooms, and while we were working, Grandma told me about Christmas in her childhood, when there was often not enough food for everyone. In the evening, my uncle said my pierogi were almost as good as Grandma's, which was the best compliment I have ever had.
+Every year on Christmas Eve, my grandmother takes out an old notebook with a faded red cover. It contains recipes written by her own mother, and each year a different family member is chosen to cook one dish from it with her. Last December it was my turn. We spent the whole morning making pierogi with cabbage and mushrooms, and while we were working, Grandma told me about Christmas in her childhood, when there was often not enough food for everyone. In the evening, my uncle said my pierogi were almost as good as Grandma's, which was the best compliment I have ever received.
 
 So why is it worth keeping such traditions alive? Firstly, they connect generations. Teenagers rarely have time for long conversations with their grandparents, and shared rituals give them a natural opportunity to listen and learn. Secondly, traditions give us a sense of identity, reminding us where we come from in a world that changes very quickly. Finally, they create memories that we will one day pass on to our own children.
 
@@ -604,8 +604,8 @@ If you want to try something easy, make a vegetable omelette. Just fry some onio
         'The most common complaint is that…',
         'We would suggest introducing…',
         'To begin with, …',
-        'Moreover, …',
-        'Last but not least, …',
+        'Have you ever tried…?',
+        'Why not give it a go?',
       ],
       topics: [
         {
@@ -627,9 +627,9 @@ If you want to try something easy, make a vegetable omelette. Just fry some onio
 
 I am writing in response to your request for students' opinions about the canteen at our school. As a member of the Student Council, I have collected the views of over a hundred students, and I would like to present our main concerns and suggest some changes.
 
-The most common complaint is that the menu is repetitive. Students say that chicken with potatoes is served at least three times a week, and that the vegetables are often overcooked and tasteless. Many students are also unhappy that there is no vegetarian option, even though more and more young people do not eat meat. Moreover, the portions are too small for teenagers who have sport in the afternoon. As a result, many students prefer to buy crisps and energy drinks at the shop across the road.
+The most common complaint is that the menu is repetitive. Students say that chicken with potatoes is served at least three times a week, and that the vegetables are often overcooked and tasteless. Many students are also unhappy that there is no vegetarian option, even though more and more young people do not eat meat. Moreover, the portions are too small for teenagers who do sports in the afternoon. As a result, many students prefer to buy crisps and fizzy drinks at the shop across the road.
 
-We believe that a few changes would encourage more people to eat at the canteen. To begin with, we would suggest introducing a daily vegetarian dish and a salad bar where students can choose what they like. It would also be a good idea to organise a monthly "students' choice" day, when the dish that wins an online vote is served. Last but not least, a cheaper price for students who pay for the whole month would make the canteen more competitive.
+We believe that a few changes would encourage more people to eat at the canteen. To begin with, we would suggest introducing a daily vegetarian dish and a salad bar where students can choose what they like. It would also be a good idea to organise a monthly "students' choice" day, when the dish that wins an online vote is served. Last but not least, a lower price for students who pay for the whole month would make the canteen more competitive.
 
 Thank you for taking our opinions into consideration. I look forward to your reply.
 
@@ -718,9 +718,9 @@ XYZ`,
       usefulPhrases: [
         'The greatest advantage of … is…',
         'However, … has its drawbacks.',
-        'As a result, …',
+        'I am writing in response to your invitation…',
         'I believe a few changes could…',
-        'It would be a great idea to…',
+        'I hope you will find my suggestions useful.',
         'To conclude, …',
       ],
       topics: [
@@ -740,9 +740,9 @@ XYZ`,
           ],
           modelAnswer: `In many European countries, cash is slowly disappearing. People pay for coffee with their phones, send money to friends in seconds and rarely carry a wallet. Paying only by card or phone has a number of benefits, but it also brings some significant problems.
 
-The greatest advantage of cashless payments is convenience. There is no need to look for a cash machine or wait for change, and online shopping becomes quick and simple. Besides, banking apps record every transaction, which makes it easier to keep track of spending. Cards and phones are also safer than cash: if a phone is stolen, it can be blocked immediately, whereas lost banknotes are usually gone for good.
+The greatest advantage of cashless payments is convenience. There is no need to look for a cash machine or wait for change, and online shopping becomes quick and simple. Besides, banking apps record every transaction, which makes it easier to keep track of spending. Cards and phones are also safer than cash: if a card or phone is stolen, it can be blocked immediately, whereas lost banknotes are usually gone for good.
 
-However, a cashless society has its drawbacks. Firstly, it is easy to lose control over money when you do not see it leaving your wallet. Many young people admit that they spend more when they pay by phone. Secondly, older people and those who are not familiar with technology may find it difficult to manage without cash. Finally, electronic systems are vulnerable. A power cut or a cyberattack can leave people unable to buy even basic products. What is more, every digital payment can be tracked, which raises concerns about privacy.
+However, a cashless society has its drawbacks. Firstly, it is easy to lose control over money when you do not see it leaving your wallet. Many young people admit that they spend more when they pay by phone. Secondly, older people and those who are not familiar with technology may find it difficult to manage without cash. Furthermore, electronic systems are vulnerable. A power cut or a cyberattack can leave people unable to buy even basic products. Finally, every digital payment can be tracked, which raises concerns about privacy.
 
 To conclude, paying only by card or phone makes everyday life easier, but it can also encourage overspending and exclude some groups. That is why I believe cash should remain available as an alternative.`,
         },
@@ -868,17 +868,17 @@ Problems on a journey are almost unavoidable, but with good preparation they wil
           samplePlan: [
             'Zwrot rozpoczynający (Dear Sir or Madam,) i wstęp: odpowiedź na prośbę centrum, dlaczego znasz temat, cel listu.',
             'Akapit 1 (element 1): skansen z warsztatami rękodzieła, ruiny zamku z widokiem, bulwary nad rzeką, tanie kawiarnie i kluby studenckie.',
-            'Akapit 2 (element 2): tablice tylko po polsku, kłopot z biletami bez polskiej karty, krótkie godziny pracy informacji; propozycje rozwiązań.',
+            'Akapit 2 (element 2): tablice tylko po polsku, stare biletomaty przyjmujące tylko bilon w złotówkach, krótkie godziny pracy informacji; propozycje rozwiązań.',
             'Zakończenie: nadzieja, że propozycje się przydadzą, i oferta pomocy.',
             'Zwrot kończący (Yours faithfully,) i podpis (XYZ).',
           ],
           modelAnswer: `Dear Sir or Madam,
 
-I am writing in response to your request for suggestions for the new English-language guidebook for young tourists. As a student who has lived here all my life and often shows foreign friends around, I would like to recommend some places worth including and point out a few problems that visitors face.
+I am writing in response to your request for suggestions for the new English-language guidebook for young tourists. As a local student who often shows foreign friends around, I would like to recommend some places worth including and point out a few problems that visitors face.
 
 Apart from the main square and the cathedral, I would recommend the open-air museum, where visitors can try traditional crafts such as pottery and baking bread, which is especially popular with teenagers. The guidebook should also mention the castle ruins on the hill, which offer a breathtaking view of the valley, and the riverside boulevard, perfect for a walk or a bike ride at sunset. Finally, young tourists would certainly appreciate a list of cheap cafés and student clubs where they can meet local people.
 
-However, foreign visitors often have trouble finding their way around. Information boards at the railway station are only in Polish, and it is difficult to buy bus tickets without a Polish bank card. Furthermore, your centre closes at four p.m., even in summer. In my opinion, the town could introduce bilingual signs, ticket machines that accept foreign cards and longer opening hours during the holiday season.
+However, foreign visitors often have trouble finding their way around. Information boards at the railway station are only in Polish, and older bus ticket machines accept only coins in Polish currency. Furthermore, your centre closes at four p.m., even in summer. In my opinion, your centre could stay open longer in summer and ask the town council to introduce bilingual signs and contactless ticket machines.
 
 I hope you find these suggestions useful, and I would be happy to help with the guidebook if needed.
 
@@ -982,7 +982,7 @@ To sum up, virtual tours are a valuable tool that opens museums to people who ot
           ],
           modelAnswer: `The Night Our School Became a Theatre
 
-When did you last go to the theatre? If you are like most teenagers, you probably can't remember. That is exactly why our school drama club decided to bring the theatre to us.
+When did you last go to the theatre? If you are like most teenagers, you probably can't remember. That is exactly why our school drama club decided to bring theatre to our school.
 
 Last month, we staged our own version of Romeo and Juliet in the school hall. We set the story in a modern Polish city, with the Montagues and Capulets as two rival groups of friends from different housing estates. I played Mercutio, and I was terrified before my first scene. However, as soon as the audience laughed at my first joke, my stage fright disappeared. At the end, more than two hundred students, teachers and parents gave us a standing ovation, and several classmates told us it was the first play they had ever enjoyed.
 
@@ -1071,7 +1071,7 @@ First of all, the pool is used by people of all ages. Every morning, primary sch
 
 I understand that the council has to save money, but I believe there are better solutions than closure. The building could be fitted with solar panels, which would considerably lower the cost of heating the water. The pool could also earn more by renting lanes to schools and sports clubs from neighbouring villages or by opening a small café and a sauna. Finally, local companies might be willing to sponsor the pool in exchange for advertising space.
 
-I hope that the council will reconsider its decision. Losing the pool would be a great loss for the whole community.
+I hope that the council will reconsider its decision. Closing the pool would be a great loss for the whole community.
 
 Yours faithfully,
 XYZ`,
@@ -1090,7 +1090,7 @@ XYZ`,
             'Akapit 2 (element 2, 75–85 słów): przypadkowe przyjęcie zakazanej substancji, presja trenerów; propozycja: długa dyskwalifikacja i zwrot medali, dożywotni zakaz za drugie przewinienie.',
             'Zakończenie (30–40 słów): podsumowanie zgodne z tezą.',
           ],
-          modelAnswer: `Doping scandals regularly shock sports fans around the world. Some people believe that every athlete caught using banned substances should be banned from competing for life. In my opinion, a lifetime ban is too harsh in most cases, although doping must be punished severely.
+          modelAnswer: `Doping scandals regularly shock sports fans around the world. Some people believe that every athlete caught using prohibited substances should be banned from competing for life. In my opinion, a lifetime ban is too harsh in most cases, although doping must be punished severely.
 
 Supporters of lifetime bans argue that doping destroys the idea of fair play. An athlete who takes illegal substances cheats not only rivals who train honestly, but also fans and sponsors. It is true that clean athletes may lose medals, contracts and years of hard work because of someone else's dishonesty. Moreover, young fans who see their idols return after a short suspension may conclude that cheating is worth the risk. These arguments are serious, and they show that punishments must be strict.
 
@@ -1152,7 +1152,7 @@ XYZ`,
         'Wypowiedz się na jeden z poniższych tematów. Twoja wypowiedź powinna mieć od 200 do 250 wyrazów i spełniać wymogi formy wskazanej w temacie.',
       usefulPhrases: [
         '… does this sound familiar?',
-        'Paradoxically, …',
+        'I am writing in response to your request for…',
         'So what can you do about it?',
         'In my experience, the biggest problem is…',
         'To address these issues, I would suggest…',
@@ -1168,13 +1168,13 @@ XYZ`,
             'sposoby radzenia sobie ze stresem przed egzaminami',
           ],
           samplePlan: [
-            'Tytuł: zwracający się do czytelnika, np. „Stressed Out Before the Matura? You Are Not Alone”.',
+            'Tytuł: zwracający się do czytelnika, np. „Stressed Out Before Final Exams? You Are Not Alone”.',
             'Wstęp: obrazowe objawy stresu i pytanie do czytelnika.',
             'Akapit 1 (element 1): problemy ze snem, bóle głowy, zmiany apetytu, kłótnie z rodzicami, rezygnacja ze spotkań; paradoks: stres utrudnia naukę.',
             'Akapit 2 (element 2): plan powtórek w małych częściach, ruch i sen, ćwiczenia oddechowe, rozmowa z bliskimi lub psychologiem.',
             'Zakończenie: uspokajająca puenta.',
           ],
-          modelAnswer: `Stressed Out Before the Matura? You Are Not Alone
+          modelAnswer: `Stressed Out Before Final Exams? You Are Not Alone
 
 Sleepless nights, a racing heart and a mind that goes completely blank: does this sound familiar? If you are in your final year, you have probably experienced at least one of these.
 
@@ -1182,7 +1182,7 @@ Exam stress affects almost every student. Some people suffer from headaches or s
 
 So what can you do about it? First of all, make a realistic revision plan and divide the material into small parts. Ticking off completed tasks gives you a sense of control. Secondly, don't forget about your body. Even a thirty-minute walk reduces tension, and eight hours of sleep will do more for your results than a night spent with energy drinks. It is also worth trying breathing exercises before a test. Finally, talk to someone. Sharing your worries with a friend, a parent or the school psychologist can make them seem much smaller.
 
-Remember that the matura is important, but it is not the end of the world. Take care of yourself, and your results will follow.`,
+Remember that exams are important, but they are not the end of the world. Take care of yourself, and your results will follow.`,
         },
         {
           type: 'List formalny',
@@ -1194,7 +1194,7 @@ Remember that the matura is important, but it is not the end of the world. Take 
           ],
           samplePlan: [
             'Zwrot rozpoczynający (Dear Sir or Madam,) i wstęp: odpowiedź na prośbę urzędu i cel listu.',
-            'Akapit 1 (element 1): brak ruchu, złe odżywianie (słodkie bułki, napoje energetyczne), za mało snu i stres.',
+            'Akapit 1 (element 1): brak ruchu, złe odżywianie (słodkie bułki, słodkie napoje gazowane), za mało snu i stres.',
             'Akapit 2 (element 2): bezpłatne zajęcia w parkach, spotkania z dietetykami i sportowcami w szkołach, wyzwanie w mediach społecznościowych, warsztaty radzenia sobie ze stresem.',
             'Zakończenie: nadzieja, że pomysły się przydadzą, i oferta pomocy jako wolontariusz.',
             'Zwrot kończący (Yours faithfully,) i podpis (XYZ).',
@@ -1203,9 +1203,9 @@ Remember that the matura is important, but it is not the end of the world. Take 
 
 I am writing in response to your request for ideas for the campaign promoting a healthy lifestyle among young people in our town. As a secondary school student, I would like to describe the main health problems I see among my peers and propose some activities.
 
-In my experience, the biggest problem is lack of physical activity. Many teenagers spend most of the day sitting at school and then in front of screens, and some avoid PE lessons whenever they can. Another worrying issue is poor diet. Instead of eating breakfast, students buy sweet buns and energy drinks, which are popular even among thirteen-year-olds. Finally, many young people sleep far too little and suffer from stress, which leads to headaches and problems with concentration.
+In my experience, the biggest problem is lack of physical activity. Many teenagers spend most of the day sitting at school and then in front of screens, and some avoid PE lessons whenever they can. Another worrying issue is poor diet. Instead of eating breakfast, students buy sweet buns and sugary fizzy drinks, which are popular even among thirteen-year-olds. Finally, many young people sleep far too little and suffer from stress, which leads to headaches and problems with concentration.
 
-To address these issues, I would suggest organising free outdoor activities in the parks every weekend, such as running, yoga or street workout sessions led by local trainers. It would also be worthwhile to invite dietitians and well-known athletes to schools, as teenagers are more likely to listen to someone they admire. In addition, the campaign could use social media, for example a monthly challenge with small prizes for the students who walk the most steps. Lastly, workshops on coping with stress could be run together with school psychologists.
+To address these issues, I would suggest organising free outdoor activities in the parks every weekend, such as running, yoga or street workout sessions led by local trainers. It would also be worthwhile to invite dietitians and well-known athletes to schools, as teenagers are more likely to listen to someone they admire. In addition, the campaign could use social media, for example by launching a monthly challenge with small prizes for the students who walk the most steps. Lastly, workshops on coping with stress could be run together with school psychologists.
 
 I hope these suggestions will be helpful, and I would be glad to take part in the campaign as a volunteer.
 
@@ -1284,9 +1284,9 @@ My advice is simple: set a daily screen-time limit, turn off notifications and l
             'Akapit 2 (wady, 70–80 słów): przepisywanie gotowych odpowiedzi, błędne informacje podane przekonująco, osłabienie samodzielnego myślenia.',
             'Zakończenie (30–40 słów): podsumowanie i wniosek: szkoły powinny uczyć odpowiedzialnego korzystania, a nie zakazywać.',
           ],
-          modelAnswer: `Since chatbots became freely available, many students have started using artificial intelligence to help with their homework. Some teachers see it as a threat to education, while others treat it as a useful tool. In my opinion, using AI for homework has both advantages and disadvantages.
+          modelAnswer: `Since chatbots became freely available, many students have started using artificial intelligence to help with their homework. Some teachers see it as a threat to education, while others treat it as a useful tool. Using AI for homework has both clear advantages and serious disadvantages.
 
-On the one hand, AI can be an excellent personal tutor. When a student does not understand a maths problem late in the evening, a chatbot can explain it step by step, as many times as needed, without losing patience. This is particularly helpful for those whose parents cannot help them and who cannot afford private lessons. Moreover, AI tools can check the grammar in essays, suggest sources or create practice quizzes before a test, which saves a lot of time.
+On the one hand, AI can be an excellent personal tutor. When a student does not understand a maths problem late in the evening, a chatbot can explain it step by step, as many times as needed, without losing patience. This is particularly helpful for those whose parents cannot help them and who cannot afford private lessons. Moreover, AI tools can explain grammar mistakes in essays, summarise notes or create practice quizzes before a test, which saves a lot of time.
 
 On the other hand, it is very tempting to let the machine do all the work. A student who simply copies an answer generated by AI learns nothing and may have serious problems during exams, where no such help is available. Furthermore, chatbots sometimes give incorrect information in a very convincing way, so students who trust them blindly may learn false facts. Finally, relying on AI too much may weaken important skills such as independent thinking, creativity and writing.
 
@@ -1304,7 +1304,7 @@ To sum up, artificial intelligence can make learning more effective, but only if
             'Tytuł: zaskakujący, np. „Life Without the Fridge? No, Thank You!”.',
             'Wstęp: zamiast oczywistego internetu nieoczywisty wybór: lodówka.',
             'Akapit 1 (element 1): co lodówka robi dla nas na co dzień (świeża żywność, rzadsze zakupy, resztki z obiadu, lody, przechowywanie leków).',
-            'Akapit 2 (element 2): życie bez lodówki (więcej czasu i pieniędzy na jedzenie, marnowanie żywności, solenie i suszenie, zatrucia, brak supermarketów).',
+            'Akapit 2 (element 2): życie bez lodówki (więcej czasu i pieniędzy na jedzenie, marnowanie żywności, solenie, suszenie i wędzenie, mniej urozmaicona dieta, zatrucia).',
             'Zakończenie: puenta i pytanie retoryczne.',
           ],
           modelAnswer: `Life Without the Fridge? No, Thank You!
@@ -1313,7 +1313,7 @@ When people talk about inventions that changed the world, they usually mention t
 
 At first glance, a fridge is just a boring white box. However, think about what it does for us every day. It keeps milk, meat and vegetables fresh for days, so my family can do the shopping once a week instead of every morning. Thanks to the fridge, I can have a cold drink after football practice, take leftovers from dinner to school for lunch and enjoy ice cream in the middle of summer. Fridges also store medicines, such as insulin, that many people need to stay alive.
 
-So what would our lives look like if it had never been invented? Firstly, we would have to spend much more time and money on food, buying small amounts and cooking it immediately. Secondly, far more food would be wasted, because it would go off within a day or two, especially in hot weather. People would have to rely on old methods such as salting, drying or smoking, and our diets would be much less varied. Finally, food poisoning would be far more common.
+So what would our lives look like if the fridge had never been invented? Firstly, we would have to spend much more time and money on food, buying small amounts and cooking it immediately. Secondly, far more food would be wasted, because it would go off within a day or two, especially in hot weather. People would have to rely on old methods such as salting, drying or smoking, and our diets would be much less varied. Finally, food poisoning would be far more common.
 
 So next time you open your fridge without a second thought, remember how much this quiet machine does for you. Isn't it a true hero of everyday life?`,
         },
@@ -1393,9 +1393,9 @@ You don't need to join a big event to help nature. Sort your rubbish at home, ca
 
 I am writing to express my concern about air pollution in our town during the winter months and to suggest some measures that could improve the situation.
 
-Every year, from November to March, our town is covered by smog. On some days the air quality is so bad that our school cancels outdoor PE lessons, and people with asthma are advised to stay at home. The main cause is the old coal stoves that are still used to heat many houses, where some residents even burn rubbish because it is cheaper than coal. Heavy traffic in the town centre makes the problem even worse. As a result, more and more children suffer from coughs and respiratory infections, and many residents simply do not want to go outside.
+Every year, from November to March, our town is covered by smog. On some days the air quality is so bad that our school cancels outdoor PE lessons, and people with asthma are advised to stay at home. The main cause is the old coal stoves that are still used to heat many houses, where some residents even burn rubbish to save money on coal. Heavy traffic in the town centre makes the problem even worse. As a result, more and more children suffer from coughs and respiratory infections, and many residents simply do not want to go outside.
 
-In my opinion, the town should take several steps. First of all, it could increase the subsidies for replacing old stoves with heat pumps or connecting houses to the central heating system, and help residents fill in the complicated application forms. Secondly, the municipal police should check more often what people burn in their stoves. It would also be a good idea to introduce free public transport on days when pollution is high. Finally, information campaigns in schools could make young people aware of the problem, so that they talk about it with their families.
+In my opinion, the town should take several steps. First of all, it could increase the subsidies for replacing old stoves with heat pumps or connecting houses to the district heating network, and help residents fill in the complicated application forms. Secondly, the municipal police should check more often what people burn in their stoves. It would also be a good idea to introduce free public transport on days when pollution is high. Finally, information campaigns in schools could make young people aware of the problem, so that they talk about it with their families.
 
 I hope you will consider these suggestions. Clean air should be a priority for everyone.
 
@@ -1412,20 +1412,20 @@ XYZ`,
           ],
           samplePlan: [
             'Tytuł: w formie pytania, np. „Where Have All the Bees Gone?”.',
-            'Wstęp: wyobraź sobie śniadanie bez owoców i miodu; zapowiedź tematu: dzikie pszczoły.',
+            'Wstęp: wyobraź sobie śniadanie bez jabłek, truskawek i borówek; zapowiedź tematu: dzikie pszczoły.',
             'Akapit 1 (element 1): dzikie pszczoły i trzmiele w Polsce, ich rola w zapylaniu; przyczyny zagrożenia (pestycydy, monokultury, koszone trawniki i beton, zmiana klimatu).',
             'Akapit 2 (element 2): kwiaty na balkonie, niekoszony fragment trawnika, domek dla owadów, łąka kwietna przy szkole, lokalni producenci.',
             'Zakończenie: pytanie retoryczne wzywające do działania.',
           ],
           modelAnswer: `Where Have All the Bees Gone?
 
-Imagine a breakfast without apples, strawberries or honey. It sounds strange, but it could become reality if we do not protect one of the smallest and most important creatures on our planet: the wild bee.
+Imagine a breakfast without apples, strawberries or blueberries. It sounds strange, but it could become reality if we do not protect one of the smallest and most important creatures on our planet: the wild bee.
 
 Most people think only of the honey bees kept by beekeepers. However, Poland is home to hundreds of species of wild bees and bumblebees, which pollinate crops, fruit trees and wild flowers. Unfortunately, many of these species are in decline. Farmers use pesticides that poison insects, while huge fields of a single crop leave bees with nothing to eat once it has finished flowering. In towns, neatly mown lawns and concrete have replaced the meadows and old trees where bees used to feed and build their nests. Climate change makes the situation even worse.
 
-The good news is that everyone can help, including young people. If you have a garden or a balcony, plant flowers that bees love, such as lavender, clover or sunflowers, and leave part of the lawn unmown. You can also build a simple bee hotel from bamboo canes or drilled wood. At school, why not suggest creating a flower meadow instead of a lawn in front of the building? Finally, buy honey and fruit from local farmers who avoid harmful chemicals, and tell others about the problem.
+The good news is that everyone can help, including young people. If you have a garden or a balcony, plant flowers that bees love, such as lavender, clover or sunflowers, and leave part of the lawn unmown. You can also build a simple bee hotel from bamboo canes or drilled wood. At school, why not suggest creating a flower meadow instead of a lawn in front of the building? Finally, buy fruit and vegetables from local farmers who avoid harmful chemicals, and tell others about the problem.
 
-Bees have worked for us for millions of years. Isn't it time we did something for them?`,
+Bees have pollinated plants for millions of years. Isn't it time we did something for them?`,
         },
       ],
     },

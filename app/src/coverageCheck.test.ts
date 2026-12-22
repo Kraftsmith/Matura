@@ -4,7 +4,7 @@ import { writingPromptsByModule } from './data/writingPrompts';
 import { listeningSetsByModule } from './data/listening';
 import { readingSetsByModule } from './data/reading';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
-import { coverageReport, formatShortfalls, missingInTopic, validateTopicTests, validateWriting } from './coverageCheck';
+import { coverageComplete, coverageReport, formatShortfalls, missingInTopic, validateTopicTests, validateWriting } from './coverageCheck';
 import type { MaturaModule, TestQuestion } from './types';
 
 describe('course coverage (Spec - Egzamin i luki §17, criteria 1 and 2)', () => {
@@ -18,8 +18,10 @@ describe('course coverage (Spec - Egzamin i luki §17, criteria 1 and 2)', () =>
     stimulus: stimulusByModule,
   };
 
-  it('has every topic at the minimum of §5', () => {
+  it('has every topic at the minimum of §5, all 14 marked finished, so the build enforces it (stage 8)', () => {
     expect(allModules.flatMap((m) => missingInTopic(m).map((x) => `${m.id}: ${x}`))).toEqual([]);
+    expect([...coverageComplete].sort()).toEqual(allModules.map((m) => m.id).sort());
+    expect(coverageReport()).toEqual({ errors: [], warnings: [] });
   });
 
   it('only warns while no topic is marked finished', () => {

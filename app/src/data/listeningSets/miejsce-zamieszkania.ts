@@ -235,7 +235,7 @@ export const sets: ListeningSet[] = [
         prompt: 'What can be concluded from the speaker’s presentation?',
         options: ['Lorries will drive along Station Road during the building work.', 'The number of new homes may still change.', 'The playground is no longer part of the plans.', 'Residents can comment on the plans until the end of the year.'],
         answer: 'B',
-        evidence: 'I should also stress that nothing has been decided yet.',
+        evidence: 'I should also stress that nothing has been decided yet. The design of the green space, the playground and the number of homes, currently two hundred and forty, are all open to comment until the end of March.',
         explanation: {
           pl: 'Nic nie jest przesądzone, a liczbę domów można jeszcze komentować, więc może się zmienić (II.7, wniosek). Uwagi zbiera się do końca marca, nie roku, a ciężarówki nie pojadą Station Road.',
           ru: 'Ничего не решено, а число домов ещё можно обсуждать, значит, оно может измениться. Замечания принимают до конца марта, а грузовики по Station Road не поедут.',

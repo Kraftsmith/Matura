@@ -140,11 +140,11 @@ export const sets: ListeningSet[] = [
     requirements: ['II.3', 'II.5', 'II.7'],
     readingSeconds: 50,
     options: [
-      { id: 'A', text: 'This speaker mentions a benefit of spending less time online that they had not expected.' },
+      { id: 'A', text: 'The speaker mentions a benefit of spending less time online that they had not expected.' },
       { id: 'B', text: 'The speaker gave up an attempt to limit screen time because of their work.' },
       { id: 'C', text: 'The speaker doubts whether a fashionable solution really works.' },
       { id: 'D', text: 'The speaker uses technology to control the time they spend on their phone.' },
-      { id: 'E', text: 'This speaker mentions problems caused by losing a phone.' },
+      { id: 'E', text: 'The speaker mentions problems caused by losing a phone.' },
     ],
     recordings: [
       {
@@ -199,7 +199,7 @@ export const sets: ListeningSet[] = [
         id: '3',
         prompt: 'Wypowiedź 3',
         answer: 'B',
-        evidence: 'So that was the end of my little experiment.',
+        evidence: 'That was a big job, and I lost it. So that was the end of my little experiment.',
         explanation: {
           pl: 'Fotografka straciła zlecenie, bo nie odbierała telefonu, i przerwała eksperyment (II.7, wniosek). Zdanie E nie pasuje: telefon nie zginął, leżał w szufladzie.',
           ru: 'Фотограф потеряла заказ, потому что не отвечала на звонки, и прекратила эксперимент. E не подходит: телефон не пропал, он лежал в ящике.',
@@ -209,7 +209,7 @@ export const sets: ListeningSet[] = [
         id: '4',
         prompt: 'Wypowiedź 4',
         answer: 'C',
-        evidence: 'I’m not convinced.',
+        evidence: 'Everybody’s talking about digital detox retreats these days – you hand in your phone at the door and spend a week doing yoga in the woods. I’m not convinced.',
         explanation: {
           pl: 'Mówiący wątpi, czy modne obozy „cyfrowego detoksu” dają trwały efekt, i chciałby zobaczyć dowody (II.3, postawa).',
           ru: 'Он сомневается, что модные ретриты «цифрового детокса» дают долгий эффект, и хотел бы увидеть доказательства.',

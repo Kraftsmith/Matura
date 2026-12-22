@@ -149,9 +149,9 @@ export const sets: ListeningSet[] = [
     readingSeconds: 50,
     options: [
       { id: 'A', text: 'The speaker was misled by the way a seller described an item.' },
-      { id: 'B', text: 'This speaker mentions how a way of saving money turned into a source of income.' },
+      { id: 'B', text: 'The speaker mentions how a way of saving money turned into a source of income.' },
       { id: 'C', text: 'The speaker suggests that buying second-hand is not always the cheaper option.' },
-      { id: 'D', text: 'The speaker describes how a relative changed their attitude to used goods.' },
+      { id: 'D', text: 'The speaker describes how a relative made them see used goods differently.' },
       { id: 'E', text: 'The speaker complains about the way an item was delivered.' },
     ],
     recordings: [
@@ -197,7 +197,7 @@ export const sets: ListeningSet[] = [
         id: '2',
         prompt: 'Wypowiedź 2',
         answer: 'A',
-        evidence: 'Excellent condition, my foot.',
+        evidence: 'But when I opened it, the frame was covered in scratches and the gears didn’t work at all. Excellent condition, my foot.',
         explanation: {
           pl: '„My foot” to ironia: rower wcale nie był „w doskonałym stanie”, jak pisał sprzedawca (II.9). Zdanie E nie pasuje: dostawa była wzorowa, przyszła dzień wcześniej.',
           ru: '«My foot» — ирония: велосипед вовсе не был «в отличном состоянии», как писал продавец. E не подходит: доставка была отличной и пришла на день раньше.',
@@ -217,7 +217,7 @@ export const sets: ListeningSet[] = [
         id: '4',
         prompt: 'Wypowiedź 4',
         answer: 'D',
-        evidence: 'Then last winter my grandmother dragged me into a thrift store to look for a coat.',
+        evidence: 'Then last winter my grandmother dragged me into a thrift store to look for a coat. She found this beautiful wool coat, perfect fit, for a fraction of the price of a new one, and it was better made than anything I owned. That changed everything.',
         explanation: {
           pl: 'Mówiący gardził używanymi rzeczami („turn my nose up”), dopóki babcia nie zabrała go do sklepu z używaną odzieżą (II.3, zmiana postawy). Zdanie C nie pasuje: płaszcz był dużo tańszy od nowego.',
           ru: 'Он презирал подержанные вещи, пока бабушка не привела его в комиссионный магазин. C не подходит: пальто стоило гораздо дешевле нового.',

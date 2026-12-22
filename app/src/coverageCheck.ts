@@ -11,7 +11,10 @@ import { validateWritingPrompts } from './writing';
  * Topics whose content is finished and read by Antigravity. From then on a topic below the minimum of
  * Spec - Egzamin i luki §5 stops the build; for the other topics the build prints what is missing (§17, criteria 1 and 2).
  */
-export const coverageComplete: string[] = [];
+export const coverageComplete: string[] = [
+  'czlowiek', 'miejsce-zamieszkania', 'edukacja', 'praca', 'zycie-prywatne', 'zywienie', 'zakupy',
+  'podroze', 'kultura', 'sport', 'zdrowie', 'nauka-technika', 'przyroda', 'panstwo-spoleczenstwo',
+];
 
 /** The formats of §5 that the course must give at least three times on their level. */
 export const REQUIRED_FORMATS = {

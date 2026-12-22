@@ -84,7 +84,7 @@ export const sets: ListeningSet[] = [
     title: 'Na boisku i poza nim',
     instructionPl:
       'Usłyszysz dwukrotnie cztery teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią nagrania. W zadaniach 1–2 zaznacz jedną z liter: A, B albo C. W zadaniach 3–6 zaznacz jedną z liter: A, B, C albo D.',
-    requirements: ['II.3', 'II.5', 'II.7', 'II.8', 'II.9'],
+    requirements: ['II.3', 'II.5', 'II.8', 'II.9'],
     readingSeconds: 90,
     recordings: [
       {

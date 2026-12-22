@@ -849,9 +849,9 @@ export const module1Czlowiek: MaturaModule = {
       words: ['it', 'be', 'her', 'honesty', 'that', 'make'],
       sentencePrefix: '',
       sentenceSuffix: ' everyone trust her, not her charm.',
-      correctAnswers: ['It was her honesty that made', 'It is her honesty that makes'],
+      correctAnswers: ['It was her honesty that made', 'It is her honesty that makes', "It's her honesty that makes", 'It is her honesty that made', "It's her honesty that made"],
       maxWords: 6,
-      explanation: 'Zdanie rozszczepione „It is / was + wyróżniony element + that…” podkreśla, co sprawiło, że jej ufano. Po „make somebody” stoi bezokolicznik bez „to” („made everyone trust”), a czasowniki „be” i „make” muszą być w tym samym czasie.',
+      explanation: 'Zdanie rozszczepione „It is / was + wyróżniony element + that…” podkreśla, co sprawia lub sprawiło, że ludzie jej ufają. Po „make somebody” stoi bezokolicznik bez „to” („made / makes everyone trust”). Przy „It was” czasownik „make” stoi w przeszłości („made”); przy „It is” może stać w teraźniejszości albo w przeszłości.',
       level: 'R',
       grammarRef: {
         topic: 'Zdania rozszczepione: It was … that',

@@ -131,13 +131,13 @@ export const sets: ListeningSet[] = [
         lines: [
           {
             speaker: 'Reporter',
-            voice: 'gb-f-3',
+            voice: 'us-f-1',
             text: 'Thirty years ago there were no wolves at all in these hills. Today, according to the latest count by the national park, at least forty live here, in six packs. For ecologists, it’s a success story. For some farmers, it’s a nightmare. I’m on Harry Wells’s farm.',
           },
           {
             speaker: 'Harry',
-            voice: 'gb-m-2',
-            text: 'Last autumn I lost eleven sheep in one night. The compensation came eventually – eight months later. Look, I’m not saying wolves shouldn’t be here. They were here before us, fair enough. But the people who decided to protect them should share the cost, not leave it all to us. If you ask me, the government only cares about animals that look good in documentaries.',
+            voice: 'us-m-1',
+            text: 'Last fall I lost eleven sheep in one night. The compensation came eventually – eight months later. Look, I’m not saying wolves shouldn’t be here. They were here before us, fair enough. But the people who decided to protect them should share the cost, not leave it all to us. If you ask me, the government only cares about animals that look good in documentaries.',
           },
         ],
       },
@@ -147,7 +147,7 @@ export const sets: ListeningSet[] = [
         lines: [
           {
             speaker: 'Guide',
-            voice: 'us-m-1',
+            voice: 'gb-m-2',
             text: 'OK, everyone, gather round for a moment. You might notice that the path we’ve been following isn’t where the map at the entrance shows it. That’s because of the beavers. Two years ago they built a dam just upstream, and the whole meadow you can see over there flooded. Some visitors complain that it’s spoiled the walk. Personally, I’d say the beavers have done in two years what we couldn’t do in twenty: we’ve got kingfishers back, and three kinds of dragonfly that had never been recorded here before. Now, please keep your voices down as we cross the wooden boardwalk, and if you’ve got a dog, keep it on the lead – the otters have young at the moment. Oh, and that sign that says “No swimming”? That’s not a suggestion.',
           },
         ],
@@ -172,7 +172,7 @@ export const sets: ListeningSet[] = [
         prompt: 'What does Pete find out from Jo?',
         options: ['The council has stopped cutting the grass along a road on purpose.', 'The council has no money left for parks.', 'Some of the houses in the street are empty.'],
         answer: 'A',
-        evidence: 'They’ve stopped mowing the grass along Mill Road, too.',
+        evidence: 'Actually, the council is encouraging it this year. They’ve stopped mowing the grass along Mill Road, too.',
         explanation: {
           pl: 'Rada miasta celowo nie kosi trawy przy Mill Road. Brak pieniędzy to tylko błędne przypuszczenie Pete’a.',
           ru: 'Город намеренно не косит траву на Милл-роуд. Нехватка денег — лишь ошибочная догадка Пита.',

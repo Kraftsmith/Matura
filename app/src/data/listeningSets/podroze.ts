@@ -173,7 +173,7 @@ export const sets: ListeningSet[] = [
       {
         id: '2',
         prompt: 'The ferry journey took longer than planned because the ship only leaves when ___.',
-        answer: ['it is full', 'it’s full', 'it is completely full', 'the ship is full', 'it fills up', 'it gets full', 'it has filled up', 'there are enough passengers', 'all the places are taken', 'all the space is taken', 'it is fully loaded'],
+        answer: ['it is full', 'it’s full', 'it is completely full', 'it’s completely full', 'the ship is full', 'the ferry is full', 'the boat is full', 'it fills up', 'it gets full', 'it has filled up', 'it is full up', 'it’s full up', 'all the places are taken', 'all the space is taken', 'it is fully loaded', 'it’s fully loaded'],
         answerLanguage: 'en',
         evidence: 'because the ship doesn’t leave the port until it’s full',
         explanation: {
@@ -184,7 +184,7 @@ export const sets: ListeningSet[] = [
       {
         id: '3',
         prompt: 'While she was on the ferry, Freya improved her ___.',
-        answer: ['Russian', 'knowledge of Russian', 'Russian language', 'Russian skills', 'spoken Russian', 'Russian a lot'],
+        answer: ['Russian', 'knowledge of Russian', 'Russian language', 'Russian language skills', 'Russian skills', 'command of Russian', 'ability to speak Russian', 'spoken Russian', 'Russian a lot'],
         answerLanguage: 'en',
         evidence: 'I learnt more Russian on that boat than in a whole year of evening classes',
         explanation: {
@@ -194,8 +194,8 @@ export const sets: ListeningSet[] = [
       },
       {
         id: '4',
-        prompt: 'Getting new documents after the theft delayed Freya by ___.',
-        answer: ['ten days', '10 days', 'ten', '10'],
+        prompt: 'Getting new documents after the theft delayed Freya by ___ days.',
+        answer: ['ten', '10', 'ten days', '10 days'],
         answerLanguage: 'en',
         strict: true,
         evidence: 'getting a new passport and a new visa for China held me up for ten days',

@@ -138,9 +138,9 @@ export const sets: ListeningSet[] = [
     readingSeconds: 60,
     options: [
       { id: 'A', text: 'The speaker believes that marks can stop students from taking risks.' },
-      { id: 'B', text: 'This speaker mentions a test result that led to a change of plans.' },
+      { id: 'B', text: 'The speaker mentions a test result that led to a change of plans.' },
       { id: 'C', text: 'The speaker disagrees with a decision made by the head of a school.' },
-      { id: 'D', text: 'This speaker mentions a way of assessing students that they were sceptical about at first.' },
+      { id: 'D', text: 'The speaker mentions a way of assessing students that they were sceptical about at first.' },
       { id: 'E', text: 'The speaker argues that adults exaggerate how stressful exams are.' },
       { id: 'F', text: 'The speaker explains why they have kept some old school documents.' },
     ],
@@ -182,7 +182,7 @@ export const sets: ListeningSet[] = [
         id: '1',
         prompt: 'Wypowiedź 1',
         answer: 'D',
-        evidence: 'I’ll be honest, I thought it was a gimmick.',
+        evidence: 'Last year our head teacher asked us to try peer assessment, where students mark each other’s essays using a checklist. I’ll be honest, I thought it was a gimmick.',
         explanation: {
           pl: 'Nauczyciel uważał ocenianie koleżeńskie za chwyt („a gimmick”), a potem zmienił zdanie. Zdanie C nie pasuje: pomysł dyrektora ostatecznie chwali, nie krytykuje.',
           ru: 'Учитель считал взаимное оценивание уловкой («a gimmick»), а потом передумал. C не подходит: идею директора он в итоге хвалит.',
@@ -212,7 +212,7 @@ export const sets: ListeningSet[] = [
         id: '4',
         prompt: 'Wypowiedź 4',
         answer: 'B',
-        evidence: 'Then I failed my chemistry mock rather spectacularly.',
+        evidence: 'Then I failed my chemistry mock rather spectacularly. Everyone told me not to panic, that mocks don’t count, and they were right, technically. But it made me ask myself a question I’d never asked: did I actually enjoy science, or was I just doing what was expected? The honest answer was no. I applied for architecture instead, and I haven’t looked back since.',
         explanation: {
           pl: 'Oblana próbna matura z chemii sprawiła, że mówiący zamiast medycyny wybrał architekturę. Zdanie E nie pasuje: to inni mówili mu, żeby się nie przejmował, a on nie twierdzi, że dorośli przesadzają.',
           ru: 'Проваленный пробный экзамен по химии заставил его выбрать архитектуру вместо медицины. E не подходит: это другие говорили ему не паниковать.',

@@ -311,7 +311,7 @@ const czlowiek: ListeningSet[] = [
     options: [
       { id: 'A', text: 'The speaker admits that other people noticed a change in them before they did.' },
       { id: 'B', text: 'The speaker suggests that a trait often seen as a weakness has helped them at work.' },
-      { id: 'C', text: 'This speaker mentions a piece of advice that turned out to be useless.' },
+      { id: 'C', text: 'The speaker mentions a piece of advice that turned out to be useless.' },
       { id: 'D', text: 'The speaker regrets reacting too emotionally to criticism.' },
       { id: 'E', text: 'The speaker describes a trait they share with a family member, although they would not admit it to them.' },
       { id: 'F', text: 'The speaker has stopped trying to change something about themselves.' },
@@ -364,7 +364,7 @@ const czlowiek: ListeningSet[] = [
         id: '2',
         prompt: 'Wypowiedź 2',
         answer: 'B',
-        evidence: 'My manager actually told me last year that my attention to detail was the main reason I got promoted.',
+        evidence: 'They think it’s hilarious. But I’m a pharmacist, and in my line of work, double-checking everything is exactly what you want.',
         explanation: {
           pl: 'Znajomi śmieją się z jego zamartwiania się, a w pracy farmaceuty ta cecha pomogła mu dostać awans. To, że uchodzi za wadę, wynika pośrednio z kpin przyjaciół (II.9).',
           ru: 'Друзья смеются над его тревожностью, а в работе фармацевта эта черта помогла ему получить повышение. Что её считают недостатком, понятно из насмешек друзей.',
@@ -374,7 +374,7 @@ const czlowiek: ListeningSet[] = [
         id: '3',
         prompt: 'Wypowiedź 3',
         answer: 'A',
-        evidence: 'It was my sister who pointed it out at Christmas.',
+        evidence: 'I didn’t think I’d changed a bit. It was my sister who pointed it out at Christmas.',
         explanation: {
           pl: 'Mówiący nie zauważył, że przestał być nieśmiały, dopóki nie powiedziały mu tego siostra i przyjaciele. Zdanie F nie pasuje: kółko teatralne było dawną próbą zmiany, a zmiana w końcu nastąpiła.',
           ru: 'Он не замечал, что перестал быть застенчивым, пока ему не сказали сестра и друзья. F не подходит: театральный кружок был давней попыткой, а перемена в итоге произошла.',
@@ -384,7 +384,7 @@ const czlowiek: ListeningSet[] = [
         id: '4',
         prompt: 'Wypowiedź 4',
         answer: 'E',
-        evidence: 'He’s right, of course, but if Dad ever asked me, I’d deny it completely.',
+        evidence: 'My boyfriend says we’re like two peas in a pod. He’s right, of course, but if Dad ever asked me, I’d deny it completely.',
         explanation: {
           pl: 'Mówiąca jest niecierpliwa tak samo jak tata, ale nigdy by mu tego nie przyznała (II.3, postawa).',
           ru: 'Она так же нетерпелива, как отец, но никогда бы ему в этом не призналась.',

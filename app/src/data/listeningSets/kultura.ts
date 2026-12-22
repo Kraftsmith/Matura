@@ -209,7 +209,7 @@ export const sets: ListeningSet[] = [
         id: '2',
         prompt: 'Wypowiedź 2',
         answer: 'E',
-        evidence: 'I just couldn’t take him seriously.',
+        evidence: 'And who did they cast? A slim, pretty boy who looks like he’s never been in a fight in his life. I just couldn’t take him seriously.',
         explanation: {
           pl: 'Aktor w ogóle nie przypomina bohatera z książki i mówiący jest rozczarowany obsadą. Zdanie D nie pasuje: zakończenia nie zmieniono („they kept the original ending”).',
           ru: 'Актёр совсем не похож на героя книги, и он разочарован выбором. D не подходит: концовку не меняли.',
@@ -219,7 +219,7 @@ export const sets: ListeningSet[] = [
         id: '3',
         prompt: 'Wypowiedź 3',
         answer: 'A',
-        evidence: 'The director cut all of that, and the result is tight and exciting from start to finish.',
+        evidence: 'The director cut all of that, and the result is tight and exciting from start to finish. I went in expecting to be annoyed, as I usually am with adaptations, but for once I’d say the film is better than the novel.',
         explanation: {
           pl: 'Reżyser wyciął nudne fragmenty powieści, dlatego mówiący woli film.',
           ru: 'Режиссёр вырезал скучные части романа, поэтому ему больше нравится фильм.',
@@ -239,7 +239,7 @@ export const sets: ListeningSet[] = [
         id: '5',
         prompt: 'Wypowiedź 5',
         answer: 'D',
-        evidence: 'I think she had a point',
+        evidence: 'It’s still the same story about loyalty and courage, and the new ending suits it better for today’s audience.',
         explanation: {
           pl: 'W filmie siostra przeżyła, a mówiąca uważa, że to dobra zmiana dla dzisiejszych widzów (II.3, postawa). Wściekli byli fani książki, nie ona.',
           ru: 'В фильме сестра выживает, и она считает это удачным изменением для сегодняшних зрителей. Возмущались фанаты книги, а не она.',
