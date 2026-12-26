@@ -1,4 +1,4 @@
-import type { SectionType } from './types';
+import type { MaturaModule, SectionType } from './types';
 import type { ExamLevel } from './users';
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
@@ -9,14 +9,16 @@ import { readingSetsByModule } from './data/reading';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import type { I18nKey } from './i18n';
-import { questionItem } from './pictureAnchors';
-import { isModuleId, moduleSections, validItem } from './routing';
+import { pictureOf, questionItem } from './pictureAnchors';
+import { unitsByModule } from './data/courseUnits';
+import { UNIT_DECK_PREFIX, isModuleId, moduleSections, validItem } from './routing';
 import { orderedTasks } from './testOrder';
 
 /**
  * A homework target is a page of the course written as its route: "czlowiek/slownictwo/czl-txt-2",
  * "czlowiek/gramatyka/test", "czlowiek/gramatyka/test/test-4" (one task of it), "czlowiek/opis-foto/pytanie-2",
- * "czlowiek/pisanie", "czlowiek/rola" and "czlowiek/material" (oral tasks 1 and 3), "fiszki/czlowiek" (a deck). The same string opens the page.
+ * "czlowiek/pisanie", "czlowiek/rola" and "czlowiek/material" (oral tasks 1 and 3), "czlowiek/opis-foto/czl-foto-2" (a picture of a lesson),
+ * "fiszki/czlowiek" (a deck), "czlowiek/fiszki/lekcja-2" (the words of a lesson). The same string opens the page.
  */
 export interface CourseTarget {
   moduleId: string;
@@ -33,7 +35,9 @@ export const parseTarget = (target: string): CourseTarget | undefined => {
   const [a, b, c, d, e] = target.split('/');
   if (e !== undefined) return undefined;
   if (a === 'fiszki') return b && isModuleId(b) && c === undefined ? { moduleId: b, section: 'fiszki' } : undefined;
-  if (!isModuleId(a) || !b || !moduleSections.includes(b as SectionType) || b === 'fiszki') return undefined;
+  if (!isModuleId(a) || !b || !moduleSections.includes(b as SectionType)) return undefined;
+  // Of a module's own deck pages only the words of one lesson are a target; the whole deck is "fiszki/<module>".
+  if (b === 'fiszki' && !c?.startsWith(UNIT_DECK_PREFIX)) return undefined;
   const section = b as SectionType;
   if (c !== undefined && validItem(a, section, c) !== c) return undefined;
   if (d === undefined) return { moduleId: a, section, item: c };
@@ -42,7 +46,7 @@ export const parseTarget = (target: string): CourseTarget | undefined => {
 };
 
 export const targetString = (t: CourseTarget): string => {
-  if (t.section === 'fiszki') return `fiszki/${t.moduleId}`;
+  if (t.section === 'fiszki' && !t.item) return `fiszki/${t.moduleId}`;
   return [t.moduleId, t.section, t.item, t.task].filter(Boolean).join('/');
 };
 
@@ -125,8 +129,13 @@ export const describeTarget = (t: CourseTarget): TargetLabel | undefined => {
       const rule = module.grammarRules.find((r) => r.id === t.item);
       if (rule) label.item = { text: rule.title };
     }
+  } else if (t.section === 'fiszki') {
+    const unit = unitsByModule[t.moduleId]?.[Number(t.item.slice(UNIT_DECK_PREFIX.length)) - 1];
+    if (unit) label.item = { text: unit.titlePl };
+  } else if (t.section === 'opis-foto' && module.pictureDescriptions.some((p) => p.id === t.item)) {
+    label.item = { text: pictureOf(module, t.item).title };
   } else if (t.section === 'opis-foto') {
-    const question = module.pictureDescription.examQuestions.find((q) => questionItem(q.questionNumber) === t.item);
+    const question = module.pictureDescriptions[0].examQuestions.find((q) => questionItem(q.questionNumber) === t.item);
     if (question) label.item = { text: question.questionText, key: 'hw.questionN', n: question.questionNumber };
   }
   return label;
@@ -138,7 +147,8 @@ export const moduleTargets = (moduleId: string): CourseTarget[] => {
   if (!module) return [];
   return [
     { moduleId, section: 'opis-foto' },
-    ...module.pictureDescription.examQuestions.map((q): CourseTarget => ({ moduleId, section: 'opis-foto', item: questionItem(q.questionNumber) })),
+    ...module.pictureDescriptions[0].examQuestions.map((q): CourseTarget => ({ moduleId, section: 'opis-foto', item: questionItem(q.questionNumber) })),
+    ...module.pictureDescriptions.flatMap((p): CourseTarget[] => (p.id ? [{ moduleId, section: 'opis-foto', item: p.id }] : [])),
     ...(rolePlayByModule[moduleId] ? [{ moduleId, section: 'rola' } as CourseTarget] : []),
     ...(stimulusByModule[moduleId] ? [{ moduleId, section: 'material' } as CourseTarget] : []),
     ...module.grammarRules.map((r): CourseTarget => ({ moduleId, section: 'gramatyka', item: r.id })),
@@ -152,4 +162,17 @@ export const moduleTargets = (moduleId: string): CourseTarget[] => {
     ...(writingPromptsByModule[moduleId] ?? []).map((p): CourseTarget => ({ moduleId, section: 'pisanie', item: p.id })),
     { moduleId, section: 'fiszki' },
   ];
+};
+
+/** The level a task was written for; "B" (both) for a rule of either. The oral tasks and the decks have none. */
+export const targetLevel = (module: MaturaModule, t: CourseTarget): string | undefined => {
+  const lists: Partial<Record<SectionType, { id: string; level: string }[] | undefined>> = {
+    gramatyka: t.task ? module.testQuestions : module.grammarRules,
+    slownictwo: vocabularyTextsByModule[module.id],
+    srodki: languageUseExercisesByModule[module.id],
+    czytanie: readingSetsByModule[module.id],
+    sluchanie: listeningSetsByModule[module.id],
+    pisanie: writingPromptsByModule[module.id],
+  };
+  return lists[t.section]?.find((x) => x.id === (t.task ?? t.item))?.level;
 };

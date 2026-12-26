@@ -7,8 +7,9 @@ import { useNow } from '../../useNow';
 import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
-import { Button, Chip, Dialog, TextField } from '../ui';
+import { Button, Dialog, TextField } from '../ui';
 import { DueField } from './DueField';
+import { StudentPicker } from './StudentPicker';
 import { useItemLabel, useLocale } from './scheduleFormat';
 
 interface AssignDialogProps {
@@ -41,8 +42,6 @@ const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStude
   const dueAt = ownDue ?? suggested.dueAt;
   const past = new Date(dueAt).getTime() <= now;
   const nameOf = (id: string) => students.find((s) => s.id === id)?.name ?? '';
-  const everyone = students.every((s) => studentIds.includes(s.id));
-  const toggle = (id: string) => setStudentIds((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
   // For this very date some of them have it already: the server leaves them out.
   const again = given.find((a) => a.dueAt === dueAt)?.learners.filter((l) => studentIds.includes(l.id)) ?? [];
   const fresh = studentIds.filter((id) => !again.some((l) => l.id === id));
@@ -105,23 +104,9 @@ const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStude
             </div>
           )}
 
-          <div className="grid gap-1.5">
-            <span className="text-sm leading-5 font-semibold text-ink">{t('hw.forWhom')}</span>
-            <div className="flex flex-wrap items-center gap-2">
-              {students.map((s) => (
-                <button key={s.id} type="button" aria-pressed={studentIds.includes(s.id)} onClick={() => toggle(s.id)} className="cursor-pointer rounded-full">
-                  <Chip tone={studentIds.includes(s.id) ? 'primary' : 'neutral'}>{s.name}</Chip>
-                </button>
-              ))}
-              {students.length > 1 && (
-                <button type="button" onClick={() => setStudentIds(everyone ? [] : students.map((s) => s.id))} className="cursor-pointer px-1 text-sm leading-5 font-semibold text-primary hover:underline">
-                  {t(everyone ? 'hw.nobody' : 'hw.everyone')}
-                </button>
-              )}
-            </div>
-            {students.length === 0 && <p className="text-sm leading-5 text-ink-2">{t('cal.noStudents')}</p>}
+          <StudentPicker value={studentIds} onChange={setStudentIds}>
             {again.length > 0 && <p className="text-sm leading-5 text-ink-2">{t('hw.alreadyThatDay', { who: again.map((l) => nameOf(l.id)).join(', ') })}</p>}
-          </div>
+          </StudentPicker>
 
           <DueField value={dueAt} onChange={setOwnDue} suggested={suggested} now={now} error={past ? t('hw.duePast') : undefined} />
 

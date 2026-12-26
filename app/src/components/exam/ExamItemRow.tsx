@@ -22,10 +22,12 @@ export interface ItemRowProps {
   onChange: (value: string) => void;
   onAccept: () => void;
   showTranslations: boolean;
+  /** On a lesson's page: "Dobrze." or the right answer first, as in the other exercises of the lesson. */
+  verdictLine?: boolean;
 }
 
 /** One item of a listening or reading set: letter chips (matching), option cards (multiple choice) or a gap. */
-export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, accepted, onChange, onAccept, showTranslations }) => {
+export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, accepted, onChange, onAccept, showTranslations, verdictLine }) => {
   const { t } = useSettings();
   const locked = phase !== 'idle';
   const correct = isItemCorrect(set, item, value, accepted ? [item.id] : []);
@@ -103,6 +105,7 @@ export const ExamItemRow: React.FC<ItemRowProps> = ({ set, item, value, phase, a
       {locked && (
         <div className="grid gap-1.5">
           {phase === 'checked' && <p className="sr-only">{t(correct ? 'test.correct' : 'test.wrong')}</p>}
+          {verdictLine && correct && phase === 'checked' && <p className="text-sm leading-5 font-semibold text-success">{t('unit.good')}</p>}
           {showKey && (
             <p className="text-sm leading-5 font-semibold text-success">
               {!value.trim() && phase === 'checked' && <span className="font-normal text-error">{t('srodki.noAnswer')}. </span>}

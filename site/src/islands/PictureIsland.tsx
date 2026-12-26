@@ -13,7 +13,7 @@ export default function PictureIsland({ moduleId, allowedModules }: PictureIslan
   if (!module) return null;
   return (
     <GuestProviders allowedModules={allowedModules}>
-      <PictureDescriptionView moduleId={moduleId} data={module.pictureDescription} moduleTitle={module.titlePl} />
+      <PictureDescriptionView moduleId={moduleId} data={module.pictureDescriptions[0]} moduleTitle={module.titlePl} />
     </GuestProviders>
   );
 }

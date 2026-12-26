@@ -86,7 +86,7 @@ const baseModules: MaturaModule[] = [
         category: 'Remont'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_12_home.webp',
       imageAlt: 'Bright modern open-plan living room with a dining area',
       title: 'Nowoczesne wnętrze i życie domowe (Modern Home & Living Room)',
@@ -141,7 +141,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'The photograph presents a spacious and beautifully designed open-plan living room. In the foreground, a young woman is laying a solid timber dining table, while a young man is watering the plants by the window. The natural light, wooden floor and bookshelves create an inviting and comfortable living space. Personally, I would love to live in a flat like this because it feels like the beating heart of a home.'
-    },
+    }],
     testQuestions: [
       {
         id: 'dom-t1',
@@ -240,7 +240,7 @@ const baseModules: MaturaModule[] = [
         category: 'Nauka'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_01_education.webp',
       imageAlt: 'Students studying together around a wooden table in library',
       title: 'Wspólna nauka w bibliotece (Collaborative Study in Library)',
@@ -288,7 +288,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'In the picture, I can see a group of young students sitting together at a wooden table in a modern study room. They are discussing an assignment, taking notes, and sharing ideas. Everyone looks involved and concentrated on teamwork. The atmosphere is very productive and supportive.'
-    },
+    }],
     testQuestions: [
       {
         id: 'edu-t1',
@@ -351,7 +351,7 @@ const baseModules: MaturaModule[] = [
         category: 'Obowiązki'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_02_work.webp',
       imageAlt: 'Young professionals working on laptops in a wooden chalet',
       title: 'Praca zdalna w zespole (Remote Teamwork / Workation)',
@@ -392,7 +392,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'In this photograph, we see young remote workers gathered around a wooden table with their laptops open. The atmosphere is relaxed yet highly focused, representing the flexibility of modern agile workspaces.'
-    },
+    }],
     testQuestions: [
       {
         id: 'praca-t1',
@@ -445,7 +445,7 @@ const baseModules: MaturaModule[] = [
         category: 'Relacje'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_04_family.webp',
       imageAlt: 'Family cooking dinner together',
       title: 'Rodzinne przygotowywanie obiadu (Family Cooking)',
@@ -486,7 +486,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image captures family intimacy at its best, reminding us that genuine happiness is rooted in simple shared moments.'
-    },
+    }],
     testQuestions: [
       {
         id: 'zp-t1',
@@ -539,7 +539,7 @@ const baseModules: MaturaModule[] = [
         category: 'Dieta i zdrowie'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_06_shopping.webp',
       imageAlt: 'People choosing fresh fruit at an open-air market',
       title: 'Wybór świeżych produktów (Fresh Produce Market)',
@@ -580,7 +580,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image highlights the importance of making conscious, healthy dietary choices every day.'
-    },
+    }],
     testQuestions: [
       {
         id: 'zyw-t1',
@@ -633,7 +633,7 @@ const baseModules: MaturaModule[] = [
         category: 'Zakupy'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_11_supermarket.webp',
       imageAlt: 'Woman shopping with a cart in supermarket',
       title: 'Zakupy w supermarkecie (Supermarket Shopping)',
@@ -674,7 +674,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image depicts everyday consumer culture and underscores how organized retail spaces influence purchasing decisions.'
-    },
+    }],
     testQuestions: [
       {
         id: 'zak-t1',
@@ -727,7 +727,7 @@ const baseModules: MaturaModule[] = [
         category: 'Podróże'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_03_travel.webp',
       imageAlt: 'Backpacker traveler walking with a backpack',
       title: 'Wyprawa z plecakiem (Solo Backpacking Journey)',
@@ -768,7 +768,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This striking photograph captures the true romance and self-reliance of modern exploration.'
-    },
+    }],
     testQuestions: [
       {
         id: 'pod-t1',
@@ -821,7 +821,7 @@ const baseModules: MaturaModule[] = [
         category: 'Sztuka'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_07_culture.webp',
       imageAlt: 'Musical performance / cultural art event',
       title: 'Wydarzenie kulturalne i koncert (Live Cultural Performance)',
@@ -862,7 +862,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image captures the captivating magic of performing arts and human cultural expression.'
-    },
+    }],
     testQuestions: [
       {
         id: 'kul-t1',
@@ -915,7 +915,7 @@ const baseModules: MaturaModule[] = [
         category: 'Trening'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_05_sport.webp',
       imageAlt: 'Athletes running outdoors on stadium track',
       title: 'Bieg lekkoatletyczny na stadionie (Athletics Track Race)',
@@ -956,7 +956,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This photograph celebrates perseverance and the relentless human drive to surpass physical boundaries.'
-    },
+    }],
     testQuestions: [
       {
         id: 'sp-t1',
@@ -1009,7 +1009,7 @@ const baseModules: MaturaModule[] = [
         category: 'Choroby'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_10_health.webp',
       imageAlt: 'Doctor examining patient in modern clinic',
       title: 'Wizyta lekarska w nowoczesnym gabinecie (Medical Consultation)',
@@ -1050,7 +1050,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image emphasizes professional care and trust within the healthcare system.'
-    },
+    }],
     testQuestions: [
       {
         id: 'zd-t1',
@@ -1103,7 +1103,7 @@ const baseModules: MaturaModule[] = [
         category: 'Technologie'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_08_technology.webp',
       imageAlt: 'Scientist engineering robotic arm with monitors',
       title: 'Laboratorium robotyki i innowacji (Robotics Research Lab)',
@@ -1144,7 +1144,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image illustrates humankind’s relentless pursuit of innovation and the frontier of robotics.'
-    },
+    }],
     testQuestions: [
       {
         id: 'nt-t1',
@@ -1197,7 +1197,7 @@ const baseModules: MaturaModule[] = [
         category: 'Ekologia'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_09_environment.webp',
       imageAlt: 'Eco volunteers cleaning coastal plastic trash',
       title: 'Wolontariat na rzecz czystego środowiska (Coastal Cleanup Action)',
@@ -1238,7 +1238,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image serves as a powerful reminder of our collective ecological responsibility to protect our shared planet.'
-    },
+    }],
     testQuestions: [
       {
         id: 'prz-t1',
@@ -1291,7 +1291,7 @@ const baseModules: MaturaModule[] = [
         category: 'Społeczeństwo'
       }
     ],
-    pictureDescription: {
+    pictureDescriptions: [{
       imageSrc: '/images/matura_city_tourists.webp',
       imageAlt: 'Citizens gathering in historic civic square',
       title: 'Obywatele na placu miejskim przed gmachem publicznym (Civic Gathering)',
@@ -1332,7 +1332,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'This image highlights democracy in action and the vital bond between citizens and civic architecture.'
-    },
+    }],
     testQuestions: [
       {
         id: 'pan-t1',

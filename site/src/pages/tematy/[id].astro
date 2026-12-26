@@ -1,6 +1,7 @@
 ---
 import Topic from '../../layouts/Topic.astro';
 import AccessWall from '../../components/AccessWall.astro';
+import TopicUnits from '../../components/TopicUnits.astro';
 import { EXERCISE_TYPE_LABEL, accessOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, paragraphHtml, textsOf, topicPath } from '../../lib/content';
 
 export const getStaticPaths = () => allModules.map((m) => ({ params: { id: m.id }, props: { moduleId: m.id } }));
@@ -29,6 +30,8 @@ const description = `Temat „${m.titlePl}” z Informatora CKE: ${c.words} sł�
       </ul>
       <p class="mt-4 text-sm text-ink-2"><strong class="text-ink">Gramatyka tematu:</strong> {m.grammarSummary}</p>
     </section>
+
+    <TopicUnits moduleId={moduleId} />
 
     <section class="card p-6">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -98,11 +101,11 @@ const description = `Temat „${m.titlePl}” z Informatora CKE: ${c.words} sł�
         <a href={topicPath(moduleId, 'opis-ilustracji')} class="text-sm font-semibold text-primary hover:underline">Sześć kroków i pytania →</a>
       </div>
       <div class="mt-3 grid gap-4 sm:grid-cols-[200px_1fr]">
-        <img src={m.pictureDescription.imageSrc} alt={m.pictureDescription.imageAlt} width="600" height="400" loading="lazy" class="aspect-[3/2] w-full rounded-lg object-cover" />
+        <img src={m.pictureDescriptions[0].imageSrc} alt={m.pictureDescriptions[0].imageAlt} width="600" height="400" loading="lazy" class="aspect-[3/2] w-full rounded-lg object-cover" />
         <div>
-          <p class="text-ink-2">{m.pictureDescription.situation}</p>
+          <p class="text-ink-2">{m.pictureDescriptions[0].situation}</p>
           <ol class="mt-2 list-decimal pl-5 text-sm text-ink-2">
-            {m.pictureDescription.steps.map((s) => <li>{s.stepNamePl} <span class="text-ink-3">({s.stepName})</span></li>)}
+            {m.pictureDescriptions[0].steps.map((s) => <li>{s.stepNamePl} <span class="text-ink-3">({s.stepName})</span></li>)}
           </ol>
         </div>
       </div>

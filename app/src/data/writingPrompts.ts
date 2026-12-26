@@ -45,6 +45,82 @@ Best wishes,
 XYZ`,
     },
     {
+      id: 'czlowiek-p-2',
+      level: 'P',
+      type: 'Wpis na blogu',
+      title: 'Młodość starszej osoby',
+      taskPrompt:
+        'Niedawno rozmawiałeś/rozmawiałaś ze starszą osobą o jej młodości. Napisz wpis na swoim blogu, w którym opowiesz o tej rozmowie. W swoim wpisie:',
+      bulletPoints: [
+        'napisz, z kim rozmawiałeś/rozmawiałaś i jak doszło do tej rozmowy,',
+        'opisz, jak ta osoba spędzała czas, gdy była młoda,',
+        'wyjaśnij, co najbardziej cię zaskoczyło w jej opowieści,',
+        'zachęć czytelników do podobnej rozmowy i zapytaj o ich doświadczenia.',
+      ],
+      usefulPhrases: [
+        'Last Sunday I had a really interesting conversation with…',
+        'When she was young, she didn’t have…',
+        'After school she used to…',
+        'What surprised me most was that…',
+        'You won’t regret it!',
+        'Have you ever…? Tell me in the comments.',
+      ],
+      samplePlan: [
+        'Wstęp i punkt 1: rozmowa z sąsiadką, stare zdjęcie na ścianie (czas przeszły).',
+        'Punkt 2: życie bez telefonu, pomoc rodzicom i tańce, z „used to”.',
+        'Punkt 3: zaskoczenie, czyli jazda na motocyklu, i dlaczego trudno w nią uwierzyć.',
+        'Punkt 4: zachęta do rozmowy z kimś starszym i pytanie do czytelników.',
+      ],
+      modelAnswer: `Last Sunday I had a really interesting conversation, and it wasn’t with a friend from school!
+
+I was helping my neighbour, Mrs Kowalska, with her shopping when I noticed an old photo on her wall. She is eighty-two now, but in the picture she was my age, so I asked her about it.
+
+When she was young, she didn’t have a phone or a TV. After school she used to help her parents on the farm, and on Saturdays she went dancing with her sisters.
+
+What surprised me most was that she used to ride a motorbike. Now she walks very slowly, so I couldn’t believe it at first.
+
+If you have an older neighbour or relative, ask them about their youth. You won’t regret it! Have you ever heard a story like this? Tell me in the comments.`,
+    },
+    {
+      id: 'czlowiek-p-3',
+      level: 'P',
+      type: 'Wpis na forum',
+      title: 'Osoba, którą podziwiam',
+      taskPrompt:
+        'Na forum internetowym dla młodzieży trwa dyskusja o osobach, które warto podziwiać. Napisz wpis na to forum, w którym przedstawisz osobę podziwianą przez ciebie. W swoim wpisie:',
+      bulletPoints: [
+        'napisz, kogo podziwiasz i jak poznałeś/poznałaś tę osobę,',
+        'opisz jej charakter,',
+        'opowiedz o sytuacji, w której ta osoba ci zaimponowała,',
+        'wyjaśnij, czego chcesz się od niej nauczyć, i zapytaj innych o ich autorytety.',
+      ],
+      usefulPhrases: [
+        'The person I admire most is…',
+        'I met him/her four years ago, when…',
+        'He/She is patient and fair.',
+        'He/She really impressed me when…',
+        'I’d like to learn to be as … as he/she is.',
+        'What about you? Who do you admire?',
+      ],
+      samplePlan: [
+        'Powitanie i punkt 1: trener koszykówki, poznany cztery lata temu.',
+        'Punkt 2: cechy charakteru z przykładami (cierpliwy, sprawiedliwy, pracowity).',
+        'Punkt 3: przegrany mecz i pomoc trenera (czas przeszły).',
+        'Punkt 4: cierpliwość wobec młodszego brata i pytanie do innych.',
+      ],
+      modelAnswer: `Hi everyone,
+
+I’ve read your posts about famous people, but the person I admire most is my basketball coach, Mr Nowak. I met him four years ago, when I joined the school team.
+
+He is patient and fair, and he never shouts at us. He is also very hard-working: he teaches PE during the day and trains three teams in the evening.
+
+Last winter he really impressed me. We lost an important match because of my mistake, and I wanted to give up. He didn’t criticise me. Instead, he stayed with me after training every day for two weeks until I felt confident again.
+
+I’d like to learn to be as patient as he is. I have a younger brother, and I often get angry with him for no reason.
+
+What about you? Who do you admire, and why?`,
+    },
+    {
       id: 'czlowiek-r',
       level: 'R',
       title: 'Wypowiedź pisemna: poziom rozszerzony',

@@ -1,5 +1,6 @@
 import type { Flashcard, LanguageUseExerciseType, MaturaModule, TestQuestion } from './types';
 import { ORAL_TASKS, communicationScore, oralWorkAnswers, type OralMockResult, type OralTask } from './speaking';
+import { pictureNoteKey, pictureWorkKey } from './pictureAnchors';
 import { normalise } from './text';
 import type { I18nKey } from './i18n';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
@@ -18,6 +19,9 @@ export const grammarStatusOf = (best: number | undefined): GrammarStatus => {
   if (best === undefined) return 'none';
   return best >= GRAMMAR_PASS_SCORE ? 'passed' : 'inProgress';
 };
+
+/** The answers to show beside a task: a grammar gap gives the full form, and a form that starts with a contraction („'s getting”) is accepted but not listed. */
+export const answersToShow = (q: TestQuestion): string => (q.type === 'gap' ? q.correctAnswers.slice(0, 1) : q.correctAnswers.filter((a) => !a.startsWith("'"))).join(' / ');
 
 /**
  * Open answers need full spelling and grammar, as in the exam; case, curly apostrophes and spaces do not count
@@ -111,7 +115,8 @@ export interface ModuleWork {
   notes: { question: string; text: string }[];
   essays: { title: string; level: 'P' | 'R'; text: string; words: number; at: string }[];
   /** Self-checks of the oral tasks (Spec - Egzamin i luki §15): the marks and the points by TABELA A. */
-  speaking: { task: OralTask; score: number; at: string; answers: WorkAnswer[] }[];
+  /** `picture`: the title of a lesson's picture; the module's own has none. */
+  speaking: { task: OralTask; picture?: string; score: number; at: string; answers: WorkAnswer[] }[];
   /** Tasks with saved work: the test, each exercise of either kind, the notes and the essay count once each. */
   count: number;
 }
@@ -167,10 +172,12 @@ const summarizeWork = (module: MaturaModule, p: ModuleProgress): ModuleWork => {
     ];
   });
 
-  const notes = module.pictureDescription.examQuestions.flatMap((q) => {
-    const text = p.pictureNotes?.[q.questionNumber]?.trim();
-    return text ? [{ question: q.questionText, text }] : [];
-  });
+  const notes = module.pictureDescriptions.flatMap((picture) =>
+    picture.examQuestions.flatMap((q) => {
+      const text = p.pictureNotes?.[pictureNoteKey(picture, q.questionNumber)]?.trim();
+      return text ? [{ question: q.questionText, text }] : [];
+    }),
+  );
 
   const written = essaysOf(p, module.id);
   const essays = (writingPromptsByModule[module.id] ?? []).flatMap((prompt) => {
@@ -178,11 +185,13 @@ const summarizeWork = (module: MaturaModule, p: ModuleProgress): ModuleWork => {
     return e?.text.trim() ? [{ title: prompt.title, level: prompt.level, text: e.text, words: countWords(e.text), at: e.at }] : [];
   });
 
-  const speaking = ORAL_TASKS.flatMap((task) => {
-    const w = p.speaking?.[task];
-    const answers = oralWorkAnswers(module.id, task, w);
-    return w && answers.length ? [{ task, score: communicationScore(w.marks), at: w.at, answers }] : [];
-  });
+  const speaking = ORAL_TASKS.flatMap((task) =>
+    (task === 'opis' ? module.pictureDescriptions : [undefined]).flatMap((picture) => {
+      const w = p.speaking?.[picture ? pictureWorkKey(picture) : task];
+      const answers = oralWorkAnswers(module.id, task, w, picture?.id);
+      return w && answers.length ? [{ task, ...(picture?.id ? { picture: picture.title } : {}), score: communicationScore(w.marks), at: w.at, answers }] : [];
+    }),
+  );
 
   return { test, exercises, languageUse, notes, essays, speaking, count: (test ? 1 : 0) + exercises.length + languageUse.length + (notes.length ? 1 : 0) + essays.length + speaking.length };
 };

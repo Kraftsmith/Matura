@@ -7,7 +7,7 @@ import { useSettings } from '../../useSettings';
  * "Nagraj się" (Spec - Egzamin i luki §7.2, step 3): records on the device with MediaRecorder and plays it back.
  * Nothing is sent anywhere; the recording is dropped when the component goes away.
  */
-export const Recorder: React.FC = () => {
+export const Recorder: React.FC<{ label?: string }> = ({ label }) => {
   const { t } = useSettings();
   const [state, setState] = useState<'idle' | 'recording' | 'denied'>('idle');
   const [url, setUrl] = useState<string | null>(null);
@@ -59,9 +59,9 @@ export const Recorder: React.FC = () => {
             {t('speak.stop')}
           </Button>
         ) : (
-          <Button size="sm" variant="secondary" onClick={start}>
+          <Button size={label ? 'md' : 'sm'} variant={label ? 'primary' : 'secondary'} onClick={start}>
             <Mic className="h-4 w-4" />
-            {t('speak.record')}
+            {label ?? t('speak.record')}
           </Button>
         )}
         {state === 'recording' && (

@@ -18,6 +18,9 @@ interface SidebarProps {
   modules: MaturaModule[];
   /** null while the dashboard is open: no module row is highlighted. */
   currentModuleId: string | null;
+  /** The lessons of the open module, if it has them and this user sees them. */
+  units?: { id: string; title: string }[];
+  currentUnitId?: string;
   masteredCardsMap: Record<string, number>;
   /** Cards in each module's deck for this user. */
   deckSizeMap: Record<string, number>;
@@ -38,6 +41,7 @@ interface SidebarProps {
   /** The homework panel: the teacher only. */
   homeworkRow?: ScheduleRow;
   onSelectModule: (moduleId: string) => void;
+  onSelectUnit: (unitId: string) => void;
   onSelectDashboard: () => void;
   onSelectFiszki: () => void;
   onSelectMatura: () => void;
@@ -63,6 +67,8 @@ const SideRow: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { active
 export const Sidebar: React.FC<SidebarProps> = ({
   modules,
   currentModuleId,
+  units = [],
+  currentUnitId,
   masteredCardsMap,
   deckSizeMap,
   reviewCount,
@@ -76,6 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   scheduleRow,
   homeworkRow,
   onSelectModule,
+  onSelectUnit,
   onSelectDashboard,
   onSelectFiszki,
   onSelectMatura,
@@ -187,7 +194,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </SideRow>
 
           {modules.map((mod) => {
-            const active = mod.id === currentModuleId;
+            const open = mod.id === currentModuleId;
+            // On a page of a lesson its own row is the marked one.
+            const active = open && !currentUnitId;
             const mastered = masteredCardsMap[mod.id] ?? 0;
             const score = testScoresMap[mod.id];
             // Only real progress earns a second line; deck sizes alone are noise here.
@@ -195,24 +204,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
             if (showProgress && mastered > 0) parts.push(`${mastered}/${deckSizeMap[mod.id] ?? mod.flashcards.length} ${t('side.words')}`);
             if (showProgress && score !== undefined) parts.push(`${t('side.test')} ${score}%`);
             return (
-              <SideRow
-                key={mod.id}
-                active={active}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => {
-                  onSelectModule(mod.id);
-                  onClose();
-                }}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate">
-                    {mod.number}. {mod.titlePl}
+              <React.Fragment key={mod.id}>
+                <SideRow
+                  active={active}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => {
+                    onSelectModule(mod.id);
+                    onClose();
+                  }}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate">
+                      {mod.number}. {mod.titlePl}
+                    </span>
+                    {parts.length > 0 && (
+                      <span className="block truncate text-sm font-normal text-side-muted">{parts.join(' · ')}</span>
+                    )}
                   </span>
-                  {parts.length > 0 && (
-                    <span className="block truncate text-sm font-normal text-side-muted">{parts.join(' · ')}</span>
-                  )}
-                </span>
-              </SideRow>
+                </SideRow>
+                {open &&
+                  units.map((unit) => {
+                    const current = unit.id === currentUnitId;
+                    return (
+                      <SideRow
+                        key={unit.id}
+                        active={current}
+                        aria-current={current ? 'page' : undefined}
+                        className={`!py-2.5 !pl-[34px] ${current ? '' : 'bg-side-2'}`}
+                        onClick={() => {
+                          onSelectUnit(unit.id);
+                          onClose();
+                        }}
+                      >
+                        <span className="min-w-0">{unit.title}</span>
+                      </SideRow>
+                    );
+                  })}
+              </React.Fragment>
             );
           })}
         </nav>

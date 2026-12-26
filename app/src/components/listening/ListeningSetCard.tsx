@@ -1,23 +1,18 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Eye, FileText, RotateCcw } from 'lucide-react';
-import type { ExamSetItem, ListeningSet } from '../../types';
-import { EXERCISE_PASS_SCORE, type ExerciseResult, type ListeningWork } from '../../progress-context';
-import { scoreOfSet, solvedAnswers, type SetAnswers } from '../../listeningCheck';
-import { ExamItemRow, type SetPhase } from '../exam/ExamItemRow';
+import type { ListeningSet } from '../../types';
+import { EXERCISE_PASS_SCORE, type ExerciseResult } from '../../progress-context';
+import { ExamItemRow } from '../exam/ExamItemRow';
 import { listeningRequirementsOf } from '../../data/listening';
-import { withListeningResult } from '../../progressOps';
 import { useTranscriptEarly } from '../../listeningPrefs';
-import { useProgress } from '../../useProgress';
+import { useExamSetWork } from '../../useTaskWork';
 import { useSettings } from '../../useSettings';
 import { Button, Chip } from '../ui';
 import { CopyLinkButton } from '../CopyLinkButton';
 import { SaveWork } from '../SaveWork';
+import { groupItems } from './groupItems';
 import { ListeningPlayer, type ListeningMode } from './ListeningPlayer';
 import { Transcript } from './Transcript';
-
-
-const NO_ANSWERS: SetAnswers = {};
-const NO_IDS: string[] = [];
 
 
 interface ListeningSetCardProps {
@@ -33,13 +28,9 @@ interface ListeningSetCardProps {
 /** One listening set: the player, the items, checking, the key and the transcript (Spec - Egzamin i luki §9.2). */
 export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, set, number, route, result, showTranslations }) => {
   const { t } = useSettings();
-  const { getModule, updateModule } = useProgress();
   const transcriptEarly = useTranscriptEarly();
-  // The answers live in the progress, so they survive a reload and the teacher can read them.
-  const work = getModule(moduleId).listeningWork?.[set.id];
-  const answers = work?.answers ?? NO_ANSWERS;
-  const selfAccepted = work?.selfAccepted ?? NO_IDS;
-  const phase: SetPhase = work?.revealed ? 'revealed' : work?.checked ? 'checked' : 'idle';
+  const work = useExamSetWork(moduleId, 'listening', set);
+  const { answers, selfAccepted, phase, score, typed, setAnswer, check, reveal, accept } = work;
   const locked = phase !== 'idle';
 
   const [mode, setMode] = useState<ListeningMode>('exam');
@@ -48,32 +39,13 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [current, setCurrent] = useState<{ recordingId: string; line: number }>();
 
-  const score = scoreOfSet(set, answers, selfAccepted);
   const passed = !!result && result.best >= EXERCISE_PASS_SCORE;
-  const typed = Object.values(answers).some((v) => v.trim());
   const transcriptAllowed = locked || transcriptEarly;
 
-  const saveWork = (patch: Partial<ListeningWork> | undefined, scoreToSave?: { percent: number; attempt: boolean; selfAccepted?: string[] }) =>
-    updateModule(moduleId, (m) => {
-      const next = { ...m.listeningWork };
-      if (patch) next[set.id] = { ...(next[set.id] ?? { answers: {}, checked: false }), ...patch, at: new Date().toISOString() };
-      else delete next[set.id];
-      const withWork = { ...m, listeningWork: next };
-      return scoreToSave ? withListeningResult(withWork, set.id, scoreToSave.percent, scoreToSave.attempt, scoreToSave.selfAccepted) : withWork;
-    });
-
-  const setAnswer = (itemId: string, value: string) => saveWork({ answers: { ...answers, [itemId]: value } });
-  // Pressing the button with nothing answered shows the marks but is not an attempt.
-  const check = () => saveWork({ checked: true, selfAccepted: [] }, typed ? { percent: scoreOfSet(set, answers).percent, attempt: true } : undefined);
   const reset = () => {
-    saveWork(undefined);
+    work.reset();
     setTranscriptOpen(false);
     setPlayerKey((k) => k + 1);
-  };
-  const reveal = () => saveWork({ answers: solvedAnswers(set), checked: true, revealed: true, selfAccepted: [] });
-  const accept = (itemId: string) => {
-    const nextAccepted = [...selfAccepted, itemId];
-    saveWork({ selfAccepted: nextAccepted }, { percent: scoreOfSet(set, answers, nextAccepted).percent, attempt: false, selfAccepted: nextAccepted });
   };
   const switchMode = (next: ListeningMode) => {
     setMode(next);
@@ -213,13 +185,4 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
       </div>
     </article>
   );
-};
-
-/** Items under the heading of their recording ("Tekst 2"), when the set has several texts. */
-const groupItems = (set: ListeningSet): { label?: string; items: ExamSetItem[] }[] => {
-  if (set.recordings.length < 2) return [{ items: set.items }];
-  return set.recordings
-    .map((r) => ({ label: r.label, items: set.items.filter((i) => i.recordingId === r.id) }))
-    .filter((g) => g.items.length)
-    .concat([{ label: undefined, items: set.items.filter((i) => !i.recordingId) }].filter((g) => g.items.length));
 };

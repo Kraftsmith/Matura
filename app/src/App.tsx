@@ -7,6 +7,11 @@ import { listeningSetsByModule } from './data/listening';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { ModuleHeader } from './components/ModuleHeader';
+import { UnitHeader, UnitModuleHeader } from './components/unit/UnitHeader';
+import { ModuleWords, UnitsTab } from './components/unit/ModuleTabs';
+import { UnitSectionPage } from './components/unit/UnitSectionPage';
+import { UNITS_LIVE } from './data/courseUnits';
+import { hasUnits, placeOf, unitsOf } from './units';
 import { DashboardView } from './components/DashboardView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { DeckPage, DeckTabActions, FlashcardsHubView, ReviewSession } from './components/FlashcardsHubView';
@@ -43,7 +48,8 @@ import { deckCounts, deckOf } from './decks';
 import { myHomeworkProgress } from './homework';
 import { boardCounts, boardEntries } from './homeworkBoard';
 import { useNow } from './useNow';
-import { DEFAULT_MODULE, DEFAULT_SECTION, ORAL_MOCK_ITEM, REVIEW_ITEM, TEACHER_FILTER_ITEM, isSpeakingSection, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
+import { pictureOf, pictureTarget } from './pictureAnchors';
+import { DEFAULT_MODULE, ORAL_MOCK_ITEM, REVIEW_ITEM, TEACHER_FILTER_ITEM, defaultSectionOf, isSpeakingSection, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
 
 // Loaded only for the role the server gave: a learner's browser never receives this code.
 const TeacherStudentPage = lazy(() => import('./components/notes/TeacherStudentPage'));
@@ -53,7 +59,6 @@ const HomeworkPage = lazy(() => import('./components/schedule/HomeworkPage'));
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
 
 export function App() {
-  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [handbookOpen, setHandbookOpen] = useState(false);
   const { user, students, classLoaded, markSignedOut } = useUser();
@@ -62,18 +67,27 @@ export function App() {
   const schedule = useSchedule();
   const now = useNow();
   const isTeacher = user.role === 'teacher';
+  // Learners get the lessons once their content is complete (courseUnits.ts); the teacher and the dev server see them now.
+  const unitsOn = UNITS_LIVE || isTeacher || import.meta.env.DEV;
+  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash, unitsOn));
 
   const { cardsOf, setLive } = useTeacherCards();
 
   const { moduleId: currentModuleId, section: activeSection } = route;
   const inFiszkiModule = activeSection === 'fiszki-hub' || !!route.fromHub;
   const inModulePage = !isStandalone(activeSection) && !route.fromHub;
+  // In a module with lessons a task opens on the page of its lesson; the old pages stay for what is wider than one lesson.
+  const withUnits = unitsOn && inModulePage && hasUnits(currentModuleId);
+  const place = withUnits ? placeOf(route) : undefined;
+  const moduleTab = !withUnits || place ? undefined : activeSection === 'lekcja' ? 'units' : activeSection === 'fiszki' && !route.item ? 'words' : undefined;
+  /** The old page to show, if any. */
+  const shownSection = place || moduleTab ? undefined : activeSection;
 
   useEffect(() => {
-    const onHashChange = (e: HashChangeEvent) => setRoute(parseHash(new URL(e.newURL).hash));
+    const onHashChange = (e: HashChangeEvent) => setRoute(parseHash(new URL(e.newURL).hash, unitsOn));
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [unitsOn]);
 
   const navigate = useCallback((next: Route) => {
     setRoute(next);
@@ -104,11 +118,11 @@ export function App() {
 
   // The learner's check for new cards runs only where a new card makes a difference.
   useEffect(() => {
-    setLive(activeSection === 'slownictwo' || activeSection === 'fiszki' || activeSection === 'fiszki-hub');
-  }, [activeSection, setLive]);
+    setLive(activeSection === 'slownictwo' || activeSection === 'fiszki' || activeSection === 'fiszki-hub' || place?.section === 'reading');
+  }, [activeSection, place?.section, setLive]);
 
   const handleSectionChange = (section: SectionType) => navigate({ moduleId: currentModuleId, section });
-  const handleModuleChange = (moduleId: string) => navigate({ moduleId, section: DEFAULT_SECTION });
+  const handleModuleChange = (moduleId: string) => navigate({ moduleId, section: defaultSectionOf(moduleId, unitsOn) });
   const handleOpenFromDashboard = (moduleId: string, section: SectionType) => navigate({ moduleId, section });
   const handleOpenDeck = (moduleId: string) => navigate({ moduleId, section: 'fiszki', fromHub: true });
   const handleOpenReview = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub', item: REVIEW_ITEM });
@@ -227,7 +241,7 @@ export function App() {
     />
   );
 
-  const banner = !isTeacher && (inModulePage || route.fromHub) ? <HomeworkBanner targets={pageTargets(route)} /> : null;
+  const banner = !isTeacher && (inModulePage || route.fromHub) ? <HomeworkBanner targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : pageTargets(route)} /> : null;
 
   return (
     <FlashcardDialogProvider teacherSignedIn={isTeacher ? true : undefined} signIn={null} onSignedOut={markSignedOut}>
@@ -255,6 +269,9 @@ export function App() {
           dashboardActive={activeSection === 'dashboard'}
           scheduleRow={scheduleRow}
           homeworkRow={homeworkRow}
+          units={withUnits ? unitsOf(currentModuleId).map((u) => ({ id: u.id, title: u.titlePl })) : undefined}
+          currentUnitId={place?.unit.id}
+          onSelectUnit={(unitId) => navigate({ moduleId: currentModuleId, section: 'lekcja', item: unitId })}
           onSelectModule={handleModuleChange}
           onSelectDashboard={handleBackToClass}
           onSelectFiszki={handleOpenHub}
@@ -280,7 +297,9 @@ export function App() {
             </nav>
           )}
 
-          {inModulePage && (
+          {place && <UnitHeader module={currentModule} unit={place.unit} section={place.section} />}
+          {withUnits && !place && <UnitModuleHeader module={currentModule} active={moduleTab} />}
+          {inModulePage && !withUnits && (
             <ModuleHeader
               module={currentModule}
               activeSection={activeSection}
@@ -299,6 +318,10 @@ export function App() {
           {banner}
 
           {dashboard}
+
+          {place && <UnitSectionPage key={`${place.unit.id}-${place.section}`} module={currentModule} place={place} deck={currentDeck} onScoreSave={handleScoreSave} />}
+          {moduleTab === 'units' && <UnitsTab module={currentModule} />}
+          {moduleTab === 'words' && <ModuleWords module={currentModule} deck={currentDeck} />}
 
           {activeSection === 'kalendarz' && isTeacher && (
             <Suspense fallback={null}>
@@ -320,7 +343,7 @@ export function App() {
 
           {activeSection === 'fiszki-hub' && (route.item === REVIEW_ITEM ? <ReviewSession modules={allModules} /> : <FlashcardsHubView modules={allModules} />)}
 
-          {activeSection === 'fiszki' &&
+          {shownSection === 'fiszki' &&
             (route.fromHub ? (
               <DeckPage module={currentModule} cards={currentDeck}>
                 {deckView}
@@ -332,17 +355,17 @@ export function App() {
               </>
             ))}
 
-          {isSpeakingSection(activeSection) && <SpeakingNav active={activeSection} onChange={handleSectionChange} />}
+          {shownSection && isSpeakingSection(shownSection) && <SpeakingNav active={shownSection} onChange={handleSectionChange} />}
 
-          {activeSection === 'rola' && <RolePlayView key={currentModule.id} moduleId={currentModule.id} moduleTitle={currentModule.titlePl} task={rolePlayByModule[currentModule.id]} />}
+          {shownSection === 'rola' && <RolePlayView key={currentModule.id} moduleId={currentModule.id} moduleTitle={currentModule.titlePl} task={rolePlayByModule[currentModule.id]} />}
 
-          {activeSection === 'material' && <StimulusView key={currentModule.id} moduleId={currentModule.id} moduleTitle={currentModule.titlePl} task={stimulusByModule[currentModule.id]} />}
+          {shownSection === 'material' && <StimulusView key={currentModule.id} moduleId={currentModule.id} moduleTitle={currentModule.titlePl} task={stimulusByModule[currentModule.id]} />}
 
-          {activeSection === 'opis-foto' && (
-            <PictureDescriptionView key={currentModule.id} moduleId={currentModule.id} data={currentModule.pictureDescription} moduleTitle={currentModule.titlePl} focusItem={route.item} />
+          {shownSection === 'opis-foto' && (
+            <PictureDescriptionView key={pictureTarget(currentModule.id, pictureOf(currentModule, route.item))} moduleId={currentModule.id} data={pictureOf(currentModule, route.item)} moduleTitle={currentModule.titlePl} focusItem={route.item} />
           )}
 
-          {activeSection === 'gramatyka' && (
+          {shownSection === 'gramatyka' && (
             <GrammarSectionView
               key={currentModule.id}
               moduleId={currentModule.id}
@@ -356,7 +379,7 @@ export function App() {
             />
           )}
 
-          {activeSection === 'slownictwo' && (
+          {shownSection === 'slownictwo' && (
             <VocabularyView
               key={currentModule.id}
               moduleId={currentModule.id}
@@ -368,7 +391,7 @@ export function App() {
             />
           )}
 
-          {activeSection === 'srodki' && (
+          {shownSection === 'srodki' && (
             <LanguageUseView
               key={currentModule.id}
               moduleId={currentModule.id}
@@ -381,15 +404,15 @@ export function App() {
             />
           )}
 
-          {activeSection === 'czytanie' && (
+          {shownSection === 'czytanie' && (
             <ReadingView key={currentModule.id} moduleId={currentModule.id} sets={currentReading} setId={route.item} moduleTitle={currentModule.titlePl} results={currentProgress?.reading} />
           )}
 
-          {activeSection === 'sluchanie' && (
+          {shownSection === 'sluchanie' && (
             <ListeningView key={currentModule.id} moduleId={currentModule.id} sets={currentListening} setId={route.item} moduleTitle={currentModule.titlePl} results={currentProgress?.listening} />
           )}
 
-          {activeSection === 'pisanie' && (
+          {shownSection === 'pisanie' && (
             <WritingView key={currentModule.id} moduleId={currentModule.id} prompts={writingPromptsByModule[currentModule.id] ?? []} promptId={route.item} moduleTitle={currentModule.titlePl} />
           )}
 

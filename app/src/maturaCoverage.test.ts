@@ -2,6 +2,7 @@ import { readingSetsByModule } from './data/reading';
 import { listeningSetsByModule } from './data/listening';
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { writingPromptsByModule } from './data/writingPrompts';
 import { describe, expect, it } from 'vitest';
 import { courseCoverage, daysTo } from './maturaCoverage';
 import { emptyModuleProgress, emptyProgressState } from './progress-context';
@@ -27,7 +28,7 @@ describe('the Matura section', () => {
     const pReading = Object.values(readingSetsByModule).flat().filter((s) => s.level === 'P').length;
     expect(courseCoverage('P', undefined).find((c) => c.part === 'reading')).toEqual({ part: 'reading', total: pReading, done: 0, next: 'czlowiek/czytanie/czl-czyt-1' });
     expect(courseCoverage('R', undefined).find((c) => c.part === 'writing')).toMatchObject({ total: 14, next: 'czlowiek/pisanie/czlowiek-r' });
-    expect(courseCoverage('P', undefined).find((c) => c.part === 'writing')!.total).toBe(14);
+    expect(courseCoverage('P', undefined).find((c) => c.part === 'writing')!.total).toBe(Object.values(writingPromptsByModule).flat().filter((p) => p.level === 'P').length);
   });
 
   it('counts days to the exam and stops after it', () => {
@@ -67,7 +68,7 @@ describe('the Matura section', () => {
     state.modules.czlowiek = { ...emptyModuleProgress(), speaking: { rola: { marks: ['developed', 'developed', 'addressed', 'none'], at: '2026-12-21' } }, pictureNotes: { 1: 'notes' } };
     // Task 1 is done; task 2 with notes to one question only opens the next question.
     expect(speaking()).toMatchObject({ done: 1, next: 'czlowiek/opis-foto/pytanie-2' });
-    const all = Object.fromEntries(allModules[0].pictureDescription.examQuestions.map((q) => [q.questionNumber, 'notes']));
+    const all = Object.fromEntries(allModules[0].pictureDescriptions[0].examQuestions.map((q) => [q.questionNumber, 'notes']));
     state.modules.czlowiek = { ...state.modules.czlowiek, pictureNotes: all };
     expect(speaking()).toMatchObject({ done: 2, next: 'czlowiek/material' });
   });

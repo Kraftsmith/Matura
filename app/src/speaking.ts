@@ -2,9 +2,12 @@ import type { ElementMark, MaturaModule } from './types';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { allModules } from './data/modulesData';
 import type { WorkAnswer } from './progressSummary';
+import { pictureOf, type PictureWorkKey } from './pictureAnchors';
 
 /** The three oral tasks as the progress stores them. */
 export type OralTask = 'rola' | 'opis' | 'material';
+/** What a self-check is kept under: the task, or one picture of a lesson. */
+export type OralWorkKey = OralTask | PictureWorkKey;
 export const ORAL_TASKS: readonly OralTask[] = ['rola', 'opis', 'material'];
 
 /**
@@ -120,17 +123,18 @@ export const clock = (seconds: number): string => `${Math.floor(Math.max(0, seco
 const MARK_PL: Record<ElementMark, string> = { none: 'Nie poruszył(a)', addressed: 'Odniósł/odniosła się', developed: 'Rozwinął/rozwinęła' };
 
 /** The four parts of an oral task of a topic, in Polish, for the teacher's view. */
-export const oralElementLabels = (moduleId: string, task: OralTask): string[] => {
+export const oralElementLabels = (moduleId: string, task: OralTask, pictureId?: string): string[] => {
   if (task === 'rola') return rolePlayByModule[moduleId]?.elementsPl ?? [];
   if (task === 'material') return ['Wybór i uzasadnienie', 'Odrzucenie pozostałych propozycji', 'Pytanie 1', 'Pytanie 2'];
-  const questions = allModules.find((m) => m.id === moduleId)?.pictureDescription.examQuestions.slice(0, 3) ?? [];
+  const module = allModules.find((m) => m.id === moduleId);
+  const questions = module ? pictureOf(module, pictureId).examQuestions.slice(0, 3) : [];
   return ['Opis ilustracji', ...questions.map((q) => q.questionText)];
 };
 
 /** A self-check as work the teacher sees (Spec - Egzamin i luki §15): the four marks, then the points by TABELA A. */
-export const oralWorkAnswers = (moduleId: string, task: OralTask, work: SpeakingWork | undefined): WorkAnswer[] => {
+export const oralWorkAnswers = (moduleId: string, task: OralTask, work: SpeakingWork | undefined, pictureId?: string): WorkAnswer[] => {
   if (!marksComplete(work?.marks)) return [];
-  const labels = oralElementLabels(moduleId, task);
+  const labels = oralElementLabels(moduleId, task, pictureId);
   return [
     ...work.marks.map((m, i) => ({ label: labels[i] ?? String(i + 1), answer: MARK_PL[m] })),
     { label: 'Samoocena (sprawność komunikacyjna)', answer: `${communicationScore(work.marks)}/${COMMUNICATION_MAX} pkt` },

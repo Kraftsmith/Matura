@@ -171,9 +171,15 @@ describe('the writing tasks', () => {
     expect(errors.some((e) => e.includes('model answer has 2 words'))).toBe(true);
   });
 
+  it('number the later basic tasks of a topic', () => {
+    const p = writingPromptsByModule.czlowiek[0];
+    expect(validateWritingPrompts({ czlowiek: [{ ...p, id: 'czlowiek-p-2' }] }, ['czlowiek'])).toEqual([]);
+    expect(validateWritingPrompts({ czlowiek: [{ ...p, id: 'czlowiek-px' }] }, ['czlowiek'])).toContain('czlowiek/czlowiek-px: id must be czlowiek-p');
+  });
+
   it('catch empty texts: task prompt, a bullet at P, a topic title at R', () => {
     const p = writingPromptsByModule.czlowiek[0] as Extract<WritingPrompt, { level: 'P' }>;
-    const r = writingPromptsByModule.czlowiek[1] as Extract<WritingPrompt, { level: 'R' }>;
+    const r = writingPromptsByModule.czlowiek.find((x) => x.level === 'R') as Extract<WritingPrompt, { level: 'R' }>;
     const errors = validateWritingPrompts(
       { czlowiek: [{ ...p, taskPrompt: ' ', bulletPoints: ['a', 'b', 'c', '   '] }, { ...r, topics: [{ ...r.topics[0], title: '' }, r.topics[1]] }] },
       ['czlowiek'],

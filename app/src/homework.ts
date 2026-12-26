@@ -9,7 +9,9 @@ import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, type ProgressState } from './p
 import { countWords, isTestAnswerCorrect, languageAnswers, testTaskLabel, type WorkAnswer } from './progressSummary';
 import type { Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
 import { byStart } from './schedule';
-import { questionItem } from './pictureAnchors';
+import { pictureNoteKey, pictureOf, pictureWorkKey, questionItem } from './pictureAnchors';
+import { unitDeck, unitsOf } from './units';
+import { UNIT_DECK_PREFIX } from './routing';
 import { oralWorkAnswers } from './speaking';
 import { addDays, dayOf, fromWarsaw } from './time';
 import { writingPromptsByModule } from './data/writingPrompts';
@@ -84,6 +86,11 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
     }
     case 'deck': {
       const module = allModules.find((m) => m.id === target.moduleId);
+      const unit = target.item && unitsOf(target.moduleId)[Number(target.item.slice(UNIT_DECK_PREFIX.length)) - 1];
+      if (unit) {
+        const cards = unitDeck(target.moduleId, unit, module?.flashcards ?? []);
+        return { kind: 'deck', score: { value: cards.filter((c) => p?.mastered.includes(c.id)).length, of: cards.length, unit: 'count' } };
+      }
       const size = (module?.flashcards.length ?? 0) + (state?.cards?.[target.moduleId]?.length ?? 0);
       return { kind: 'deck', score: { value: p?.mastered.length ?? 0, of: size, unit: 'count' } };
     }
@@ -170,13 +177,16 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       }
       // The examiner's questions: the answer is spoken, the notes for it are written; the whole task also has its self-check.
       if (target.section !== 'opis-foto') return undefined;
-      const questions = allModules.find((m) => m.id === target.moduleId)?.pictureDescription.examQuestions ?? [];
-      const answers = questions.flatMap((q): WorkAnswer[] => {
-        if (target.item && questionItem(q.questionNumber) !== target.item) return [];
-        const answer = p.pictureNotes?.[q.questionNumber]?.trim();
+      const module = allModules.find((m) => m.id === target.moduleId);
+      if (!module) return undefined;
+      const picture = pictureOf(module, target.item);
+      const oneQuestion = !!target.item && target.item !== picture.id;
+      const answers = picture.examQuestions.flatMap((q): WorkAnswer[] => {
+        if (oneQuestion && questionItem(q.questionNumber) !== target.item) return [];
+        const answer = p.pictureNotes?.[pictureNoteKey(picture, q.questionNumber)]?.trim();
         return answer ? [{ label: q.questionText, answer, correct: undefined }] : [];
       });
-      if (!target.item) answers.push(...oralWorkAnswers(target.moduleId, 'opis', p.speaking?.opis));
+      if (!oneQuestion) answers.push(...oralWorkAnswers(target.moduleId, 'opis', p.speaking?.[pictureWorkKey(picture)], picture.id));
       return answers.length ? { answers } : undefined;
     }
     case 'essay': {

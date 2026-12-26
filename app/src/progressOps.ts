@@ -1,5 +1,5 @@
 import type { ElementMark, UserFlashcard } from './types';
-import type { OralMockResult, OralTask, SpeakingWork } from './speaking';
+import type { OralMockResult, OralWorkKey, SpeakingWork } from './speaking';
 import { emptyModuleProgress, emptyProgressState, type CardStatus, type ModuleProgress, type ProgressState, type SetResult } from './progress-context';
 import { essaysOf } from './writing';
 import { normalise } from './text';
@@ -142,7 +142,7 @@ export const opSaveOralMock = (s: ProgressState, result: OralMockResult): Progre
 });
 
 /** The learner's marks for one oral task of a topic. */
-export const withSpeaking = (m: ModuleProgress, task: OralTask, marks: ElementMark[], at = new Date().toISOString()): ModuleProgress => ({
+export const withSpeaking = (m: ModuleProgress, task: OralWorkKey, marks: ElementMark[], at = new Date().toISOString()): ModuleProgress => ({
   ...m,
   speaking: { ...m.speaking, [task]: { marks, at } },
 });
@@ -222,13 +222,13 @@ const mergeModule = (moduleId: string, account: ModuleProgress, guest: ModulePro
   }
   if (guest.pictureNotes) {
     const notes = { ...guest.pictureNotes };
-    for (const [q, text] of Object.entries(account.pictureNotes ?? {})) if (text.trim() || !notes[Number(q)]?.trim()) notes[Number(q)] = text;
+    for (const [q, text] of Object.entries(account.pictureNotes ?? {})) if (text.trim() || !notes[q]?.trim()) notes[q] = text;
     merged.pictureNotes = notes;
   }
   // The later self-check of each oral task wins.
   if (guest.speaking) {
     const speaking = { ...guest.speaking };
-    for (const [task, a] of Object.entries(account.speaking ?? {}) as [OralTask, SpeakingWork][]) {
+    for (const [task, a] of Object.entries(account.speaking ?? {}) as [OralWorkKey, SpeakingWork][]) {
       const g = speaking[task];
       if (!g || a.at >= g.at) speaking[task] = a;
     }

@@ -13,13 +13,15 @@ interface SelfCheckProps {
   onChange: (marks: ElementMark[]) => void;
   /** Heading level inside the page. */
   title?: string;
+  /** Inside a card of the lesson: no frame and no notes, the score beside the heading. */
+  plain?: boolean;
 }
 
 /**
  * "Sprawdź się jak egzaminator" for an oral task (Spec - Egzamin i luki §7.2, step 4): one mark per part, and the
  * points of TABELA A (Informator 2024/2025, s. 11) as a pointer, not a grade. The score shows once every part is marked.
  */
-export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange, title }) => {
+export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange, title, plain }) => {
   const { t } = useSettings();
   const current = marks ?? [];
   const complete = elements.every((_, i) => !!current[i]);
@@ -35,14 +37,23 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange,
   };
 
   return (
-    <section className="grid gap-3 rounded-lg border border-line bg-surface p-5" aria-label={title ?? t('speak.self.title')}>
-      <div className="grid gap-1">
-        <h3 className="text-lg leading-7 font-semibold text-ink">{title ?? t('speak.self.title')}</h3>
-        <p className="text-sm leading-5 text-ink-2">{t('speak.self.hint')}</p>
-      </div>
+    <section className={plain ? 'grid gap-3' : 'grid gap-3 rounded-lg border border-line bg-surface p-5'} aria-label={title ?? t('speak.self.title')}>
+      {plain ? (
+        <h4 className="flex items-baseline justify-between gap-3 border-b border-line-soft pb-2 text-base leading-6 font-semibold text-ink">
+          {title ?? t('speak.self.title')}
+          <span className="text-success tabular-nums" aria-live="polite">
+            {complete && `${communicationScore(current)}/${COMMUNICATION_MAX}`}
+          </span>
+        </h4>
+      ) : (
+        <div className="grid gap-1">
+          <h3 className="text-lg leading-7 font-semibold text-ink">{title ?? t('speak.self.title')}</h3>
+          <p className="text-sm leading-5 text-ink-2">{t('speak.self.hint')}</p>
+        </div>
+      )}
       <ol className="grid gap-2">
         {elements.map((label, i) => (
-          <li key={i} className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft pb-2 last:border-b-0 last:pb-0">
+          <li key={i} className={`${plain ? 'grid' : 'flex flex-wrap items-center justify-between'} gap-2 border-b border-line-soft pb-2 last:border-b-0 last:pb-0`}>
             <span className="text-base leading-6 text-ink">
               <span className="text-ink-2">{i + 1}.</span> {label}
             </span>
@@ -75,14 +86,14 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange,
           </li>
         ))}
       </ol>
-      {complete && (
+      {!plain && complete && (
         <p className="text-base leading-6 font-semibold text-ink" aria-live="polite">
           {t('speak.self.score', { n: communicationScore(current), max: COMMUNICATION_MAX })}
         </p>
       )}
-      <p className="text-sm leading-5 text-ink-2">
+      {!plain && <p className="text-sm leading-5 text-ink-2">
         {t('speak.self.note')} <span className="text-ink-3">{t('speak.self.source')}.</span>
-      </p>
+      </p>}
     </section>
   );
 };

@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Sparkles } from 'lucide-react';
-import type { WritingPrompt } from '../types';
+import type { WritingPrompt, WritingPromptR } from '../types';
 import { LevelChip } from './LevelFilter';
 import { SaveWork } from './SaveWork';
 import { CopyLinkButton } from './CopyLinkButton';
 import { SelfCheck } from './writing/SelfCheck';
-import { useProgress } from '../useProgress';
+import { useEssayWork } from '../useTaskWork';
 import { useSettings } from '../useSettings';
-import { countWords, essaysOf, modelOf, promptLimits, withEssay, wordHint } from '../writing';
-import type { EssayWork } from '../progress-context';
+import { countWords } from '../writing';
 
 interface WritingTrainerViewProps {
   moduleId: string;
@@ -23,25 +22,50 @@ const hintTone = {
   error: 'bg-error-tint text-error',
 } as const;
 
+/** The two topics of an extended-level task, one to choose. */
+export const TopicPicker: React.FC<{ prompt: WritingPromptR; topicIndex: number; onPick: (i: number) => void }> = ({ prompt, topicIndex, onPick }) => {
+  const { t } = useSettings();
+  /** Arrow keys move the choice and the focus between the two topics; Tab enters at the chosen one. */
+  const topicKeys = (e: React.KeyboardEvent<HTMLElement>) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const next = (topicIndex + step + prompt.topics.length) % prompt.topics.length;
+    onPick(next);
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+  };
+
+  return (
+    <div className="grid gap-3" role="radiogroup" aria-label={t('write.chooseTopic')} onKeyDown={topicKeys}>
+      <span className="text-sm leading-5 text-ink-2">{t('write.chooseTopic')}</span>
+      {prompt.topics.map((tp, i) => (
+        <button
+          key={i}
+          type="button"
+          role="radio"
+          aria-checked={topicIndex === i}
+          tabIndex={topicIndex === i ? 0 : -1}
+          onClick={() => onPick(i)}
+          className={`grid cursor-pointer gap-1 rounded-lg border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary ${
+            topicIndex === i ? 'border-primary bg-primary-tint' : 'border-line bg-surface hover:border-primary'
+          }`}
+        >
+          <span className="text-sm leading-5 font-semibold text-ink-2">
+            {t('write.topicN', { n: i + 1 })} · {tp.type}
+          </span>
+          <span className="text-base leading-6 text-ink">{tp.title}</span>
+        </button>
+      ))}
+    </div>
+  );
+};
+
 /** One writing task as in the exam: P with four bullets, R with two topics to choose from (Spec - Egzamin i luki §11). */
 export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId, prompt, moduleTitle }) => {
   const { t } = useSettings();
-  const { getModule, updateModule } = useProgress();
-  const work: EssayWork | undefined = essaysOf(getModule(moduleId), moduleId)[prompt.id];
-  const text = work?.text ?? '';
-  const topicIndex = prompt.level === 'R' ? (work?.topicIndex ?? 0) : 0;
+  const { text, topicIndex, words, selfCheck, limits, hint, model, type, plan, save, pickTopic } = useEssayWork(moduleId, prompt);
   const [showModel, setShowModel] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  const save = (patch: Partial<EssayWork>) => updateModule(moduleId, (m) => withEssay(m, moduleId, prompt.id, patch));
-
-  const words = countWords(text);
-  const limits = promptLimits(prompt);
-  const hint = wordHint(prompt.level, words);
-  const model = modelOf(prompt, topicIndex);
-  const topic = prompt.level === 'R' ? prompt.topics[topicIndex] : undefined;
-  const type = prompt.level === 'P' ? prompt.type : topic!.type;
-  const plan = prompt.level === 'P' ? prompt.samplePlan : topic!.samplePlan;
 
   useEffect(() => {
     if (!copied) return;
@@ -56,22 +80,6 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
     } catch {
       // Clipboard refused or unavailable: nothing was copied, so no tick.
     }
-  };
-
-  // The self-check marks the elements and the form of one topic, so a new topic starts it afresh.
-  const pickTopic = (i: number) => {
-    if (i !== topicIndex) save({ topicIndex: i, selfCheck: undefined });
-  };
-
-  /** Arrow keys move the choice and the focus between the two topics; Tab enters at the chosen one. */
-  const topicKeys = (e: React.KeyboardEvent<HTMLElement>) => {
-    if (prompt.level !== 'R') return;
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (step === undefined) return;
-    e.preventDefault();
-    const next = (topicIndex + step + prompt.topics.length) % prompt.topics.length;
-    pickTopic(next);
-    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
 
   return (
@@ -106,27 +114,7 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
             ))}
           </ul>
         ) : (
-          <div className="grid gap-3" role="radiogroup" aria-label={t('write.chooseTopic')} onKeyDown={topicKeys}>
-            <span className="text-sm leading-5 text-ink-2">{t('write.chooseTopic')}</span>
-            {prompt.topics.map((tp, i) => (
-              <button
-                key={i}
-                type="button"
-                role="radio"
-                aria-checked={topicIndex === i}
-                tabIndex={topicIndex === i ? 0 : -1}
-                onClick={() => pickTopic(i)}
-                className={`grid cursor-pointer gap-1 rounded-lg border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary ${
-                  topicIndex === i ? 'border-primary bg-primary-tint' : 'border-line bg-surface hover:border-primary'
-                }`}
-              >
-                <span className="text-sm leading-5 font-semibold text-ink-2">
-                  {t('write.topicN', { n: i + 1 })} · {tp.type}
-                </span>
-                <span className="text-base leading-6 text-ink">{tp.title}</span>
-              </button>
-            ))}
-          </div>
+          <TopicPicker prompt={prompt} topicIndex={topicIndex} onPick={pickTopic} />
         )}
       </section>
 
@@ -162,7 +150,7 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
         <p className="text-sm leading-5 text-ink-2">{t('write.countRule')}</p>
       </section>
 
-      <SelfCheck prompt={prompt} topicIndex={topicIndex} words={words} value={work?.selfCheck} onChange={(selfCheck) => save({ selfCheck })} />
+      <SelfCheck prompt={prompt} topicIndex={topicIndex} words={words} value={selfCheck} onChange={(selfCheck) => save({ selfCheck })} />
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="card grid content-start gap-3 p-5">

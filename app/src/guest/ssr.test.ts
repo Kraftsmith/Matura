@@ -58,8 +58,8 @@ describe('section components rendered to HTML without a browser', () => {
   });
 
   it('opis ilustracji: the steps', () => {
-    const html = render(createElement(PictureDescriptionView, { moduleId: MODULE_ID, data: module.pictureDescription, moduleTitle: module.titlePl }));
-    expect(html).toContain(module.pictureDescription.steps[0].stepName);
+    const html = render(createElement(PictureDescriptionView, { moduleId: MODULE_ID, data: module.pictureDescriptions[0], moduleTitle: module.titlePl }));
+    expect(html).toContain(module.pictureDescriptions[0].steps[0].stepName);
   });
 
   it('pisanie: the task', () => {

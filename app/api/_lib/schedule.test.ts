@@ -8,12 +8,14 @@ describe('target syntax on the server', () => {
     expect(parseTarget('fiszki/praca')).toEqual({ moduleId: 'praca', section: 'fiszki' });
     expect(parseTarget('czlowiek/gramatyka/test/test-4')).toEqual({ moduleId: 'czlowiek', section: 'gramatyka', item: 'test', task: 'test-4' });
     expect(parseTarget('czlowiek/opis-foto/pytanie-2')).toEqual({ moduleId: 'czlowiek', section: 'opis-foto', item: 'pytanie-2' });
+    expect(parseTarget('czlowiek/fiszki/lekcja-2')).toEqual({ moduleId: 'czlowiek', section: 'fiszki', item: 'lekcja-2' });
   });
 
   it('rejects unknown modules, sections and odd items', () => {
     expect(parseTarget('nope/pisanie')).toBeNull();
     expect(parseTarget('czlowiek/dashboard')).toBeNull();
     expect(parseTarget('czlowiek/fiszki')).toBeNull();
+    expect(parseTarget('czlowiek/fiszki/czl-1')).toBeNull();
     expect(parseTarget('czlowiek/slownictwo/Has Spaces')).toBeNull();
     expect(parseTarget('czlowiek/slownictwo/a/b')).toBeNull();
     expect(parseTarget('czlowiek/gramatyka/gram-1/test-4')).toBeNull();

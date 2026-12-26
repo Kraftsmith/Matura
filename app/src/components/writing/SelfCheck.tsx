@@ -24,6 +24,7 @@ interface SelfCheckProps {
   words: number;
   value: SelfCheckP | SelfCheckR | undefined;
   onChange: (v: SelfCheckP | SelfCheckR) => void;
+  title?: string;
 }
 
 /** Arrow keys move the choice and the focus within a radio group; Tab enters it only at the chosen button. */
@@ -81,7 +82,7 @@ const Group: React.FC<{ title: string; result?: string; children: React.ReactNod
 );
 
 /** "Sprawdź się jak egzaminator": the learner marks their own text against the CKE criteria (Spec - Egzamin i luki §11.3). */
-export const SelfCheck: React.FC<SelfCheckProps> = ({ prompt, topicIndex, words, value, onChange }) => {
+export const SelfCheck: React.FC<SelfCheckProps> = ({ prompt, topicIndex, words, value, onChange, title }) => {
   const { t } = useSettings();
   // Open by default once there are marks, also when they arrive from the server after the first render.
   const [toggled, setToggled] = useState<boolean>();
@@ -90,7 +91,7 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ prompt, topicIndex, words,
   const header = (
     <button type="button" onClick={() => setToggled(!open)} aria-expanded={open} className="flex w-full cursor-pointer items-center gap-2 text-left text-base leading-6 font-semibold text-primary hover:text-primary-hover">
       <ClipboardCheck className="h-5 w-5" aria-hidden />
-      {t('write.selfCheck')}
+      {title ?? t('write.selfCheck')}
       <ChevronDown className={`ml-auto h-5 w-5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
     </button>
   );

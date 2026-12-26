@@ -1,6 +1,8 @@
 import { db } from './http.js';
-import { isModuleId } from './notes.js';
 import { toHomework, toLesson, type Row } from './scheduleShapes.js';
+import { parseTarget } from './targets.js';
+
+export { autoCounted, parseTarget } from './targets.js';
 
 export const TIME_ZONE = 'Europe/Warsaw';
 /** The longest stretch one request may ask for; a week view asks for 7 days. */
@@ -14,8 +16,6 @@ const MAX_SUMMARY = 5000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
-const ITEM_ID = /^[a-z0-9-]{1,60}$/;
-const SECTIONS = ['opis-foto', 'gramatyka', 'slownictwo', 'srodki', 'pisanie', 'fiszki'];
 
 export const isUuid = (v: unknown): v is string => typeof v === 'string' && UUID.test(v);
 export const validDay = (v: unknown): v is string => typeof v === 'string' && DATE.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
@@ -39,34 +39,6 @@ export const addDays = (day: string, n: number): string => {
 
 /** Today's date in Poland, whatever zone the server runs in. */
 export const todayInWarsaw = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-
-export interface Target {
-  moduleId: string;
-  section: string;
-  item?: string;
-  /** One task of the grammar test. */
-  task?: string;
-}
-
-/**
- * The route of a course page: "czlowiek/slownictwo/czl-txt-2", "czlowiek/gramatyka/test/test-4", "czlowiek/pisanie", "fiszki/czlowiek".
- * Only the shape is checked here; the module data is too heavy for a function, and the client offers real pages only.
- */
-export const parseTarget = (v: unknown): Target | null => {
-  if (typeof v !== 'string' || v.length > 120) return null;
-  const [a, b, c, d, e] = v.split('/');
-  if (e !== undefined) return null;
-  if (a === 'fiszki') return b && isModuleId(b) && c === undefined ? { moduleId: b, section: 'fiszki' } : null;
-  if (!isModuleId(a) || !b || !SECTIONS.includes(b) || b === 'fiszki') return null;
-  if (c !== undefined && !ITEM_ID.test(c)) return null;
-  if (d === undefined) return { moduleId: a, section: b, item: c };
-  // Only a task of the grammar test has a fourth part.
-  return b === 'gramatyka' && c === 'test' && ITEM_ID.test(d) ? { moduleId: a, section: b, item: c, task: d } : null;
-};
-
-/** The same rule as autoCounted in src/courseTargets.ts: these pages the site checks off by itself, so a learner cannot tick them. */
-export const autoCounted = (t: Target): boolean =>
-  (t.section === 'slownictwo' && !!t.item) || (t.section === 'srodki' && !!t.item) || (t.section === 'gramatyka' && t.item === 'test') || t.section === 'pisanie';
 
 export interface ItemInput {
   id?: string;
@@ -258,11 +230,11 @@ export interface SameDue {
  * Where a page given to these learners goes. Homework with the same deadline takes it only when every one of its
  * learners was chosen: a page given to one must not reach the rest of the group. The others get a homework of their own.
  */
-export const planAssign = (chosen: string[], sameDue: SameDue[]): { reuse: { id: string; students: string[] }[]; rest: string[] } => {
+export const planAssign = (chosen: string[], sameDue: SameDue[], adding = 1): { reuse: { id: string; students: string[] }[]; rest: string[] } => {
   const left = new Set(chosen);
   const reuse: { id: string; students: string[] }[] = [];
   for (const h of sameDue) {
-    if (h.students.length === 0 || h.items >= MAX_ITEMS || !h.students.every((s) => left.has(s))) continue;
+    if (h.students.length === 0 || h.items + adding > MAX_ITEMS || !h.students.every((s) => left.has(s))) continue;
     reuse.push({ id: h.id, students: h.students });
     for (const s of h.students) left.delete(s);
   }

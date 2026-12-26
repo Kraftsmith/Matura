@@ -6,7 +6,8 @@ import { listeningSetsByModule } from './data/listening';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { readingSetsByModule } from './data/reading';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
-import { questionItem } from './pictureAnchors';
+import { UNITS_LIVE, unitsByModule, type UnitSection } from './data/courseUnits';
+import { isPictureItem } from './pictureAnchors';
 import { routeOf } from './userRoute';
 
 /**
@@ -15,7 +16,9 @@ import { routeOf } from './userRoute';
  * #czlowiek/gramatyka/gram-2 (one rule), #czlowiek/gramatyka/test/test-4 (one task of the test),
  * #czlowiek/opis-foto/pytanie-2 (one question of the examiner), #czlowiek/sluchanie/czl-sl-1 (one listening set),
  * #czlowiek/czytanie/czl-czyt-1 (one reading set), #czlowiek/pisanie/czlowiek-p (one writing task),
- * #czlowiek/rola (oral task 1), #czlowiek/material (oral task 3).
+ * #czlowiek/rola (oral task 1), #czlowiek/material (oral task 3),
+ * #czlowiek/lekcja (the module's lessons), #czlowiek/lekcja/czl-l1[/gramatyka] (a lesson, one section of it),
+ * #czlowiek/fiszki/lekcja-1 (the words of one lesson).
  * Also accepted: #<section> (default module), #<moduleId> (first tab), #design-system, #profile, #ustawienia (languages),
  * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework),
  * #powiadomienia (the notifications), #matura (the exam: dates, passing, the exam map, rules), #matura/proba-ustna (the mock oral exam),
@@ -29,7 +32,8 @@ export const moduleSections: SectionType[] = ['opis-foto', 'rola', 'material', '
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
 export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura'];
-const validSections: SectionType[] = [...moduleSections, ...standaloneSections];
+/** 'lekcja' is a page of a module but not a task of the course: it has no homework address and no page on the site. */
+const validSections: SectionType[] = [...moduleSections, 'lekcja', ...standaloneSections];
 export const DEFAULT_MODULE = allModules[0].id;
 
 /** Old links: the test used to be its own tab, now it lives at the bottom of the grammar section. */
@@ -39,6 +43,33 @@ const legacySections: Record<string, SectionType> = { test: 'gramatyka' };
 export const REVIEW_ITEM = 'powtorka';
 /** Item of a deck address: the deck opened on the cards from the teacher. */
 export const TEACHER_FILTER_ITEM = 'od-nauczyciela';
+/** Item of a deck address: the words of one lesson, `lekcja-1`. */
+export const UNIT_DECK_PREFIX = 'lekcja-';
+/** Last segment of a lesson's address: the tab of the lesson. */
+export const UNIT_SECTION_SLUGS: Record<UnitSection, string> = {
+  speaking: 'mowienie',
+  grammar: 'gramatyka',
+  vocabulary: 'slownictwo',
+  'use-of-english': 'srodki',
+  reading: 'czytanie',
+  listening: 'sluchanie',
+  writing: 'pisanie',
+};
+const unitSectionOf = (slug: string | undefined) => (Object.keys(UNIT_SECTION_SLUGS) as UnitSection[]).find((s) => UNIT_SECTION_SLUGS[s] === slug);
+
+/** The first tab of a module: its lessons where it has them and they are shown, else the first of the old tabs. */
+export const defaultSectionOf = (moduleId: string, unitsOn = UNITS_LIVE): SectionType => (unitsOn && unitsByModule[moduleId] ? 'lekcja' : DEFAULT_SECTION);
+
+/** The old tab with the tasks of a lesson's section, for a learner who does not see the lessons yet. */
+const OLD_SECTION: Record<UnitSection, SectionType> = {
+  speaking: 'opis-foto',
+  grammar: 'gramatyka',
+  vocabulary: 'fiszki',
+  'use-of-english': 'srodki',
+  reading: 'slownictwo',
+  listening: 'sluchanie',
+  writing: 'pisanie',
+};
 /** Second segment of #matura: the mock oral exam (Spec - Egzamin i luki §7.5). */
 export const ORAL_MOCK_ITEM = 'proba-ustna';
 /** The three sections of the Mówienie tab, in the order of the exam. */
@@ -65,6 +96,8 @@ export interface Route {
   lessonId?: string;
   /** Grammar only, with the item "test": the id of the one task of the test the address points at. */
   task?: string;
+  /** Lessons only: the open tab of the lesson. */
+  unitSection?: UnitSection;
 }
 
 export const isStandalone = (s: SectionType) => standaloneSections.includes(s);
@@ -73,12 +106,16 @@ export const isModuleId = (id: string) => allModules.some((m) => m.id === id);
 /** Keeps the item only if it exists in that module's section; unknown items fall back to the whole section. */
 export const validItem = (moduleId: string, section: SectionType, item?: string): string | undefined => {
   if (!item) return undefined;
+  if (section === 'lekcja') return unitsByModule[moduleId]?.some((u) => u.id === item) ? item : undefined;
   if (section === 'slownictwo') return (vocabularyTextsByModule[moduleId] ?? []).some((t) => t.id === item) ? item : undefined;
   if (section === 'srodki') return (languageUseExercisesByModule[moduleId] ?? []).some((e) => e.id === item) ? item : undefined;
   if (section === 'pisanie') return (writingPromptsByModule[moduleId] ?? []).some((p) => p.id === item) ? item : undefined;
   if (section === 'czytanie') return (readingSetsByModule[moduleId] ?? []).some((s) => s.id === item) ? item : undefined;
   if (section === 'sluchanie') return (listeningSetsByModule[moduleId] ?? []).some((s) => s.id === item) ? item : undefined;
-  if (section === 'opis-foto') return allModules.find((m) => m.id === moduleId)?.pictureDescription.examQuestions.some((q) => questionItem(q.questionNumber) === item) ? item : undefined;
+  if (section === 'opis-foto') {
+    const module = allModules.find((m) => m.id === moduleId);
+    return module && isPictureItem(module, item) ? item : undefined;
+  }
   if (section === 'gramatyka') {
     const module = allModules.find((m) => m.id === moduleId);
     return item === 'test' || module?.grammarRules.some((r) => r.id === item) ? item : undefined;
@@ -86,12 +123,14 @@ export const validItem = (moduleId: string, section: SectionType, item?: string)
   if (section === 'fiszki') {
     // Own and teacher's cards are not known here; FlashcardsView opens on the first card if the id is gone.
     const module = allModules.find((m) => m.id === moduleId);
+    if (item.startsWith(UNIT_DECK_PREFIX)) return unitsByModule[moduleId]?.[Number(item.slice(UNIT_DECK_PREFIX.length)) - 1] ? item : undefined;
     return item === TEACHER_FILTER_ITEM || /^[ut]-/.test(item) || module?.flashcards.some((c) => c.id === item) ? item : undefined;
   }
   return undefined;
 };
 
-export const parseHash = (hash: string): Route => {
+/** `unitsOn`: whether this user sees the lessons; without them a lesson's address opens the old tab with its tasks. */
+export const parseHash = (hash: string, unitsOn = UNITS_LIVE): Route => {
   const raw = routeOf(hash);
   const [a, rawB, c, d] = raw.split('/');
   const b = rawB && legacySections[rawB] ? legacySections[rawB] : rawB;
@@ -116,13 +155,20 @@ export const parseHash = (hash: string): Route => {
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
   if (a === 'profile') return { moduleId: DEFAULT_MODULE, section: 'profile' };
   if (isModuleId(a)) {
-    const section = b && isSection(b) && !isStandalone(b) ? b : DEFAULT_SECTION;
-    const item = validItem(a, section, c);
+    const section = b && isSection(b) && !isStandalone(b) ? b : defaultSectionOf(a, unitsOn);
+    if (section === 'lekcja') {
+      const unitSection = unitSectionOf(d);
+      if (!unitsOn || !unitsByModule[a]) return { moduleId: a, section: unitSection ? OLD_SECTION[unitSection] : DEFAULT_SECTION };
+      const unit = validItem(a, section, c);
+      return unit && unitSection ? { moduleId: a, section, item: unit, unitSection } : { moduleId: a, section, item: unit };
+    }
+    const found = validItem(a, section, c);
+    const item = !unitsOn && section === 'fiszki' && found?.startsWith(UNIT_DECK_PREFIX) ? undefined : found;
     const isTask = section === 'gramatyka' && item === 'test' && !!allModules.find((m) => m.id === a)?.testQuestions.some((q) => q.id === d);
     return isTask ? { moduleId: a, section, item, task: d } : { moduleId: a, section, item };
   }
   const a2 = legacySections[a] ?? a;
-  if (isSection(a2)) return { moduleId: DEFAULT_MODULE, section: a2 };
+  if (isSection(a2) && a2 !== 'lekcja') return { moduleId: DEFAULT_MODULE, section: a2 };
   return { moduleId: DEFAULT_MODULE, section: 'dashboard' };
 };
 
@@ -134,6 +180,7 @@ export const toHash = (r: Route): string => {
   if (r.section === 'matura') return r.item ? `matura/${r.item}` : 'matura';
   if (r.fromHub) return r.item ? `fiszki/${r.moduleId}/${r.item}` : `fiszki/${r.moduleId}`;
   if (isStandalone(r.section)) return r.section;
+  if (r.unitSection) return `${r.moduleId}/${r.section}/${r.item}/${UNIT_SECTION_SLUGS[r.unitSection]}`;
   if (!r.item) return `${r.moduleId}/${r.section}`;
   return `${r.moduleId}/${r.section}/${r.item}${r.task ? `/${r.task}` : ''}`;
 };
@@ -168,7 +215,8 @@ export const siteUrl = (r: Route): string => {
   if (isStandalone(r.section)) return appUrl(r);
   const base = `/tematy/${r.moduleId}`;
   // The site has one page for the picture section, its questions included.
-  if (r.section === DEFAULT_SECTION) return base;
+  // The lessons are pages of the app only (Spec - Lekcje w tematach §5.7).
+  if (r.section === DEFAULT_SECTION || r.section === 'lekcja') return base;
   const sets = r.section === 'czytanie' ? readingSetsByModule : r.section === 'sluchanie' ? listeningSetsByModule : undefined;
   if (sets && !sets[r.moduleId]?.length) return base;
   if ((r.section === 'rola' && !rolePlayByModule[r.moduleId]) || (r.section === 'material' && !stimulusByModule[r.moduleId])) return base;
@@ -183,7 +231,14 @@ export const siteUrl = (r: Route): string => {
 export const pageTargets = (r: Route): string[] => {
   if (r.section === 'fiszki' && r.fromHub) return [`fiszki/${r.moduleId}`];
   if (isStandalone(r.section)) return [];
+  // A lesson's page is homework through the tasks on it.
+  if (r.section === 'lekcja') {
+    const index = unitsByModule[r.moduleId]?.findIndex((u) => u.id === r.item) ?? -1;
+    if (index < 0) return [];
+    return r.unitSection === 'vocabulary' ? [`${r.moduleId}/fiszki/${UNIT_DECK_PREFIX}${index + 1}`] : unitsByModule[r.moduleId][index].sections[r.unitSection ?? 'speaking'];
+  }
   const section = `${r.moduleId}/${r.section}`;
+  if (r.section === 'fiszki' && r.item?.startsWith(UNIT_DECK_PREFIX)) return [`${section}/${r.item}`];
   if (r.section === 'fiszki') return [`fiszki/${r.moduleId}`, section];
   if (!r.item || r.item === TEACHER_FILTER_ITEM) return [section];
   const item = `${section}/${r.item}`;

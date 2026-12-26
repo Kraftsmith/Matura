@@ -16,7 +16,7 @@ import { Recorder } from './Recorder';
 import { ListenButton, Phrases, Reveal, Requirements, TaskHeading } from './parts';
 
 /** One picture of task 3; while the file is missing, a placeholder with its description. */
-const Picture: React.FC<{ option: StimulusOption; n: number }> = ({ option, n }) => {
+export const Picture: React.FC<{ option: StimulusOption; n: number }> = ({ option, n }) => {
   const { t } = useSettings();
   const [missing, setMissing] = useState(false);
   const [open, setOpen] = useState(false);

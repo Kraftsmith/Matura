@@ -1,4 +1,17 @@
-import type { MaturaModule } from '../../types';
+import type { MaturaModule, TensePart, TestQuestion } from '../../types';
+import { presentContinuous } from '../tenses/presentContinuous';
+import { robotPicture, stationPicture } from '../pictures/czlowiek';
+
+/** A question on a rule in the shape of the lessons' exercises: a choice when it has options, else a gap. */
+const onRule = (ruleId: string, topic: string, id: string, q: Pick<TestQuestion, 'prompt' | 'sentencePrefix' | 'sentenceSuffix' | 'options' | 'correctAnswers' | 'explanation'>, part?: TensePart, level: 'P' | 'R' = 'P'): TestQuestion => ({
+  id,
+  type: q.options ? 'multiple-choice' : 'gap',
+  ...q,
+  level,
+  grammarRef: { topic, ruleId, ...(part ? { part } : {}) },
+});
+
+const FILL = 'Uzupełnij zdanie.';
 
 export const module1Czlowiek: MaturaModule = {
   id: 'czlowiek',
@@ -338,13 +351,181 @@ export const module1Czlowiek: MaturaModule = {
       derivatives: ['apprehension (rzeczownik)', 'apprehensively (przysłówek)'],
       collocations: ['feel apprehensive about', 'apprehensive look'],
       category: 'Uczucia i emocje'
+    },
+    {
+      id: 'czl-26',
+      front: 'date of birth',
+      phonetic: '/ˌdeɪt əv ˈbɜːθ/',
+      partOfSpeech: 'phrase',
+      backMeaningPl: 'data urodzenia', backMeaningRu: 'дата рождения',
+      backMeaningEn: 'the day, month and year when you were born',
+      exampleSentence: 'Please write your full name and date of birth.',
+      exampleTranslation: 'Proszę podać imię, nazwisko i datę urodzenia.', exampleTranslationRu: 'Пожалуйста, укажите имя, фамилию и дату рождения.',
+      collocations: ['date and place of birth'],
+      category: 'Dane osobowe'
+    },
+    {
+      id: 'czl-27',
+      front: 'nationality',
+      phonetic: '/ˌnæʃəˈnæləti/',
+      partOfSpeech: 'noun',
+      backMeaningPl: 'narodowość, obywatelstwo', backMeaningRu: 'национальность, гражданство',
+      backMeaningEn: 'the legal right to belong to a particular country, or the fact of coming from it',
+      exampleSentence: 'There are students of ten different nationalities in our school.',
+      exampleTranslation: 'W naszej szkole są uczniowie dziesięciu różnych narodowości.', exampleTranslationRu: 'В нашей школе учатся ученики десяти разных национальностей.',
+      collocations: ['have Polish nationality', 'people of different nationalities'],
+      category: 'Dane osobowe'
+    },
+    {
+      id: 'czl-28',
+      front: 'marital status',
+      phonetic: '/ˌmærɪtl ˈsteɪtəs/',
+      partOfSpeech: 'phrase',
+      backMeaningPl: 'stan cywilny', backMeaningRu: 'семейное положение',
+      backMeaningEn: 'whether a person is single, married, divorced or widowed',
+      exampleSentence: 'You don’t have to give your marital status on this form.',
+      exampleTranslation: 'W tym formularzu nie musisz podawać stanu cywilnego.', exampleTranslationRu: 'В этой анкете не обязательно указывать семейное положение.',
+      collocations: ['ask about marital status'],
+      category: 'Dane osobowe'
+    },
+    {
+      id: 'czl-29',
+      front: 'belongings',
+      phonetic: '/bɪˈlɒŋɪŋz/',
+      partOfSpeech: 'noun',
+      backMeaningPl: 'rzeczy osobiste', backMeaningRu: 'личные вещи',
+      backMeaningEn: 'the things that you own and can carry with you',
+      exampleSentence: 'Don’t leave your belongings on the bus.',
+      exampleTranslation: 'Nie zostawiaj swoich rzeczy w autobusie.', exampleTranslationRu: 'Не оставляй свои вещи в автобусе.',
+      collocations: ['personal belongings', 'pack your belongings'],
+      category: 'Rzeczy osobiste'
+    },
+    {
+      id: 'czl-30',
+      front: 'briefcase',
+      phonetic: '/ˈbriːfkeɪs/',
+      partOfSpeech: 'noun',
+      backMeaningPl: 'teczka, aktówka', backMeaningRu: 'портфель',
+      backMeaningEn: 'a flat case for carrying papers, books or a laptop',
+      exampleSentence: 'He keeps his laptop in a leather briefcase.',
+      exampleTranslation: 'Laptopa trzyma w skórzanej aktówce.', exampleTranslationRu: 'Он держит ноутбук в кожаном портфеле.',
+      collocations: ['a leather briefcase', 'carry a briefcase'],
+      category: 'Rzeczy osobiste'
+    },
+    {
+      id: 'czl-31',
+      front: 'childhood',
+      phonetic: '/ˈtʃaɪldhʊd/',
+      partOfSpeech: 'noun',
+      backMeaningPl: 'dzieciństwo', backMeaningRu: 'детство',
+      backMeaningEn: 'the time when a person is a child',
+      exampleSentence: 'She spent her childhood in a small village by the sea.',
+      exampleTranslation: 'Dzieciństwo spędziła w małej wiosce nad morzem.', exampleTranslationRu: 'Она провела детство в маленькой деревне у моря.',
+      collocations: ['a happy childhood', 'childhood memories'],
+      category: 'Okresy życia'
+    },
+    {
+      id: 'czl-32',
+      front: 'in your teens',
+      phonetic: '/ɪn jɔː ˈtiːnz/',
+      partOfSpeech: 'phrase',
+      backMeaningPl: 'w wieku nastoletnim', backMeaningRu: 'в подростковом возрасте',
+      backMeaningEn: 'between the ages of thirteen and nineteen',
+      exampleSentence: 'My parents met when they were in their teens.',
+      exampleTranslation: 'Moi rodzice poznali się, gdy byli nastolatkami.', exampleTranslationRu: 'Мои родители познакомились, когда были подростками.',
+      collocations: ['in his early teens', 'in her late teens'],
+      category: 'Okresy życia'
+    },
+    {
+      id: 'czl-33',
+      front: 'generation gap',
+      phonetic: '/ˌdʒenəˈreɪʃn ɡæp/',
+      partOfSpeech: 'phrase',
+      backMeaningPl: 'różnica pokoleń, konflikt pokoleń', backMeaningRu: 'разница поколений, конфликт поколений',
+      backMeaningEn: 'the lack of understanding between older and younger people',
+      exampleSentence: 'We like the same music, so there is no generation gap between me and my dad.',
+      exampleTranslation: 'Lubimy tę samą muzykę, więc nie ma między mną a tatą różnicy pokoleń.', exampleTranslationRu: 'Мы любим одну и ту же музыку, поэтому между мной и папой нет разницы поколений.',
+      collocations: ['bridge the generation gap'],
+      category: 'Rodzina i pokolenia'
+    },
+    {
+      id: 'czl-34',
+      front: 'pensioner',
+      phonetic: '/ˈpenʃənə/',
+      partOfSpeech: 'noun',
+      backMeaningPl: 'emeryt, emerytka', backMeaningRu: 'пенсионер, пенсионерка',
+      backMeaningEn: 'a person who has stopped working because of their age and gets money from the state',
+      exampleSentence: 'Pensioners pay less for tickets to the museum.',
+      exampleTranslation: 'Emeryci płacą mniej za bilety do muzeum.', exampleTranslationRu: 'Пенсионеры платят меньше за билеты в музей.',
+      collocations: ['a discount for pensioners'],
+      category: 'Okresy życia'
+    },
+    {
+      id: 'czl-35',
+      front: 'good with your hands',
+      phonetic: '/ˌɡʊd wɪð jɔː ˈhændz/',
+      partOfSpeech: 'phrase',
+      backMeaningPl: 'mający zdolności manualne, zręczny', backMeaningRu: 'умелый, с золотыми руками',
+      backMeaningEn: 'able to make or repair things well',
+      exampleSentence: 'Ola is good with her hands: she repaired my old bike in an hour.',
+      exampleTranslation: 'Ola ma zdolności manualne: w godzinę naprawiła mój stary rower.', exampleTranslationRu: 'У Оли золотые руки: она за час починила мой старый велосипед.',
+      collocations: ['be good with your hands'],
+      category: 'Umiejętności'
+    },
+    {
+      id: 'czl-36',
+      front: 'keen on',
+      phonetic: '/ˈkiːn ɒn/',
+      partOfSpeech: 'phrase',
+      backMeaningPl: 'zainteresowany czymś, lubiący coś', backMeaningRu: 'увлечённый чем-либо, любящий что-либо',
+      backMeaningEn: 'liking something very much or very interested in it',
+      exampleSentence: 'My brother is keen on photography and takes his camera everywhere.',
+      exampleTranslation: 'Mój brat pasjonuje się fotografią i wszędzie zabiera aparat.', exampleTranslationRu: 'Мой брат увлекается фотографией и везде берёт с собой фотоаппарат.',
+      collocations: ['be keen on sport', 'be keen on learning languages'],
+      category: 'Zainteresowania'
+    },
+    {
+      id: 'czl-37',
+      front: 'strengths and weaknesses',
+      phonetic: '/ˌstreŋθs ən ˈwiːknəsɪz/',
+      partOfSpeech: 'phrase',
+      backMeaningPl: 'mocne i słabe strony', backMeaningRu: 'сильные и слабые стороны',
+      backMeaningEn: 'the things that a person is good at and bad at',
+      exampleSentence: 'At the interview she talked openly about her strengths and weaknesses.',
+      exampleTranslation: 'Na rozmowie otwarcie mówiła o swoich mocnych i słabych stronach.', exampleTranslationRu: 'На собеседовании она открыто говорила о своих сильных и слабых сторонах.',
+      collocations: ['know your strengths and weaknesses'],
+      category: 'Umiejętności'
+    },
+    {
+      id: 'czl-38',
+      front: 'honesty',
+      phonetic: '/ˈɒnəsti/',
+      partOfSpeech: 'noun',
+      backMeaningPl: 'uczciwość, szczerość', backMeaningRu: 'честность, искренность',
+      backMeaningEn: 'the quality of telling the truth and not cheating',
+      exampleSentence: 'Honesty is more important to me than money.',
+      exampleTranslation: 'Uczciwość jest dla mnie ważniejsza niż pieniądze.', exampleTranslationRu: 'Честность для меня важнее денег.',
+      collocations: ['value honesty', 'complete honesty'],
+      category: 'Wartości'
+    },
+    {
+      id: 'czl-39',
+      front: 'respect',
+      phonetic: '/rɪˈspekt/',
+      partOfSpeech: 'noun',
+      backMeaningPl: 'szacunek', backMeaningRu: 'уважение',
+      backMeaningEn: 'polite behaviour towards other people, or admiration for them',
+      exampleSentence: 'Our coach treats every player with respect.',
+      exampleTranslation: 'Nasz trener traktuje każdego zawodnika z szacunkiem.', exampleTranslationRu: 'Наш тренер относится к каждому игроку с уважением.',
+      collocations: ['treat somebody with respect', 'have respect for somebody'],
+      category: 'Wartości'
     }
   ],
 
   // ==========================================
   // OPIS ILUSTRACJI (PICTURE DESCRIPTION)
   // ==========================================
-  pictureDescription: {
+  pictureDescriptions: [{
     imageSrc: '/images/matura_04_family.webp',
     imageAlt: 'Young couple and a woman cooking and preparing food together in a modern kitchen',
     title: 'Wspólne gotowanie i relacje domowe (Cooking and Relationships)',
@@ -468,7 +649,7 @@ export const module1Czlowiek: MaturaModule = {
       }
     ],
     fullModelAnswer: 'In this photograph, I can see a young man and woman happily cooking and preparing food together in a stylish, modern kitchen. The scene is set indoors, in a bright, well-equipped room with open wooden shelves and white tiled walls. In the foreground, on the wooden kitchen counter, there are colorful pots, jars, and bottles of olive oil. The man is wearing fashionable spectacles and a navy apron, and he is holding a spoon to taste the dish. The woman standing beside him has long dark hair, is dressed in a cozy cream sweater, and has a warm, radiant smile. Judging by their playful expressions, they are enjoying each other\'s company immensely. The atmosphere feels cozy, intimate, and harmonious. Personally, I really appreciate this scene because cooking together is a wonderful way to build meaningful relationships and relax.'
-  },
+  }, stationPicture, robotPicture],
 
   // ==========================================
   // INTERAKTYWNY TEST MODUŁU (13 zadań P i zadania R; formaty środków językowych z Informatora CKE)
@@ -559,6 +740,7 @@ export const module1Czlowiek: MaturaModule = {
       grammarRef: {
         topic: 'Stative vs Dynamic Verbs',
         ruleId: 'gram-1',
+        part: 'exceptions',
       }
     },
     {
@@ -567,12 +749,13 @@ export const module1Czlowiek: MaturaModule = {
       prompt: 'Przetłumacz fragment podany w nawiasie na język angielski:',
       sentencePrefix: 'My younger brother ',
       sentenceSuffix: ' (zawsze pożycza) my clothes without asking for my permission!',
-      correctAnswers: ['is always borrowing', 'is constantly borrowing'],
+      correctAnswers: ['is always borrowing', 'is constantly borrowing', "'s always borrowing", "'s constantly borrowing"],
       explanation: 'Konstrukcja "Present Continuous + always / constantly" służy do wyrażania irytacji lub zniecierpliwienia powtarzającymi się nawykami drugiej osoby ("is always borrowing").',
       level: 'R',
       grammarRef: {
         topic: 'Present Continuous do wyrażania irytacji z przysłówkiem always',
         ruleId: 'gram-1',
+        part: 'exceptions',
       }
     },
     {
@@ -839,7 +1022,8 @@ export const module1Czlowiek: MaturaModule = {
       explanation: '„Would + bezokolicznik” opisuje czynność powtarzaną w przeszłości („every time we stayed”). Po „would” stoi bezokolicznik bez „to”, a „we” jako dopełnienie zmienia się w „us”.',
       level: 'R',
       grammarRef: {
-        topic: 'Would dla powtarzających się czynności w przeszłości'
+        topic: 'Would: powtarzające się czynności w przeszłości',
+        ruleId: 'gram-2',
       }
     },
     {
@@ -873,7 +1057,45 @@ export const module1Czlowiek: MaturaModule = {
       grammarRef: {
         topic: 'Słownictwo: fair (jasny / sprawiedliwy / targi)'
       }
-    }
+    },
+
+    // Present Continuous: four questions after each part of its page (Spec - Lekcje w tematach §5.9).
+    onRule('gram-1', 'Present Continuous: kiedy używamy', 'czl-pc-1', { prompt: FILL, sentencePrefix: 'Look! The children ', sentenceSuffix: ' in the garden.', options: ['play', 'are playing', 'plays'], correctAnswers: ['are playing'], explanation: 'Po „Look!” mówimy o tym, co dzieje się teraz.' }, 'use'),
+    onRule('gram-1', 'Present Continuous: kiedy używamy', 'czl-pc-2', { prompt: FILL, sentencePrefix: 'I ', sentenceSuffix: ' my grandparents on Sunday. We agreed on it yesterday.', options: ['am visiting', 'visit', 'have visited'], correctAnswers: ['am visiting'], explanation: 'To ustalony plan.' }, 'use'),
+    onRule('gram-1', 'Present Continuous: kiedy używamy', 'czl-pc-3', { prompt: FILL, sentencePrefix: 'Anna usually takes the bus, but this week she ', sentenceSuffix: ' to school.', options: ['walks', 'is walking', 'walk'], correctAnswers: ['is walking'], explanation: '„This week” pokazuje, że to tymczasowe.' }, 'use'),
+    onRule('gram-1', 'Present Continuous: kiedy używamy', 'czl-pc-4', { prompt: FILL, sentencePrefix: 'Close the window! It ', sentenceSuffix: ' colder and colder. (get)', correctAnswers: ['is getting', '\'s getting'], explanation: 'Coś stopniowo się zmienia.' }, 'use'),
+    onRule('gram-1', 'Present Continuous: jak budujemy', 'czl-pc-5', { prompt: FILL, sentencePrefix: 'They ', sentenceSuffix: ' TV at the moment. (watch)', correctAnswers: ['are watching', '\'re watching'], explanation: 'They + are + -ing.' }, 'form'),
+    onRule('gram-1', 'Present Continuous: jak budujemy', 'czl-pc-6', { prompt: FILL, sentencePrefix: 'What ', sentenceSuffix: ' right now?', options: ['you are doing', 'are you doing', 'do you doing'], correctAnswers: ['are you doing'], explanation: 'W pytaniu „are” stoi przed podmiotem.' }, 'form'),
+    onRule('gram-1', 'Present Continuous: jak budujemy', 'czl-pc-7', { prompt: FILL, sentencePrefix: 'She ', sentenceSuffix: ' to me right now. (not listen)', correctAnswers: ['is not listening', 'isn\'t listening', '\'s not listening'], explanation: 'She + is + not + -ing.' }, 'form'),
+    onRule('gram-1', 'Present Continuous: jak budujemy', 'czl-pc-8', { prompt: FILL, sentencePrefix: 'Mark is ', sentenceSuffix: ' in the lake.', options: ['swiming', 'swimming', 'swim'], correctAnswers: ['swimming'], explanation: 'W „swim” podwajamy m.' }, 'form'),
+    onRule('gram-1', 'Present Continuous: czasowniki stanu', 'czl-pc-9', { prompt: FILL, sentencePrefix: 'I ', sentenceSuffix: ' what you mean.', options: ['understand', 'am understanding', 'understands'], correctAnswers: ['understand'], explanation: '„Understand” to czasownik stanu.' }, 'exceptions'),
+    onRule('gram-1', 'Present Continuous: czasowniki stanu', 'czl-pc-10', { prompt: FILL, sentencePrefix: 'You look worried. What ', sentenceSuffix: ' about?', options: ['do you think', 'are you thinking', 'you are thinking'], correctAnswers: ['are you thinking'], explanation: 'Tu „think” to czynność: ktoś się zastanawia.' }, 'exceptions'),
+
+    // The order of adjectives.
+    onRule('gram-3', 'Kolejność przymiotników przed rzeczownikiem', 'czl-adj-1', { prompt: 'Wybierz przymiotniki w poprawnej kolejności.', sentencePrefix: 'She’s wearing a ', sentenceSuffix: ' dress in the photo.', options: ['red long beautiful', 'beautiful long red', 'beautiful red long'], correctAnswers: ['beautiful long red'], explanation: 'Opinia, rozmiar, kolor.' }),
+    onRule('gram-3', 'Kolejność przymiotników przed rzeczownikiem', 'czl-adj-2', { prompt: 'Wybierz przymiotniki w poprawnej kolejności.', sentencePrefix: 'He always takes his ', sentenceSuffix: ' briefcase to school.', options: ['old brown leather', 'leather brown old', 'brown old leather'], correctAnswers: ['old brown leather'], explanation: 'Wiek, kolor, materiał.' }),
+    onRule('gram-3', 'Kolejność przymiotników przed rzeczownikiem', 'czl-adj-3', { prompt: 'Wpisz przymiotniki z nawiasu w poprawnej kolejności.', sentencePrefix: 'Zuza has got ', sentenceSuffix: ' glasses. (round, black, big)', correctAnswers: ['big round black', 'big, round, black'], explanation: 'Rozmiar, kształt, kolor.' }),
+    onRule('gram-3', 'Kolejność przymiotników przed rzeczownikiem', 'czl-adj-4', { prompt: 'Wpisz przymiotniki z nawiasu w poprawnej kolejności.', sentencePrefix: 'I got a ', sentenceSuffix: ' watch for my birthday. (Swiss, lovely, small)', correctAnswers: ['lovely small Swiss', 'lovely, small, Swiss'], explanation: 'Opinia, rozmiar, pochodzenie.' }),
+
+    // Past habits and getting used to things.
+    onRule('gram-2', 'Be used to + -ing', 'czl-used-1', { prompt: FILL, sentencePrefix: 'I found it hard at first, but now I ', sentenceSuffix: ' up at six every day.', options: ['used to get', 'am used to getting', 'am used to get'], correctAnswers: ['am used to getting'], explanation: '„Be used to” znaczy „być przyzwyczajonym do czegoś”, a po nim stoi -ing. „Used to get” opisuje dawny zwyczaj, którego już nie ma.' }),
+
+    // Cleft sentences.
+    onRule('gram-4', 'Zdania rozszczepione (cleft sentences)', 'czl-cleft-1', { prompt: FILL, sentencePrefix: '', sentenceSuffix: ' I admire most about my grandmother is her courage.', options: ['What', 'That', 'Which'], correctAnswers: ['What'], explanation: '„What I admire most” znaczy „to, co najbardziej podziwiam”. „That” ani „which” nie mogą tu rozpocząć zdania.' }, undefined, 'R'),
+    onRule('gram-4', 'Zdania rozszczepione (cleft sentences)', 'czl-cleft-2', { prompt: FILL, sentencePrefix: 'It was my older sister ', sentenceSuffix: ' taught me to stand up for myself.', options: ['which', 'she', 'who'], correctAnswers: ['who'], explanation: 'W zdaniu „It was … who” wyróżniamy osobę, dlatego wybieramy „who”. „Which” odnosi się do rzeczy, a „she” powtórzyłoby podmiot.' }, undefined, 'R'),
+    {
+      id: 'czl-cleft-3',
+      type: 'key-word-transformation',
+      prompt: 'Przekształć zdanie z użyciem podanego słowa klucza (od 2 do 5 słów):',
+      sentencePrefix: 'Her patience makes her such a good teacher. (THAT)\nIt ',
+      sentenceSuffix: ' makes her such a good teacher.',
+      targetWord: 'THAT',
+      correctAnswers: ['is her patience that', "'s her patience that"],
+      maxWords: 5,
+      explanation: '„It is + wyróżniony element + that” podkreśla, że to właśnie cierpliwość czyni z niej dobrą nauczycielkę.',
+      level: 'R',
+      grammarRef: { topic: 'Zdania rozszczepione (cleft sentences)', ruleId: 'gram-4' }
+    },
   ],
 
   testPassages: [
@@ -896,8 +1118,9 @@ export const module1Czlowiek: MaturaModule = {
   grammarRules: [
     {
       id: 'gram-1',
-      title: 'Present Simple vs Present Continuous: Czasowniki statyczne i dynamiczne',
+      title: 'Present Continuous',
       level: 'P/R',
+      tense: presentContinuous,
       formula: 'Stative (stan): Present Simple | Dynamic (czynność): Present Continuous',
       ruleSummary: 'Czasowniki opisujące zmysły, emocje i stan umysłu (np. see, hear, smell, taste, think, feel, look, appear, have) nie występują standardowo w czasie Continuous, chyba że opisują aktywną, fizyczną czynność w trakcie jej trwania.',
       examples: [
@@ -923,9 +1146,9 @@ export const module1Czlowiek: MaturaModule = {
     {
       id: 'gram-2',
       title: 'Przeszłe nawyki i stany: used to vs would vs be/get used to',
-      level: 'R',
-      formula: 'used to + infinitive | would + infinitive (tylko czynności!) | be/get used to + -ing / noun',
-      ruleSummary: 'Konstrukcja "used to" służy do opisywania zarówno przeszłych nawyków, jak i stanów, które już minęły. "Would" opisuje powtarzające się czynności z przeszłości, ale NIGDY stany (stative verbs)! Z kolei "be used to + -ing" oznacza "być przyzwyczajonym do czegoś", a "get used to + -ing" to proces przyzwyczajania się.',
+      level: 'P/R',
+      formula: 'used to + infinitive | be/get used to + -ing / noun | would + infinitive (R, tylko czynności!)',
+      ruleSummary: 'Konstrukcja "used to" służy do opisywania zarówno przeszłych nawyków, jak i stanów, które już minęły. "Would" (poziom rozszerzony) opisuje powtarzające się czynności z przeszłości, ale NIGDY nie opisuje stanów (stative verbs)! Z kolei "be used to + -ing" oznacza "być przyzwyczajonym do czegoś", a "get used to + -ing" to proces przyzwyczajania się.',
       examples: [
         {
           english: 'I used to have long curly hair when I was younger. (Stan — NIE WOLNO użyć would!)',
@@ -933,7 +1156,8 @@ export const module1Czlowiek: MaturaModule = {
         },
         {
           english: 'Every Sunday, my grandfather would take us to the amusement park. (Powtarzająca się czynność)',
-          polish: 'W każdą niedzielę dziadek zabierał nas do wesołego miasteczka.', russian: 'Каждое воскресенье дедушка водил нас в парк аттракционов.'
+          polish: 'W każdą niedzielę dziadek zabierał nas do wesołego miasteczka.', russian: 'Каждое воскресенье дедушка водил нас в парк аттракционов.',
+          level: 'R'
         },
         {
           english: 'I am gradually getting used to waking up at 6 a.m. (Proces adaptacji)',
@@ -958,7 +1182,35 @@ export const module1Czlowiek: MaturaModule = {
           polish: 'Para modnych czarnych skórzanych butów.', russian: 'Пара модных чёрных кожаных ботинок.'
         }
       ],
-      maturaTrap: 'Zawsze opinia subiektywna (np. elegant, stunning, awful) stoi na samym początku przed cechami obiektywnymi.'
+      maturaTrap: 'Opinia (np. elegant, stunning, awful) zawsze stoi na samym początku, przed cechami obiektywnymi.',
+      lessonTitle: 'Kolejność przymiotników',
+      adjectiveOrder: {
+        introPl: 'Gdy przed rzeczownikiem stoją dwa przymiotniki lub więcej, ustaw je w tej kolejności. W jednym zdaniu zwykle wystarczą dwa lub trzy.',
+        groupsPl: { opinion: 'Co myślisz?', look: 'Jak wygląda?', origin: 'Skąd, z czego, do czego?' },
+        slots: [
+          { group: 'opinion', labelPl: 'Opinia', words: ['lovely', 'trendy', 'charming'] },
+          { group: 'look', labelPl: 'Rozmiar', words: ['small', 'tall', 'long'] },
+          { group: 'look', labelPl: 'Wiek', words: ['old', 'young', 'modern'] },
+          { group: 'look', labelPl: 'Kształt', words: ['round', 'square', 'oval'] },
+          { group: 'look', labelPl: 'Kolor', words: ['black', 'red', 'white'] },
+          { group: 'origin', labelPl: 'Pochodzenie', words: ['Italian', 'French', 'Polish'] },
+          { group: 'origin', labelPl: 'Materiał', words: ['leather', 'silk', 'cotton'] },
+          { group: 'origin', labelPl: 'Przeznaczenie', words: ['running', 'travel', 'wedding'] }
+        ],
+        nouns: ['bag', 'dress', 'shoes'],
+        examples: [
+          { words: ['charming', 'tall', 'young', '', '', 'French', '', ''], noun: 'student', english: 'a charming tall young French student', polish: 'czarujący wysoki młody francuski student', russian: 'очаровательный высокий молодой французский студент' },
+          { words: ['trendy', '', '', '', 'black', '', 'leather', ''], noun: 'boots', english: 'a pair of trendy black leather boots', polish: 'para modnych czarnych skórzanych butów', russian: 'пара модных чёрных кожаных ботинок' },
+          { words: ['', 'small', '', 'square', '', '', 'silk', ''], noun: 'scarf', english: 'a small square silk scarf', polish: 'mała kwadratowa jedwabna chusta', russian: 'маленький квадратный шёлковый платок' },
+          { words: ['comfortable', '', '', '', 'white', '', '', 'running'], noun: 'shoes', english: 'comfortable white running shoes', polish: 'wygodne białe buty do biegania', russian: 'удобные белые кроссовки для бега' }
+        ],
+        mistake: {
+          notePl: 'Opinia zawsze stoi pierwsza.',
+          noun: 'dress',
+          right: [{ word: 'beautiful', slot: 0 }, { word: 'red', slot: 4 }],
+          wrong: [{ word: 'red', slot: 4 }, { word: 'beautiful', slot: 0 }]
+        }
+      }
     },
     {
       id: 'gram-4',

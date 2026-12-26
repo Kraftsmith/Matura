@@ -1,9 +1,9 @@
 import React from 'react';
 import { CheckCircle2, Eye, RotateCcw } from 'lucide-react';
 import type { LanguageUseExercise } from '../../types';
-import { EXERCISE_PASS_SCORE, type ExerciseResult, type LanguageWork } from '../../progress-context';
-import { scoreOf, solvedAnswers, type ExerciseAnswers } from '../../languageUse';
-import { useProgress } from '../../useProgress';
+import { EXERCISE_PASS_SCORE, type ExerciseResult } from '../../progress-context';
+import type { ExerciseAnswers } from '../../languageUse';
+import { useExerciseWork, type WorkPhase } from '../../useTaskWork';
 import { useSettings } from '../../useSettings';
 import { Button, Callout, Chip } from '../ui';
 import { CopyLinkButton } from '../CopyLinkButton';
@@ -13,7 +13,7 @@ import { MiniDialogueBody } from './MiniDialogueBody';
 import { WordBankBody } from './WordBankBody';
 
 /** idle: the learner is answering; checked: their answers are marked; revealed: the key is shown, nothing is saved. */
-export type ExercisePhase = 'idle' | 'checked' | 'revealed';
+export type ExercisePhase = WorkPhase;
 
 export interface ExerciseBodyProps<E extends LanguageUseExercise> {
   exercise: E;
@@ -23,8 +23,6 @@ export interface ExerciseBodyProps<E extends LanguageUseExercise> {
   onCheck: () => void;
   showTranslations: boolean;
 }
-
-const NO_ANSWERS: ExerciseAnswers = {};
 
 interface ExerciseCardProps {
   moduleId: string;
@@ -39,32 +37,8 @@ interface ExerciseCardProps {
 
 export const ExerciseCard: React.FC<ExerciseCardProps> = ({ moduleId, exercise, number, route, result, onResult, showTranslations }) => {
   const { t } = useSettings();
-  const { getModule, updateModule } = useProgress();
-  // The answers live in the progress, so they survive a reload and the teacher can read them.
-  const work = getModule(moduleId).exerciseWork?.[exercise.id];
-  const answers = work?.answers ?? NO_ANSWERS;
-  const phase: ExercisePhase = work?.revealed ? 'revealed' : work?.checked ? 'checked' : 'idle';
-
-  const score = scoreOf(exercise, answers);
+  const { answers, phase, score, typed, setAnswers, check, reset, reveal } = useExerciseWork(moduleId, exercise, onResult);
   const passed = !!result && result.best >= EXERCISE_PASS_SCORE;
-  const typed = Object.values(answers).some((v) => v.trim());
-
-  const saveWork = (patch: Partial<LanguageWork> | undefined) =>
-    updateModule(moduleId, (m) => {
-      const next = { ...m.exerciseWork };
-      if (patch) next[exercise.id] = { ...(next[exercise.id] ?? { answers: {}, checked: false }), ...patch, at: new Date().toISOString() };
-      else delete next[exercise.id];
-      return { ...m, exerciseWork: next };
-    });
-
-  const setAnswers = (next: ExerciseAnswers) => saveWork({ answers: next });
-  const check = () => {
-    saveWork({ checked: true });
-    // Pressing the button on an empty exercise shows the key's marks but is not an attempt.
-    if (typed) onResult(score.percent);
-  };
-  const reset = () => saveWork(undefined);
-  const reveal = () => saveWork({ answers: solvedAnswers(exercise), checked: true, revealed: true });
 
   const bodyProps = { answers, phase, onChange: setAnswers, onCheck: check, showTranslations };
 

@@ -368,6 +368,75 @@ const czlowiek: ReadingSet[] = [
       },
     ],
   },
+  {
+    id: 'czl-czyt-4',
+    level: 'P',
+    format: 'matching',
+    title: 'Nie oceniaj po wyglądzie',
+    instructionPl:
+      'Przeczytaj wypowiedzi czterech osób (1–4) oraz zdania (A–E). Do każdej wypowiedzi dobierz właściwe zdanie. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+    requirements: ['III.4'],
+    texts: [
+      {
+        title: 'Don’t judge by appearances',
+        body: [
+          '1 – HANIA. I wear black clothes, heavy boots and a silver nose ring, and strangers often think I’m angry or rude. On the bus, older people sometimes choose to stand rather than sit next to me. Last month I saw a woman with three heavy bags and carried them home for her. At her door she said, ‘You’re so kind! I was a little afraid of you at first.’ I just laughed. I’m not going to change my style, because in these clothes I feel like myself.',
+          '2 – FILIP. Every day I carry my books in an old brown leather briefcase. New people at school think I’m very serious, or that I want to look like a teacher. The truth is simple: it belonged to my grandfather, who was a doctor in a small village and took it with him to every patient. When he died, my grandmother gave it to me. It’s heavy and the lock is broken, but I wouldn’t swap it for the most expensive backpack in the world.',
+          '3 – ZUZA. I’ve got big round glasses, so everyone thinks I must be the best student in the class. When I started at my new school, three people asked me to help them with maths on the first day! It was quite embarrassing because maths is my worst subject. I’m much better at sport: I play handball for my town. Now, when somebody asks me for help with homework, I invite them to one of my matches instead.',
+          '4 – IGOR. My watch looks very expensive, so some people in my class decided that I was rich and spoilt. They stopped talking when I came into the room. In fact, I bought it for thirty zlotys at a flea market. One day I finally told them the story, and we all laughed about it. The next Saturday we went to the flea market together. It was a mistake to wait three months before I said anything.',
+        ].join('\n\n'),
+      },
+    ],
+    options: [
+      { id: 'A', text: 'People expect this person to be good at something because of their appearance.' },
+      { id: 'B', text: 'This person values an object because of its family history.' },
+      { id: 'C', text: 'This person admits that they explained the truth too late.' },
+      { id: 'D', text: 'This person changed their look because of other people’s opinions.' },
+      { id: 'E', text: 'This person’s behaviour surprised a stranger.' },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Wypowiedź 1',
+        answer: 'E',
+        evidence: 'You’re so kind! I was a little afraid of you at first.',
+        explanation: {
+          pl: 'Nieznajoma przyznaje, że trochę się bała Hani, a ta okazała się bardzo miła. Zdanie D nie pasuje: Hania mówi, że nie zmieni swojego stylu.',
+          ru: 'Незнакомка признаётся, что немного боялась Хани, а та оказалась очень доброй. D не подходит: Ханя говорит, что не станет менять свой стиль.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Wypowiedź 2',
+        answer: 'B',
+        evidence: 'When he died, my grandmother gave it to me. It’s heavy and the lock is broken, but I wouldn’t swap it for the most expensive backpack in the world.',
+        explanation: {
+          pl: 'Teczka należała do dziadka Filipa, dlatego jest dla niego cenniejsza niż najdroższy plecak. Igor też mówi o przedmiocie, ale zegarek kupił na pchlim targu.',
+          ru: 'Портфель принадлежал дедушке Филипа, поэтому он для него ценнее самого дорогого рюкзака. Игорь тоже говорит о вещи, но часы он купил на блошином рынке.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Wypowiedź 3',
+        answer: 'A',
+        evidence: 'I’ve got big round glasses, so everyone thinks I must be the best student in the class.',
+        explanation: {
+          pl: 'Z powodu okularów wszyscy uważają Zuzę za najlepszą uczennicę i proszą ją o pomoc z matematyki, choć to jej najsłabszy przedmiot.',
+          ru: 'Из-за очков все считают Зузу лучшей ученицей и просят помочь с математикой, хотя это её самый слабый предмет.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Wypowiedź 4',
+        answer: 'C',
+        evidence: 'It was a mistake to wait three months before I said anything.',
+        explanation: {
+          pl: 'Igor przyznaje, że czekał za długo: dopiero po trzech miesiącach powiedział, skąd ma zegarek.',
+          ru: 'Игорь признаёт, что ждал слишком долго: только через три месяца он рассказал, откуда у него часы.',
+        },
+      },
+    ],
+  },
 ];
 
 /** Reading sets per topic (Spec - Egzamin i luki §8): two P sets and one R set per topic. */

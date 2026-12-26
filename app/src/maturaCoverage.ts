@@ -57,7 +57,7 @@ export const courseCoverage = (level: Level, state: ProgressState | undefined): 
       const p = mod(m.id);
       const checked = marksComplete(p?.speaking?.[task]?.marks);
       if (task !== 'opis') return { route: `${m.id}/${task}`, done: checked };
-      const open = m.pictureDescription.examQuestions.find((q) => !p?.pictureNotes?.[q.questionNumber]?.trim());
+      const open = m.pictureDescriptions[0].examQuestions.find((q) => !p?.pictureNotes?.[q.questionNumber]?.trim());
       return { route: `${m.id}/opis-foto${open && !checked ? `/${questionItem(open.questionNumber)}` : ''}`, done: checked || !open };
     }),
   );

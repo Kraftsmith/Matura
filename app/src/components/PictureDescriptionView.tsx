@@ -6,7 +6,7 @@ import { ImageLightbox } from './ImageLightbox';
 import { SaveWork } from './SaveWork';
 import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
-import { questionItem } from '../pictureAnchors';
+import { pictureNoteKey, pictureTarget, pictureWorkKey, questionItem } from '../pictureAnchors';
 import { AssignButton } from './schedule/AssignButton';
 import { ORAL_TIMES } from '../speaking';
 import { withSpeaking } from '../progressOps';
@@ -60,7 +60,7 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
 
   // Task 2 has no time to read: 3 minutes for the description and the three answers (§7.3).
   const clock = useTaskClock(ORAL_TIMES.opis);
-  const marks = getModule(moduleId).speaking?.opis?.marks;
+  const marks = getModule(moduleId).speaking?.[pictureWorkKey(data)]?.marks;
 
   return (
     <div className="py-6 space-y-8">
@@ -136,7 +136,7 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h3 className="text-sm font-semibold text-ink">6 Kroków Konstrukcji Opisu (Formuła CKE)</h3>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <AssignButton target={`${moduleId}/opis-foto`} />
+              <AssignButton target={pictureTarget(moduleId, data)} />
               <span className="text-xs text-primary font-semibold">
                 Krok {activeStepIndex + 1} z {data.steps.length}
               </span>
@@ -245,7 +245,7 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
                   </div>
 
                   <div className="flex items-center gap-2 sm:shrink-0 sm:justify-end">
-                    <AssignButton target={`${moduleId}/opis-foto/${questionItem(q.questionNumber)}`} />
+                    {!data.id && <AssignButton target={`${moduleId}/opis-foto/${questionItem(q.questionNumber)}`} />}
                     <button
                       onClick={() => speakText(q.questionText)}
                       className="p-2 rounded-lg text-ink-2 hover:text-primary hover:bg-primary-tint transition shrink-0"
@@ -296,7 +296,7 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
                     value={userNotes[q.questionNumber] || ''}
                     onChange={(e) => {
                       const text = e.target.value;
-                      updateModule(moduleId, (m) => ({ ...m, pictureNotes: { ...m.pictureNotes, [q.questionNumber]: text } }));
+                      updateModule(moduleId, (m) => ({ ...m, pictureNotes: { ...m.pictureNotes, [pictureNoteKey(data, q.questionNumber)]: text } }));
                     }}
                     className="w-full text-xs p-3 rounded-lg border border-line focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition resize-y"
                   />

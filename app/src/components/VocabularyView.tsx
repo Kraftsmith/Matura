@@ -5,8 +5,7 @@ import { Button, Chip, InlineInput, SectionTitle } from './ui';
 import { ImageLightbox } from './ImageLightbox';
 import { useSettings } from '../useSettings';
 import { vocabularyExercisesByText } from '../data/vocabularyExercises';
-import { useProgress } from '../useProgress';
-import type { GapWork } from '../progress-context';
+import { useGapWork } from '../useTaskWork';
 import { isGapCorrect } from '../languageUse';
 import { SaveWork } from './SaveWork';
 import { CopyLinkButton } from './CopyLinkButton';
@@ -19,30 +18,10 @@ import { useAddFlashcard, useFlashcardDialog } from '../useAddFlashcard';
 /** Gap-fill sentences under a text: type the key word, check, see the answers, try again. */
 const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFillItem[] }> = ({ moduleId, textId, items }) => {
   const { t } = useSettings();
-  const { getModule, updateModule } = useProgress();
-  const saved = getModule(moduleId).gapWork?.[textId];
-  const values = items.map((_, i) => saved?.values[i] ?? '');
-  const checked = saved?.checked ?? false;
+  const { values, correct: correctCount, typed, phase, setValue, check, reset, reveal } = useGapWork(moduleId, textId, items);
+  const checked = phase !== 'idle';
   const [bankOpen, setBankOpen] = useState(false);
-
-  const correctCount = items.filter((item, i) => isGapCorrect(item, values[i])).length;
   const wordBank = [...new Set(items.map((item) => item.answer))].sort((a, b) => a.localeCompare(b));
-
-  const save = (patch: Partial<GapWork>) =>
-    updateModule(moduleId, (m) => ({
-      ...m,
-      gapWork: {
-        ...m.gapWork,
-        [textId]: { values: [], checked: false, ...m.gapWork?.[textId], ...patch, at: new Date().toISOString() },
-      },
-    }));
-
-  const check = () => {
-    const attempted = values.some((v) => v.trim());
-    save({ checked: true, best: attempted ? Math.max(saved?.best ?? 0, correctCount) : saved?.best });
-  };
-  const reset = () => save({ values: [], checked: false, revealed: false });
-  const reveal = () => save({ values: items.map((item) => item.answer), checked: true, revealed: true });
 
   return (
     <section className="grid gap-3 border-t border-line-soft pt-5" aria-labelledby={`${textId}-practice`}>
@@ -80,7 +59,7 @@ const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFi
                 autoComplete="off"
                 spellCheck={false}
                 className="mx-1 my-0.5 align-baseline"
-                onChange={(e) => save({ values: values.map((v, j) => (j === i ? e.target.value : v)) })}
+                onChange={(e) => setValue(i, e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') check();
                 }}
@@ -114,7 +93,7 @@ const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFi
         <Button size="sm" variant={bankOpen ? 'secondary' : 'ghost'} onClick={() => setBankOpen((o) => !o)} aria-pressed={bankOpen}>
           {t('vocab.wordBank')}
         </Button>
-        <SaveWork active={!!saved && !saved.revealed && values.some((v) => v.trim())} className="ml-auto" />
+        <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
 
       {bankOpen && (
@@ -140,7 +119,7 @@ interface VocabularyViewProps {
 }
 
 /** Renders a paragraph, turning **term** into a highlighted key word. */
-const Paragraph: React.FC<{ text: string; textId: string }> = ({ text, textId }) => {
+export const Paragraph: React.FC<{ text: string; textId: string }> = ({ text, textId }) => {
   const parts = text.split('**');
   return (
     <p data-card-text={textId} className="text-base leading-7 text-ink">

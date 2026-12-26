@@ -42,7 +42,7 @@ export const deleteHomework = (id: string) => request<{ ok: true }>('DELETE', 'h
 export const addTick = (itemId: string, studentId: string) => request<{ ok: true }>('POST', 'tick', { item: itemId, student: studentId });
 export const removeTick = (itemId: string, studentId: string) => request<{ ok: true }>('DELETE', 'tick', { item: itemId, student: studentId });
 /** "Zadaj" next to an exercise: it joins the homework these learners have for that date, or starts a new one. */
-export const assignFromCourse = (body: { studentIds: string[]; target?: string; text: string; dueAt: string }) =>
+export const assignFromCourse = (body: { studentIds: string[]; target?: string; targets?: string[]; text: string; dueAt: string }) =>
   request<{ homework: Homework[] }>('POST', 'assign', {}, body).then((r) => r.homework);
 
 // Learner

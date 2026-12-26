@@ -58,7 +58,7 @@ export const missingInTopic = (m: MaturaModule, data: CourseData = courseData): 
   need(count(m.testQuestions, 'R'), 14, 'test R');
   need(count(writing, 'P'), 1, 'pisanie P');
   need(count(writing, 'R'), 1, 'pisanie R');
-  if (!m.pictureDescription) out.push('mówienie: zadanie 2');
+  if (!m.pictureDescriptions?.length) out.push('mówienie: zadanie 2');
   if (!data.rolePlay[m.id]) out.push('mówienie: zadanie 1');
   if (!data.stimulus[m.id]) out.push('mówienie: zadanie 3');
   return out;
@@ -141,3 +141,6 @@ export const validateWriting = (byModule: Record<string, WritingPrompt[]> = writ
 
 /** Oral tasks 1 and 3 checked against the list of all 14 topics (§17, criterion 1). */
 export const validateOral = (modules: MaturaModule[] = allModules): string[] => validateSpeaking(modules.map((m) => m.id));
+
+/** The lessons of the modules: loaded by the build together with the checks above. */
+export { validateUnits } from './unitsCheck';

@@ -5,12 +5,11 @@ import confetti from 'canvas-confetti';
 import { Button, Chip, KeyTag, OptionCard, InlineInput, onRadioGroupKeyDown, radioTabIndex } from './ui';
 import { SaveWork } from './SaveWork';
 import { AssignButton } from './schedule/AssignButton';
+import { answersToShow } from '../progressSummary';
 import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
-import type { TestWork } from '../progress-context';
-import { isTestAnswerCorrect } from '../progressSummary';
+import { useTestWork } from '../useTaskWork';
 import { normalise } from '../text';
-import { withTaskResults } from '../progressOps';
 import { PASSAGE_GAP, groupTasks } from '../testOrder';
 import { pluralForm } from '../i18n';
 import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
@@ -33,58 +32,19 @@ interface InteractiveTestViewProps {
 
 export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ moduleId, questions, rules = [], passages = [], moduleTitle, onScoreSave, embedded = false }) => {
   const { t } = useSettings();
-  const { getModule, updateModule } = useProgress();
-  const work = getModule(moduleId).testWork;
-  const answers = work?.answers ?? {};
-  const checkedIds = work?.checked ?? {};
+  const { updateModule } = useProgress();
   const [onlyIncorrectFilter, setOnlyIncorrectFilter] = useState(false);
   const [levelFilter, setLevelFilter] = useLevelFilter();
   const hasBothLevels = questions.some((q) => q.level === 'R') && questions.some((q) => q.level !== 'R');
 
-  const saveWork = (next: Partial<TestWork>) =>
-    updateModule(moduleId, (m) => ({ ...m, testWork: { answers: {}, checked: {}, ...m.testWork, ...next } }));
-
-  const handleInputChange = (id: string, value: string) => saveWork({ answers: { ...answers, [id]: value } });
-  const handleOptionSelect = (id: string, option: string) => saveWork({ answers: { ...answers, [id]: option } });
-
-  const isQuestionCorrect = (q: TestQuestion): boolean => isTestAnswerCorrect(q, answers[q.id]);
-
   // Tasks grouped by the rule they check, in the order of the rules; the rest go into one trailing group.
   const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
-  /**
-   * The tasks the run is made of: for a basic-level learner the P tasks, the R ones being folded away as extra
-   * (Spec - Egzamin i luki §6.2); for the others all of them.
-   */
   const runTasks = foldedTasks.length ? mainTasks : questions;
-
-  /**
-   * Checks the tasks that are not checked yet. Each keeps a result of its own, so one task can be homework. Once every
-   * task has been checked, in one go or one by one, the run is complete and its score is saved, once: it counts how
-   * each task came out the first time, so trying one again is practice and does not change it.
-   */
-  const check = (tasks: TestQuestion[]): number | undefined => {
-    const fresh = tasks.filter((q) => !checkedIds[q.id]);
-    if (fresh.length === 0) return undefined;
-    const checked = { ...checkedIds, ...Object.fromEntries(fresh.map((q) => [q.id, true])) };
-    const first = { ...Object.fromEntries(fresh.map((q) => [q.id, isQuestionCorrect(q)])), ...work?.first };
-    const complete = !work?.finished && runTasks.every((q) => checked[q.id]);
-    const results = fresh.map((q) => ({ id: q.id, answer: answers[q.id] ?? '', correct: isQuestionCorrect(q) }));
-    updateModule(moduleId, (m) => withTaskResults({ ...m, testWork: { answers: {}, ...m.testWork, checked, first, finished: complete || m.testWork?.finished } }, results));
-    if (!complete) return undefined;
-    const score = Math.round((runTasks.filter((q) => first[q.id] ?? isQuestionCorrect(q)).length / runTasks.length) * 100);
-    onScoreSave?.(score);
-    return score;
-  };
+  const { answers, checkedIds, isCorrect: isQuestionCorrect, setAnswer, check, tryAgain } = useTestWork(moduleId, runTasks, onScoreSave);
 
   const checkAllQuestions = () => {
     const score = check(runTasks);
     if (score !== undefined && score >= 80) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-  };
-
-  /** One task again, the rest of the test as it was. */
-  const tryAgain = (id: string) => {
-    const without = <T,>(map: Record<string, T>) => Object.fromEntries(Object.entries(map).filter(([key]) => key !== id)) as Record<string, T>;
-    saveWork({ answers: without(answers), checked: without(checkedIds), finished: work?.finished || runTasks.every((q) => checkedIds[q.id]) });
   };
 
   const resetTest = () => {
@@ -249,7 +209,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                         answer={currentAnswer}
                         isChecked={isChecked}
                         isCorrect={isCorrect}
-                        onAnswer={(v) => (hasOptions(q) ? handleOptionSelect(q.id, v) : handleInputChange(q.id, v))}
+                        onAnswer={(v) => setAnswer(q.id, v)}
                         onEnter={() => check([q])}
                       />
                     </div>
@@ -266,7 +226,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                       <div className="mt-4 grid gap-2 border-t border-line-soft pt-4 text-sm leading-5">
                         <p>
                           <span className="text-ink-2">{t('test.correctAnswer')}: </span>
-                          <span className="font-semibold text-success">{q.correctAnswers.join(' / ')}</span>
+                          <span className="font-semibold text-success">{answersToShow(q)}</span>
                         </p>
                         <p className="text-ink-2">
                           <span className="font-semibold text-ink">{t('test.explanation')}: </span>
@@ -289,7 +249,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                             )}
                           </p>
                         )}
-                        <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => tryAgain(q.id)}>
+                        <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => tryAgain([q.id])}>
                           <RotateCcw className="h-4 w-4" />
                           {t('srodki.tryAgain')}
                         </Button>
@@ -308,7 +268,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 const hasOptions = (q: TestQuestion) => !!q.options?.length;
 
 /** The task itself: options for the closed formats, a gap for the open ones (Spec - Egzamin i luki §10). */
-const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; isCorrect: boolean; onAnswer: (v: string) => void; onEnter: () => void }> = ({ q, answer, isChecked, isCorrect, onAnswer, onEnter }) => {
+export const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; isCorrect: boolean; onAnswer: (v: string) => void; onEnter: () => void }> = ({ q, answer, isChecked, isCorrect, onAnswer, onEnter }) => {
   const { t } = useSettings();
   const gap = (
     <InlineInput
@@ -386,11 +346,12 @@ const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; 
 };
 
 /** A text of the test with its gaps numbered like the tasks, showing what the learner wrote. */
-const PassageBox: React.FC<{ passage: TestPassage; number: (id: string) => number | undefined; answers: Record<string, string> }> = ({ passage, number, answers }) => {
+export const PassageBox: React.FC<{ passage: TestPassage; number: (id: string) => number | undefined; answers: Record<string, string>; title?: string }> = ({ passage, number, answers, title }) => {
   const { t } = useSettings();
   const parts = passage.body.split(PASSAGE_GAP);
   return (
     <div className="grid gap-3 card p-6">
+      {title && <h3 className="text-xl leading-7 font-semibold text-ink">{title}</h3>}
       {passage.words && (
         <div className="flex flex-wrap items-center gap-2" aria-label={t('test.wordBox')}>
           {passage.words.map((w) => (

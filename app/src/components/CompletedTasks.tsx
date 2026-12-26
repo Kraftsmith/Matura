@@ -164,7 +164,7 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[]; teacherView: bool
               )}
 
               {work.speaking.map((w) => (
-                <Task key={w.task} title={t(ORAL_LABEL[w.task])} result={`${t('speak.hwSelf', { n: w.score, max: COMMUNICATION_MAX })} · ${formatRelative(w.at, t, locale)}`}>
+                <Task key={`${w.task}/${w.picture ?? ''}`} title={w.picture ? `${t(ORAL_LABEL[w.task])}: ${w.picture}` : t(ORAL_LABEL[w.task])} result={`${t('speak.hwSelf', { n: w.score, max: COMMUNICATION_MAX })} · ${formatRelative(w.at, t, locale)}`}>
                   <WorkAnswers answers={w.answers} />
                 </Task>
               ))}

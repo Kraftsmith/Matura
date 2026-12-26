@@ -188,7 +188,9 @@ export const validateWritingPrompts = (byModule: Record<string, WritingPrompt[]>
       const where = `${moduleId}/${p.id}`;
       if (ids.has(p.id)) errors.push(`${where}: duplicate id`);
       ids.add(p.id);
-      if (p.id !== `${moduleId}-${p.level.toLowerCase()}`) errors.push(`${where}: id must be ${moduleId}-${p.level.toLowerCase()}`);
+      // The tasks of the later lessons are numbered: czlowiek-p, czlowiek-p-2, czlowiek-p-3.
+      const own = `${moduleId}-${p.level.toLowerCase()}`;
+      if (p.id !== own && !/^-[2-9]$/.test(p.id.startsWith(own) ? p.id.slice(own.length) : '')) errors.push(`${where}: id must be ${own}`);
       if (!p.taskPrompt.trim()) errors.push(`${where}: empty task prompt`);
       const { min, max } = writingLimits[p.level];
       if (p.level === 'P') {

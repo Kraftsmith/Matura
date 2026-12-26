@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 import type { UserFlashcard } from './types/index.ts';
 import type { SelfCheckP, SelfCheckR } from './writing.ts';
-import type { OralMockResult, OralTask, SpeakingWork } from './speaking.ts';
+import type { OralMockResult, OralWorkKey, SpeakingWork } from './speaking.ts';
 
 /** The test as the learner left it: answers typed so far and the tasks already checked. */
 export interface TestWork {
@@ -98,10 +98,10 @@ export interface ModuleProgress {
   reading?: Record<string, SetResult>;
   /** Answers to the reading sets, keyed by set id. */
   readingWork?: Record<string, ListeningWork>;
-  /** Notes to the oral exam questions, keyed by question number. */
-  pictureNotes?: Record<number, string>;
-  /** The learner's self-check of the oral tasks 1, 2 and 3 of this topic (Spec - Egzamin i luki §7). */
-  speaking?: Partial<Record<OralTask, SpeakingWork>>;
+  /** Notes to the oral exam questions, keyed by `pictureNoteKey`: the question number for the module's own picture. */
+  pictureNotes?: Record<string, string>;
+  /** The learner's self-check of the oral tasks 1, 2 and 3 of this topic (Spec - Egzamin i luki §7); pictures of the lessons have keys of their own (`pictureWorkKey`). */
+  speaking?: Partial<Record<OralWorkKey, SpeakingWork>>;
   /** The old single essay of a topic, before tasks per level. Read through `essaysOf`, folded into `essays` on write. */
   essay?: { text: string; at: string };
   /** Essays by writing task id (`<topic>-p`, `<topic>-r`). */

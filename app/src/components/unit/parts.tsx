@@ -1,0 +1,133 @@
+import React from 'react';
+import { CheckCircle2, ChevronDown, RotateCcw } from 'lucide-react';
+import { blockAnchor } from '../../units';
+import { useSettings } from '../../useSettings';
+import type { WorkPhase } from '../../useTaskWork';
+import { AssignButton } from '../schedule/AssignButton';
+import { Button, onRadioGroupKeyDown, radioTabIndex } from '../ui';
+
+/** One task on the page of a section: its heading, what to do, and the task (Spec - Lekcje w tematach §5.5). */
+export const TaskBlock: React.FC<{ target?: string; title: string; instruction?: string; children: React.ReactNode }> = ({ target, title, instruction, children }) => (
+  <section id={target && blockAnchor(target)} className="grid scroll-mt-20 gap-6">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="grid min-w-0 gap-1">
+        <h2 className="text-2xl leading-8 font-semibold text-ink">{title}</h2>
+        {instruction && <p className="text-base leading-6 text-ink-2">{instruction}</p>}
+      </div>
+      {target && <AssignButton target={target} />}
+    </div>
+    {children}
+  </section>
+);
+
+/** Two columns on a desktop, one under the other on a phone; `narrowLeft` for a list beside its questions. */
+export const Columns: React.FC<{ narrowLeft?: boolean; wideLeft?: boolean; children: React.ReactNode }> = ({ narrowLeft, wideLeft, children }) => (
+  <div className={`grid items-start gap-5 ${narrowLeft ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : wideLeft ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-2'}`}>{children}</div>
+);
+
+export const Column: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="grid min-w-0 content-start gap-4">{children}</div>;
+
+export const CardTitle: React.FC<{ children: React.ReactNode; action?: React.ReactNode }> = ({ children, action }) => (
+  <div className="flex flex-wrap items-center justify-between gap-3">
+    <h3 className="text-xl leading-7 font-semibold text-ink">{children}</h3>
+    {action}
+  </div>
+);
+
+/** A white card of parts that open one by one; the parts are `Fold`s. */
+export const FoldCard: React.FC<{ title?: string; children: React.ReactNode }> = ({ title, children }) => (
+  <section className="card px-6 py-2">
+    {title && <h3 className="pt-3 pb-1 text-xl leading-7 font-semibold text-ink">{title}</h3>}
+    <div className="divide-y divide-line-soft">{children}</div>
+  </section>
+);
+
+export const Fold: React.FC<{ title: React.ReactNode; id?: string; lang?: string; open?: boolean; children: React.ReactNode }> = ({ title, id, lang, open, children }) => (
+  <details id={id} open={open} className="group/fold scroll-mt-20">
+    <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 rounded py-2.5 text-base leading-6 font-semibold text-ink hover:text-primary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+      <span lang={lang}>{title}</span>
+      <ChevronDown className="h-5 w-5 shrink-0 text-ink-2 transition-transform group-open/fold:rotate-180" aria-hidden />
+    </summary>
+    <div className="grid gap-3 pb-4 text-base leading-6 text-ink">{children}</div>
+  </details>
+);
+
+/** "Dobrze." or the right answer, then why. */
+export const Verdict: React.FC<{ correct: boolean; answer: string; why?: string }> = ({ correct, answer, why }) => {
+  const { t } = useSettings();
+  return (
+    <p className="text-sm leading-5 text-ink-2">
+      <b className={`font-semibold ${correct ? 'text-success' : 'text-error'}`}>{correct ? t('unit.good') : t('unit.right', { answer })}</b>
+      {why && <> {why}</>}
+    </p>
+  );
+};
+
+/** The end of an exercise: a hint until every question has an answer, then "Sprawdź", then the result and another try. */
+export const CheckFooter: React.FC<{ phase: WorkPhase; complete: boolean; hint: string; correct: number; total: number; onCheck: () => void; onReset: () => void }> = ({ phase, complete, hint, correct, total, onCheck, onReset }) => {
+  const { t } = useSettings();
+  return (
+    <div aria-live="polite">
+      {phase === 'idle' && !complete && <p className="text-base leading-6 text-ink-2">{hint}</p>}
+      {phase === 'idle' && complete && <Button onClick={onCheck}>{t('unit.check')}</Button>}
+      {phase !== 'idle' && (
+        <div className="flex flex-wrap items-center gap-3">
+          {phase === 'checked' && (
+            <span className="inline-flex items-center gap-1.5 text-base leading-6 font-semibold text-success">
+              <CheckCircle2 className="h-5 w-5" aria-hidden />
+              {t('unit.done', { n: correct, max: total })}
+            </span>
+          )}
+          <Button variant="ghost" onClick={onReset}>
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            {t('vocab.tryAgain')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Sentences, replies or headings to choose from, under their letters. */
+export const LetterList: React.FC<{ items: { id: string; text: string }[]; cardText?: string }> = ({ items, cardText }) => (
+  <ol lang="en" className="grid divide-y divide-line-soft">
+    {items.map((o, i) => (
+      <li key={o.id} className="grid grid-cols-[1.5rem_1fr] gap-x-2 py-2.5 text-base leading-6 text-ink first:pt-0 last:pb-0">
+        <span className="font-semibold">{String.fromCharCode(65 + i)}</span>
+        <span data-card-text={cardText}>{o.text}</span>
+      </li>
+    ))}
+  </ol>
+);
+
+/** The answer to a matching question: one letter of the list. */
+export const LetterButtons: React.FC<{ label: string; options: { value: string; text: string }[]; value?: string; right: string; locked: boolean; onPick: (value: string) => void }> = ({ label, options, value, right, locked, onPick }) => {
+  const anyChosen = options.some((o) => o.value === value);
+  const tone = (option: string) => {
+    const chosen = option === value;
+    if (locked) {
+      if (option === right) return 'border-success bg-success-tint text-success';
+      return chosen ? 'border-error bg-error-tint text-error' : 'border-line-soft text-ink-3';
+    }
+    return chosen ? 'cursor-pointer border-primary bg-primary-tint text-primary' : 'cursor-pointer border-line text-ink hover:border-ink-2';
+  };
+  return (
+    <div role="radiogroup" aria-label={label} onKeyDown={onRadioGroupKeyDown} className="flex flex-wrap gap-2">
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          aria-label={`${String.fromCharCode(65 + i)}. ${o.text}`}
+          tabIndex={radioTabIndex(o.value === value, i, anyChosen)}
+          disabled={locked}
+          onClick={() => onPick(o.value)}
+          className={`grid h-11 w-11 place-items-center rounded-lg border text-base leading-6 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${tone(o.value)}`}
+        >
+          {String.fromCharCode(65 + i)}
+        </button>
+      ))}
+    </div>
+  );
+};

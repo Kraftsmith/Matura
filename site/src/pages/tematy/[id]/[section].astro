@@ -129,13 +129,13 @@ const [title, description] = TITLES[section];
     <PictureIsland client:load moduleId={moduleId} allowedModules={allowed} />
   ) : (
     <div class="paywall-teaser card overflow-hidden">
-      <img src={m.pictureDescription.imageSrc} alt={m.pictureDescription.imageAlt} width="1200" height="800" loading="lazy" class="aspect-[3/2] w-full object-cover" />
+      <img src={m.pictureDescriptions[0].imageSrc} alt={m.pictureDescriptions[0].imageAlt} width="1200" height="800" loading="lazy" class="aspect-[3/2] w-full object-cover" />
       <div class="p-6">
-        <h3 class="text-xl font-bold">{m.pictureDescription.title}</h3>
-        <p class="mt-2 text-ink-2">{m.pictureDescription.situation}</p>
+        <h3 class="text-xl font-bold">{m.pictureDescriptions[0].title}</h3>
+        <p class="mt-2 text-ink-2">{m.pictureDescriptions[0].situation}</p>
         <h4 class="mt-5 font-bold">Sześć kroków opisu</h4>
         <ol class="mt-2 list-decimal space-y-1 pl-5 text-ink-2">
-          {m.pictureDescription.steps.map((s, i) => (
+          {m.pictureDescriptions[0].steps.map((s, i) => (
             <li>
               <span class="font-semibold text-ink">{s.stepNamePl}</span> <span class="text-ink-3">({s.stepName})</span>
               {i === 0 && (
@@ -149,7 +149,7 @@ const [title, description] = TITLES[section];
         </ol>
         <h4 class="mt-5 font-bold">Pytania egzaminatora</h4>
         <ol class="mt-2 list-decimal space-y-1 pl-5 text-ink-2">
-          {m.pictureDescription.examQuestions.map((q) => <li>{q.questionText} <span class="block text-sm text-ink-3">{q.questionTextPl}</span></li>)}
+          {m.pictureDescriptions[0].examQuestions.map((q) => <li>{q.questionText} <span class="block text-sm text-ink-3">{q.questionTextPl}</span></li>)}
         </ol>
       </div>
     </div>

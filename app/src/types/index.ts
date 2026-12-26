@@ -16,6 +16,8 @@ export type SectionType =
   | 'czytanie'
   | 'sluchanie'
   | 'pisanie'
+  /** The lessons of a module (Spec - Lekcje w tematach). */
+  | 'lekcja'
   | 'design-system'
   /** Interface and translation languages. */
   | 'ustawienia'
@@ -89,7 +91,9 @@ export type QuestionType =
   /** Gramatykalizacja: build the fragment from the given words (Informator 2024/2025, s. 16). */
   | 'grammaticalisation'
   /** Set leksykalny: one word for three sentences (Informator 2024/2025, s. 16). */
-  | 'lexical-set';
+  | 'lexical-set'
+  /** A gap to fill in an exercise on a grammar rule; the sentence says what with. Not a format of the exam. */
+  | 'gap';
 
 /** A text of the topic test with gaps `{{<question id>}}`; its questions follow it (Spec - Egzamin i luki §10.2). */
 export interface TestPassage {
@@ -114,6 +118,8 @@ export interface TestQuestion {
     topic: string;
     /** Id of the GrammarRule in the same module that this task checks. */
     ruleId?: string;
+    /** The part of a tense's page the question stands after. */
+    part?: TensePart;
     sectionUrl?: string;
   };
   level: 'P' | 'R';
@@ -149,6 +155,8 @@ export interface PhotoDescriptionStep {
 }
 
 export interface PictureDescriptionData {
+  /** The address after `opis-foto`; the first picture of a module has none. */
+  id?: string;
   imageSrc: string;
   imageAlt: string;
   title: string;
@@ -169,8 +177,78 @@ export interface GrammarRule {
     polish: string;
     russian?: string;
     note?: string;
+    /** In a rule of both levels: an example of the use that only the extended exam needs. */
+    level?: 'R';
   }[];
   maturaTrap?: string;
+  /** Title of the rule on the lesson's page, when it is shorter than the rule's own. */
+  lessonTitle?: string;
+  /** The order of adjectives as a table: only the rule about it has one. */
+  adjectiveOrder?: AdjectiveOrder;
+  /** The page of a tense: only a rule about one tense has it. */
+  tense?: TenseGuide;
+}
+
+/** The parts of a tense's page, each followed by an exercise of four questions (Spec - Lekcje w tematach §5.9). */
+export type TensePart = 'use' | 'form' | 'exceptions';
+
+/** Kinds of the time line a use is drawn with. */
+export type TimelineKind = 'now' | 'after-signal' | 'temporary' | 'plan' | 'change';
+
+export type SentencePart = 'question-word' | 'subject' | 'auxiliary' | 'not' | 'verb' | 'rest';
+
+export interface TenseExample {
+  /** The form of the verb is wrapped in double asterisks: I **am reading** a book. */
+  en: string;
+  pl: string;
+}
+
+export interface TenseMistake {
+  before: string;
+  /** The English word the mistake is about. */
+  word: string;
+  after: string;
+  good: [SentencePart, string][];
+  bad: [SentencePart, string][];
+}
+
+export interface TenseGuide {
+  uses: { titlePl: string; notePl: string; timeline: TimelineKind; examples: (TenseExample & { image: string; altPl: string })[] }[];
+  signalWords: string[];
+  /** The use that only the extended exam needs. */
+  extendedNote?: { word: string; pl: string; en: string; translationPl: string };
+  /** The names of the two parts that differ from tense to tense. */
+  auxiliaryLabel: string;
+  verbLabelPl: string;
+  /** The ending of the verb shown in bold. */
+  verbEnding: string;
+  /** `examples[i][j]` stands under `parts[j]`; '' leaves the part empty. */
+  forms: { kind: 'affirmative' | 'negative' | 'question'; parts: SentencePart[]; examples: string[][] }[];
+  shortAnswers: string[];
+  contractions: string[];
+  spelling: { titlePl: string; rows: { from: string; to: string; notePl: string }[] };
+  mistake: TenseMistake;
+  exceptions?: {
+    titlePl: string;
+    notePl: string;
+    verbs: string[];
+    twoMeanings: { titlePl: string; statePl: string; actionPl: string; rows: { verb: string; state: TenseExample; action: TenseExample }[] };
+    mistake: TenseMistake;
+  };
+}
+
+export type AdjectiveGroup = 'opinion' | 'look' | 'origin';
+
+export interface AdjectiveOrder {
+  introPl: string;
+  /** Places before the noun, in their order. */
+  slots: { group: AdjectiveGroup; labelPl: string; words: string[] }[];
+  groupsPl: Record<AdjectiveGroup, string>;
+  nouns: string[];
+  /** `words[i]` stands in slot i; '' leaves the slot empty. */
+  examples: { words: string[]; noun: string; english: string; polish: string; russian: string }[];
+  /** One phrase in the right and the wrong order: slot numbers of its adjectives. */
+  mistake: { notePl: string; noun: string; right: { word: string; slot: number }[]; wrong: { word: string; slot: number }[] };
 }
 
 export interface VocabularyItem {
@@ -240,7 +318,8 @@ export interface MaturaModule {
   subtopics: string[];
   grammarSummary: string;
   flashcards: Flashcard[];
-  pictureDescription: PictureDescriptionData;
+  /** The first one is the module's own picture, `opis-foto`; the others belong to its lessons. */
+  pictureDescriptions: [PictureDescriptionData, ...PictureDescriptionData[]];
   testQuestions: TestQuestion[];
   /** Texts with gaps for the test questions that carry a passageId. */
   testPassages?: TestPassage[];

@@ -198,5 +198,5 @@ const MockTask: React.FC<{ drawn: Drawn[number]; marks: ElementMark[] | undefine
     return task ? <StimulusRunner task={task} marks={marks} onMarks={onMarks} inMock onEnd={onEnd} /> : null;
   }
   const module = allModules.find((m) => m.id === drawn.moduleId);
-  return module ? <PictureRunner data={module.pictureDescription} marks={marks} onMarks={onMarks} onEnd={onEnd} /> : null;
+  return module ? <PictureRunner data={module.pictureDescriptions[0]} marks={marks} onMarks={onMarks} onEnd={onEnd} /> : null;
 };

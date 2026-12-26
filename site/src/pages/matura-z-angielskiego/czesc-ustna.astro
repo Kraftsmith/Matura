@@ -6,7 +6,7 @@ import { openModules } from '../../../site.config';
 import { allModules, moduleById, topicPath } from '../../lib/content';
 
 const open = moduleById(openModules[0]!)!;
-const steps = open.pictureDescription.steps;
+const steps = open.pictureDescriptions[0].steps;
 const crumbs = [
   { name: 'Matura z angielskiego', href: '/matura-z-angielskiego' },
   { name: 'Część ustna', href: '/matura-z-angielskiego/czesc-ustna' },
