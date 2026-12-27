@@ -117,10 +117,11 @@ export const loadHomework = async (rows: Row[]) => {
   if (rows.length === 0) return [];
   const sql = db();
   const ids = uuidArray(rows.map((r) => r.id as string));
-  const items = await sql`select * from homework_items where homework_id = any(${ids}::uuid[]) order by position, created_at`;
-  const students = await sql`select * from homework_students where homework_id = any(${ids}::uuid[])`;
-  const ticks = await sql`
-    select t.* from homework_ticks t join homework_items i on i.id = t.item_id where i.homework_id = any(${ids}::uuid[])`;
+  const [items, students, ticks] = await Promise.all([
+    sql`select * from homework_items where homework_id = any(${ids}::uuid[]) order by position, created_at`,
+    sql`select * from homework_students where homework_id = any(${ids}::uuid[])`,
+    sql`select t.* from homework_ticks t join homework_items i on i.id = t.item_id where i.homework_id = any(${ids}::uuid[])`,
+  ]);
   const itemIds = new Map(items.map((i) => [i.id as string, i.homework_id as string]));
   return rows.map((r) =>
     toHomework(
@@ -136,10 +137,12 @@ export const loadLessons = async (rows: Row[]) => {
   if (rows.length === 0) return [];
   const sql = db();
   const ids = uuidArray(rows.map((r) => r.id as string));
-  const participants = await sql`
-    select p.lesson_id, p.student_id, p.attendance, u.name from lesson_participants p join users u on u.id = p.student_id
-    where p.lesson_id = any(${ids}::uuid[]) order by u.name`;
-  const homework = await loadHomework(await sql`select * from homework where lesson_id = any(${ids}::uuid[]) order by created_at`);
+  const [participants, homework] = await Promise.all([
+    sql`
+      select p.lesson_id, p.student_id, p.attendance, u.name from lesson_participants p join users u on u.id = p.student_id
+      where p.lesson_id = any(${ids}::uuid[]) order by u.name`,
+    sql`select * from homework where lesson_id = any(${ids}::uuid[]) order by created_at`.then(loadHomework),
+  ]);
   return rows.map((r) =>
     toLesson(
       r,

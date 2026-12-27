@@ -88,10 +88,10 @@ export const unitsByModule: Record<string, CourseUnit[]> = {
 };
 
 /**
- * Learners see the lessons once stage 2 of the spec fills the empty sections (§8). Until then only the teacher and the
- * local dev server do; a learner's module looks as before.
+ * Learners see the lessons (open since 2026-12-27). With false only the teacher and the local dev server do, and a
+ * learner's module looks as before.
  */
-export const UNITS_LIVE: boolean = false;
+export const UNITS_LIVE: boolean = true;
 
 /** Modules whose lessons have all their content: from then on a section without a basic-level task stops the build. */
 export const unitsComplete: string[] = ['czlowiek'];

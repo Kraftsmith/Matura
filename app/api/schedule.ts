@@ -83,18 +83,25 @@ const getOverview: Handler = async (_req, teacher) => {
   const from = addDays(today, -BACK_DAYS);
   const to = addDays(today, AHEAD_DAYS);
   await ensureSeriesLessons(teacher.id, from, to);
-  const older = await db()`
-    select * from lessons where teacher_id = ${teacher.id} and status = 'planned' and starts_at < ${from}::date::timestamp at time zone ${TIME_ZONE}
-    order by starts_at desc limit 50`;
-  const lessons = await loadLessons([...older.reverse(), ...(await lessonsInRange(teacher.id, from, to))]);
-  const homework = await loadHomework(await db()`
-    select * from homework h
-    where h.teacher_id = ${teacher.id}
-      and (h.due_at > now() - interval '30 days' or exists (
-        select 1 from homework_students s
-        join teacher_students ts on ts.teacher_id = h.teacher_id and ts.student_id = s.student_id
-        where s.homework_id = h.id and s.checked_at is null))
-    order by h.due_at desc limit 500`);
+  const readLessons = async () => {
+    const [older, near] = await Promise.all([
+      db()`
+        select * from lessons where teacher_id = ${teacher.id} and status = 'planned' and starts_at < ${from}::date::timestamp at time zone ${TIME_ZONE}
+        order by starts_at desc limit 50`,
+      lessonsInRange(teacher.id, from, to),
+    ]);
+    return loadLessons([...older.reverse(), ...near]);
+  };
+  const readHomework = async () =>
+    loadHomework(await db()`
+      select * from homework h
+      where h.teacher_id = ${teacher.id}
+        and (h.due_at > now() - interval '30 days' or exists (
+          select 1 from homework_students s
+          join teacher_students ts on ts.teacher_id = h.teacher_id and ts.student_id = s.student_id
+          where s.homework_id = h.id and s.checked_at is null))
+      order by h.due_at desc limit 500`);
+  const [lessons, homework] = await Promise.all([readLessons(), readHomework()]);
   return json({ lessons, homework });
 };
 
@@ -108,10 +115,10 @@ const getLesson: Handler = async (_req, teacher, params) => {
 const getStudent: Handler = async (_req, teacher, params) => {
   const studentId = params.get('id');
   if (!studentId || !(await classStudentIds(teacher.id)).has(studentId)) return notFound();
-  const lessons = await loadLessons(await studentLessons(teacher.id, studentId));
-  const homework = await loadHomework(
-    await db()`select h.* from homework h join homework_students s on s.homework_id = h.id where h.teacher_id = ${teacher.id} and s.student_id = ${studentId} order by h.due_at desc limit 300`,
-  );
+  const [lessons, homework] = await Promise.all([
+    studentLessons(teacher.id, studentId).then(loadLessons),
+    db()`select h.* from homework h join homework_students s on s.homework_id = h.id where h.teacher_id = ${teacher.id} and s.student_id = ${studentId} order by h.due_at desc limit 300`.then(loadHomework),
+  ]);
   return json({ lessons, homework });
 };
 

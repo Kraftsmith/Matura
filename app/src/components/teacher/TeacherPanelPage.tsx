@@ -37,7 +37,7 @@ const useMoment = () => {
   return (iso: string) => (dayOf(iso) === today() ? `${t('dash.today')}, ${clockOf(iso)}` : formatMoment(iso, locale));
 };
 
-const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | undefined; modules: MaturaModule[]; next?: Lesson; work?: BoardWork; now: number; onAssign: () => void }> = ({ student, state, modules, next, work, now, onAssign }) => {
+const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | undefined; modules: MaturaModule[]; next?: Lesson; work?: BoardWork; loaded: boolean; now: number; onAssign: () => void }> = ({ student, state, modules, next, work, loaded, now, onAssign }) => {
   const { t } = useSettings();
   const locale = useLocale();
   const moment = useMoment();
@@ -69,12 +69,12 @@ const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | unde
       <div className="grid gap-1">
         <p className={line}>
           <span className="text-ink-2">{t('teacher.nextLesson')}</span>
-          <span className="text-right">{next ? moment(next.startsAt) : t('teacher.nothing')}</span>
+          <span className="text-right">{next ? moment(next.startsAt) : loaded ? t('teacher.nothing') : '…'}</span>
         </p>
         <p className={line}>
           <span className="text-ink-2">{t('hw.title')}</span>
           {!work ? (
-            <span>{t('teacher.nothing')}</span>
+            <span>{loaded ? t('teacher.nothing') : '…'}</span>
           ) : (
             <a href={`#zadania/${work.homework.id}/${student.id}`} className="text-right hover:text-primary hover:underline">
               {work.group === 'overdue' ? (
@@ -349,7 +349,7 @@ const TeacherPanelPage: React.FC<Props> = ({ modules, tab, onTab }) => {
             <SectionTitle title={t('teacher.students')} />
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {students.map((s) => (
-                <StudentTile key={s.id} student={s} state={allStates[s.id]} modules={modules} next={nextOf(s.id)} work={tileWork(works, s.id)} now={now} onAssign={() => setAssigning([s.id])} />
+                <StudentTile key={s.id} student={s} state={allStates[s.id]} modules={modules} next={nextOf(s.id)} work={tileWork(works, s.id)} loaded={status === 'ready'} now={now} onAssign={() => setAssigning([s.id])} />
               ))}
             </div>
           </section>

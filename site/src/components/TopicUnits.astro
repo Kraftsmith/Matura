@@ -17,8 +17,8 @@ const linksOf = (unit: (typeof units)[number]) =>
   UNIT_SECTIONS.map((section) => ({
     label: pl[`unit.section.${section}`],
     links: assignRows(m, unit)
-      .filter((r) => r.section === section && section !== 'vocabulary' && r.targets.length === 1 && !r.targets[0]!.includes('/test/') && !r.targets[0]!.includes('/opis-foto/'))
-      .map((r) => ({ href: r.targets[0] === `${moduleId}/opis-foto` ? topicPath(moduleId, 'opis-ilustracji') : siteUrl(parseHash(`#${r.targets[0]}`)), text: [r.nameKey && pl[r.nameKey], r.title].filter(Boolean).join(': '), extended: r.level === 'R' })),
+      .filter((r) => r.section === section && section !== 'vocabulary' && !r.target.includes('/test/') && !r.target.includes('/opis-foto/'))
+      .map((r) => ({ href: r.target === `${moduleId}/opis-foto` ? topicPath(moduleId, 'opis-ilustracji') : siteUrl(parseHash(`#${r.target}`)), text: [r.nameKey && pl[r.nameKey], r.title].filter(Boolean).join(': '), extended: r.level === 'R' })),
   })).filter((s) => s.links.length > 0);
 ---
 
