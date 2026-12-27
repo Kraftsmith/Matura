@@ -116,8 +116,6 @@ await sql`create index if not exists rate_limits_key_at on rate_limits (key, at)
 await sql`alter table users drop column if exists access_code_hash`;
 await sql`drop table if exists login_attempts`;
 
-// Notes and cards were written before learners had accounts, so these two rows must exist before the foreign keys.
-await sql`insert into users (id, role, name) values ('maria', 'student', 'Maria'), ('evgeny', 'student', 'Evgeny') on conflict (id) do nothing`;
 await sql`update users set name = 'Nauczyciel' where id = 'teacher' and name = ''`;
 
 // Lessons and homework (Spec - Kalendarz i zadania domowe.md, §8).
