@@ -245,7 +245,7 @@ export const PictureDescriptionView: React.FC<PictureDescriptionViewProps> = ({ 
                   </div>
 
                   <div className="flex items-center gap-2 sm:shrink-0 sm:justify-end">
-                    {!data.id && <AssignButton target={`${moduleId}/opis-foto/${questionItem(q.questionNumber)}`} />}
+                    {!data.id && <AssignButton markOnly target={`${moduleId}/opis-foto/${questionItem(q.questionNumber)}`} />}
                     <button
                       onClick={() => speakText(q.questionText)}
                       className="p-2 rounded-lg text-ink-2 hover:text-primary hover:bg-primary-tint transition shrink-0"

@@ -5,6 +5,7 @@ import { validateUnits } from './unitsCheck';
 import { hasUnits, placeOf, unitDeck, unitOfCard, unitsOf } from './units';
 import { pageTargets, parseHash, siteUrl, toHash, defaultSectionOf } from './routing';
 import { parseTarget } from './courseTargets';
+import { exerciseTarget, questionsAt } from './testOrder';
 import { assignRows } from './unitAssign';
 
 /** Człowiek's lessons with one change. */
@@ -30,7 +31,7 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
 
   it('finds a missing task, question of the test and card', () => {
     expect(changed((u) => u[1].sections.reading.pop())).toEqual(['czlowiek: czlowiek/slownictwo/czl-txt-3 is in no lesson']);
-    expect(changed((u) => u[0].sections['use-of-english'].pop())).toEqual(['czlowiek: czlowiek/gramatyka/test/czl-r4 is in no lesson']);
+    expect(changed((u) => u[0].sections['use-of-english'].pop())).toEqual(['czlowiek: czlowiek/gramatyka/test/czl-r6 is in no lesson']);
     expect(changed((u) => u[2].cards.pop())).toEqual(['czlowiek: card czl-23 is in no lesson']);
   });
 
@@ -47,8 +48,8 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
   });
 
   it('keeps a question of the test beside the rule it checks', () => {
-    expect(changed((u) => u[0].sections['use-of-english'].push(u[0].sections.grammar.pop()!))).toEqual(['czl-l1/use-of-english: test-8 checks gram-3 and belongs to grammar']);
-    expect(changed((u) => u[0].sections.grammar.push(u[0].sections['use-of-english'].pop()!))).toEqual(['czl-l1/grammar: czl-r4 checks no rule of the lesson']);
+    expect(changed((u) => u[0].sections['use-of-english'].push(u[0].sections.grammar.pop()!))).toEqual(['czl-l1/use-of-english: czl-adj-6 checks gram-3 and belongs to grammar']);
+    expect(changed((u) => u[0].sections.grammar.push(u[0].sections['use-of-english'].pop()!))).toEqual(['czl-l1/grammar: czl-r6 checks no rule of the lesson']);
   });
 
   it('wants four questions after each part of a tense and a picture beside every example (§5.9)', () => {
@@ -66,20 +67,21 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
     const module = allModules.find((m) => m.id === 'czlowiek')!;
     for (const unit of unitsOf('czlowiek')) {
       const rows = assignRows(module, unit);
-      const targets = rows.flatMap((r) => r.targets);
-      // The questions on a rule come with the rule.
+      const targets = rows.map((r) => r.target);
+      // The questions on a rule come with the rule, the others as whole exercises.
+      const covered = targets.flatMap((x) => { const t = parseTarget(x); return t?.task ? questionsAt(module, t.task).map((q) => exerciseTarget(module.id, q)) : [x]; });
       const expected = Object.entries(unit.sections).flatMap(([s, list]) => (s === 'grammar' ? list.filter((x) => !x.includes('/test/')) : list));
-      expect(targets.filter((x) => !x.includes('/fiszki/')).sort()).toEqual(expected.sort());
+      expect(covered.filter((x) => !x.includes('/fiszki/')).sort()).toEqual(expected.sort());
       expect(targets.every((x) => parseTarget(x))).toBe(true);
       expect(rows.filter((r) => !r.title && !r.nameKey)).toEqual([]);
     }
     const rows = assignRows(module, unitsOf('czlowiek')[1]);
-    expect(rows.slice(0, 5).map((r) => [r.section, r.level, r.title, r.targets.length])).toEqual([
-      ['speaking', 'oral', 'wspólne gotowanie i relacje domowe', 1],
-      ['grammar', 'P', module.grammarRules.find((r) => r.id === 'gram-2')!.title, 1],
-      ['vocabulary', 'words', undefined, 1],
-      ['use-of-english', 'P', expect.any(String), 1],
-      ['use-of-english', 'P', undefined, expect.any(Number)],
+    expect(rows.slice(0, 5).map((r) => [r.section, r.level, r.title])).toEqual([
+      ['speaking', 'oral', 'wspólne gotowanie i relacje domowe'],
+      ['grammar', 'P', module.grammarRules.find((r) => r.id === 'gram-2')!.title],
+      ['vocabulary', 'words', undefined],
+      ['use-of-english', 'P', expect.any(String)],
+      ['use-of-english', 'P', expect.any(String)],
     ]);
   });
 

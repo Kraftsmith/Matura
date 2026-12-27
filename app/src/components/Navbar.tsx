@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, CalendarDays, ClipboardList, Menu, Palette, LayoutDashboard, ChevronDown, LogOut, Settings, UserPlus, UserRound } from 'lucide-react';
-import { INVITE_SCROLL_KEY } from './ClassInvite';
+import { BookOpen, GraduationCap, Menu, Palette, LayoutDashboard, ChevronDown, LogOut, Settings, UserRound } from 'lucide-react';
+import { matura } from '../data/exam';
 import type { SectionType } from '../types';
 import { Button } from './ui';
 import { useSettings } from '../useSettings';
@@ -22,6 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
   const { t } = useSettings();
   const { user, signOut } = useUser();
+  const isTeacher = user.role === 'teacher';
   const { flush } = useProgress();
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
         </div>
 
         <div className="flex items-center gap-2">
-          {user.role !== 'teacher' && (
+          {!isTeacher && (
             <Button
               variant={activeSection === 'dashboard' ? 'secondary' : 'ghost'}
               size="sm"
@@ -105,51 +106,18 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                   <p className="truncate text-xs leading-4 text-ink-2">{user.email}</p>
                 </div>
                 <div className="my-1 border-t border-line-soft" />
-                {user.role === 'teacher' && (
-                  <button
-                    type="button"
+                {isTeacher && (
+                  <a
+                    href="#matura"
                     role="menuitem"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      onSectionChange('dashboard');
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
-                  >
-                    <LayoutDashboard className="h-5 w-5 text-ink-2" />
-                    {t('side.teacherPanel')}
-                  </button>
-                )}
-                {user.role === 'teacher' && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      onSectionChange('kalendarz');
-                    }}
-                    className={`flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 hover:bg-hero focus-visible:bg-hero focus-visible:outline-none ${
-                      activeSection === 'kalendarz' ? 'font-semibold text-primary' : 'text-ink'
+                    onClick={() => setUserMenuOpen(false)}
+                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-base leading-6 hover:bg-hero focus-visible:bg-hero focus-visible:outline-none ${
+                      activeSection === 'matura' ? 'font-semibold text-primary' : 'text-ink'
                     }`}
                   >
-                    <CalendarDays className="h-5 w-5 text-ink-2" />
-                    {t('cal.title')}
-                  </button>
-                )}
-                {user.role === 'teacher' && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      onSectionChange('zadania');
-                    }}
-                    className={`flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 hover:bg-hero focus-visible:bg-hero focus-visible:outline-none ${
-                      activeSection === 'zadania' ? 'font-semibold text-primary' : 'text-ink'
-                    }`}
-                  >
-                    <ClipboardList className="h-5 w-5 text-ink-2" />
-                    {t('hw.titlePlural')}
-                  </button>
+                    <GraduationCap className="h-5 w-5 text-ink-2" />
+                    {t('matura.nav', { year: matura.year })}
+                  </a>
                 )}
                 <button
                   type="button"
@@ -174,24 +142,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                   <UserRound className="h-5 w-5 text-ink-2" />
                   {t('nav.profile')}
                 </a>
-                {user.role === 'teacher' && (
-                  <a
-                    href="#profile"
-                    role="menuitem"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      try {
-                        window.sessionStorage.setItem(INVITE_SCROLL_KEY, '1');
-                      } catch {
-                        /* storage unavailable: the profile opens at the top */
-                      }
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
-                  >
-                    <UserPlus className="h-5 w-5 text-ink-2" />
-                    {t('nav.invite')}
-                  </a>
-                )}
                 <div className="my-1 border-t border-line-soft" />
                 <a
                   href="#ustawienia"
@@ -204,20 +154,22 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                   <Settings className="h-5 w-5 text-ink-2" />
                   {t('nav.settings')}
                 </a>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setUserMenuOpen(false);
-                    onSectionChange('design-system');
-                  }}
-                  className={`flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 hover:bg-hero focus-visible:bg-hero focus-visible:outline-none ${
-                    activeSection === 'design-system' ? 'font-semibold text-primary' : 'text-ink'
-                  }`}
-                >
-                  <Palette className="h-5 w-5 text-ink-2" />
-                  {t('nav.designSystem')}
-                </button>
+                {!isTeacher && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      onSectionChange('design-system');
+                    }}
+                    className={`flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 hover:bg-hero focus-visible:bg-hero focus-visible:outline-none ${
+                      activeSection === 'design-system' ? 'font-semibold text-primary' : 'text-ink'
+                    }`}
+                  >
+                    <Palette className="h-5 w-5 text-ink-2" />
+                    {t('nav.designSystem')}
+                  </button>
+                )}
                 <div className="my-1 border-t border-line-soft" />
                 <button
                   type="button"

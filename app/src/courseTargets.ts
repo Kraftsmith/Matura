@@ -12,19 +12,21 @@ import type { I18nKey } from './i18n';
 import { pictureOf, questionItem } from './pictureAnchors';
 import { unitsByModule } from './data/courseUnits';
 import { UNIT_DECK_PREFIX, isModuleId, moduleSections, validItem } from './routing';
-import { orderedTasks } from './testOrder';
+import { findTestExercise, orderedTasks, questionsAt, testExercises } from './testOrder';
 
 /**
  * A homework target is a page of the course written as its route: "czlowiek/slownictwo/czl-txt-2",
- * "czlowiek/gramatyka/test", "czlowiek/gramatyka/test/test-4" (one task of it), "czlowiek/opis-foto/pytanie-2",
+ * "czlowiek/gramatyka/test", "czlowiek/gramatyka/test/cw-gram-3-p" (one exercise of it),
  * "czlowiek/pisanie", "czlowiek/rola" and "czlowiek/material" (oral tasks 1 and 3), "czlowiek/opis-foto/czl-foto-2" (a picture of a lesson),
  * "fiszki/czlowiek" (a deck), "czlowiek/fiszki/lekcja-2" (the words of a lesson). The same string opens the page.
+ * Not offered any more, but homework given before keeps them: one question of the test ("czlowiek/gramatyka/test/test-4")
+ * and one question of the examiner ("czlowiek/opis-foto/pytanie-2").
  */
 export interface CourseTarget {
   moduleId: string;
   section: SectionType;
   item?: string;
-  /** One task of the grammar test: the item is "test". */
+  /** One exercise of the grammar test, in older homework one question of it: the item is "test". */
   task?: string;
 }
 
@@ -41,7 +43,7 @@ export const parseTarget = (target: string): CourseTarget | undefined => {
   const section = b as SectionType;
   if (c !== undefined && validItem(a, section, c) !== c) return undefined;
   if (d === undefined) return { moduleId: a, section, item: c };
-  const isTask = section === 'gramatyka' && c === 'test' && allModules.some((m) => m.id === a && m.testQuestions.some((q) => q.id === d));
+  const isTask = section === 'gramatyka' && c === 'test' && allModules.some((m) => m.id === a && questionsAt(m, d).length > 0);
   return isTask ? { moduleId: a, section, item: c, task: d } : undefined;
 };
 
@@ -91,7 +93,15 @@ export interface TargetLabel {
   topic: string;
   section: I18nKey;
   /** The text's title, the rule's title, "Test", or the exercise number with its language function. */
-  item?: { text: string; key?: I18nKey; n?: number };
+  item?: {
+    text: string;
+    key?: I18nKey;
+    n?: number;
+    /** The text when it is the dictionary's. */
+    textKey?: I18nKey;
+    /** What tells it from others of that name, in brackets: a part of a tense's page, a lesson, the extended level. */
+    notes?: (string | { key: I18nKey })[];
+  };
 }
 
 /** Pieces of a target's name; the component joins them with the UI dictionary. */
@@ -119,7 +129,17 @@ export const describeTarget = (t: CourseTarget): TargetLabel | undefined => {
     const i = list.findIndex((s) => s.id === t.item);
     if (i >= 0) label.item = { text: list[i].title, key: 'hw.listeningN', n: i + 1 };
   } else if (t.section === 'gramatyka') {
-    if (t.task) {
+    const exercise = t.task ? findTestExercise(module, t.task) : undefined;
+    if (exercise) {
+      const { rule, part, passage, unit, level, answer, hasTwin } = exercise;
+      const place = part === 'exceptions' ? rule?.tense?.exceptions?.titlePl : part ? { key: `tense.${part}` as const } : unit?.titlePl;
+      label.item = {
+        text: rule?.lessonTitle ?? rule?.title ?? passage?.title ?? '',
+        key: 'unit.exerciseOne',
+        ...(rule || passage?.title ? {} : { textKey: passage ? 'test.passage' : 'gram.otherGroup' }),
+        notes: [...(place ? [place] : []), ...(hasTwin ? [{ key: `answer.${answer}` as const }] : []), ...(level === 'R' ? [{ key: 'level.extended' as const }] : [])],
+      };
+    } else if (t.task) {
       const tasks = orderedTasks(module);
       const i = tasks.findIndex((q) => q.id === t.task);
       const ref = tasks[i]?.grammarRef;
@@ -147,14 +167,12 @@ export const moduleTargets = (moduleId: string): CourseTarget[] => {
   if (!module) return [];
   return [
     { moduleId, section: 'opis-foto' },
-    ...module.pictureDescriptions[0].examQuestions.map((q): CourseTarget => ({ moduleId, section: 'opis-foto', item: questionItem(q.questionNumber) })),
     ...module.pictureDescriptions.flatMap((p): CourseTarget[] => (p.id ? [{ moduleId, section: 'opis-foto', item: p.id }] : [])),
     ...(rolePlayByModule[moduleId] ? [{ moduleId, section: 'rola' } as CourseTarget] : []),
     ...(stimulusByModule[moduleId] ? [{ moduleId, section: 'material' } as CourseTarget] : []),
     ...module.grammarRules.map((r): CourseTarget => ({ moduleId, section: 'gramatyka', item: r.id })),
     { moduleId, section: 'gramatyka', item: 'test' },
-    // A test of one task is that task.
-    ...(module.testQuestions.length > 1 ? orderedTasks(module).map((q): CourseTarget => ({ moduleId, section: 'gramatyka', item: 'test', task: q.id })) : []),
+    ...testExercises(module).map((e): CourseTarget => ({ moduleId, section: 'gramatyka', item: 'test', task: e.id })),
     ...(vocabularyTextsByModule[moduleId] ?? []).map((x): CourseTarget => ({ moduleId, section: 'slownictwo', item: x.id })),
     ...(languageUseExercisesByModule[moduleId] ?? []).map((e): CourseTarget => ({ moduleId, section: 'srodki', item: e.id })),
     ...(readingSetsByModule[moduleId] ?? []).map((s): CourseTarget => ({ moduleId, section: 'czytanie', item: s.id })),
@@ -166,13 +184,14 @@ export const moduleTargets = (moduleId: string): CourseTarget[] => {
 
 /** The level a task was written for; "B" (both) for a rule of either. The oral tasks and the decks have none. */
 export const targetLevel = (module: MaturaModule, t: CourseTarget): string | undefined => {
+  if (t.task) return questionsAt(module, t.task)[0]?.level;
   const lists: Partial<Record<SectionType, { id: string; level: string }[] | undefined>> = {
-    gramatyka: t.task ? module.testQuestions : module.grammarRules,
+    gramatyka: module.grammarRules,
     slownictwo: vocabularyTextsByModule[module.id],
     srodki: languageUseExercisesByModule[module.id],
     czytanie: readingSetsByModule[module.id],
     sluchanie: listeningSetsByModule[module.id],
     pisanie: writingPromptsByModule[module.id],
   };
-  return lists[t.section]?.find((x) => x.id === (t.task ?? t.item))?.level;
+  return lists[t.section]?.find((x) => x.id === t.item)?.level;
 };

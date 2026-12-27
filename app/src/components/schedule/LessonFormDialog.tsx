@@ -7,7 +7,6 @@ import { addDays, clockOf, dayOf, formatSpan, fromWarsaw, schoolYearEnd, today }
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { Button, Callout, Chip, Dialog, TextArea, TextField, fieldClass } from '../ui';
-import { INVITE_SCROLL_KEY } from '../ClassInvite';
 import { namesOf } from './scheduleFormat';
 
 const DURATIONS = [30, 45, 60, 90, 120];
@@ -82,17 +81,7 @@ export const LessonFormDialog: React.FC<LessonFormDialogProps> = ({ mode, lesson
     return (
       <Dialog title={title} onClose={onClose}>
         <Callout tone="info">{t('cal.noStudents')}</Callout>
-        <a
-          href="#profile"
-          onClick={() => {
-            try {
-              window.sessionStorage.setItem(INVITE_SCROLL_KEY, '1');
-            } catch {
-              /* the profile opens at the top */
-            }
-          }}
-          className="font-semibold text-primary hover:underline"
-        >
+        <a href="#dashboard" className="font-semibold text-primary hover:underline">
           {t('nav.invite')}
         </a>
       </Dialog>

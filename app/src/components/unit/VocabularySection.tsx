@@ -71,11 +71,11 @@ const LessonCards: React.FC<{ moduleId: string; cards: Flashcard[]; focusCardId?
   );
 };
 
-export const VocabularySection: React.FC<{ moduleId: string; cards: Flashcard[]; focusCardId?: string }> = ({ moduleId, cards, focusCardId }) => {
+export const VocabularySection: React.FC<{ moduleId: string; target: string; cards: Flashcard[]; focusCardId?: string }> = ({ moduleId, target, cards, focusCardId }) => {
   const { t } = useSettings();
   return (
     <>
-      <TaskBlock title={t('unit.words')}>
+      <TaskBlock target={target} title={t('unit.words')}>
         <WordList cards={cards} shown={12} />
       </TaskBlock>
       {/* The address of a card names the module's deck, so its block is the lesson's cards. */}

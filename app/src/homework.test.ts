@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { allModules } from './data/modulesData';
+import { questionsAt } from './testOrder';
 import { writingLimits } from './writing';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
-import { assignedAtOf, defaultDueAt, homeworkItemStatus, homeworkProgress, myHomeworkProgress, selfTickable } from './homework';
+import { assignedAtOf, defaultDueAt, homeworkItemStatus, homeworkProgress, myHomeworkProgress, selfTickable, workForItem } from './homework';
 import { emptyModuleProgress, type ModuleProgress, type ProgressState } from './progress-context';
 import type { Homework, HomeworkItem, Lesson } from './schedule';
 
@@ -34,7 +36,7 @@ describe('homeworkItemStatus', () => {
     expect(done.state).toBe('done');
     expect(done.evidence).toMatchObject({ kind: 'gap', score: { value: 8, of: total, unit: 'count' }, revealed: false });
     const earlier = homeworkItemStatus(task, state({ gapWork: { 'czl-txt-1': { values: [], checked: true, best: 8, at: BEFORE } } }), GIVEN);
-    expect(earlier.state).toBe('earlier');
+    expect(earlier).toMatchObject({ state: 'done', earlier: true });
     expect(earlier.evidence.at).toBe(BEFORE);
     const peeked = homeworkItemStatus(task, state({ gapWork: { 'czl-txt-1': { values: [], checked: true, revealed: true, at: AFTER } } }), GIVEN);
     expect(peeked.state).toBe('done');
@@ -58,7 +60,7 @@ describe('homeworkItemStatus', () => {
     const status = homeworkItemStatus(task, s, GIVEN);
     expect(status.state).toBe('done');
     expect(status.evidence).toMatchObject({ kind: 'test', score: { value: 60, unit: 'percent' }, warn: true });
-    expect(homeworkItemStatus(task, state({ test: { best: 85, last: 85, attempts: 1, lastAt: BEFORE } }), GIVEN).state).toBe('earlier');
+    expect(homeworkItemStatus(task, state({ test: { best: 85, last: 85, attempts: 1, lastAt: BEFORE } }), GIVEN)).toMatchObject({ state: 'done', earlier: true });
     expect(selfTickable(task)).toBe(false);
   });
 
@@ -70,14 +72,29 @@ describe('homeworkItemStatus', () => {
     expect(right.state).toBe('done');
     expect(right.evidence).toMatchObject({ kind: 'task', at: AFTER, score: { value: 1, of: 1 }, warn: false });
     expect(homeworkItemStatus(task, result(false, AFTER), GIVEN)).toMatchObject({ state: 'done', evidence: { score: { value: 0 }, warn: true } });
-    expect(homeworkItemStatus(task, result(true, BEFORE), GIVEN).state).toBe('earlier');
+    expect(homeworkItemStatus(task, result(true, BEFORE), GIVEN)).toMatchObject({ state: 'done', earlier: true });
     expect(selfTickable(task)).toBe(false);
+  });
+
+  it('an exercise is done with its last question, and scored by all of them', () => {
+    const exercise = item('czlowiek/gramatyka/test/cw-gram-3-p-wybor');
+    const questions = questionsAt(allModules.find((m) => m.id === 'czlowiek')!, 'cw-gram-3-p-wybor');
+    const ids = questions.map((q) => q.id);
+    expect(ids).toEqual(['czl-adj-1', 'czl-adj-2', 'czl-adj-3', 'czl-adj-4']);
+    const done = (n: number, wrong: number, lastAt = AFTER) => state({ testTasks: Object.fromEntries(ids.slice(0, n).map((id, i) => [id, { answer: i < wrong ? 'x' : questions[i].correctAnswers[0], correct: i >= wrong, attempts: 1, lastAt: i === 0 ? lastAt : BEFORE }])) });
+    expect(homeworkItemStatus(exercise, done(3, 0), GIVEN).state).toBe('todo');
+    expect(homeworkItemStatus(exercise, done(4, 0), GIVEN)).toMatchObject({ state: 'done', evidence: { at: AFTER, score: { value: 4, of: 4 }, warn: false } });
+    expect(homeworkItemStatus(exercise, done(4, 2), GIVEN)).toMatchObject({ state: 'done', evidence: { score: { value: 2, of: 4 }, warn: true } });
+    expect(homeworkItemStatus(exercise, done(4, 0, BEFORE), GIVEN)).toMatchObject({ state: 'done', earlier: true });
+    expect(selfTickable(exercise)).toBe(false);
+    expect(workForItem(exercise, done(4, 2))).toMatchObject({ score: { correct: 2, total: 4 } });
+    expect(workForItem(exercise, done(4, 2))?.answers).toHaveLength(4);
   });
 
   it('a task checked before tasks kept their own time is dated by the finished test', () => {
     const task = item('czlowiek/gramatyka/test/test-4');
     const testWork = { answers: { 'test-4': 'x' }, checked: { 'test-4': true } };
-    expect(homeworkItemStatus(task, state({ testWork, test: { best: 80, last: 80, attempts: 1, lastAt: BEFORE } }), GIVEN).state).toBe('earlier');
+    expect(homeworkItemStatus(task, state({ testWork, test: { best: 80, last: 80, attempts: 1, lastAt: BEFORE } }), GIVEN)).toMatchObject({ state: 'done', earlier: true });
     expect(homeworkItemStatus(task, state({ testWork }), GIVEN).state).toBe('todo');
     expect(homeworkItemStatus(task, state({ test: { best: 80, last: 80, attempts: 1, lastAt: AFTER } }), GIVEN).state).toBe('todo');
   });
@@ -93,7 +110,7 @@ describe('homeworkItemStatus', () => {
     expect(essay(min)).toMatchObject({ state: 'done', evidence: { at: AFTER, score: { value: min, unit: 'words' }, warn: false } });
     expect(essay(min).evidence.score?.of).toBeUndefined();
     expect(essay(max + 1)).toMatchObject({ state: 'done', evidence: { warn: true } });
-    expect(essay(min, BEFORE).state).toBe('earlier');
+    expect(essay(min, BEFORE)).toMatchObject({ state: 'done', earlier: true });
     expect(homeworkItemStatus(task, state({ essay: { text: 'too short', at: AFTER } }), GIVEN, { by: 'teacher', doneAt: AFTER }).state).toBe('done');
     expect(selfTickable(task)).toBe(false);
   });
@@ -138,16 +155,18 @@ describe('homework progress', () => {
 
   it('counts each learner separately and from their own assignment', () => {
     const s = state({ test: { best: 90, last: 90, attempts: 1, lastAt: AFTER } });
-    expect(homeworkProgress(hw, 'maria', s, Date.parse('2026-11-12T00:00:00Z'))).toEqual({ done: 2, total: 2, complete: true, overdue: false });
-    // Evgeny got it after his test run, so the test does not count for him.
-    expect(homeworkProgress(hw, 'evgeny', s, Date.parse('2026-11-12T00:00:00Z'))).toEqual({ done: 0, total: 2, complete: false, overdue: false });
+    expect(homeworkProgress(hw, 'maria', s, Date.parse('2026-11-12T00:00:00Z'))).toMatchObject({ done: 2, total: 2, complete: true, overdue: false, checked: false });
+    // Evgeny got it after taking the test: the test counts all the same.
+    expect(homeworkProgress(hw, 'evgeny', s, Date.parse('2026-11-12T00:00:00Z'))).toMatchObject({ done: 1, total: 2, complete: false, overdue: false });
     expect(homeworkProgress(hw, 'evgeny', s, Date.parse('2026-11-14T00:00:00Z')).overdue).toBe(true);
     expect(assignedAtOf(hw, hw.items[0], 'evgeny')).toBe('2026-11-12T00:00:00.000Z');
   });
 
   it('does the same for the learner\'s own copy', () => {
     const mine = { id: 'hw', dueAt: hw.dueAt, assignedAt: GIVEN, items: [{ ...hw.items[0] }, { ...hw.items[1], tick: { by: 'student' as const, doneAt: AFTER } }] };
-    expect(myHomeworkProgress(mine, state({}), Date.parse('2026-11-12T00:00:00Z'))).toEqual({ done: 1, total: 2, complete: false, overdue: false });
+    expect(myHomeworkProgress(mine, state({}), Date.parse('2026-11-12T00:00:00Z'))).toEqual({ done: 1, total: 2, complete: false, overdue: false, checked: false, doneItems: ['item-Rozdział 3'] });
+    const checked = { ...mine, checkedAt: AFTER, checkedItems: ['item-Rozdział 3'] };
+    expect(myHomeworkProgress(checked, state({}), Date.parse('2026-11-14T00:00:00Z'))).toMatchObject({ complete: false, checked: true, overdue: false });
   });
 });
 

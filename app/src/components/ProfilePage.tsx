@@ -4,7 +4,6 @@ import { Button, Callout, TextField } from './ui';
 import { PasswordField } from './auth/AuthScreens';
 import { usePasswordError } from './auth/usePasswordError';
 import { ExamFields } from './ExamFields';
-import { ClassInvite } from './ClassInvite';
 import { Avatar } from './GrammarStatusChip';
 import { allModules } from '../data/modulesData';
 import { formatRelative, summarizeUser } from '../progressSummary';
@@ -263,7 +262,6 @@ const StudentsBlock: React.FC = () => {
           </ul>
         )}
       </Block>
-      <ClassInvite />
     </>
   );
 };

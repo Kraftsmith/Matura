@@ -1,5 +1,6 @@
 import React from 'react';
-import type { TestPassage, TestQuestion } from '../../types';
+import { exerciseTarget, type TestExercise } from '../../testOrder';
+import type { TestQuestion } from '../../types';
 import { blockAnchor } from '../../units';
 import { useSettings } from '../../useSettings';
 import { useTestWork, type WorkPhase } from '../../useTaskWork';
@@ -19,10 +20,12 @@ export interface TestRun {
 
 /**
  * Questions of the module test as one exercise of a lesson, checked together. The answers and results are those of the
- * test, so what was done before the lessons stays done, and one question can still be homework.
+ * test, so what was done before the lessons stays done. The exercise is homework as a whole.
  */
-export const QuestionSet: React.FC<TestRun & { number: number; questions: TestQuestion[]; passage?: TestPassage }> = ({ moduleId, runTasks, onScoreSave, number, questions, passage }) => {
+export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExercise }> = ({ moduleId, runTasks, onScoreSave, number, exercise }) => {
   const { t } = useSettings();
+  const { questions, passage } = exercise;
+  const own = exerciseTarget(moduleId, exercise);
   const { answers, checkedIds, isCorrect, setAnswer, check, tryAgain } = useTestWork(moduleId, runTasks, onScoreSave);
   const phase: WorkPhase = questions.every((q) => checkedIds[q.id]) ? 'checked' : 'idle';
   const complete = questions.every((q) => checkedIds[q.id] || answers[q.id]?.trim());
@@ -34,15 +37,15 @@ export const QuestionSet: React.FC<TestRun & { number: number; questions: TestQu
   const shared = same && !plain ? questions[0].prompt : undefined;
 
   const card = (
-    <section className="card grid gap-4 p-6">
+    <section id={passage ? undefined : blockAnchor(own)} className="card grid scroll-mt-20 gap-4 p-6">
       <div className="grid gap-1">
-        <CardTitle>{t('unit.exercise', { n: number })}</CardTitle>
+        <CardTitle action={<AssignButton target={own} />}>{t('unit.exercise', { n: number })}</CardTitle>
         {shared && <p className="text-base leading-6 text-ink-2">{shared}</p>}
       </div>
       <ol className="grid divide-y divide-line-soft">
         {questions.map((q, i) => {
           const checked = !!checkedIds[q.id];
-          const target = `${moduleId}/gramatyka/test/${q.id}`;
+          const target = exerciseTarget(moduleId, q);
           const word = (q.words || q.targetWord) && (
             <div className="flex flex-wrap items-center gap-2 text-sm leading-5 text-ink-2">
               <span>{q.words ? t('test.words') : q.type === 'key-word-transformation' ? t('test.keyWord') : t('test.baseWord')}</span>
@@ -60,7 +63,7 @@ export const QuestionSet: React.FC<TestRun & { number: number; questions: TestQu
                     {body}
                   </div>
                   {q.level === 'R' && <LevelChip level="R" />}
-                  <AssignButton target={target} />
+                  <AssignButton markOnly target={target} />
                 </div>
               ) : (
                 <>
@@ -70,7 +73,7 @@ export const QuestionSet: React.FC<TestRun & { number: number; questions: TestQu
                       <span className="min-w-0">{q.prompt}</span>
                       {q.level === 'R' && <LevelChip level="R" />}
                     </p>
-                    <AssignButton target={target} />
+                    <AssignButton markOnly target={target} />
                   </div>
                   {word}
                   <div className="text-base leading-relaxed text-ink">{body}</div>
@@ -96,9 +99,11 @@ export const QuestionSet: React.FC<TestRun & { number: number; questions: TestQu
   if (!passage) return card;
   const numberOf = (id: string) => questions.findIndex((q) => q.id === id) + 1 || undefined;
   return (
-    <Columns>
-      <PassageBox passage={passage} title={passage.title} number={numberOf} answers={answers} />
-      {card}
-    </Columns>
+    <div id={blockAnchor(own)} className="scroll-mt-20">
+      <Columns>
+        <PassageBox passage={passage} title={passage.title} number={numberOf} answers={answers} />
+        {card}
+      </Columns>
+    </div>
   );
 };

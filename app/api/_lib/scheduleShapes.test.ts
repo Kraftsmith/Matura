@@ -43,7 +43,7 @@ describe('what a learner is told about a homework', () => {
 
   it('keeps the learner\'s own ticks only and nothing about other learners', () => {
     const mine = toMyHomework(hwRow, items, [{ item_id: 'i2', student_id: 'me', by: 'student', done_at: at }]);
-    expect(Object.keys(mine).sort()).toEqual(['assignedAt', 'dueAt', 'id', 'items', 'lessonId']);
+    expect(Object.keys(mine).sort()).toEqual(['assignedAt', 'checkedAt', 'checkedItems', 'comment', 'dueAt', 'id', 'items', 'lessonId']);
     expect(mine.items.map((i) => Object.keys(i).sort())).toEqual([
       ['createdAt', 'id', 'kind', 'position', 'target', 'text', 'tick'],
       ['createdAt', 'id', 'kind', 'position', 'target', 'text', 'tick'],
@@ -52,6 +52,14 @@ describe('what a learner is told about a homework', () => {
     expect(mine.items[1].tick).toEqual({ by: 'student', doneAt: '2026-11-11T16:00:00.000Z' });
     expect(JSON.stringify(mine)).not.toContain('t1');
     expect(JSON.stringify(mine)).not.toContain('student_id');
+  });
+
+  it('has the teacher\'s comment only together with the mark', () => {
+    const row = { ...hwRow, checked_at: null, checked_items: ['i2'], teacher_comment: 'Dobrze' };
+    expect(toMyHomework(row, items, [])).toMatchObject({ checkedAt: undefined, checkedItems: undefined, comment: undefined });
+    expect(toMyHomework({ ...row, checked_at: at }, items, [])).toMatchObject({ checkedAt: '2026-11-11T16:00:00.000Z', checkedItems: ['i2'], comment: 'Dobrze' });
+    // The teacher still has it after "Cofnij".
+    expect(toHomework(hwRow, items, [{ ...row, homework_id: 'h1', student_id: 'maria', assigned_at: at }], []).students[0]).toMatchObject({ checkedAt: undefined, comment: 'Dobrze' });
   });
 
   it('gives the teacher every learner and every tick', () => {

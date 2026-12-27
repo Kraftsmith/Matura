@@ -10,7 +10,7 @@ import { useUser } from '../../useUser';
 import { Button, Dialog, TextField } from '../ui';
 import { DueField } from './DueField';
 import { StudentPicker } from './StudentPicker';
-import { useItemLabel, useLocale } from './scheduleFormat';
+import { useItemParts, useLocale } from './scheduleFormat';
 
 interface AssignDialogProps {
   /** Route of the exercise or page being assigned. */
@@ -28,13 +28,12 @@ const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStude
   const locale = useLocale();
   const { students } = useUser();
   const { lessons, refresh } = useSchedule();
-  const label = useItemLabel();
+  const { section, title } = useItemParts()({ kind: 'link', target, text: '' });
   const now = useNow();
   const [studentIds, setStudentIds] = useState<string[]>(initialStudent ? [initialStudent] : students.length === 1 ? [students[0].id] : []);
   const [ownDue, setOwnDue] = useState<string>();
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<string>();
   const [error, setError] = useState(false);
 
   const suggested = suggestDue(studentIds, lessons, now);
@@ -52,10 +51,10 @@ const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStude
     try {
       await assignFromCourse({ studentIds, target, text: comment.trim(), dueAt });
       await refresh();
-      setDone(t('hw.assignedDue', { who: fresh.map(nameOf).join(', '), date: formatMoment(dueAt, locale) }));
+      // The mark on the exercise says the rest: until when and for whom.
+      onClose();
     } catch {
       setError(true);
-    } finally {
       setBusy(false);
     }
   };
@@ -65,54 +64,43 @@ const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStude
       title={t('hw.assignTitle')}
       onClose={onClose}
       footer={
-        done ? (
-          <Button onClick={onClose}>{t('misc.close')}</Button>
-        ) : (
-          <>
-            <Button disabled={busy || past || fresh.length === 0} onClick={() => void submit()}>
-              {t(busy ? 'save.saving' : 'hw.assign')}
-            </Button>
-            <Button variant="secondary" onClick={onClose}>
-              {t('add.cancel')}
-            </Button>
-            {error && <span className="text-sm leading-5 text-error">{t('hw.saveFailed')}</span>}
-          </>
-        )
+        <>
+          <Button disabled={busy || past || fresh.length === 0} onClick={() => void submit()}>
+            {t(busy ? 'save.saving' : 'hw.assign')}
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
+            {t('add.cancel')}
+          </Button>
+          {error && <span className="text-sm leading-5 text-error">{t('hw.saveFailed')}</span>}
+        </>
       }
     >
-      <p className="text-base leading-6 font-semibold text-ink">{label({ kind: 'link', target, text: '' })}</p>
-
-      {done ? (
-        <p role="status" className="text-base leading-6 text-success">
-          {done}
-        </p>
-      ) : (
-        <>
-          {given.length > 0 && (
-            <div className="grid gap-1 rounded-lg bg-hero px-4 py-3 text-sm leading-5">
-              <p className="font-semibold text-ink">{t('hw.alreadyGiven')}</p>
-              <ul className="grid gap-1 text-ink-2">
-                {given.map((a) => (
-                  <li key={a.homeworkId}>
-                    {formatMoment(a.dueAt, locale)} · {a.learners.map((l) => `${nameOf(l.id)}${l.done ? ' ✓' : ''}`).join(', ')}
-                  </li>
-                ))}
-              </ul>
-              <a href="#zadania" onClick={onClose} className="justify-self-start font-semibold text-primary hover:underline">
-                {t('hw.changeInPanel')}
-              </a>
-            </div>
-          )}
-
-          <StudentPicker value={studentIds} onChange={setStudentIds}>
-            {again.length > 0 && <p className="text-sm leading-5 text-ink-2">{t('hw.alreadyThatDay', { who: again.map((l) => nameOf(l.id)).join(', ') })}</p>}
-          </StudentPicker>
-
-          <DueField value={dueAt} onChange={setOwnDue} suggested={suggested} now={now} error={past ? t('hw.duePast') : undefined} />
-
-          <TextField label={t('hw.commentLabel')} placeholder={t('hw.comment')} maxLength={200} value={comment} onChange={(e) => setComment(e.target.value)} />
-        </>
+      <p className="text-base leading-6 text-ink-2">
+        {section}: {title}
+      </p>
+      {given.length > 0 && (
+        <div className="grid gap-1 rounded-lg bg-hero px-4 py-3 text-sm leading-5">
+          <p className="font-semibold text-ink">{t('hw.alreadyGiven')}</p>
+          <ul className="grid gap-1 text-ink-2">
+            {given.map((a) => (
+              <li key={a.homeworkId}>
+                {formatMoment(a.dueAt, locale)} · {a.learners.map((l) => `${nameOf(l.id)}${l.done ? ' ✓' : ''}`).join(', ')}
+              </li>
+            ))}
+          </ul>
+          <a href="#zadania" onClick={onClose} className="justify-self-start font-semibold text-primary hover:underline">
+            {t('hw.changeInPanel')}
+          </a>
+        </div>
       )}
+
+      <StudentPicker value={studentIds} onChange={setStudentIds}>
+        {again.length > 0 && <p className="text-sm leading-5 text-ink-2">{t('hw.alreadyThatDay', { who: again.map((l) => nameOf(l.id)).join(', ') })}</p>}
+      </StudentPicker>
+
+      <DueField value={dueAt} onChange={setOwnDue} suggested={suggested} now={now} error={past ? t('hw.duePast') : undefined} />
+
+      <TextField label={t('hw.commentLabel')} placeholder={t('hw.comment')} maxLength={200} value={comment} onChange={(e) => setComment(e.target.value)} />
     </Dialog>
   );
 };

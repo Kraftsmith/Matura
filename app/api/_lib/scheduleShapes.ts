@@ -8,6 +8,13 @@ export type Row = Record<string, unknown>;
 const iso = (v: unknown): string => (v instanceof Date ? v.toISOString() : String(v));
 const orUndefined = <T>(v: T | null | undefined): T | undefined => (v === null || v === undefined ? undefined : v);
 
+/** The teacher's mark on one learner's homework. The comment stays in the row after "Cofnij", for the teacher to go on with. */
+const toCheck = (s: Row) => ({
+  checkedAt: s.checked_at ? iso(s.checked_at) : undefined,
+  checkedItems: s.checked_at ? ((s.checked_items as string[] | null) ?? []) : undefined,
+  comment: orUndefined((s.teacher_comment as string | null) || undefined),
+});
+
 export const toItem = (r: Row) => ({
   id: r.id as string,
   position: r.position as number,
@@ -29,7 +36,7 @@ export const toHomework = (r: Row, items: Row[], students: Row[], ticks: Row[]) 
     dueAt: iso(r.due_at),
     createdAt: iso(r.created_at),
     items: items.map(toItem),
-    students: students.map((s) => ({ id: s.student_id as string, assignedAt: iso(s.assigned_at) })),
+    students: students.map((s) => ({ id: s.student_id as string, assignedAt: iso(s.assigned_at), ...toCheck(s) })),
     ticks: byItem,
   };
 };
@@ -68,6 +75,10 @@ export const toMyHomework = (r: Row, items: Row[], ticks: Row[]) => {
     lessonId: orUndefined(r.lesson_id as string | null),
     dueAt: iso(r.due_at),
     assignedAt: iso(r.assigned_at),
+    // The comment reaches the learner together with the mark, not before.
+    checkedAt: r.checked_at ? iso(r.checked_at) : undefined,
+    checkedItems: r.checked_at ? ((r.checked_items as string[] | null) ?? []) : undefined,
+    comment: r.checked_at ? orUndefined((r.teacher_comment as string | null) || undefined) : undefined,
     items: items.map((i) => ({ ...toItem(i), tick: mine.get(i.id as string) })),
   };
 };

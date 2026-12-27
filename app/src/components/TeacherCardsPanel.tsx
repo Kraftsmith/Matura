@@ -2,7 +2,7 @@ import React from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import type { MaturaModule } from '../types';
 import type { UserProfile } from '../users';
-import { Card, SectionTitle } from './ui';
+import { Card } from './ui';
 import { useFlashcardDialog } from '../useAddFlashcard';
 import { useSettings } from '../useSettings';
 import { useTeacherCards } from '../useTeacherCards';
@@ -19,7 +19,6 @@ export const TeacherCardsPanel: React.FC<{ student: UserProfile; modules: Matura
 
   return (
     <section className="grid gap-4">
-      <SectionTitle title={`${t('lesson.tab')}: ${student.name}`} description={t('lesson.tabDesc')} />
       {topics.map((m) => (
         <Card key={m.id} as="section" padding="none">
           <h3 className="border-b border-line-soft px-5 py-3 text-base leading-6 font-semibold">

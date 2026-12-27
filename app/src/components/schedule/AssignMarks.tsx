@@ -44,7 +44,7 @@ const TeacherMark: React.FC<MarkProps & { variant: ButtonVariant }> = ({ target,
         title={given.length > 0 ? given.map((a) => `${formatMoment(a.dueAt, locale)}: ${a.learners.map((l) => nameOf(l.id).name).join(', ')}`).join('\n') : t('hw.assignTitle')}
       >
         {shown ? <ClipboardCheck className="h-4 w-4 shrink-0" /> : <ClipboardList className="h-4 w-4 shrink-0" />}
-        {shown ? `${t('hw.marked', { date: formatDate(dayOf(shown.dueAt), locale) })} · ${namesOf(shown.learners.map((l) => nameOf(l.id)), 1)}` : t('hw.assign')}
+        {shown ? `${t('hw.marked', { date: formatDate(dayOf(shown.dueAt), locale) })} · ${namesOf(shown.learners.map((l) => nameOf(l.id)))}` : t('hw.assign')}
       </Button>
       {open && (
         <Suspense fallback={null}>
@@ -81,8 +81,9 @@ const LearnerMark: React.FC<MarkProps> = ({ target, schedule }) => {
 };
 
 /** Which of the two this account gets. Loaded apart from the pages it stands on: see AssignButton. */
-const AssignMarks: React.FC<{ target: string; variant: ButtonVariant; schedule: ScheduleValue }> = ({ target, variant, schedule }) => {
+const AssignMarks: React.FC<{ target: string; variant: ButtonVariant; schedule: ScheduleValue; markOnly?: boolean }> = ({ target, variant, schedule, markOnly }) => {
   const { user } = useUser();
+  if (user.role === 'teacher' && markOnly) return null;
   return user.role === 'teacher' ? <TeacherMark target={target} variant={variant} schedule={schedule} /> : <LearnerMark target={target} schedule={schedule} />;
 };
 

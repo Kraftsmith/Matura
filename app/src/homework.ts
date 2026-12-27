@@ -1,14 +1,16 @@
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { listeningSetsByModule } from './data/listening';
-import { isItemCorrect as isListeningItemCorrect, optionsOf } from './listeningCheck';
+import { isItemCorrect as isListeningItemCorrect, keyText, optionsOf } from './listeningCheck';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { autoCounted, parseTarget, targetKind, type CourseTarget } from './courseTargets';
-import { isGapCorrect } from './languageUse';
-import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, type ProgressState } from './progress-context';
-import { countWords, isTestAnswerCorrect, languageAnswers, testTaskLabel, type WorkAnswer } from './progressSummary';
-import type { Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
+import { isGapCorrect, itemKeys } from './languageUse';
+import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, type ModuleProgress, type ProgressState } from './progress-context';
+import { answersToShow, countWords, isTestAnswerCorrect, languageAnswers, markedAnswer, testTaskLabel, type WorkAnswer } from './progressSummary';
+import type { CheckMark, Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
 import { byStart } from './schedule';
+import { questionsAt } from './testOrder';
+import type { TestQuestion } from './types';
 import { pictureNoteKey, pictureOf, pictureWorkKey, questionItem } from './pictureAnchors';
 import { unitDeck, unitsOf } from './units';
 import { UNIT_DECK_PREFIX } from './routing';
@@ -18,7 +20,7 @@ import { writingPromptsByModule } from './data/writingPrompts';
 import { readingSetsByModule } from './data/reading';
 import { essayForTarget, promptLimits } from './writing';
 
-export type ItemState = 'todo' | 'done' | 'earlier';
+export type ItemState = 'todo' | 'done';
 
 /** What the site found for the item: the saved work, or nothing. */
 export interface ItemEvidence {
@@ -35,11 +37,19 @@ export interface ItemEvidence {
 
 export interface ItemStatus {
   state: ItemState;
+  /** Done before it was given: it counts, with its date beside it. */
+  earlier?: boolean;
   evidence: ItemEvidence;
   tick?: Tick;
 }
 
 const NONE: ItemEvidence = { kind: 'none' };
+
+/** The questions of the test an item asks for: an exercise, or the one question of older homework. */
+const questionsOf = (target: CourseTarget): TestQuestion[] => {
+  const module = allModules.find((m) => m.id === target.moduleId);
+  return module && target.task ? questionsAt(module, target.task) : [];
+};
 
 const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): ItemEvidence => {
   const p = state?.modules[target.moduleId];
@@ -68,11 +78,16 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
       return { kind: 'test', at: test.lastAt, score: { value: test.last, unit: 'percent' }, warn: test.last < GRAMMAR_PASS_SCORE };
     }
     case 'task': {
-      const id = target.task as string;
-      const result = p?.testTasks?.[id];
-      if (result) return { kind: 'task', at: result.lastAt, score: { value: result.correct ? 1 : 0, of: 1, unit: 'count' }, warn: !result.correct };
-      // Checked before tasks kept a time of their own: the finished test is the only date there is.
-      return p?.testWork?.checked[id] && p.testWork.answers[id]?.trim() ? { kind: 'task', at: p.test?.lastAt } : { kind: 'task' };
+      const questions = questionsOf(target);
+      // Checked before questions kept a time of their own: the finished test is the only date there is.
+      const times = questions.map(({ id }) => p?.testTasks?.[id]?.lastAt ?? (p?.testWork?.checked[id] && p.testWork.answers[id]?.trim() ? p.test?.lastAt : undefined));
+      // An exercise is done with its last question.
+      const at = times.every((x) => x) ? times.sort().at(-1) : undefined;
+      if (!at) return { kind: 'task' };
+      const results = questions.flatMap(({ id }) => p?.testTasks?.[id] ?? []);
+      if (results.length < questions.length) return { kind: 'task', at };
+      const right = results.filter((r) => r.correct).length;
+      return { kind: 'task', at, score: { value: right, of: questions.length, unit: 'count' }, warn: (100 * right) / questions.length < EXERCISE_PASS_SCORE };
     }
     case 'essay': {
       const found = essayForTarget(writingPromptsByModule[target.moduleId] ?? [], p, target.moduleId, target.item);
@@ -103,7 +118,24 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
 export interface ItemWork {
   answers?: WorkAnswer[];
   text?: string;
+  /** Right answers of all the questions, once checked: "4 z 5". */
+  score?: { correct: number; total: number };
 }
+
+/** Answers with their score, or nothing when nothing was answered. */
+const answered = (answers: WorkAnswer[], total: number): ItemWork | undefined => {
+  if (!answers.some((a) => a.answer)) return undefined;
+  const checked = answers.some((a) => a.correct !== undefined);
+  return checked ? { answers, score: { correct: answers.filter((a) => a.correct).length, total } } : { answers };
+};
+
+/** The answer to a question of the module test: what is in the test now, else the answer kept from the last check. */
+const testAnswer = (p: ModuleProgress, q: TestQuestion): WorkAnswer[] => {
+  const typed = p.testWork?.answers[q.id]?.trim();
+  const answer = typed || p.testTasks?.[q.id]?.answer || '';
+  const checked = typed || !answer ? p.testWork?.checked[q.id] : true;
+  return markedAnswer(testTaskLabel(q), answer, checked ? isTestAnswerCorrect(q, answer) : undefined, answersToShow(q));
+};
 
 /**
  * The learner's own work behind a homework item, for the teacher to read without opening the page as the learner.
@@ -119,11 +151,11 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       const work = p.gapWork?.[target.item as string];
       const items = vocabularyExercisesByText[target.item as string]?.items;
       if (!work || !items || work.revealed) return undefined;
-      const answers = items.flatMap((it, i): WorkAnswer[] => {
-        const answer = work.values[i]?.trim();
-        return answer ? [{ label: it.sentence, answer, correct: work.checked ? isGapCorrect(it, answer) : undefined }] : [];
+      const answers = items.flatMap((it, i) => {
+        const answer = work.values[i]?.trim() ?? '';
+        return markedAnswer(it.sentence, answer, work.checked ? isGapCorrect(it, answer) : undefined, it.answer);
       });
-      return answers.length ? { answers } : undefined;
+      return answered(answers, items.length);
     }
     case 'exercise': {
       if (target.section === 'sluchanie' || target.section === 'czytanie') {
@@ -132,48 +164,38 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
         const set = (listening ? listeningSetsByModule : readingSetsByModule)[target.moduleId]?.find((s) => s.id === target.item);
         if (!work || !set || work.revealed) return undefined;
         const answers = set.items.flatMap((item): WorkAnswer[] => {
-          const value = work.answers[item.id]?.trim();
-          if (!value) return [];
+          const value = work.answers[item.id]?.trim() ?? '';
           const option = optionsOf(set, item).find((o) => o.letter === value);
           const correct = work.checked ? isListeningItemCorrect(set, item, value, work.selfAccepted) : undefined;
           // Counted by the learner, not by the key: the teacher sees which (Spec - Egzamin i luki §8.3).
           const byLearner = !!correct && !isListeningItemCorrect(set, item, value);
-          return [{ label: `${item.id}. ${item.prompt ?? ''}`.trim(), answer: option ? `${option.letter}. ${option.text}` : value, correct, ...(byLearner ? { selfAccepted: true } : {}) }];
+          return markedAnswer(`${item.id}. ${item.prompt ?? ''}`.trim(), option ? `${option.letter}. ${option.text}` : value, correct, keyText(set, item)).map((a) => (byLearner ? { ...a, selfAccepted: true } : a));
         });
-        return answers.length ? { answers } : undefined;
+        return answered(answers, set.items.length);
       }
       const work = p.exerciseWork?.[target.item as string];
       const exercise = languageUseExercisesByModule[target.moduleId]?.find((e) => e.id === target.item);
       if (!work || !exercise || work.revealed) return undefined;
-      const answers = languageAnswers(exercise, work);
-      return answers.length ? { answers } : undefined;
+      return answered(languageAnswers(exercise, work, true), itemKeys(exercise).length);
     }
     case 'test': {
       const module = allModules.find((m) => m.id === target.moduleId);
-      if (!module || !p.testWork) return undefined;
-      const answers = module.testQuestions.flatMap((q): WorkAnswer[] => {
-        const answer = p.testWork?.answers[q.id]?.trim();
-        if (!answer) return [];
-        return [{ label: testTaskLabel(q), answer, correct: p.testWork?.checked[q.id] ? isTestAnswerCorrect(q, answer) : undefined }];
-      });
-      return answers.length ? { answers } : undefined;
+      return module && answered(module.testQuestions.flatMap((q) => testAnswer(p, q)), module.testQuestions.length);
     }
     case 'task': {
-      const module = allModules.find((m) => m.id === target.moduleId);
-      const q = module?.testQuestions.find((x) => x.id === target.task);
-      if (!q) return undefined;
-      // What is in the test now, else the answer kept from the last check.
-      const typed = p.testWork?.answers[q.id]?.trim();
-      const answer = typed || p.testTasks?.[q.id]?.answer;
-      if (!answer) return undefined;
-      const checked = typed ? p.testWork?.checked[q.id] : true;
-      return { answers: [{ label: testTaskLabel(q), answer, correct: checked ? isTestAnswerCorrect(q, answer) : undefined }] };
+      const questions = questionsOf(target);
+      return answered(questions.flatMap((q) => testAnswer(p, q)), questions.length);
     }
     case 'manual': {
       // Tasks 1 and 3: the learner's self-check is the work the teacher sees (§15).
       if (target.section === 'rola' || target.section === 'material') {
         const answers = oralWorkAnswers(target.moduleId, target.section, p.speaking?.[target.section]);
         return answers.length ? { answers } : undefined;
+      }
+      // A rule brings its exercises along: the questions of the test that check it stand on its page.
+      if (target.section === 'gramatyka') {
+        const questions = allModules.find((m) => m.id === target.moduleId)?.testQuestions.filter((q) => !!target.item && q.grammarRef?.ruleId === target.item) ?? [];
+        return answered(questions.flatMap((q) => testAnswer(p, q)), questions.length);
       }
       // The examiner's questions: the answer is spoken, the notes for it are written; the whole task also has its self-check.
       if (target.section !== 'opis-foto') return undefined;
@@ -199,15 +221,15 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
 };
 
 /**
- * One homework item for one learner. A tick by anyone settles it; otherwise work the site saved after the item
- * was given counts, work from before is shown as "done earlier" for the teacher to accept.
+ * One homework item for one learner. A tick by anyone settles it; otherwise the work the site saved, also the work
+ * from before the item was given: it is marked as done earlier.
  */
 export const homeworkItemStatus = (item: HomeworkItem, state: ProgressState | undefined, assignedAt: string, tick?: Tick): ItemStatus => {
   const target = item.kind === 'link' && item.target ? parseTarget(item.target) : undefined;
   const evidence = target ? evidenceFor(target, state) : NONE;
   if (tick) return { state: 'done', evidence, tick };
   if (!target || !autoCounted(target) || !evidence.at) return { state: 'todo', evidence };
-  return { state: evidence.at >= assignedAt ? 'done' : 'earlier', evidence };
+  return { state: 'done', evidence, ...(evidence.at < assignedAt ? { earlier: true } : {}) };
 };
 
 /** Whether the learner may tick this item by hand: text tasks and pages the site cannot count. */
@@ -227,22 +249,36 @@ export interface HomeworkProgress {
   done: number;
   total: number;
   complete: boolean;
+  /** The deadline is over, something is left and the teacher has not checked it off. */
   overdue: boolean;
+  /** "Sprawdzone": the teacher's mark, until the learner does an item that was not done then. */
+  checked: boolean;
+  doneItems: string[];
 }
 
-/** A learner's standing on a homework, as the teacher's views count it. */
-export const homeworkProgress = (hw: Homework, studentId: string, state: ProgressState | undefined, now = Date.now()): HomeworkProgress => {
-  const done = hw.items.filter((item) => homeworkItemStatus(item, state, assignedAtOf(hw, item, studentId), hw.ticks[item.id]?.[studentId]).state === 'done').length;
-  const complete = done === hw.items.length;
-  return { done, total: hw.items.length, complete, overdue: !complete && new Date(hw.dueAt).getTime() < now };
+const progressOf = (hw: { items: HomeworkItem[]; dueAt: string }, mark: CheckMark | undefined, statusOf: (item: HomeworkItem) => ItemStatus, now: number): HomeworkProgress => {
+  const doneItems = hw.items.filter((item) => statusOf(item).state === 'done').map((item) => item.id);
+  const complete = doneItems.length === hw.items.length;
+  const checked = !!mark?.checkedAt && doneItems.every((id) => mark.checkedItems?.includes(id));
+  return { done: doneItems.length, total: hw.items.length, complete, checked, overdue: !complete && !checked && new Date(hw.dueAt).getTime() < now, doneItems };
 };
 
+/** A learner's standing on a homework, as the teacher's views count it. */
+export const homeworkProgress = (hw: Homework, studentId: string, state: ProgressState | undefined, now = Date.now()): HomeworkProgress =>
+  progressOf(
+    hw,
+    hw.students.find((s) => s.id === studentId),
+    (item) => homeworkItemStatus(item, state, assignedAtOf(hw, item, studentId), hw.ticks[item.id]?.[studentId]),
+    now,
+  );
+
+/** One item of the learner's own copy. */
+export const myItemStatus = (hw: MyHomework, item: MyHomework['items'][number], state: ProgressState | undefined): ItemStatus =>
+  homeworkItemStatus(item, state, hw.assignedAt > item.createdAt ? hw.assignedAt : item.createdAt, item.tick);
+
 /** The same for the learner's own copy. */
-export const myHomeworkProgress = (hw: MyHomework, state: ProgressState | undefined, now = Date.now()): HomeworkProgress => {
-  const done = hw.items.filter((item) => homeworkItemStatus(item, state, hw.assignedAt > item.createdAt ? hw.assignedAt : item.createdAt, item.tick).state === 'done').length;
-  const complete = done === hw.items.length;
-  return { done, total: hw.items.length, complete, overdue: !complete && new Date(hw.dueAt).getTime() < now };
-};
+export const myHomeworkProgress = (hw: MyHomework, state: ProgressState | undefined, now = Date.now()): HomeworkProgress =>
+  progressOf(hw, hw, (item) => myItemStatus(hw, hw.items.find((i) => i.id === item.id)!, state), now);
 
 /**
  * The deadline a new homework gets: the next planned lesson with the same learners, else a week from the lesson

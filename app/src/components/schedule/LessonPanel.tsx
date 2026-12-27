@@ -290,7 +290,7 @@ export const LessonPanel: React.FC<LessonPanelProps> = ({ lessonId, lessons, onC
                         {t('hw.edit')}
                       </Button>
                     </p>
-                    <HomeworkStatusTable homework={hw} onChanged={homeworkChanged} />
+                    <HomeworkStatusTable homework={hw} />
                   </div>
                 ),
               )}

@@ -90,7 +90,7 @@ export const PictureBlock: React.FC<{ moduleId: string; data: PictureDescription
                 <Fold key={note} id={item} open={(!!item && question === item) || undefined} lang="en" title={`${q.questionNumber}. ${q.questionText}`}>
                   <div className="flex flex-wrap items-center gap-2">
                     <ListenButton text={q.questionText} />
-                    {item && <AssignButton target={`${moduleId}/opis-foto/${item}`} />}
+                    {item && <AssignButton markOnly target={`${moduleId}/opis-foto/${item}`} />}
                   </div>
                   <PhraseList phrases={q.usefulPhrases} />
                   <TextArea

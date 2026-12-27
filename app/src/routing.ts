@@ -8,23 +8,25 @@ import { readingSetsByModule } from './data/reading';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { UNITS_LIVE, unitsByModule, type UnitSection } from './data/courseUnits';
 import { isPictureItem } from './pictureAnchors';
+import { exerciseTarget, questionsAt, testExercises } from './testOrder';
 import { routeOf } from './userRoute';
 
 /**
  * URL scheme: #<moduleId>/<section>[/<item>], e.g. #praca/opis-foto,
  * #czlowiek/slownictwo/czl-txt-2 (one text), #czlowiek/srodki/czl-sj-2 (one exercise), #czlowiek/gramatyka/test,
- * #czlowiek/gramatyka/gram-2 (one rule), #czlowiek/gramatyka/test/test-4 (one task of the test),
+ * #czlowiek/gramatyka/gram-2 (one rule), #czlowiek/gramatyka/test/cw-gram-2-p (one exercise of the test), .../test-4 (one question),
  * #czlowiek/opis-foto/pytanie-2 (one question of the examiner), #czlowiek/sluchanie/czl-sl-1 (one listening set),
  * #czlowiek/czytanie/czl-czyt-1 (one reading set), #czlowiek/pisanie/czlowiek-p (one writing task),
  * #czlowiek/rola (oral task 1), #czlowiek/material (oral task 3),
  * #czlowiek/lekcja (the module's lessons), #czlowiek/lekcja/czl-l1[/gramatyka] (a lesson, one section of it),
  * #czlowiek/fiszki/lekcja-1 (the words of one lesson).
  * Also accepted: #<section> (default module), #<moduleId> (first tab), #design-system, #profile, #ustawienia (languages),
- * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework),
+ * #dashboard/moduly (the teacher's panel, tab "Moduły"),
+ * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework, /<moduleId> their progress on that module),
  * #powiadomienia (the notifications), #matura (the exam: dates, passing, the exam map, rules), #matura/proba-ustna (the mock oral exam),
  * #fiszki (all decks), #fiszki/powtorka (review of all decks), #fiszki/<moduleId>[/<cardId>] (one deck),
  * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework),
- * #zadania[/<studentId>] (the teacher's homework panel, all the class or one learner).
+ * #zadania (the homework of the class), #zadania/<homeworkId>/<studentId> (one learner's work on it).
  * An empty hash opens the dashboard.
  */
 
@@ -75,6 +77,8 @@ export const ORAL_MOCK_ITEM = 'proba-ustna';
 /** The three sections of the Mówienie tab, in the order of the exam. */
 export const SPEAKING_SECTIONS: SectionType[] = ['rola', 'opis-foto', 'material'];
 export const isSpeakingSection = (s: SectionType) => SPEAKING_SECTIONS.includes(s);
+/** Second segment of #dashboard: the teacher's panel open on "Moduły". No learner has this id. */
+export const PANEL_MODULES_ITEM = 'moduly';
 /** Second segment of #kalendarz before a lesson id. */
 const LESSON_SEGMENT = 'z';
 
@@ -86,15 +90,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export interface Route {
   moduleId: string;
   section: SectionType;
-  /** Dashboard only: a learner's id when the teacher opens that learner's page. */
+  /** Dashboard and homework: a learner's id when the teacher opens that learner's page or their work. */
   viewUserId?: string;
-  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id, a question of the examiner, a calendar date, or the learner of the homework panel. */
+  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id, a question of the examiner, a calendar date, or the homework a learner's work belongs to. */
   item?: string;
   /** The deck was opened inside the Fiszki module, not from its topic. */
   fromHub?: boolean;
   /** Calendar only: the lesson open in the side panel. */
   lessonId?: string;
-  /** Grammar only, with the item "test": the id of the one task of the test the address points at. */
+  /** Grammar only, with the item "test": the id of the exercise or the one question of the test the address points at. */
   task?: string;
   /** Lessons only: the open tab of the lesson. */
   unitSection?: UnitSection;
@@ -137,8 +141,9 @@ export const parseHash = (hash: string, unitsOn = UNITS_LIVE): Route => {
   const isSection = (s: string): s is SectionType => validSections.includes(s as SectionType);
 
   if (!raw || a === 'dashboard') {
+    if (b === PANEL_MODULES_ITEM) return { moduleId: DEFAULT_MODULE, section: 'dashboard', item: b };
     // Whether this learner is in the class is known only after the server answers.
-    return { moduleId: DEFAULT_MODULE, section: 'dashboard', viewUserId: b, item: b && (c === 'fiszki' || c === 'zadania') ? c : undefined };
+    return { moduleId: DEFAULT_MODULE, section: 'dashboard', viewUserId: b, item: b && c && (c === 'fiszki' || c === 'zadania' || isModuleId(c)) ? c : undefined };
   }
   if (a === 'fiszki') {
     if (b === REVIEW_ITEM) return { moduleId: DEFAULT_MODULE, section: 'fiszki-hub', item: REVIEW_ITEM };
@@ -149,7 +154,10 @@ export const parseHash = (hash: string, unitsOn = UNITS_LIVE): Route => {
     if (b === LESSON_SEGMENT && c && UUID.test(c)) return { moduleId: DEFAULT_MODULE, section: 'kalendarz', lessonId: c.toLowerCase() };
     return { moduleId: DEFAULT_MODULE, section: 'kalendarz', item: b && DATE.test(b) ? b : undefined };
   }
-  if (a === 'zadania') return { moduleId: DEFAULT_MODULE, section: 'zadania', item: b && USER_ID.test(b) ? b : undefined };
+  if (a === 'zadania') {
+    if (b && UUID.test(b) && c && USER_ID.test(c)) return { moduleId: DEFAULT_MODULE, section: 'zadania', item: b.toLowerCase(), viewUserId: c };
+    return { moduleId: DEFAULT_MODULE, section: 'zadania' };
+  }
   if (a === 'zajecia') return { moduleId: DEFAULT_MODULE, section: 'zajecia' };
   if (a === 'matura') return { moduleId: DEFAULT_MODULE, section: 'matura', item: b === ORAL_MOCK_ITEM ? b : undefined };
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
@@ -164,7 +172,7 @@ export const parseHash = (hash: string, unitsOn = UNITS_LIVE): Route => {
     }
     const found = validItem(a, section, c);
     const item = !unitsOn && section === 'fiszki' && found?.startsWith(UNIT_DECK_PREFIX) ? undefined : found;
-    const isTask = section === 'gramatyka' && item === 'test' && !!allModules.find((m) => m.id === a)?.testQuestions.some((q) => q.id === d);
+    const isTask = section === 'gramatyka' && item === 'test' && !!d && allModules.some((m) => m.id === a && questionsAt(m, d).length > 0);
     return isTask ? { moduleId: a, section, item, task: d } : { moduleId: a, section, item };
   }
   const a2 = legacySections[a] ?? a;
@@ -173,10 +181,10 @@ export const parseHash = (hash: string, unitsOn = UNITS_LIVE): Route => {
 };
 
 export const toHash = (r: Route): string => {
-  if (r.section === 'dashboard') return r.viewUserId ? `dashboard/${r.viewUserId}${r.item ? `/${r.item}` : ''}` : 'dashboard';
+  if (r.section === 'dashboard') return ['dashboard', r.viewUserId, r.item].filter(Boolean).join('/');
   if (r.section === 'fiszki-hub') return r.item ? `fiszki/${r.item}` : 'fiszki';
   if (r.section === 'kalendarz') return r.lessonId ? `kalendarz/${LESSON_SEGMENT}/${r.lessonId}` : r.item ? `kalendarz/${r.item}` : 'kalendarz';
-  if (r.section === 'zadania') return r.item ? `zadania/${r.item}` : 'zadania';
+  if (r.section === 'zadania') return r.item && r.viewUserId ? `zadania/${r.item}/${r.viewUserId}` : 'zadania';
   if (r.section === 'matura') return r.item ? `matura/${r.item}` : 'matura';
   if (r.fromHub) return r.item ? `fiszki/${r.moduleId}/${r.item}` : `fiszki/${r.moduleId}`;
   if (isStandalone(r.section)) return r.section;
@@ -235,7 +243,11 @@ export const pageTargets = (r: Route): string[] => {
   if (r.section === 'lekcja') {
     const index = unitsByModule[r.moduleId]?.findIndex((u) => u.id === r.item) ?? -1;
     if (index < 0) return [];
-    return r.unitSection === 'vocabulary' ? [`${r.moduleId}/fiszki/${UNIT_DECK_PREFIX}${index + 1}`] : unitsByModule[r.moduleId][index].sections[r.unitSection ?? 'speaking'];
+    if (r.unitSection === 'vocabulary') return [`${r.moduleId}/fiszki/${UNIT_DECK_PREFIX}${index + 1}`];
+    const tasks = unitsByModule[r.moduleId][index].sections[r.unitSection ?? 'speaking'];
+    const module = allModules.find((m) => m.id === r.moduleId);
+    const exercises = module ? testExercises(module).filter((e) => e.questions.some((q) => tasks.includes(exerciseTarget(module.id, q)))) : [];
+    return [...tasks, ...exercises.map((e) => exerciseTarget(r.moduleId, e))];
   }
   const section = `${r.moduleId}/${r.section}`;
   if (r.section === 'fiszki' && r.item?.startsWith(UNIT_DECK_PREFIX)) return [`${section}/${r.item}`];

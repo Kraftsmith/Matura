@@ -1,6 +1,10 @@
 import { useCallback } from 'react';
-import { describeTarget, parseTarget } from '../../courseTargets';
-import { homeworkProgress, type ItemStatus } from '../../homework';
+import { describeTarget, parseTarget, type TargetLabel } from '../../courseTargets';
+import { homeworkProgress, type ItemStatus, type ItemWork } from '../../homework';
+import { EXERCISE_PASS_SCORE } from '../../progress-context';
+import { countWords } from '../../progressSummary';
+import { isSpeakingSection } from '../../routing';
+import type { ChipTone } from '../ui';
 import { pluralForm, type I18nKey } from '../../i18n';
 import type { HomeworkItem, Lesson, LessonStatus, Participant } from '../../schedule';
 import { dayOf, formatDate } from '../../time';
@@ -12,6 +16,18 @@ export const useLocale = () => {
   return uiLang === 'en' ? 'en-GB' : 'pl-PL';
 };
 
+type TFunction = ReturnType<typeof useSettings>['t'];
+type LabelItem = NonNullable<TargetLabel['item']>;
+
+/** "Present Continuous (Kiedy używamy, rozszerzony)": the name without its number or kind. */
+const itemText = (t: TFunction, { text, textKey, notes = [] }: LabelItem): string => {
+  const name = textKey ? t(textKey) : text;
+  return notes.length > 0 ? `${name} (${notes.map((n) => (typeof n === 'string' ? n : t(n.key))).join(', ')})` : name;
+};
+
+/** "Ćwiczenie 2 · Reakcje i opinie o ludziach" */
+export const itemName = (t: TFunction, item: LabelItem): string => [item.key && t(item.key, { n: item.n ?? '' }), itemText(t, item)].filter(Boolean).join(' · ');
+
 /** "Człowiek · Słownictwo · A rollercoaster of emotions", or the item's own text. */
 export const useItemLabel = () => {
   const { t } = useSettings();
@@ -22,8 +38,57 @@ export const useItemLabel = () => {
       const label = target && describeTarget(target);
       if (!label) return t('hw.unknownPage');
       const parts = [label.topic, t(label.section)];
-      if (label.item) parts.push(label.item.key ? `${t(label.item.key, { n: label.item.n ?? '' })}${label.item.text ? ` · ${label.item.text}` : ''}` : label.item.text);
+      if (label.item) parts.push(itemName(t, label.item));
       return parts.join(' · ');
+    },
+    [t],
+  );
+};
+
+/** Names that need what stands before them: "Test, zadanie 4", "Pytanie 2", an exercise that is named like its rule. */
+const NUMBERED: I18nKey[] = ['hw.testTaskN', 'hw.questionN', 'unit.exerciseOne'];
+
+/** The same in two pieces: "Środki językowe" and "Reakcje i opinie o ludziach"; a whole page is named by its module. */
+export const useItemParts = () => {
+  const { t } = useSettings();
+  return useCallback(
+    (item: Pick<HomeworkItem, 'kind' | 'target' | 'text'>): { section: string; title: string } => {
+      if (item.kind === 'text' || !item.target) return { section: t('hw.ownTask'), title: item.text };
+      const target = parseTarget(item.target);
+      const label = target && describeTarget(target);
+      if (!label) return { section: t('hw.titlePlural'), title: t('hw.unknownPage') };
+      const section = t(label.section);
+      if (!label.item) return { section: isSpeakingSection(target.section) ? t('unit.section.speaking') : label.topic, title: section };
+      const { key, n } = label.item;
+      const text = itemText(t, label.item);
+      const name = key && (NUMBERED.includes(key) || !text) ? [t(key, { n: n ?? '' }), text].filter(Boolean).join(': ') : text;
+      return { section, title: name };
+    },
+    [t],
+  );
+};
+
+/** What came of an item in one chip: "4 z 5", "103 słowa", "zaznaczył uczeń", "zaczęte". */
+export const useItemResult = () => {
+  const { t } = useSettings();
+  return useCallback(
+    (item: Pick<HomeworkItem, 'kind'>, s: ItemStatus, work: ItemWork | undefined, teacher: boolean): { text: string; tone: ChipTone } => {
+      const { evidence } = s;
+      const passTone = (percent: number): ChipTone => (percent >= EXERCISE_PASS_SCORE ? 'success' : 'warning');
+      if (item.kind === 'link') {
+        if (evidence.revealed) return { text: t(teacher ? 'hwp.keySeen' : 'work.revealed'), tone: 'warning' };
+        if (evidence.kind === 'essay' && work?.text) {
+          const n = countWords(work.text);
+          const form = pluralForm(n);
+          return { text: t(form === 'One' ? 'work.wordsOne' : form === 'Few' ? 'work.wordsFew' : 'work.words', { n }), tone: 'neutral' };
+        }
+        if (evidence.kind === 'deck' && evidence.score) return { text: t('hw.mastered', { k: evidence.score.value, n: evidence.score.of ?? 0 }), tone: 'neutral' };
+        if (work?.score) return { text: t('hwp.countOf', { done: work.score.correct, total: work.score.total }), tone: passTone((100 * work.score.correct) / work.score.total) };
+        if (evidence.at && evidence.score?.unit === 'percent') return { text: `${evidence.score.value}%`, tone: passTone(evidence.score.value) };
+        if (evidence.at && evidence.score) return { text: t('hwp.countOf', { done: evidence.score.value, total: evidence.score.of ?? 0 }), tone: 'neutral' };
+      }
+      if (s.state === 'done') return { text: s.tick && teacher ? t(s.tick.by === 'teacher' ? 'hw.byTeacher' : 'hw.byStudent') : t('hw.done'), tone: 'neutral' };
+      return { text: t(work ? 'hw.started' : 'hwp.notDone'), tone: 'neutral' };
     },
     [t],
   );
@@ -59,7 +124,7 @@ export const useEvidenceText = () => {
         else bits.push(`${evidence.score.value}/${evidence.score.of ?? 0}`);
       }
       if (evidence.revealed) bits.push(t('hw.withHint'));
-      if (s.state === 'earlier' && evidence.at) bits.push(t('hw.earlier', { date: formatDate(dayOf(evidence.at), locale) }));
+      if (s.earlier && evidence.at) bits.push(t('hw.earlier', { date: formatDate(dayOf(evidence.at), locale) }));
       if (s.tick) bits.push(t(s.tick.by === 'teacher' ? 'hw.byTeacher' : 'hw.byStudent'));
       return bits;
     },

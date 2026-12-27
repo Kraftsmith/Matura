@@ -86,6 +86,8 @@ export const markRead = async (userId: string, ids: string[] | 'all'): Promise<v
 export interface RoughStanding {
   done: number;
   total: number;
+  /** Items ticked, or with any progress in their module, saved before the item was given too. */
+  seen: number;
 }
 
 /**
@@ -103,16 +105,19 @@ export const roughStanding = async (homeworkId: string, studentId: string): Prom
     where i.homework_id = ${homeworkId}`;
   const saved = new Map((await sql`select module_id, updated_at from progress where user_id = ${studentId}`).map((r) => [r.module_id as string, (r.updated_at as Date).getTime()]));
   let done = 0;
+  let seen = 0;
   for (const item of items) {
     if (item.ticked) {
       done++;
+      seen++;
       continue;
     }
     // Text items and pages the site cannot count need a tick, as on the client.
     const target = item.kind === 'link' ? parseTarget(item.target) : null;
     if (!target || !autoCounted(target)) continue;
     const at = saved.get(target.moduleId);
+    if (at !== undefined) seen++;
     if (at !== undefined && at >= (item.given as Date).getTime()) done++;
   }
-  return { done, total: items.length };
+  return { done, total: items.length, seen };
 };

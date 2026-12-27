@@ -112,10 +112,13 @@ describe('listening progress and homework', () => {
     );
     const item: HomeworkItem = { kind: 'link', target: 'czlowiek/sluchanie/czl-sl-2' } as HomeworkItem;
     const work = workForItem(item, state);
-    expect(work?.answers).toEqual([
+    expect(work?.answers?.slice(0, 2)).toEqual([
       { label: '1. Why is Kate calling Ola?', answer: 'B. To ask her to meet someone instead of her.', correct: true },
-      { label: '2. How will Ola recognise Jack?', answer: 'A. He has long curly hair.', correct: false },
+      { label: '2. How will Ola recognise Jack?', answer: 'A. He has long curly hair.', correct: false, expected: 'C. He will be carrying a red bag.' },
     ]);
+    // Checked with questions left empty: they are in the list and in the total.
+    expect(work?.answers?.[2]).toMatchObject({ answer: '', correct: false });
+    expect(work?.score).toEqual({ correct: 1, total: 6 });
     const status = homeworkItemStatus(item, state, '2026-01-01T00:00:00Z');
     expect(status.state).toBe('done');
     expect(status.evidence).toMatchObject({ kind: 'exercise', score: { value: 20, unit: 'percent' }, warn: true });

@@ -4,7 +4,7 @@ import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { describe, expect, it } from 'vitest';
-import { courseCoverage, daysTo } from './maturaCoverage';
+import { courseCoverage, daysTo, moduleTaskCount } from './maturaCoverage';
 import { emptyModuleProgress, emptyProgressState } from './progress-context';
 import { parseHash, toHash } from './routing';
 import { examFacts, matura } from './data/exam';
@@ -49,16 +49,34 @@ describe('the Matura section', () => {
     expect(courseCoverage('P', state).find((c) => c.part === 'reading')).toMatchObject({ done: 0, next: 'czlowiek/czytanie/czl-czyt-1' });
   });
 
-  it('counts Środki from the section and the topic test, so R has tasks too', () => {
-    const tests = (l: 'P' | 'R') => allModules.flatMap((m) => m.testQuestions.filter((q) => q.level === l)).length;
+  it('counts Środki from the section and the module test as one task, so R has tasks too', () => {
+    const tests = (l: 'P' | 'R') => allModules.filter((m) => m.testQuestions.some((q) => q.level === l)).length;
     const exercises = (l: 'P' | 'R') => Object.values(languageUseExercisesByModule).flat().filter((e) => e.level === l).length;
     expect(courseCoverage('R', undefined).find((c) => c.part === 'language')!.total).toBe(exercises('R') + tests('R'));
     expect(courseCoverage('R', undefined).find((c) => c.part === 'language')!.total).toBeGreaterThan(0);
     expect(courseCoverage('P', undefined).find((c) => c.part === 'language')!.total).toBe(exercises('P') + tests('P'));
-    const first = allModules[0].testQuestions.find((q) => q.level === 'R')!;
+    const questions = allModules[0].testQuestions.filter((q) => q.level === 'R');
     const state = emptyProgressState();
-    state.modules[allModules[0].id] = { ...emptyModuleProgress(), testTasks: { [first.id]: { answer: 'x', correct: true, attempts: 1, lastAt: '2026-12-21' } } };
-    expect(courseCoverage('R', state).find((c) => c.part === 'language')!.done).toBe(1);
+    const answer = (n: number) => {
+      state.modules[allModules[0].id] = { ...emptyModuleProgress(), testTasks: Object.fromEntries(questions.slice(0, n).map((q) => [q.id, { answer: 'x', correct: true, attempts: 1, lastAt: '2026-12-21' }])) };
+      return courseCoverage('R', state).find((c) => c.part === 'language')!;
+    };
+    expect(answer(Math.ceil(questions.length * 0.8) - 1)).toMatchObject({ done: 0 });
+    expect(answer(Math.ceil(questions.length * 0.8))).toMatchObject({ done: 1 });
+    // A saved result of a whole run settles the basic part only.
+    state.modules[allModules[0].id] = { ...emptyModuleProgress(), test: { best: 90, last: 90, attempts: 1, lastAt: '2026-12-21' } };
+    expect(courseCoverage('R', state).find((c) => c.part === 'language')!.done).toBe(0);
+    expect(courseCoverage('P', state).find((c) => c.part === 'language')!.done).toBe(1);
+  });
+
+  it('gives the teacher the same numbers as the parts of the exam give the learner', () => {
+    const state = emptyProgressState();
+    state.modules.czlowiek = { ...emptyModuleProgress(), listening: { 'czl-sl-1': { best: 80, last: 80, attempts: 1, lastAt: '2026-12-21' } }, test: { best: 90, last: 90, attempts: 1, lastAt: '2026-12-21' } };
+    const sum = (list: { done: number; total: number }[]) => list.reduce((a, x) => ({ done: a.done + x.done, total: a.total + x.total }), { done: 0, total: 0 });
+    const p = courseCoverage('P', state);
+    const r = courseCoverage('R', state).filter((c) => c.part !== 'speaking');
+    expect(sum(allModules.map((m) => moduleTaskCount(m, state, 'podstawowa')))).toEqual(sum(p));
+    expect(sum(allModules.map((m) => moduleTaskCount(m, state, 'rozszerzona')))).toEqual(sum([...p, ...r]));
   });
 
   it('counts the three oral tasks of every topic and opens the first one not done', () => {
@@ -70,6 +88,9 @@ describe('the Matura section', () => {
     expect(speaking()).toMatchObject({ done: 1, next: 'czlowiek/opis-foto/pytanie-2' });
     const all = Object.fromEntries(allModules[0].pictureDescriptions[0].examQuestions.map((q) => [q.questionNumber, 'notes']));
     state.modules.czlowiek = { ...state.modules.czlowiek, pictureNotes: all };
+    // Notes to every question are not a self-check yet.
+    expect(speaking()).toMatchObject({ done: 1, next: 'czlowiek/opis-foto' });
+    state.modules.czlowiek.speaking!.opis = { marks: ['developed', 'developed', 'addressed', 'none'], at: '2026-12-21' };
     expect(speaking()).toMatchObject({ done: 2, next: 'czlowiek/material' });
   });
 
@@ -77,6 +98,23 @@ describe('the Matura section', () => {
     const state = emptyProgressState();
     state.modules.czlowiek = { ...emptyModuleProgress(), speaking: { material: { marks: ['developed'], at: '2026-12-21' } } };
     expect(courseCoverage('P', state).find((c) => c.part === 'speaking')!.done).toBe(0);
+  });
+
+  it('counts the tasks of a module for the teacher: the basic level alone, both levels for the extended one', () => {
+    const totals = (level: 'podstawowa' | 'rozszerzona' | undefined) => allModules.map((m) => moduleTaskCount(m, undefined, level).total);
+    const sum = (list: number[]) => list.reduce((n, x) => n + x, 0);
+    expect(totals(undefined)).toEqual(totals('podstawowa'));
+    expect(sum(totals('rozszerzona'))).toBeGreaterThan(sum(totals('podstawowa')));
+    const m = allModules[0];
+    const state = emptyProgressState();
+    expect(moduleTaskCount(m, state, 'podstawowa')).toMatchObject({ done: 0, started: false });
+    const exercise = languageUseExercisesByModule[m.id].find((e) => e.level === 'P')!;
+    state.modules[m.id] = { ...emptyModuleProgress(), exercises: { [exercise.id]: { best: 79, last: 79, attempts: 1, lastAt: '2026-12-21T10:00:00Z' } } };
+    expect(moduleTaskCount(m, state, 'podstawowa')).toMatchObject({ done: 0, started: true });
+    // The whole test is one task.
+    state.modules[m.id].exercises![exercise.id].best = 80;
+    state.modules[m.id].test = { best: 80, last: 80, attempts: 1, lastAt: '2026-12-21T10:00:00Z' };
+    expect(moduleTaskCount(m, state, 'podstawowa').done).toBe(2);
   });
 
   it('gives every fact a source and a date of checking', () => {

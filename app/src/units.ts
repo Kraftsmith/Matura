@@ -1,7 +1,9 @@
 import type { Flashcard, TenseGuide, TensePart } from './types';
 import { unitsByModule, type CourseUnit, type UnitSection } from './data/courseUnits';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
+import { allModules } from './data/modulesData';
 import type { Route } from './routing';
+import { exerciseTarget, findTestExercise } from './testOrder';
 import { TEACHER_FILTER_ITEM, UNIT_DECK_PREFIX } from './routing';
 
 export const unitsOf = (moduleId: string): CourseUnit[] => unitsByModule[moduleId] ?? [];
@@ -15,10 +17,13 @@ export interface UnitPlace {
   focus?: { target: string; cardId?: string; question?: string };
 }
 
-/** The lesson and section a task belongs to; every task stands in exactly one (§2, decision 3). */
+/** The lesson and section a task belongs to; every task stands in exactly one (§2, decision 3). An exercise of the test stands where its questions do. */
 export const unitOfTarget = (moduleId: string, target: string): { unit: CourseUnit; section: UnitSection } | undefined => {
+  const module = allModules.find((m) => m.id === moduleId);
+  const exercise = module && findTestExercise(module, target.split('/')[3] ?? '');
+  const task = exercise ? exerciseTarget(moduleId, exercise.questions[0]) : target;
   for (const unit of unitsOf(moduleId))
-    for (const section of Object.keys(unit.sections) as UnitSection[]) if (unit.sections[section].includes(target)) return { unit, section };
+    for (const section of Object.keys(unit.sections) as UnitSection[]) if (unit.sections[section].includes(task)) return { unit, section };
   return undefined;
 };
 

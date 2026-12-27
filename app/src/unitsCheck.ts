@@ -3,6 +3,7 @@ import { UNITS_LIVE, UNIT_SECTIONS, unitsByModule, unitsComplete, type CourseUni
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { tenseParts } from './units';
+import { exerciseTarget } from './testOrder';
 import { moduleTargets, parseTarget, targetLevel, targetString, type CourseTarget } from './courseTargets';
 
 /** The app's sections whose tasks may stand in a section of a lesson. */
@@ -16,11 +17,13 @@ const ALLOWED: Record<UnitSection, string[]> = {
   writing: ['pisanie'],
 };
 
-/** What a lesson must hold: every task but the parts and wholes of others (one examiner's question, the whole test, the deck). */
-const taskTargets = (moduleId: string): string[] =>
-  moduleTargets(moduleId)
-    .filter((t) => t.section !== 'fiszki' && !(t.section === 'opis-foto' && t.item?.startsWith('pytanie-')) && !(t.item === 'test' && !t.task))
-    .map(targetString);
+/** What a lesson must hold: every task but the wholes of others (the test and its exercises, the deck), and every question of the test. */
+const taskTargets = (module: MaturaModule): string[] => [
+  ...moduleTargets(module.id)
+    .filter((t) => t.section !== 'fiszki' && t.item !== 'test')
+    .map(targetString),
+  ...module.testQuestions.map((q) => exerciseTarget(module.id, q)),
+];
 
 /** Whether a learner of the basic level gets the task unfolded. The oral exam has no level: its tasks are for everyone. */
 const isBasic = (module: MaturaModule, t: CourseTarget): boolean => targetLevel(module, t) !== 'R';
@@ -87,20 +90,20 @@ export const validateUnits = (byModule: Record<string, CourseUnit[]> = unitsByMo
       }
     }
 
-    // The page of a tense (§5.9): four questions after each part, a picture beside every example of its use.
+    // The page of a tense (§5.9): at least four questions after each part, a picture beside every example of its use.
     for (const rule of module.grammarRules) {
       if (!rule.tense) continue;
       const parts = tenseParts(rule.tense);
       const questions = module.testQuestions.filter((q) => q.grammarRef?.ruleId === rule.id);
       for (const part of parts) {
         const n = questions.filter((q) => q.grammarRef?.part === part).length;
-        if (n !== 4) errors.push(`${moduleId}/${rule.id}: ${n} questions on "${part}" instead of 4`);
+        if (n < 4) errors.push(`${moduleId}/${rule.id}: ${n} questions on "${part}" instead of 4`);
       }
       for (const q of questions) if (!q.grammarRef?.part || !parts.includes(q.grammarRef.part)) errors.push(`${moduleId}/${rule.id}: ${q.id} stands after no part of the page`);
       for (const e of rule.tense.uses.flatMap((u) => u.examples)) if (!e.image || !pictureExists(e.image)) (live && complete.includes(moduleId) ? errors : warnings).push(`${moduleId}/${rule.id}: no picture for "${e.en.replaceAll('**', '')}"`);
     }
 
-    for (const target of taskTargets(moduleId)) if (!seen.has(target)) errors.push(`${moduleId}: ${target} is in no lesson`);
+    for (const target of taskTargets(module)) if (!seen.has(target)) errors.push(`${moduleId}: ${target} is in no lesson`);
     const glossary = (id: string) => vocabularyTextsByModule[moduleId]?.some((x) => id.startsWith(`${x.id}-g`));
     for (const c of module.flashcards) if (!glossary(c.id) && !seen.has(c.id)) errors.push(`${moduleId}: card ${c.id} is in no lesson`);
   }

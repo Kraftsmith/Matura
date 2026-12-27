@@ -61,7 +61,8 @@ export const WorkAnswers: React.FC<{ answers: WorkAnswer[] }> = ({ answers }) =>
           )}
           <div className="min-w-0">
             <p className="whitespace-pre-line text-ink-2">{a.label}</p>
-            <p className="font-semibold text-ink">{a.answer}</p>
+            <p className="font-semibold text-ink">{a.answer || t('work.noAnswer')}</p>
+            {a.expected && <p className="text-ink">{t('work.expected', { answer: a.expected })}</p>}
             {a.selfAccepted && <p className="text-xs leading-4 font-semibold text-success">{t('read.selfAccepted')}</p>}
           </div>
         </li>
@@ -82,14 +83,14 @@ const Task: React.FC<{ title: string; result: string; children?: React.ReactNode
 );
 
 /** What a learner actually did in each module: answers, notes and essays, not only the scores. */
-export const CompletedTasks: React.FC<{ rows: ModuleSummary[]; teacherView: boolean }> = ({ rows, teacherView }) => {
+export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) => {
   const { t, uiLang } = useSettings();
   const locale = uiLang === 'en' ? 'en-GB' : 'pl-PL';
   const withWork = rows.filter((r) => r.work.count > 0);
 
   return (
     <section className="grid gap-4">
-      <SectionTitle title={t('work.title')} description={teacherView ? t('work.descTeacher') : t('work.desc')} />
+      <SectionTitle title={t('work.title')} description={t('work.desc')} />
 
       {withWork.length === 0 ? (
         <p className="card px-5 py-4 text-sm leading-5 text-ink-2">{t('work.empty')}</p>

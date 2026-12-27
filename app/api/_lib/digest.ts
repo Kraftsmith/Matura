@@ -117,11 +117,13 @@ export const runDigest = async (): Promise<{ ok: true; skipped?: true; mails: nu
     select h.id, h.due_at, s.student_id
     from homework h join homework_students s on s.homework_id = h.id
     join teacher_students ts on ts.teacher_id = h.teacher_id and ts.student_id = s.student_id
-    where h.due_at >= ${tomorrow}::date::timestamp at time zone ${TIME_ZONE}
+    where s.checked_at is null
+      and h.due_at >= ${tomorrow}::date::timestamp at time zone ${TIME_ZONE}
       and h.due_at < ${dayAfter}::date::timestamp at time zone ${TIME_ZONE}`;
   const dueByStudent = new Map<string, Standing[]>();
   for (const h of dueTomorrow) {
-    const standing = await roughStanding(h.id as string, h.student_id as string);
+    const { done, total } = await roughStanding(h.id as string, h.student_id as string);
+    const standing = { done, total };
     if (standing.total === 0 || standing.done >= standing.total) continue;
     await notify([h.student_id as string], 'homework_due', { homeworkId: h.id as string, data: { dueAt: iso(h.due_at), ...standing }, coalesce: true });
     dueByStudent.set(h.student_id as string, [...(dueByStudent.get(h.student_id as string) ?? []), { studentId: h.student_id as string, name: '', ...standing }]);

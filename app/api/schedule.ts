@@ -43,7 +43,7 @@ import {
 import { toMyHomework, toMyLesson, type Row } from './_lib/scheduleShapes.js';
 
 // The twelfth and last function of the Hobby plan: everything about lessons and homework, picked by ?resource=.
-// Teacher: GET lessons|overview|lesson|student|homework, POST lessons|lesson-status|lesson-move|homework|tick|assign, PATCH lesson|homework, DELETE lesson|homework|tick.
+// Teacher: GET lessons|overview|lesson|student|homework, POST lessons|lesson-status|lesson-move|homework|check|assign, PATCH lesson|homework, DELETE lesson|homework|check.
 // Learner: GET my-lessons|my-homework, POST/DELETE my-tick, POST my-done.
 
 /** New lessons a teacher may create in a day; stops a loop in a client from filling the table. */
@@ -55,6 +55,7 @@ const STUDENT_BACK_DAYS = 90;
 const STUDENT_AHEAD_DAYS = 60;
 /** Homework in one page of the homework panel. */
 const HOMEWORK_PAGE = 60;
+const MAX_TEACHER_COMMENT = 1000;
 
 type Handler = (req: Request, user: SessionUser, params: URLSearchParams) => Promise<Response>;
 
@@ -73,14 +74,27 @@ const getLessons: Handler = async (_req, teacher, params) => {
   return json({ lessons: await loadLessons(await lessonsInRange(teacher.id, from, to)) });
 };
 
-/** Around today, for the class page and the lesson bar, plus the class's recent homework for the "Zadaj" dialog. */
+/**
+ * Around today, for the class page and the lesson bar, plus the class's recent homework. What still waits for the
+ * teacher comes whatever its age: past lessons nobody filled in and homework not checked yet.
+ */
 const getOverview: Handler = async (_req, teacher) => {
   const today = todayInWarsaw();
   const from = addDays(today, -BACK_DAYS);
   const to = addDays(today, AHEAD_DAYS);
   await ensureSeriesLessons(teacher.id, from, to);
-  const lessons = await loadLessons(await lessonsInRange(teacher.id, from, to));
-  const homework = await loadHomework(await db()`select * from homework where teacher_id = ${teacher.id} and due_at > now() - interval '30 days' order by due_at`);
+  const older = await db()`
+    select * from lessons where teacher_id = ${teacher.id} and status = 'planned' and starts_at < ${from}::date::timestamp at time zone ${TIME_ZONE}
+    order by starts_at desc limit 50`;
+  const lessons = await loadLessons([...older.reverse(), ...(await lessonsInRange(teacher.id, from, to))]);
+  const homework = await loadHomework(await db()`
+    select * from homework h
+    where h.teacher_id = ${teacher.id}
+      and (h.due_at > now() - interval '30 days' or exists (
+        select 1 from homework_students s
+        join teacher_students ts on ts.teacher_id = h.teacher_id and ts.student_id = s.student_id
+        where s.homework_id = h.id and s.checked_at is null))
+    order by h.due_at desc limit 500`);
   return json({ lessons, homework });
 };
 
@@ -265,9 +279,14 @@ const deleteLesson: Handler = async (_req, teacher, params) => {
 
 /**
  * Everything the teacher has given, latest deadline first, a page at a time: the homework panel. Homework whose
- * learners have all left the class is not listed; the next page starts after the last row of this one.
+ * learners have all left the class is not listed; the next page starts after the last row of this one. With `only`, that
+ * one homework: the address of a learner's work may be older than everything loaded.
  */
 const listHomework: Handler = async (_req, teacher, params) => {
+  if (params.has('only')) {
+    const row = await ownHomework(teacher.id, params.get('only'));
+    return row ? json({ homework: await loadHomework([row]), more: false }) : notFound();
+  }
   const before = params.get('before');
   const id = params.get('id');
   if (before !== null && (!validInstant(before) || !isUuid(id))) return badRequest();
@@ -336,29 +355,34 @@ const deleteHomework: Handler = async (_req, teacher, params) => {
   return json({ ok: true });
 };
 
-/** The item, if it belongs to the teacher's homework and the learner was given that homework. */
-const ownItemFor = async (teacherId: string, itemId: string | null, studentId: string | null) => {
-  if (!isUuid(itemId) || !studentId) return null;
-  const [row] = await db()`
-    select i.id from homework_items i join homework h on h.id = i.homework_id join homework_students s on s.homework_id = h.id
-    where i.id = ${itemId} and h.teacher_id = ${teacherId} and s.student_id = ${studentId}`;
-  return row ?? null;
+/**
+ * "Oznacz jako sprawdzone" on the whole homework of one learner. The browser counts what is done, so it says which items
+ * were done now; one done later is not among them and the homework waits for the teacher again.
+ */
+const check: Handler = async (req, teacher, params) => {
+  const row = await ownHomework(teacher.id, params.get('homework'));
+  const student = params.get('student');
+  if (!row || !student) return notFound();
+  const { comment, items } = await readBody(req);
+  if (typeof comment !== 'string' || comment.trim().length > MAX_TEACHER_COMMENT) return badRequest();
+  if (!Array.isArray(items) || !items.every(isUuid)) return badRequest();
+  const sql = db();
+  const own = new Set((await sql`select id from homework_items where homework_id = ${row.id as string}`).map((i) => i.id as string));
+  const done = (items as string[]).filter((i) => own.has(i));
+  const updated = await sql`
+    update homework_students set checked_at = now(), checked_items = ${uuidArray(done)}::uuid[], teacher_comment = ${comment.trim()}
+    where homework_id = ${row.id as string} and student_id = ${student} returning student_id`;
+  return updated.length > 0 ? json({ ok: true }) : notFound();
 };
 
-const addTick: Handler = async (_req, teacher, params) => {
-  const item = await ownItemFor(teacher.id, params.get('item'), params.get('student'));
-  if (!item) return notFound();
-  await db()`
-    insert into homework_ticks (item_id, student_id, by) values (${item.id as string}, ${params.get('student') as string}, 'teacher')
-    on conflict (item_id, student_id) do update set by = 'teacher', done_at = now()`;
-  return json({ ok: true });
-};
-
-const removeTick: Handler = async (_req, teacher, params) => {
-  const item = await ownItemFor(teacher.id, params.get('item'), params.get('student'));
-  if (!item) return notFound();
-  await db()`delete from homework_ticks where item_id = ${item.id as string} and student_id = ${params.get('student') as string}`;
-  return json({ ok: true });
+/** "Cofnij": the homework waits to be checked again. */
+const uncheck: Handler = async (_req, teacher, params) => {
+  const row = await ownHomework(teacher.id, params.get('homework'));
+  const student = params.get('student');
+  if (!row || !student) return notFound();
+  const updated = await db()`
+    update homework_students set checked_at = null, checked_items = '{}' where homework_id = ${row.id as string} and student_id = ${student} returning student_id`;
+  return updated.length > 0 ? json({ ok: true }) : notFound();
 };
 
 /** A lesson this fresh is the one the teacher is giving the homework on. */
@@ -449,7 +473,7 @@ const myLessons: Handler = async (_req, user, params) => {
 const myHomework: Handler = async (_req, user) => {
   const sql = db();
   const rows = await sql`
-    select h.id, h.lesson_id, h.due_at, s.assigned_at from homework h
+    select h.id, h.lesson_id, h.due_at, s.assigned_at, s.checked_at, s.checked_items, s.teacher_comment from homework h
     join homework_students s on s.homework_id = h.id and s.student_id = ${user.id}
     join teacher_students ts on ts.teacher_id = h.teacher_id and ts.student_id = ${user.id}
     where h.due_at > now() - interval '180 days'
@@ -497,7 +521,7 @@ const addMyTick: Handler = async (_req, user, params) => {
 const removeMyTick: Handler = async (_req, user, params) => {
   const item = await myItem(user.id, params.get('item'));
   if (!item) return notFound();
-  // The teacher's tick stays: only the teacher takes it back.
+  // An old tick of the teacher stays: it was never the learner's to take back.
   await db()`delete from homework_ticks where item_id = ${item.id as string} and student_id = ${user.id} and by = 'student'`;
   return json({ ok: true });
 };
@@ -517,7 +541,8 @@ const myDone: Handler = async (_req, user, params) => {
     where h.id = ${homeworkId}`;
   if (!hw) return notFound();
   const standing = await roughStanding(hw.id as string, user.id);
-  if (standing.total === 0 || standing.done < standing.total) return json({ error: 'not_done' }, 409);
+  // An item done before it was given counts (Spec, "Zadania domowe"), but something has to be new.
+  if (standing.total === 0 || standing.done === 0 || standing.seen < standing.total) return json({ error: 'not_done' }, 409);
   const [already] = await sql`
     select 1 from notifications n
     where n.kind = 'homework_done' and n.homework_id = ${hw.id as string} and n.actor_id = ${user.id}
@@ -530,7 +555,7 @@ const myDone: Handler = async (_req, user, params) => {
   if (teacher?.email && teacher.notify_mail_done !== false) {
     const lang = teacher.ui_lang === 'en' ? 'en' : 'pl';
     const date = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'pl-PL', { timeZone: TIME_ZONE, day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(hw.due_at as Date);
-    sendMail('homeworkDone', teacher.email as string, lang, `dashboard/${user.id}/zadania`, { name: (student?.name as string) ?? '', date });
+    sendMail('homeworkDone', teacher.email as string, lang, `zadania/${hw.id as string}/${user.id}`, { name: (student?.name as string) ?? '', date });
     await sql`update notifications set mailed_at = now() where id = ${id}`;
   }
   return json({ created: true });
@@ -552,8 +577,8 @@ const teacherHandlers: Record<string, Handler> = {
   'POST homework': createHomework,
   'PATCH homework': patchHomework,
   'DELETE homework': deleteHomework,
-  'POST tick': addTick,
-  'DELETE tick': removeTick,
+  'POST check': check,
+  'DELETE check': uncheck,
   'POST assign': assign,
 };
 

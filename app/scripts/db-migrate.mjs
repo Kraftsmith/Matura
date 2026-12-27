@@ -202,6 +202,11 @@ await sql`
     primary key (homework_id, student_id)
   )`;
 await sql`create index if not exists homework_students_student on homework_students (student_id)`;
+// The teacher's "Sprawdzone" on the whole homework of one learner, the comment, and which items were done at that moment:
+// an item done later brings the homework back to be checked.
+await sql`alter table homework_students add column if not exists checked_at timestamptz`;
+await sql`alter table homework_students add column if not exists checked_items uuid[] not null default '{}'`;
+await sql`alter table homework_students add column if not exists teacher_comment text not null default '' check (char_length(teacher_comment) <= 1000)`;
 await sql`
   create table if not exists homework_ticks (
     item_id uuid not null references homework_items (id) on delete cascade,

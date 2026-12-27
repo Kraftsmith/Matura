@@ -22,14 +22,21 @@ describe('routes for the calendar and the lessons page', () => {
     expect(parseHash('#maria/zajecia')).toMatchObject({ section: 'zajecia' });
   });
 
-  it('parses the teacher\'s homework panel, whole or for one learner', () => {
+  it('parses the teacher\'s homework page and one learner\'s work', () => {
     expect(parseHash('#zadania')).toMatchObject({ section: 'zadania' });
     expect(parseHash('#zadania').item).toBeUndefined();
-    expect(parseHash('#zadania/maria')).toMatchObject({ section: 'zadania', item: 'maria' });
-    expect(parseHash(`#zadania/${LESSON}`)).toMatchObject({ section: 'zadania', item: LESSON });
-    expect(parseHash('#zadania/not an id').item).toBeUndefined();
+    expect(parseHash(`#zadania/${LESSON}/maria`)).toMatchObject({ section: 'zadania', item: LESSON, viewUserId: 'maria' });
+    // The old address of one learner's homework, and half an address: the list.
+    for (const hash of ['#zadania/maria', `#zadania/${LESSON}`, '#zadania/not an id']) expect(toHash(parseHash(hash))).toBe('zadania');
     expect(siteUrl(parseHash('#zadania'))).toBe('/app/#zadania');
     expect(pageTargets(parseHash('#zadania/maria'))).toEqual([]);
+  });
+
+  it('parses the tab of the panel and a learner\'s progress on one module', () => {
+    expect(parseHash('#dashboard/moduly')).toMatchObject({ section: 'dashboard', item: 'moduly' });
+    expect(parseHash('#dashboard/moduly').viewUserId).toBeUndefined();
+    expect(parseHash('#dashboard/maria/czlowiek')).toMatchObject({ section: 'dashboard', viewUserId: 'maria', item: 'czlowiek' });
+    expect(parseHash('#dashboard/maria/nope').item).toBeUndefined();
   });
 
   it('parses the settings page', () => {
@@ -39,7 +46,7 @@ describe('routes for the calendar and the lessons page', () => {
   });
 
   it('writes the same addresses back', () => {
-    for (const hash of ['kalendarz', 'kalendarz/2026-11-16', `kalendarz/z/${LESSON}`, 'zadania', 'zadania/maria', 'zajecia', 'czlowiek/slownictwo/czl-txt-1', 'fiszki/czlowiek']) {
+    for (const hash of ['kalendarz', 'kalendarz/2026-11-16', `kalendarz/z/${LESSON}`, 'zadania', `zadania/${LESSON}/maria`, 'dashboard/moduly', 'dashboard/maria/czlowiek', 'zajecia', 'czlowiek/slownictwo/czl-txt-1', 'fiszki/czlowiek']) {
       expect(toHash(parseHash(`#${hash}`))).toBe(hash);
     }
   });

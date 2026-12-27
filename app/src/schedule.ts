@@ -27,6 +27,14 @@ export interface Tick {
   doneAt: string;
 }
 
+/** The teacher's "Sprawdzone" on one learner's homework. */
+export interface CheckMark {
+  checkedAt?: string;
+  /** Items that were done when it was checked: one done later brings the homework back. */
+  checkedItems?: string[];
+  comment?: string;
+}
+
 /** A homework as the teacher sees it: who got it and what every learner ticked. */
 export interface Homework {
   id: string;
@@ -36,7 +44,7 @@ export interface Homework {
   dueAt: string;
   createdAt: string;
   items: HomeworkItem[];
-  students: { id: string; assignedAt: string }[];
+  students: ({ id: string; assignedAt: string } & CheckMark)[];
   /** item id → learner id → tick */
   ticks: Record<string, Record<string, Tick>>;
 }
@@ -72,7 +80,7 @@ export interface MyHomeworkItem extends HomeworkItem {
   tick?: Tick;
 }
 
-export interface MyHomework {
+export interface MyHomework extends CheckMark {
   id: string;
   lessonId?: string;
   dueAt: string;

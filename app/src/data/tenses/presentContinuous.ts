@@ -47,7 +47,7 @@ export const presentContinuous: TenseGuide = {
       timeline: 'change',
       examples: [
         { en: 'It **is getting** dark.', pl: 'Robi się ciemno.', image: picture('pc-change-1'), altPl: 'Zapada zmrok' },
-        { en: 'My little sister **is growing** fast.', pl: 'Moja młodsza siostra szybko rośnie.', image: picture('pc-change-2'), altPl: 'Dziewczynka mierzy wzrost' },
+        { en: 'My little sister **is growing** fast.', pl: 'Moja młodsza siostra szybko rośnie.', image: picture('pc-change-2'), altPl: 'Chłopak zaznacza wzrost siostry na framudze drzwi' },
       ],
     },
   ],

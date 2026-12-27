@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CalendarDays } from 'lucide-react';
-import { homeworkItemStatus } from '../../homework';
+import { myItemStatus } from '../../homework';
 import type { MyLesson } from '../../schedule';
 import { byStart } from '../../schedule';
 import { dayOf, formatDayLong, formatMoment, formatSpan } from '../../time';
@@ -27,7 +27,10 @@ const StudentLessonsPage: React.FC = () => {
   const open = useOpenHomework();
   const now = useNow();
   const upcoming = myLessons.filter((l) => l.status === 'planned' && new Date(l.startsAt).getTime() > now).sort(byStart);
-  const past = myLessons.filter((l) => !(l.status === 'planned' && new Date(l.startsAt).getTime() > now) && l.status !== 'moved').sort(byStart).reverse();
+  // Finished or checked, the deadline over: under the ones still to do, the latest first.
+  const past = myHomework.filter((h) => !open.includes(h)).sort((a, b) => b.dueAt.localeCompare(a.dueAt));
+  const [shown, setShown] = useState(5);
+  const pastLessons = myLessons.filter((l) => !(l.status === 'planned' && new Date(l.startsAt).getTime() > now) && l.status !== 'moved').sort(byStart).reverse();
 
   const lessonHead = (l: MyLesson) => (
     <div className="flex flex-wrap items-center gap-2">
@@ -69,17 +72,22 @@ const StudentLessonsPage: React.FC = () => {
       </section>
 
       <section className="grid gap-4">
-        <SectionTitle title={t('zaj.current')} />
-        {open.length === 0 && <p className="text-base leading-6 text-ink-2">{t('hw.none')}</p>}
-        {open.map((h) => (
+        <SectionTitle title={t('hw.titlePlural')} />
+        {myHomework.length === 0 && <p className="text-base leading-6 text-ink-2">{t('hw.none')}</p>}
+        {[...open, ...past.slice(0, shown)].map((h) => (
           <MyHomeworkCard key={h.id} homework={h} />
         ))}
+        {past.length > shown && (
+          <Button variant="secondary" size="sm" className="justify-self-start" onClick={() => setShown(shown + 20)}>
+            {t('hwp.older')}
+          </Button>
+        )}
       </section>
 
       <section className="grid gap-4">
         <SectionTitle title={t('zaj.past')} />
-        {past.length === 0 && <p className="text-base leading-6 text-ink-2">{t('zaj.noPast')}</p>}
-        {past.map((l) => {
+        {pastLessons.length === 0 && <p className="text-base leading-6 text-ink-2">{t('zaj.noPast')}</p>}
+        {pastLessons.map((l) => {
           const given = myHomework.filter((h) => h.lessonId === l.id);
           return (
             <Card key={l.id} as="article" className="grid gap-3">
@@ -100,7 +108,7 @@ const StudentLessonsPage: React.FC = () => {
                       <ItemLine
                         key={item.id}
                         item={item}
-                        status={homeworkItemStatus(item, state, h.assignedAt > item.createdAt ? h.assignedAt : item.createdAt, item.tick)}
+                        status={myItemStatus(h, item, state)}
                         href={item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined}
                       />
                     ))}

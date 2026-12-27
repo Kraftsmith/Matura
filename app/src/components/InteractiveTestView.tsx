@@ -10,7 +10,7 @@ import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
 import { useTestWork } from '../useTaskWork';
 import { normalise } from '../text';
-import { PASSAGE_GAP, groupTasks } from '../testOrder';
+import { PASSAGE_GAP, exerciseTarget, testExercises, type TestExercise } from '../testOrder';
 import { pluralForm } from '../i18n';
 import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
 import { splitByLevel } from '../levelFilter';
@@ -37,7 +37,6 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   const [levelFilter, setLevelFilter] = useLevelFilter();
   const hasBothLevels = questions.some((q) => q.level === 'R') && questions.some((q) => q.level !== 'R');
 
-  // Tasks grouped by the rule they check, in the order of the rules; the rest go into one trailing group.
   const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
   const runTasks = foldedTasks.length ? mainTasks : questions;
   const { answers, checkedIds, isCorrect: isQuestionCorrect, setAnswer, check, tryAgain } = useTestWork(moduleId, runTasks, onScoreSave);
@@ -58,21 +57,22 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   const scorePercent = checkedCount > 0 ? Math.round((correctCount / runTasks.length) * 100) : 0;
   const wrongCount = questions.filter((q) => checkedIds[q.id] && !isQuestionCorrect(q)).length;
 
-  const groupsOf = (tasks: TestQuestion[]) => groupTasks(tasks, rules, passages).map((g) => ({
-    id: g.rule?.id ?? g.passage?.id ?? 'other',
-    title: g.rule?.title ?? g.passage?.title ?? (g.passage ? t('test.passage') : rules.length > 0 ? t('gram.otherGroup') : ''),
-    ruleId: g.rule?.id,
-    passage: g.passage,
-    questions: g.questions,
-  }));
-  const groups = groupsOf(mainTasks);
-  const foldedGroups = groupsOf(foldedTasks);
-  // A rule with tasks of both levels has a group in each part; the address of its tasks goes to the first one only.
-  const anchoredRules = new Set(groups.map((g) => g.ruleId));
+  // The exercises of the test, each with a heading: by the rule they check, by their text, the rest last.
+  const exercises = testExercises({ id: moduleId, testQuestions: questions, grammarRules: rules, testPassages: passages });
+  const titleOf = ({ rule, part, passage, unit, answer, hasTwin }: TestExercise) => {
+    const title = rule?.title ?? passage?.title ?? t(passage ? 'test.passage' : 'gram.otherGroup');
+    const place = part === 'exceptions' ? rule?.tense?.exceptions?.titlePl : part ? t(`tense.${part}`) : unit?.titlePl;
+    return `${place ? `${title}: ${place}` : title}${hasTwin ? ` (${t(`answer.${answer}`)})` : ''}`;
+  };
+  const folded = new Set(foldedTasks);
+  const groups = exercises.filter((e) => !folded.has(e.questions[0]));
+  const foldedGroups = exercises.filter((e) => folded.has(e.questions[0]));
+  // A rule may have several exercises; the address of its tasks goes to the first one only.
+  const firstOfRule = new Map([...groups, ...foldedGroups].reverse().map((e) => [e.rule?.id, e.id]));
 
   // Task numbers follow the full test order, whatever the level switch folds away: the homework names use them too.
   const numberOf = new Map<string, number>();
-  groupTasks(questions, rules, passages).flatMap((g) => g.questions).forEach((q, i) => numberOf.set(q.id, i + 1));
+  exercises.flatMap((e) => e.questions).forEach((q, i) => numberOf.set(q.id, i + 1));
 
   const ruleTitle = (q: TestQuestion) => rules.find((r) => r.id === q.grammarRef?.ruleId)?.title ?? q.grammarRef?.topic;
 
@@ -127,31 +127,33 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
       {hasBothLevels && <LevelFilter value={levelFilter} onChange={setLevelFilter} />}
 
-      {renderGroups(groups, true)}
-      {foldedGroups.length > 0 && <FoldedLevel count={foldedTasks.length}>{renderGroups(foldedGroups, false)}</FoldedLevel>}
+      {renderGroups(groups)}
+      {foldedGroups.length > 0 && <FoldedLevel count={foldedTasks.length}>{renderGroups(foldedGroups)}</FoldedLevel>}
     </div>
   );
 
-  function renderGroups(list: typeof groups, main: boolean) {
+  function renderGroups(list: TestExercise[]) {
     return list.map((g) => {
         const shown = g.questions.filter(visible);
         if (shown.length === 0) return null;
         return (
-          <section key={g.id} id={g.ruleId && (main || !anchoredRules.has(g.ruleId)) ? tasksAnchor(g.ruleId) : undefined} className="grid gap-4 scroll-mt-24">
-            {g.title && (
-              <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
-                <h3 className="text-lg leading-7 font-semibold text-ink">{g.title}</h3>
-                <span className="text-sm text-ink-2">
-                  {g.questions.length} {t(`plural.task${pluralForm(g.questions.length)}`)}
-                </span>
-                {g.ruleId && (
-                  <a href={`#${ruleAnchor(g.ruleId)}`} onClick={(e) => { e.preventDefault(); document.getElementById(ruleAnchor(g.ruleId!))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+          <section key={g.id} id={taskAnchor(g.id)} className="grid gap-4 scroll-mt-24">
+            <div id={g.rule && firstOfRule.get(g.rule.id) === g.id ? tasksAnchor(g.rule.id) : undefined} className="flex scroll-mt-24 flex-wrap items-center gap-3 border-b border-line pb-2">
+              <h3 className="text-lg leading-7 font-semibold text-ink">{titleOf(g)}</h3>
+              {hasBothLevels && <LevelChip level={g.level} />}
+              <span className="text-sm text-ink-2">
+                {g.questions.length} {t(`plural.task${pluralForm(g.questions.length)}`)}
+              </span>
+              <div className="ml-auto flex flex-wrap items-center gap-3">
+                {g.rule && (
+                  <a href={`#${ruleAnchor(g.rule.id)}`} onClick={(e) => { e.preventDefault(); document.getElementById(ruleAnchor(g.rule!.id))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
                     <BookOpen className="h-4 w-4" />
                     {t('test.seeRule')}
                   </a>
                 )}
+                <AssignButton target={exerciseTarget(moduleId, g)} />
               </div>
-            )}
+            </div>
 
             {g.passage && <PassageBox passage={g.passage} number={(id) => numberOf.get(id)} answers={answers} />}
 
@@ -185,7 +187,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                               <XCircle className="h-4 w-4" /> {t('test.wrong')}
                             </Chip>
                           ))}
-                        <AssignButton target={`${moduleId}/gramatyka/test/${q.id}`} />
+                        <AssignButton markOnly target={exerciseTarget(moduleId, q)} />
                       </div>
                     </div>
 

@@ -69,14 +69,12 @@ describe('course targets', () => {
     expect(list.slice(-5, -1)).toEqual(['czlowiek/pisanie/czlowiek-p', 'czlowiek/pisanie/czlowiek-p-2', 'czlowiek/pisanie/czlowiek-p-3', 'czlowiek/pisanie/czlowiek-r']);
     expect(list.at(-1)).toBe('fiszki/czlowiek');
     expect(new Set(list).size).toBe(list.length);
-    expect(list).toContain('czlowiek/opis-foto/pytanie-3');
-    expect(list.filter((x) => x.startsWith('czlowiek/gramatyka/test/'))).toHaveLength(allModules.find((m) => m.id === 'czlowiek')!.testQuestions.length);
+    // Homework is an exercise, never one question: neither of the test nor of the examiner.
+    expect(list.some((x) => x.includes('/pytanie-'))).toBe(false);
+    expect(list.filter((x) => x.startsWith('czlowiek/gramatyka/test/')).every((x) => x.startsWith('czlowiek/gramatyka/test/cw-'))).toBe(true);
+    expect(list).toEqual(expect.arrayContaining(['czlowiek/gramatyka/test/cw-gram-3-p-wybor', 'czlowiek/gramatyka/test/cw-gram-1-use-p-wybor', 'czlowiek/gramatyka/test/cw-czl-p-bank-p-wpis', 'czlowiek/gramatyka/test/cw-czl-l1-r-wpis']));
     // Every page of every topic is one parseTarget accepts, and the server's shape check too.
     for (const m of allModules) for (const x of moduleTargets(m.id)) expect(parseTarget(targetString(x))).toEqual(x.item ? x : expect.objectContaining({ moduleId: m.id, section: x.section }));
-    // A test of one task is listed once, as the test.
-    const single = allModules.find((m) => m.testQuestions.length === 1);
-    // Every topic has 13 or more tasks since stage 7.3; the rule stays checked if a topic ever has one.
-    if (single) expect(moduleTargets(single.id).some((x) => x.task)).toBe(false);
     expect(moduleTargets('nope')).toEqual([]);
   });
 });

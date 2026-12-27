@@ -37,7 +37,7 @@ const AssignUnitDialog: React.FC<{ module: MaturaModule; unit: CourseUnit; onClo
   const chosen = students.filter((s) => studentIds.includes(s.id));
   const basic = chosen.some((s) => s.level === 'podstawowa');
   const isOn = (r: AssignRow) => own[r.key] ?? !(basic && r.level === 'R');
-  const targets = rows.filter(isOn).flatMap((r) => r.targets);
+  const targets = rows.filter(isOn).map((r) => r.target);
 
   const suggested = suggestDue(studentIds, lessons, now);
   const dueAt = ownDue ?? suggested.dueAt;
@@ -57,10 +57,7 @@ const AssignUnitDialog: React.FC<{ module: MaturaModule; unit: CourseUnit; onClo
     }
   };
 
-  const nameOf = (r: AssignRow) => {
-    const name = [r.nameKey && t(r.nameKey), r.title].filter(Boolean).join(': ');
-    return r.targets.length > 1 ? `${name} (${r.targets.length})` : name;
-  };
+  const nameOf = (r: AssignRow) => `${[r.nameKey && t(r.nameKey), r.title].filter(Boolean).join(': ')}${r.answer ? ` (${t(`answer.${r.answer}`)})` : ''}`;
 
   return (
     <Dialog

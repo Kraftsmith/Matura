@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Circle, Clock3, Lock } from 'lucide-react';
+import { CheckCircle2, Circle, Lock } from 'lucide-react';
 import { Chip, type ChipTone } from '../ui';
 import type { ItemStatus } from '../../homework';
 import type { HomeworkItem, LessonStatus } from '../../schedule';
@@ -41,8 +41,6 @@ export const ItemLine: React.FC<ItemLineProps> = ({ item, status, href, action, 
   const icon =
     status.state === 'done' ? (
       status.tick?.by === 'teacher' ? <Lock className="h-5 w-5 shrink-0 text-success" aria-label={t('hw.teacherTick')} /> : <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-label={t('hw.done')} />
-    ) : status.state === 'earlier' ? (
-      <Clock3 className="h-5 w-5 shrink-0 text-warning" aria-label={t('hw.earlier', { date: '' })} />
     ) : (
       <Circle className="h-5 w-5 shrink-0 text-ink-3" aria-label={t('hw.todo')} />
     );

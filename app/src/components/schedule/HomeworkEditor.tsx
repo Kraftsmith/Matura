@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Link2, Plus, Trash2, Type } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ApiError } from '../../accountApi';
 import { assignedAtOf, homeworkItemStatus, homeworkProgress, workForItem, type SuggestedDue } from '../../homework';
-import type { Homework, HomeworkItem, ItemDraft } from '../../schedule';
-import { addTick, createHomework, deleteHomework, patchHomework, removeTick } from '../../scheduleApi';
+import type { Homework, ItemDraft } from '../../schedule';
+import { createHomework, deleteHomework, patchHomework } from '../../scheduleApi';
 import { formatMoment } from '../../time';
 import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
@@ -11,37 +11,26 @@ import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { WorkAnswers } from '../CompletedTasks';
 import { MessageDialog } from '../messages/MessageDialog';
-import { Button, Chip, TextField, fieldClass } from '../ui';
+import { Button, TextField } from '../ui';
 import { ItemLine } from './common';
 import { DueField } from './DueField';
-import { useItemLabel, useLocale } from './scheduleFormat';
+import { useItemParts, useLocale } from './scheduleFormat';
+import { StudentPicker } from './StudentPicker';
 import { TargetPicker } from './TargetPicker';
 
-/** One learner's items: the state of each, when it was done, the answers behind it and the teacher's "Zalicz". */
-export const LearnerItems: React.FC<{ homework: Homework; studentId: string; onChanged: () => void }> = ({ homework, studentId, onChanged }) => {
+/** One learner's items: the state of each, when it was done and the answers behind it. */
+const LearnerItems: React.FC<{ homework: Homework; studentId: string }> = ({ homework, studentId }) => {
   const { t } = useSettings();
   const locale = useLocale();
   const { allStates } = useProgress();
-  const [busy, setBusy] = useState<string>();
   const state = allStates[studentId];
-
-  const toggle = async (item: HomeworkItem, accept: boolean) => {
-    setBusy(item.id);
-    try {
-      await (accept ? addTick(item.id, studentId) : removeTick(item.id, studentId));
-      onChanged();
-    } finally {
-      setBusy(undefined);
-    }
-  };
 
   return (
     <ul className="divide-y divide-line-soft">
       {homework.items.map((item) => {
         const status = homeworkItemStatus(item, state, assignedAtOf(homework, item, studentId), homework.ticks[item.id]?.[studentId]);
-        const teacherTick = status.tick?.by === 'teacher';
         const work = workForItem(item, state);
-        const doneAt = status.tick?.by === 'student' ? status.tick.doneAt : status.state === 'done' ? status.evidence.at : undefined;
+        const doneAt = status.tick?.by === 'student' ? status.tick.doneAt : status.state === 'done' && !status.earlier ? status.evidence.at : undefined;
         return (
           <ItemLine
             key={item.id}
@@ -50,11 +39,6 @@ export const LearnerItems: React.FC<{ homework: Homework; studentId: string; onC
             href={item.kind === 'link' && item.target ? `#${item.target}` : undefined}
             note={doneAt ? formatMoment(doneAt, locale) : status.state === 'todo' && work ? t('hw.started') : undefined}
             details={work?.answers ? <WorkAnswers answers={work.answers} /> : work?.text ? <p className="max-w-[72ch] text-sm leading-6 whitespace-pre-wrap text-ink">{work.text}</p> : undefined}
-            action={
-              <Button size="sm" variant="ghost" disabled={busy === item.id} onClick={() => void toggle(item, !teacherTick)}>
-                {teacherTick ? t('hw.unaccept') : t('hw.accept')}
-              </Button>
-            }
           />
         );
       })}
@@ -62,8 +46,8 @@ export const LearnerItems: React.FC<{ homework: Homework; studentId: string; onC
   );
 };
 
-/** Each learner's items, and "Przypomnij" while something is still to do. */
-export const HomeworkStatusTable: React.FC<{ homework: Homework; onChanged: () => void }> = ({ homework, onChanged }) => {
+/** Each learner's items with the way to check them, and "Przypomnij" while something is still to do. */
+export const HomeworkStatusTable: React.FC<{ homework: Homework }> = ({ homework }) => {
   const { t } = useSettings();
   const locale = useLocale();
   const { students } = useUser();
@@ -74,18 +58,25 @@ export const HomeworkStatusTable: React.FC<{ homework: Homework; onChanged: () =
     <div className="grid gap-3">
       {homework.students.map((s) => {
         const name = students.find((x) => x.id === s.id)?.name ?? s.id;
-        const complete = homeworkProgress(homework, s.id, allStates[s.id]).complete;
+        const { complete, checked } = homeworkProgress(homework, s.id, allStates[s.id]);
         return (
           <div key={s.id} className="rounded-lg border border-line px-4 py-2">
             <p className="flex flex-wrap items-center justify-between gap-2 text-sm leading-5 font-semibold text-ink">
               {name}
-              {!complete && (
-                <button type="button" onClick={() => setRemind({ id: s.id, name })} className="cursor-pointer font-semibold text-primary hover:underline">
-                  {t('msg.remind')}
-                </button>
-              )}
+              <span className="flex items-center gap-3">
+                {!complete && !checked && (
+                  <button type="button" onClick={() => setRemind({ id: s.id, name })} className="cursor-pointer font-semibold text-primary hover:underline">
+                    {t('msg.remind')}
+                  </button>
+                )}
+                {students.some((x) => x.id === s.id) && (
+                  <a href={`#zadania/${homework.id}/${s.id}`} className="font-semibold text-primary hover:underline">
+                    {t(checked ? 'hw.checked' : 'teacher.check')}
+                  </a>
+                )}
+              </span>
             </p>
-            <LearnerItems homework={homework} studentId={s.id} onChanged={onChanged} />
+            <LearnerItems homework={homework} studentId={s.id} />
           </div>
         );
       })}
@@ -116,14 +107,14 @@ const draftsOf = (homework?: Homework): ItemDraft[] => homework?.items.map((i) =
 /** Create or edit homework, given on a lesson or not. Saved with one button. */
 export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialStudents = [], lessonId, homework, suggest, onChanged, onCancel, onDirty }) => {
   const { t } = useSettings();
-  const locale = useLocale();
-  const label = useItemLabel();
+  const parts = useItemParts();
   const { students } = useUser();
   const inClass = (id: string) => students.some((s) => s.id === id);
   // Only the class can be given homework: a lesson may still list someone who left. Those who already have it stay in the choice.
   const choices = [...people.filter((p) => inClass(p.id)), ...students.filter((s) => homework?.students.some((x) => x.id === s.id) && !people.some((p) => p.id === s.id))];
   const given = homework?.students.map((s) => s.id).filter(inClass);
   const [studentIds, setStudentIds] = useState<string[]>(given ?? initialStudents.filter(inClass));
+  const [start] = useState(studentIds);
   const [ownDue, setOwnDue] = useState(homework?.dueAt);
   const suggested = suggest(studentIds);
   const dueAt = ownDue ?? suggested.dueAt;
@@ -131,7 +122,6 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   // Homework already given may be late; new homework cannot be.
   const past = !homework && new Date(dueAt).getTime() <= now;
   const [items, setItems] = useState<ItemDraft[]>(() => draftsOf(homework));
-  const [adding, setAdding] = useState<'course' | 'text' | undefined>(homework ? undefined : 'course');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -139,34 +129,14 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   const all: ItemDraft[] = text.trim() ? [...items, { kind: 'text', text: text.trim() }] : items;
   const ready = all.length > 0 && studentIds.length > 0 && !past;
 
-  const dirty =
-    JSON.stringify(all) !== JSON.stringify(draftsOf(homework)) ||
-    (!!given && (ownDue !== homework?.dueAt || given.length !== studentIds.length || given.some((id) => !studentIds.includes(id))));
+  const dirty = JSON.stringify(all) !== JSON.stringify(draftsOf(homework)) || (!!homework && (dueAt !== homework.dueAt || start.length !== studentIds.length || start.some((id) => !studentIds.includes(id))));
   useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
 
-  const toggleStudent = (id: string) => setStudentIds((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
-  const everyone = choices.every((c) => studentIds.includes(c.id));
-
-  const move = (i: number, d: number) =>
-    setItems((list) => {
-      const next = [...list];
-      const [item] = next.splice(i, 1);
-      next.splice(i + d, 0, item);
-      return next;
-    });
-
-  // Both ways of adding stay open: homework is usually several items.
-  const addTarget = (target: string) => setItems((list) => [...list, { kind: 'link', target, text: '' }]);
+  const addTarget = (target: string) => setItems((list) => (list.some((i) => i.target === target) ? list : [...list, { kind: 'link', target, text: '' }]));
 
   const addText = () => {
     setItems(all);
     setText('');
-  };
-
-  // A text typed and left in the field goes on the list: a closed field must not hide what will be saved.
-  const switchAdding = (to: 'course' | 'text') => {
-    addText();
-    setAdding(adding === to ? undefined : to);
   };
 
   const save = async () => {
@@ -200,112 +170,62 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
 
   return (
     <div className="grid gap-4">
+      <StudentPicker people={choices} value={studentIds} onChange={setStudentIds} />
+
       <div className="grid gap-1.5">
-        <span className="text-sm leading-5 font-semibold text-ink">{t('hw.forWhom')}</span>
-        <div className="flex flex-wrap items-center gap-2">
-          {choices.map((p) => (
-            <button key={p.id} type="button" aria-pressed={studentIds.includes(p.id)} onClick={() => toggleStudent(p.id)} className="cursor-pointer rounded-full">
-              <Chip tone={studentIds.includes(p.id) ? 'primary' : 'neutral'}>{p.name}</Chip>
-            </button>
-          ))}
-          {choices.length > 1 && (
-            <button type="button" onClick={() => setStudentIds(everyone ? [] : choices.map((c) => c.id))} className="cursor-pointer px-1 text-sm leading-5 font-semibold text-primary hover:underline">
-              {t(everyone ? 'hw.nobody' : 'hw.everyone')}
-            </button>
-          )}
-        </div>
-        {studentIds.length === 0 && <p className="text-sm leading-5 text-ink-2">{t('cal.pickStudents')}</p>}
+        <span className="text-sm leading-5 font-semibold text-ink">{t('hw.items')}</span>
+        {items.length > 0 && (
+          <ul className="divide-y divide-line-soft rounded-lg border border-line px-4">
+            {items.map((item, i) => {
+              const { section, title } = parts({ kind: item.kind, target: item.target, text: item.text });
+              return (
+                <li key={item.id ?? item.target ?? `${i}-${item.text}`} className="flex items-center justify-between gap-3 py-1.5">
+                  <span className="min-w-0 text-base leading-6 text-ink">
+                    {item.kind === 'text' ? title : `${section}: ${title}`}
+                    {item.kind === 'link' && item.text && <span className="block text-sm leading-5 text-ink-2">{item.text}</span>}
+                  </span>
+                  <Button variant="ghost" size="icon" className="shrink-0" aria-label={`${t('hw.removeItem')}: ${title}`} title={t('hw.removeItem')} onClick={() => setItems((list) => list.filter((_, j) => j !== i))}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <TargetPicker onPick={addTarget} taken={items.flatMap((i) => (i.target ? [i.target] : []))} />
+      <div className="flex items-end gap-2">
+        <TextField
+          className="min-w-0 flex-1"
+          label={t('hw.ownTask')}
+          placeholder={t('hw.textPlaceholder')}
+          maxLength={500}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') addText();
+          }}
+        />
+        <Button variant="secondary" disabled={!text.trim()} onClick={addText}>
+          {t('hw.addItem')}
+        </Button>
       </div>
 
       <DueField value={dueAt} onChange={setOwnDue} suggested={suggested} now={now} error={past ? t('hw.duePast') : undefined} />
 
-      <div className="grid gap-2">
-        <span className="text-sm leading-5 font-semibold text-ink">{t('hw.items')}</span>
-        {items.length > 0 ? (
-          <ol className="grid gap-2">
-            {items.map((item, i) => (
-              <li key={item.id ?? item.target ?? `${i}-${item.text}`} className="grid gap-2 rounded-lg border border-line px-3 py-2">
-                <div className="flex items-start gap-2">
-                  {item.kind === 'link' ? <Link2 className="mt-1 h-4 w-4 shrink-0 text-primary" /> : <Type className="mt-1 h-4 w-4 shrink-0 text-primary" />}
-                  <span className="min-w-0 flex-1 text-base leading-6 text-ink">{item.kind === 'link' ? label(item) : item.text}</span>
-                  <div className="flex shrink-0 gap-1">
-                    <Button variant="ghost" size="icon" disabled={i === 0} aria-label={t('hw.moveUp')} title={t('hw.moveUp')} onClick={() => move(i, -1)}>
-                      <ArrowUp className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" disabled={i === items.length - 1} aria-label={t('hw.moveDown')} title={t('hw.moveDown')} onClick={() => move(i, 1)}>
-                      <ArrowDown className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" aria-label={t('hw.removeItem')} title={t('hw.removeItem')} onClick={() => setItems((list) => list.filter((_, j) => j !== i))}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                {item.kind === 'link' && (
-                  <input
-                    className={`${fieldClass} py-1.5 text-sm`}
-                    aria-label={t('hw.comment')}
-                    placeholder={t('hw.comment')}
-                    maxLength={200}
-                    value={item.text}
-                    onChange={(e) => setItems((list) => list.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
-                  />
-                )}
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="text-sm leading-5 text-ink-2">{t('hw.noItems')}</p>
-        )}
-      </div>
-
-      <div className="grid gap-3">
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant={adding === 'course' ? 'secondary' : 'ghost'} aria-pressed={adding === 'course'} onClick={() => switchAdding('course')}>
-            <Link2 className="h-4 w-4" />
-            {t('hw.fromCourse')}
-          </Button>
-          <Button size="sm" variant={adding === 'text' ? 'secondary' : 'ghost'} aria-pressed={adding === 'text'} onClick={() => switchAdding('text')}>
-            <Type className="h-4 w-4" />
-            {t('hw.asText')}
-          </Button>
-        </div>
-        {adding === 'course' && <TargetPicker onPick={addTarget} taken={items.flatMap((i) => (i.target ? [i.target] : []))} />}
-        {adding === 'text' && (
-          <div className="flex flex-wrap items-end gap-2">
-            <TextField
-              className="min-w-60 flex-1"
-              aria-label={t('hw.asText')}
-              placeholder={t('hw.textPlaceholder')}
-              maxLength={500}
-              value={text}
-              autoFocus
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') addText();
-              }}
-            />
-            <Button size="sm" variant="secondary" disabled={!text.trim()} onClick={addText}>
-              <Plus className="h-4 w-4" />
-              {t('hw.addItem')}
-            </Button>
-          </div>
-        )}
-      </div>
-
       {error && <p className="text-sm leading-5 text-error">{error}</p>}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line-soft pt-4">
-        <Button size="sm" disabled={busy || !ready} onClick={() => void save()}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button disabled={busy || !ready} onClick={() => void save()}>
           {t(busy ? 'save.saving' : homework ? 'profile.save' : 'hw.assign')}
         </Button>
         {onCancel && (
-          <Button size="sm" variant="ghost" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel}>
             {t('add.cancel')}
           </Button>
         )}
-        <span className="text-sm leading-5 text-ink-2">{t('hw.due', { date: formatMoment(dueAt, locale) })}</span>
         {homework && (
-          <Button size="sm" variant="ghost" className="ml-auto" disabled={busy} onClick={() => void remove()}>
-            <Trash2 className="h-4 w-4" />
+          <Button variant="ghost" className="text-error!" disabled={busy} onClick={() => void remove()}>
             {t('hw.remove')}
           </Button>
         )}

@@ -12,6 +12,7 @@ describe('notification text', () => {
     const n = make({ kind: 'homework_done', actor: { id: 'maria', name: 'Maria' }, data: { dueAt: '2026-11-13T16:00:00Z' } });
     expect(notificationText(n, t, 'pl-PL')).toBe('Maria: zadanie domowe zrobione · do pt., 13.11, 17:00');
     expect(notificationHref(n)).toBe('#dashboard/maria/zadania');
+    expect(notificationHref({ ...n, homeworkId: 'h1' })).toBe('#zadania/h1/maria');
   });
 
   it('falls back to the role when the account is gone', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { suggestDue } from './homework';
-import { assignmentsOf, boardCounts, boardEntries, boardLearner, boardStudents, boardTab } from './homeworkBoard';
+import { assignmentsOf, boardWork, boardWorks, tileWork, todosOf, worksOf } from './homeworkBoard';
 import { emptyModuleProgress, type ModuleProgress, type ProgressState } from './progress-context';
 import type { Homework, HomeworkItem, Lesson, LessonStatus } from './schedule';
 
@@ -34,100 +34,82 @@ const work = (module: Partial<ModuleProgress>): ProgressState => ({ version: 1, 
 const testAt = (lastAt: string) => work({ test: { best: 90, last: 90, attempts: 1, lastAt } });
 const tick = (by: 'student' | 'teacher', doneAt: string, who = 'maria') => ({ [READ.id]: { [who]: { by, doneAt } } });
 
-describe('a learner on the homework panel', () => {
-  it('counts what is done and when the learner last worked on it', () => {
-    const l = boardLearner(hw('a', { ticks: tick('student', LATER) }), 'maria', testAt(AFTER), NOW);
-    expect(l).toEqual({ id: 'maria', done: 2, total: 2, complete: true, overdue: false, earlier: 0, started: 0, lastAt: LATER });
+/** The homework with the teacher's mark on Maria's work. */
+const checkedHw = (id: string, checkedItems: string[], o: Partial<Homework> = {}, checkedAt = LATER): Homework =>
+  hw(id, { students: [{ id: 'maria', assignedAt: GIVEN, checkedAt, checkedItems }], ...o });
+
+describe('the group of a learner\'s work', () => {
+  it('is under way, late after the deadline, to check once all is done', () => {
+    expect(boardWork(hw('a'), 'maria', testAt(AFTER), NOW)).toMatchObject({ done: 1, total: 2, group: 'open' });
+    expect(boardWork(hw('a'), 'maria', testAt(AFTER), PAST_DUE)).toMatchObject({ done: 1, group: 'overdue' });
+    expect(boardWork(hw('a', { ticks: tick('student', LATER) }), 'maria', testAt(AFTER), PAST_DUE)).toMatchObject({ done: 2, group: 'toCheck' });
   });
 
-  it('is late only after the deadline and only with something left', () => {
-    expect(boardLearner(hw('a'), 'maria', testAt(AFTER), NOW).overdue).toBe(false);
-    expect(boardLearner(hw('a'), 'maria', testAt(AFTER), PAST_DUE)).toMatchObject({ done: 1, overdue: true });
-    expect(boardLearner(hw('a', { ticks: tick('teacher', LATER) }), 'maria', testAt(AFTER), PAST_DUE)).toMatchObject({ done: 2, overdue: false });
+  it('counts what was done before the homework was given', () => {
+    expect(boardWork(hw('a', { items: [TEST] }), 'maria', testAt(BEFORE), NOW)).toMatchObject({ done: 1, group: 'toCheck' });
   });
 
-  it('sets work from before the homework apart: it waits for the teacher', () => {
-    const l = boardLearner(hw('a'), 'maria', testAt(BEFORE), NOW);
-    expect(l).toMatchObject({ done: 0, earlier: 1, started: 0 });
-    expect(l.lastAt).toBeUndefined();
+  it('does not count work only started', () => {
+    expect(boardWork(hw('a', { items: [link('czlowiek/pisanie')] }), 'maria', work({ essay: { text: 'In today', at: AFTER } }), NOW)).toMatchObject({ done: 0, group: 'open' });
   });
 
-  it('tells answers saved but not checked from nothing at all', () => {
-    const started = work({ testWork: { answers: { 'test-1': 'looks' }, checked: {} } as ModuleProgress['testWork'] });
-    expect(boardLearner(hw('a'), 'maria', started, NOW)).toMatchObject({ done: 0, started: 1 });
-    expect(boardLearner(hw('a'), 'maria', undefined, NOW)).toMatchObject({ done: 0, started: 0, earlier: 0 });
+  it('is checked with something left too, and no longer late', () => {
+    expect(boardWork(checkedHw('a', [TEST.id]), 'maria', testAt(AFTER), PAST_DUE)).toMatchObject({ done: 1, group: 'checked', checkedAt: LATER });
   });
 
-  it('shows an essay under way as started: the teacher can read it, it is not done', () => {
-    const l = boardLearner(hw('a', { items: [link('czlowiek/pisanie')] }), 'maria', work({ essay: { text: 'In today', at: AFTER } }), NOW);
-    expect(l).toMatchObject({ done: 0, started: 1, complete: false });
+  it('goes back to be checked when an item left is done later', () => {
+    const after = checkedHw('a', [TEST.id], { ticks: tick('student', LATER) });
+    expect(boardWork(after, 'maria', testAt(AFTER), PAST_DUE).group).toBe('toCheck');
+    // Something new, not everything yet.
+    expect(boardWork(checkedHw('b', [], {}), 'maria', testAt(LATER), PAST_DUE).group).toBe('toCheck');
   });
 
-  it('does not take the teacher\'s tick for something the learner did', () => {
-    expect(boardLearner(hw('a', { items: [READ], ticks: tick('teacher', LATER) }), 'maria', undefined, NOW).lastAt).toBeUndefined();
+  it('stays checked when a done item is done again', () => {
+    expect(boardWork(checkedHw('a', [TEST.id]), 'maria', testAt('2026-11-13T10:00:00.000Z'), PAST_DUE).group).toBe('checked');
   });
 
-  it('counts from the learner\'s own assignment when they were added later', () => {
-    const late = hw('a', { items: [TEST], students: [{ id: 'maria', assignedAt: LATER }] });
-    expect(boardLearner(late, 'maria', testAt(AFTER), NOW)).toMatchObject({ done: 0, earlier: 1 });
+  it('is each learner\'s own, in shared homework too', () => {
+    const shared = hw('a', { students: [{ id: 'maria', assignedAt: GIVEN, checkedAt: LATER, checkedItems: [] }, { id: 'evgeny', assignedAt: GIVEN }] });
+    expect(boardWorks([shared], ['maria', 'evgeny'], {}, NOW).map((w) => [w.studentId, w.group])).toEqual([
+      ['maria', 'checked'],
+      ['evgeny', 'open'],
+    ]);
+  });
+
+  it('leaves out learners who left the class and homework without items', () => {
+    expect(boardWorks([hw('a', { students: [{ id: 'anna', assignedAt: GIVEN }] }), hw('b', { items: [] })], ['maria'], {}, NOW)).toEqual([]);
   });
 });
 
-describe('the list on the homework panel', () => {
-  const states = { maria: testAt(AFTER), evgeny: undefined };
-  const done = hw('done', { items: [TEST], students: [{ id: 'maria', assignedAt: GIVEN }], dueAt: '2026-11-12T08:00:00.000Z' });
-  const overdue = hw('overdue', { dueAt: '2026-11-11T16:00:00.000Z' });
-  const soon = hw('soon', { dueAt: '2026-11-13T16:00:00.000Z' });
-  const far = hw('far', { dueAt: '2026-11-20T16:00:00.000Z' });
-  const list = [done, overdue, soon, far];
+describe('the lists of the teacher', () => {
+  const only = (id: string, dueAt: string, o: Partial<Homework> = {}) => hw(id, { items: [READ], students: [{ id: 'maria', assignedAt: GIVEN }], dueAt, ...o });
+  const late1 = only('late1', '2026-11-11T16:00:00.000Z');
+  const late2 = only('late2', '2026-11-12T08:00:00.000Z');
+  const soon = only('soon', '2026-11-13T16:00:00.000Z');
+  const far = only('far', '2026-11-20T16:00:00.000Z');
+  const ready = only('ready', '2026-11-19T16:00:00.000Z', { ticks: tick('student', AFTER) });
+  const old = checkedHw('old', [], { items: [READ] }, AFTER);
+  const fresh = checkedHw('fresh', [], { items: [READ] }, LATER);
+  const works = boardWorks([far, late2, soon, old, late1, fresh, ready], ['maria'], {}, NOW);
+  const ids = (list: { homework: Homework }[]) => list.map((w) => w.homework.id);
 
-  it('puts the latest deadline first and names the state of each', () => {
-    const entries = boardEntries(list, ['maria', 'evgeny'], states, NOW);
-    expect(entries.map((e) => [e.homework.id, e.state])).toEqual([
-      ['far', 'open'],
-      ['soon', 'open'],
-      ['done', 'done'],
-      ['overdue', 'overdue'],
-    ]);
-    expect(boardCounts(entries)).toEqual({ all: 4, open: 2, overdue: 1, done: 1 });
+  it('puts the earliest deadline first, and the latest check first', () => {
+    expect(ids(worksOf(works, 'overdue'))).toEqual(['late1', 'late2']);
+    expect(ids(worksOf(works, 'open'))).toEqual(['soon', 'far']);
+    expect(ids(worksOf(works, 'toCheck'))).toEqual(['ready']);
+    expect(ids(worksOf(works, 'checked'))).toEqual(['fresh', 'old']);
   });
 
-  it('reads the homework under way from the nearest deadline', () => {
-    const entries = boardEntries(list, ['maria', 'evgeny'], states, NOW);
-    expect(boardTab(entries, 'open').map((e) => e.homework.id)).toEqual(['soon', 'far']);
-    expect(boardTab(entries, 'all').map((e) => e.homework.id)).toEqual(['far', 'soon', 'done', 'overdue']);
+  it('asks for lessons first, then works to check, then late ones, the oldest first in each', () => {
+    const lesson = (id: string, startsAt: string, status: LessonStatus = 'planned'): Lesson => ({ id, startsAt, durationMin: 60, status, plan: '', summary: '', participants: [{ id: 'maria', name: 'Maria' }], homework: [] });
+    const lessons = [lesson('l2', '2026-11-11T16:00:00.000Z'), lesson('l1', '2026-11-05T16:00:00.000Z'), lesson('held', '2026-11-04T16:00:00.000Z', 'held'), lesson('next', '2026-11-18T16:00:00.000Z')];
+    expect(todosOf(lessons, works, NOW).map((x) => (x.kind === 'lesson' ? x.lesson.id : `${x.kind}:${x.work.homework.id}`))).toEqual(['l1', 'l2', 'check:ready', 'overdue:late1', 'overdue:late2']);
   });
 
-  it('is done before the deadline once everyone is', () => {
-    const [entry] = boardEntries([hw('a', { items: [TEST], students: [{ id: 'maria', assignedAt: GIVEN }] })], ['maria'], states, NOW);
-    expect(entry.state).toBe('done');
-  });
-
-  it('shows one learner only their own homework, with their own state', () => {
-    const entries = boardEntries(list, ['evgeny'], states, NOW);
-    expect(entries.map((e) => e.homework.id)).toEqual(['far', 'soon', 'overdue']);
-    expect(entries.every((e) => e.learners.length === 1 && e.learners[0].id === 'evgeny')).toBe(true);
-  });
-
-  it('leaves out learners who left the class, and homework with nobody left', () => {
-    const entries = boardEntries([soon, hw('gone', { students: [{ id: 'anna', assignedAt: GIVEN }] })], ['maria'], states, NOW);
-    expect(entries.map((e) => e.homework.id)).toEqual(['soon']);
-    expect(entries[0].learners.map((l) => l.id)).toEqual(['maria']);
-  });
-
-  it('sums up every learner of the class, those without homework too', () => {
-    const entries = boardEntries(list, ['maria', 'evgeny', 'anna'], states, NOW);
-    expect(boardStudents(entries, ['maria', 'evgeny', 'anna'])).toEqual([
-      { id: 'maria', given: 4, open: 2, overdue: 1, toAccept: 0, next: { dueAt: '2026-11-13T16:00:00.000Z', done: 1, total: 2 }, lastAt: AFTER },
-      { id: 'evgeny', given: 3, open: 2, overdue: 1, toAccept: 0, next: { dueAt: '2026-11-13T16:00:00.000Z', done: 0, total: 2 } },
-      { id: 'anna', given: 0, open: 0, overdue: 0, toAccept: 0 },
-    ]);
-  });
-
-  it('does not change the list it was given', () => {
-    const entries = boardEntries(list, ['maria', 'evgeny'], states, NOW);
-    boardTab(entries, 'open');
-    expect(entries.map((e) => e.homework.id)).toEqual(['far', 'soon', 'done', 'overdue']);
+  it('shows on the tile a late work first, then the nearest one, and nothing checked', () => {
+    expect(tileWork(works, 'maria')?.homework.id).toBe('late1');
+    expect(tileWork(boardWorks([far, soon, old], ['maria'], {}, NOW), 'maria')?.homework.id).toBe('soon');
+    expect(tileWork(boardWorks([old], ['maria'], {}, NOW), 'maria')).toBeUndefined();
   });
 });
 
@@ -154,6 +136,11 @@ describe('the mark on an exercise', () => {
     expect(assignmentsOf(target, [maria], ids, states, NOW)).toHaveLength(1);
     expect(assignmentsOf(target, [maria], ids, states, PAST_DUE)).toEqual([]);
     expect(assignmentsOf(target, [hw('b')], ids, states, PAST_DUE)).toHaveLength(1);
+  });
+
+  it('goes once the deadline is over and the teacher has checked it, done or not', () => {
+    expect(assignmentsOf(target, [checkedHw('a', [])], ids, {}, NOW)).toHaveLength(1);
+    expect(assignmentsOf(target, [checkedHw('a', [])], ids, {}, PAST_DUE)).toEqual([]);
   });
 
   it('does not count learners who left the class', () => {

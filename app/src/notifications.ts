@@ -29,7 +29,8 @@ const num = (data: Record<string, unknown>, key: string): number => (typeof data
 export const notificationHref = (n: AppNotification): string => {
   switch (n.kind) {
     case 'homework_done':
-      return n.actor ? `#dashboard/${n.actor.id}/zadania` : '#dashboard';
+      if (!n.actor) return '#zadania';
+      return n.homeworkId ? `#zadania/${n.homeworkId}/${n.actor.id}` : `#dashboard/${n.actor.id}/zadania`;
     case 'student_joined':
       return n.actor ? `#dashboard/${n.actor.id}` : '#dashboard';
     default:

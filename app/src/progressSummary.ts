@@ -8,7 +8,7 @@ import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, emptyModuleProgress, type LanguageWork, type ModuleProgress, type ProgressState } from './progress-context';
 import { deckOf, type TeacherCards } from './decks';
-import { isGapCorrect, isItemCorrect } from './languageUse';
+import { isGapCorrect, isItemCorrect, solvedAnswers } from './languageUse';
 import type { LanguageUseExercise } from './types';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { countWords, essaysOf } from './writing';
@@ -53,6 +53,8 @@ export interface WorkAnswer {
   label: string;
   answer: string;
   correct?: boolean;
+  /** The key, beside an answer that is wrong or missing; only in the teacher's view of a homework. */
+  expected?: string;
   /** Right only because the learner counted it themselves ("Uznaję swoją odpowiedź"); the teacher sees it marked. */
   selfAccepted?: boolean;
 }
@@ -82,28 +84,33 @@ export interface LanguageUseWork {
 
 const letterOf = (index: number) => String.fromCharCode(97 + index);
 
-/** The learner's answers to one exercise, each with the sentence or dialogue it belongs to. */
-export const languageAnswers = (e: LanguageUseExercise, work: LanguageWork): WorkAnswer[] => {
+/** The answer with its mark; `key` adds the right answer to a wrong one and keeps the lines left empty in checked work. */
+export const markedAnswer = (label: string, answer: string, correct: boolean | undefined, key?: string): WorkAnswer[] => {
+  if (!answer && (key === undefined || correct === undefined)) return [];
+  return [{ label, answer, correct, ...(key !== undefined && correct === false ? { expected: key } : {}) }];
+};
+
+/** The learner's answers to one exercise, each with the sentence or dialogue it belongs to. `withKey`: see markedAnswer. */
+export const languageAnswers = (e: LanguageUseExercise, work: LanguageWork, withKey = false): WorkAnswer[] => {
   const mark = (key: string, value: string) => (work.checked ? isItemCorrect(e, key, value) : undefined);
+  const solved = solvedAnswers(e);
   if (e.type === 'matching') {
-    return e.prompts.flatMap((prompt): WorkAnswer[] => {
-      const replyIndex = e.replies.findIndex((r) => r.id === work.answers[prompt.id]);
-      if (replyIndex < 0) return [];
-      return [{ label: prompt.text, answer: `${letterOf(replyIndex)}. ${e.replies[replyIndex].text}`, correct: mark(prompt.id, work.answers[prompt.id]) }];
-    });
+    const reply = (id: string | undefined) => {
+      const i = e.replies.findIndex((r) => r.id === id);
+      return i < 0 ? '' : `${letterOf(i)}. ${e.replies[i].text}`;
+    };
+    return e.prompts.flatMap((prompt) => markedAnswer(prompt.text, reply(work.answers[prompt.id]), mark(prompt.id, work.answers[prompt.id]), withKey ? reply(solved[prompt.id]) : undefined));
   }
   if (e.type === 'word-bank') {
-    return e.items.flatMap((item, i): WorkAnswer[] => {
-      const answer = work.answers[String(i)]?.trim();
-      return answer ? [{ label: item.sentence, answer, correct: mark(String(i), answer) }] : [];
+    return e.items.flatMap((item, i) => {
+      const answer = work.answers[String(i)]?.trim() ?? '';
+      return markedAnswer(item.sentence, answer, mark(String(i), answer), withKey ? item.answer : undefined);
     });
   }
-  return e.items.flatMap((item): WorkAnswer[] => {
-    const chosen = work.answers[item.id];
-    const option = chosen === undefined ? undefined : item.options[Number(chosen)];
-    if (option === undefined) return [];
+  return e.items.flatMap((item) => {
+    const option = (key: string | undefined) => (key && item.options[Number(key)] !== undefined ? `${String.fromCharCode(65 + Number(key))}. ${item.options[Number(key)]}` : '');
     const label = item.lines.map((l) => `${l.speaker}: ${l.text ?? ['______', l.after].filter(Boolean).join(' ')}`).join('\n');
-    return [{ label, answer: `${String.fromCharCode(65 + Number(chosen))}. ${option}`, correct: mark(item.id, chosen) }];
+    return markedAnswer(label, option(work.answers[item.id]), mark(item.id, work.answers[item.id]), withKey ? option(solved[item.id]) : undefined);
   });
 };
 
@@ -239,7 +246,6 @@ export const summarizeModule = (module: MaturaModule, p: ModuleProgress = emptyM
 export interface UserSummary {
   rows: ModuleSummary[];
   totalWords: number;
-  ownCards: number;
   masteredWords: number;
   reviewWords: number;
   wordsPct: number;
@@ -273,7 +279,6 @@ export const summarizeUser = (modules: MaturaModule[], state: ProgressState | un
   return {
     rows,
     totalWords,
-    ownCards: rows.reduce((a, r) => a + r.own, 0),
     masteredWords,
     reviewWords,
     wordsPct: totalWords ? Math.round((masteredWords / totalWords) * 100) : 0,

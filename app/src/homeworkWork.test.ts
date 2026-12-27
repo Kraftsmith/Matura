@@ -15,15 +15,21 @@ describe('workForItem', () => {
   it('lists a matching exercise as prompt → chosen reply, marked once checked', () => {
     const s = state({ exerciseWork: { 'czl-sj-1': { answers: { '1': 'c', '2': 'a' }, checked: true, at: '2026-11-02T10:00:00Z' } } });
     const work = workForItem(item('czlowiek/srodki/czl-sj-1'), s);
-    expect(work?.answers).toEqual([
+    expect(work?.answers?.slice(0, 2)).toEqual([
       { label: 'Thank you very much for your help.', answer: "c. Don't mention it.", correct: true },
-      { label: 'Could you help me for a second?', answer: "a. It's OK, don't worry about it.", correct: false },
+      { label: 'Could you help me for a second?', answer: "a. It's OK, don't worry about it.", correct: false, expected: 'e. With pleasure.' },
     ]);
+    expect(work?.answers?.slice(2).every((a) => a.answer === '' && a.correct === false && !!a.expected)).toBe(true);
+    expect(work?.score).toEqual({ correct: 1, total: 5 });
   });
 
   it('leaves the marks out until the exercise is checked', () => {
     const s = state({ exerciseWork: { 'czl-sj-1': { answers: { '1': 'c' }, checked: false, at: '2026-11-02T10:00:00Z' } } });
-    expect(workForItem(item('czlowiek/srodki/czl-sj-1'), s)?.answers?.[0].correct).toBeUndefined();
+    const work = workForItem(item('czlowiek/srodki/czl-sj-1'), s);
+    expect(work?.answers).toHaveLength(1);
+    expect(work?.answers?.[0].correct).toBeUndefined();
+    expect(work?.answers?.[0].expected).toBeUndefined();
+    expect(work?.score).toBeUndefined();
   });
 
   it('shows nothing once the key was revealed, or when nothing was done', () => {
@@ -71,10 +77,10 @@ describe('workForItem', () => {
       const at = '2026-11-02T10:00:00Z';
       const work = { answers: { [open.id]: 'zzqx' }, checked: true, selfAccepted: [open.id], at };
       const s = state(section === 'sluchanie' ? { listeningWork: { [set.id]: work } } : { readingWork: { [set.id]: work } });
-      expect(workForItem(item(`czlowiek/${section}/${set.id}`), s)?.answers?.[0]).toMatchObject({ answer: 'zzqx', correct: true, selfAccepted: true });
+      expect(workForItem(item(`czlowiek/${section}/${set.id}`), s)?.answers?.find((a) => a.answer)).toMatchObject({ answer: 'zzqx', correct: true, selfAccepted: true });
       // The key's own answer is right by the key, whatever the learner pressed.
       const keyed = state(section === 'sluchanie' ? { listeningWork: { [set.id]: { ...work, answers: { [open.id]: right } } } } : { readingWork: { [set.id]: { ...work, answers: { [open.id]: right } } } });
-      expect(workForItem(item(`czlowiek/${section}/${set.id}`), keyed)?.answers?.[0].selfAccepted).toBeUndefined();
+      expect(workForItem(item(`czlowiek/${section}/${set.id}`), keyed)?.answers?.find((a) => a.answer)?.selfAccepted).toBeUndefined();
     }
     expect(listeningSetsByModule.czlowiek?.some((x) => x.items.some((i) => isOpen(x, i) && !i.strict))).toBe(true);
   });

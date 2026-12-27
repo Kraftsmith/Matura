@@ -1,9 +1,9 @@
 import React from 'react';
-import { ClipboardList } from 'lucide-react';
-import { homeworkItemStatus, myHomeworkProgress, selfTickable } from '../../homework';
+import { Check, ClipboardList } from 'lucide-react';
+import { myHomeworkProgress, myItemStatus, selfTickable, workForItem } from '../../homework';
 import type { MyHomework } from '../../schedule';
 import { byStart } from '../../schedule';
-import { formatMoment } from '../../time';
+import { dayOf, formatDate, formatMoment } from '../../time';
 import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
 import { useSchedule } from '../../useSchedule';
@@ -11,8 +11,7 @@ import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { homeworkHref } from '../../courseTargets';
 import { Button, Card, Chip } from '../ui';
-import { ItemLine } from './common';
-import { useLocale } from './scheduleFormat';
+import { useItemParts, useItemResult, useLocale } from './scheduleFormat';
 import { useOpenHomework } from './useOpenHomework';
 
 /** One homework with its items, as the learner works through it. */
@@ -20,12 +19,14 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
   const { t } = useSettings();
   const { user } = useUser();
   const locale = useLocale();
+  const parts = useItemParts();
+  const result = useItemResult();
   const { state } = useProgress();
   const { tickMine } = useSchedule();
   const now = useNow();
   const p = myHomeworkProgress(homework, state, now);
 
-  if (compact && p.complete) {
+  if (compact && p.complete && !p.checked) {
     return (
       <p className="flex items-center gap-2 text-base leading-6 font-semibold text-success">
         <ClipboardList className="h-5 w-5" />
@@ -35,39 +36,63 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
   }
 
   return (
-    <Card as="article" className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <ClipboardList className="h-5 w-5 text-primary" />
-        <h3 className="text-lg leading-6 font-semibold">{t('hw.title')}</h3>
-        <span className="text-sm leading-5 text-ink-2">· {t('hw.due', { date: formatMoment(homework.dueAt, locale) })}</span>
-        <Chip size="sm" tone={p.complete ? 'success' : p.overdue ? 'error' : 'neutral'} className="ml-auto">
-          {p.complete ? t('hw.done') : p.overdue ? t('hw.overdue') : `${p.done}/${p.total}`}
+    <Card as="article" className="grid gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg leading-6 font-semibold">{t('hw.dueTitle', { date: formatMoment(homework.dueAt, locale) })}</h3>
+        <Chip tone={p.checked || p.complete ? 'success' : p.overdue ? 'error' : 'neutral'}>
+          {p.checked && homework.checkedAt
+            ? t('hw.checkedOn', { date: formatDate(dayOf(homework.checkedAt), locale) })
+            : p.complete
+              ? t('hw.done')
+              : `${p.overdue ? `${t('hw.overdue')} · ` : ''}${t('hwp.countOf', { done: p.done, total: p.total })}`}
         </Chip>
       </div>
-      <ul className="divide-y divide-line-soft">
+      {homework.comment && (
+        <div className="tile px-4 py-3">
+          <p className="text-sm leading-5 text-ink-2">{t('hw.teacherComment')}</p>
+          <p className="max-w-[72ch] text-base leading-6 whitespace-pre-wrap">{homework.comment}</p>
+        </div>
+      )}
+      <ul className="divide-y divide-line-soft border-t border-line-soft">
         {homework.items.map((item) => {
-          const status = homeworkItemStatus(item, state, homework.assignedAt > item.createdAt ? homework.assignedAt : item.createdAt, item.tick);
+          const status = myItemStatus(homework, item, state);
           const href = item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined;
-          const manual = selfTickable(item);
-          const locked = status.tick?.by === 'teacher';
+          const done = status.state === 'done';
+          const { section, title } = parts(item);
+          // A page the site cannot count and a task of the teacher's own are ticked by hand; an old tick of the teacher stays.
+          const manual = selfTickable(item) && status.tick?.by !== 'teacher';
           return (
-            <ItemLine
-              key={item.id}
-              item={item}
-              status={status}
-              href={href}
-              action={
-                manual && !locked ? (
-                  <Button size="sm" variant={status.state === 'done' ? 'ghost' : 'secondary'} onClick={() => void tickMine(item.id, status.state !== 'done')}>
-                    {status.state === 'done' ? t('hw.untick') : t('hw.done')}
-                  </Button>
-                ) : href && status.state !== 'done' ? (
-                  <a href={href} className="text-sm leading-5 font-semibold text-primary hover:underline">
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm leading-5 text-ink-2">{section}</p>
+                {href ? (
+                  <a href={href} className="text-base leading-6 text-ink hover:text-primary hover:underline">
+                    {title}
+                  </a>
+                ) : (
+                  <p className="text-base leading-6 whitespace-pre-wrap text-ink">{title}</p>
+                )}
+                {item.kind === 'link' && item.text && <p className="text-sm leading-5 text-ink-2">{item.text}</p>}
+              </div>
+              <span className="flex shrink-0 items-center gap-3">
+                {done && (
+                  <span className="flex items-center gap-1.5 text-base leading-6 font-semibold text-success">
+                    <Check aria-hidden className="h-5 w-5" />
+                    {result(item, status, workForItem(item, state), false).text}
+                  </span>
+                )}
+                {!done && href && (
+                  <a href={href} className="text-base leading-6 font-semibold text-primary hover:underline">
                     {t('hw.open')}
                   </a>
-                ) : undefined
-              }
-            />
+                )}
+                {manual && (
+                  <Button size="sm" variant={done ? 'ghost' : 'secondary'} onClick={() => void tickMine(item.id, !done)}>
+                    {done ? t('hw.untick') : t('hw.done')}
+                  </Button>
+                )}
+              </span>
+            </li>
           );
         })}
       </ul>

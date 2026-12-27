@@ -39,8 +39,11 @@ export const fetchHomework = (after?: Homework) => request<{ homework: Homework[
 export const createHomework = (draft: HomeworkDraft) => request<{ homework: Homework }>('POST', 'homework', {}, draft).then((r) => r.homework);
 export const patchHomework = (id: string, patch: Partial<HomeworkDraft>) => request<{ homework: Homework }>('PATCH', 'homework', { id }, patch).then((r) => r.homework);
 export const deleteHomework = (id: string) => request<{ ok: true }>('DELETE', 'homework', { id });
-export const addTick = (itemId: string, studentId: string) => request<{ ok: true }>('POST', 'tick', { item: itemId, student: studentId });
-export const removeTick = (itemId: string, studentId: string) => request<{ ok: true }>('DELETE', 'tick', { item: itemId, student: studentId });
+/** One homework by its id: the work page opened from an old address. */
+export const fetchOneHomework = (id: string) => request<{ homework: Homework[] }>('GET', 'homework', { only: id }).then((r) => r.homework[0]);
+/** "Sprawdzone" on a learner's whole homework, with the items done at this moment. */
+export const checkHomework = (homeworkId: string, studentId: string, body: { comment: string; items: string[] }) => request<{ ok: true }>('POST', 'check', { homework: homeworkId, student: studentId }, body);
+export const uncheckHomework = (homeworkId: string, studentId: string) => request<{ ok: true }>('DELETE', 'check', { homework: homeworkId, student: studentId });
 /** "Zadaj" next to an exercise: it joins the homework these learners have for that date, or starts a new one. */
 export const assignFromCourse = (body: { studentIds: string[]; target?: string; targets?: string[]; text: string; dueAt: string }) =>
   request<{ homework: Homework[] }>('POST', 'assign', {}, body).then((r) => r.homework);

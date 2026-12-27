@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
-import type { Flashcard, MaturaModule, TensePart, TestPassage, TestQuestion } from '../../types';
+import { testExercises, type TestExercise } from '../../testOrder';
+import type { Flashcard, MaturaModule } from '../../types';
 import type { UnitPlace } from '../../units';
-import { blockAnchor, unitDeck } from '../../units';
+import { blockAnchor, unitDeck, unitsOf } from '../../units';
+import { UNIT_DECK_PREFIX } from '../../routing';
 import { pictureOf } from '../../pictureAnchors';
 import { languageUseExercisesByModule } from '../../data/languageUseExercises';
 import { listeningSetsByModule } from '../../data/listening';
@@ -22,7 +24,6 @@ import { QuestionSet, type TestRun } from './QuestionSet';
 import { RuleBlock } from './RuleBlock';
 import { PictureBlock, RolePlayBlock, StimulusBlock } from './SpeakingBlocks';
 import { TenseBlock } from './TenseBlock';
-import { tenseParts } from '../../units';
 import { ListeningBlock, ReadingBlock, TextBlock } from './TextBlocks';
 import { VocabularySection } from './VocabularySection';
 import { WritingBlock } from './WritingBlock';
@@ -35,18 +36,6 @@ interface Block {
   exercises: number;
   render: (firstNumber: number) => React.ReactNode;
 }
-
-interface QuestionGroup {
-  passage?: TestPassage;
-  questions: TestQuestion[];
-}
-
-/** Questions on one text stand together; the ones without a text make one exercise after them. */
-const groupQuestions = (questions: TestQuestion[], passages: TestPassage[] = []): QuestionGroup[] =>
-  [
-    ...passages.map((passage) => ({ passage, questions: questions.filter((q) => q.passageId === passage.id) })),
-    { questions: questions.filter((q) => !passages.some((p) => p.id === q.passageId)) },
-  ].filter((g) => g.questions.length > 0);
 
 interface UnitSectionPageProps {
   module: MaturaModule;
@@ -85,15 +74,12 @@ export const UnitSectionPage: React.FC<UnitSectionPageProps> = ({ module, place,
   const run: TestRun = { moduleId, runTasks: foldedTasks.length ? shown : module.testQuestions, onScoreSave };
 
   const targets = unit.sections[section].map((address) => address.split('/'));
-  const questionsOf = (match: (q: TestQuestion) => boolean) =>
-    targets.flatMap(([, kind, item, id]) => {
-      const q = kind === 'gramatyka' && item === 'test' ? module.testQuestions.find((x) => x.id === id) : undefined;
-      return q && match(q) ? [q] : [];
-    });
-  const sets = (questions: TestQuestion[], first: number) => groupQuestions(questions, module.testPassages).map((g, i) => <QuestionSet key={g.questions[0].id} {...run} number={first + i} passage={g.passage} questions={g.questions} />);
+  const here = new Set(targets.flatMap(([, kind, item, id]) => (kind === 'gramatyka' && item === 'test' ? [id] : [])));
+  const exercises = testExercises(module).filter((e) => e.questions.some((q) => here.has(q.id)));
+  const sets = (list: TestExercise[], first: number) => list.map((e, i) => <QuestionSet key={e.id} {...run} number={first + i} exercise={e} />);
 
-  /** For a basic-level learner the R questions go into a set of their own, folded with the other R tasks. */
-  const byLevel = (questions: TestQuestion[]) => (filter === 'P' ? splitByLevel(questions, 'P') : { shown: questions, folded: [] });
+  /** For a basic-level learner the R exercises are folded with the other R tasks. */
+  const byLevel = (list: TestExercise[]) => (filter === 'P' ? splitByLevel(list, 'P') : { shown: list, folded: [] });
 
   const blocks: Block[] = targets.flatMap(([, kind, item]): Block[] => {
     const single = (level: 'P' | 'R', exercises: number, render: Block['render']): Block[] => [{ key: `${kind}/${item ?? ''}`, level, exercises, render }];
@@ -128,26 +114,23 @@ export const UnitSectionPage: React.FC<UnitSectionPageProps> = ({ module, place,
     }
     const rule = kind === 'gramatyka' ? module.grammarRules.find((r) => r.id === item) : undefined;
     if (!rule) return [];
-    const checks = questionsOf((q) => q.grammarRef?.ruleId === rule.id);
+    const checks = exercises.filter((e) => e.rule?.id === rule.id);
     const { shown: main, folded } = rule.level === 'R' ? { shown: checks, folded: [] } : byLevel(checks);
     const extra: Block[] = folded.length
-      ? [{ key: `${rule.id}-r`, level: 'R', exercises: groupQuestions(folded, module.testPassages).length, render: (n) => <div className="grid gap-4"><h2 className="text-2xl leading-8 font-semibold text-ink">{rule.lessonTitle ?? rule.title}</h2>{sets(folded, n)}</div> }]
+      ? [{ key: `${rule.id}-r`, level: 'R', exercises: folded.length, render: (n) => <div className="grid gap-4"><h2 className="text-2xl leading-8 font-semibold text-ink">{rule.lessonTitle ?? rule.title}</h2>{sets(folded, n)}</div> }]
       : [];
     const target = `${moduleId}/gramatyka/${rule.id}`;
     const level = rule.level === 'R' ? 'R' : 'P';
     const { tense } = rule;
     if (tense) {
       // The exercises on a tense stand after the parts of its page they check (§5.9).
-      const parts = tenseParts(tense).filter((part) => main.some((q) => q.grammarRef?.part === part));
-      const exercise = (part: TensePart, first: number) =>
-        parts.includes(part) && <QuestionSet {...run} number={first + parts.indexOf(part)} questions={main.filter((q) => q.grammarRef?.part === part)} />;
-      return [{ key: rule.id, level, exercises: parts.length, render: (n) => <TenseBlock target={target} title={rule.title} tense={tense} exercise={(part) => exercise(part, n)} /> }, ...extra];
+      return [{ key: rule.id, level, exercises: main.length, render: (n) => <TenseBlock target={target} title={rule.title} tense={tense} exercise={(part) => sets(main.filter((e) => e.part === part), n + main.findIndex((e) => e.part === part))} /> }, ...extra];
     }
     return [
       {
         key: rule.id,
         level,
-        exercises: groupQuestions(main, module.testPassages).length,
+        exercises: main.length,
         render: (n) => (
           <div className="grid gap-5">
             <RuleBlock target={target} rule={rule} />
@@ -160,17 +143,17 @@ export const UnitSectionPage: React.FC<UnitSectionPageProps> = ({ module, place,
   });
 
   if (section === 'use-of-english') {
-    const { shown: main, folded } = byLevel(questionsOf(() => true));
-    for (const [level, questions] of [['P', main], ['R', folded]] as const)
-      if (questions.length)
+    const { shown: main, folded } = byLevel(exercises);
+    for (const [level, list] of [['P', main], ['R', folded]] as const)
+      if (list.length)
         blocks.push({
           key: `questions-${level}`,
           level,
-          exercises: groupQuestions(questions, module.testPassages).length,
+          exercises: list.length,
           render: (n) => (
             <section className="grid gap-6">
               <h2 className="text-2xl leading-8 font-semibold text-ink">{t('unit.testTasks')}</h2>
-              {sets(questions, n)}
+              {sets(list, n)}
             </section>
           ),
         });
@@ -202,7 +185,7 @@ export const UnitSectionPage: React.FC<UnitSectionPageProps> = ({ module, place,
           />
         </>
       )}
-      {section === 'vocabulary' ? <VocabularySection moduleId={moduleId} cards={unitDeck(moduleId, unit, deck)} focusCardId={cardId} /> : main.map(show)}
+      {section === 'vocabulary' ? <VocabularySection moduleId={moduleId} target={`${moduleId}/fiszki/${UNIT_DECK_PREFIX}${unitsOf(moduleId).findIndex((u) => u.id === unit.id) + 1}`} cards={unitDeck(moduleId, unit, deck)} focusCardId={cardId} /> : main.map(show)}
       {section !== 'vocabulary' && main.length === 0 && <Callout>{t('unit.empty')}</Callout>}
       {extended.length > 0 && (
         <FoldedLevel count={extended.length}>
