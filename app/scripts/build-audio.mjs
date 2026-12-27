@@ -10,9 +10,12 @@
 // read by the browser's voice.
 //
 // Needs ELEVENLABS_API_KEY in app/.env.local (never committed) and an ElevenLabs voice id for every voice name used
-// in the data ('gb-f-1', 'us-m-1'…) in scripts/audio-voices.json. Optional: ELEVENLABS_MODEL.
+// in the data ('gb-f-1', 'us-m-1'…) in scripts/audio-voices.json: { "id", "model", "stability" }, chosen by listening:
+// with eleven_v3 a stability of 1 keeps the reading calm, without sighs and acting.
+// ffmpeg on PATH brings every voice to the same loudness (-16 LUFS) and writes the final file.
 // Node 24 runs the TypeScript data file directly.
 
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -28,9 +31,61 @@ const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const onlyModule = args.includes('--module') ? args[args.indexOf('--module') + 1] : undefined;
 
-const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
-// Mono MP3, 64 kbit/s: about 0.5 MB a minute (§9.4).
-const OUTPUT_FORMAT = 'mp3_44100_64';
+const OUTPUT_FORMAT = 'mp3_44100_128';
+const VOICE_SETTINGS = { similarity_boost: 0.75, style: 0, use_speaker_boost: true };
+const ATTEMPTS = 5;
+/** Lines made at the same time; the ElevenLabs plan allows five. */
+const PARALLEL = 4;
+
+/** Words the voices mispronounce, respelled for the voice only; the transcript keeps the real spelling. */
+const SPOKEN = { worrier: 'wurrier', 'I’d be terrible': "I'd be terrible" };
+const spokenText = (text) => Object.entries(SPOKEN).reduce((s, [word, say]) => s.replace(new RegExp(`\\b${word}\\b`, 'g'), say), text);
+
+/** Words a minute. Some voices read much faster than people speak; a faster line is slowed down to this, same pitch. */
+const MAX_WPM = 180;
+
+const tempoOf = (mp3, text) => {
+  const words = text.split(/\s+/).length;
+  if (words < 12) return 1;
+  // OUTPUT_FORMAT has a constant 128 kbit/s, so the size gives the length.
+  const minutes = (mp3.length * 8) / 128_000 / 60;
+  return Math.max(0.75, Math.min(1, MAX_WPM / (words / minutes)));
+};
+
+/** Mono MP3, 64 kbit/s: about 0.5 MB a minute (§9.4), at one loudness for all voices. */
+const writeLevelled = (mp3, text, path) =>
+  new Promise((done, fail) => {
+    const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', 'pipe:0', '-af', `atempo=${tempoOf(mp3, text).toFixed(3)},loudnorm=I=-16:TP=-1.5:LRA=11`, '-ac', '1', '-ar', '44100', '-b:a', '64k', path], {
+      stdio: ['pipe', 'ignore', 'inherit'],
+    });
+    ff.on('error', fail);
+    ff.on('close', (code) => (code === 0 ? done() : fail(new Error(`ffmpeg ended with ${code} on ${path}`))));
+    ff.stdin.end(mp3);
+  });
+
+const speak = async (l) => {
+  for (let attempt = 1; ; attempt += 1) {
+    let problem;
+    let retry = true;
+    try {
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voices[l.voiceName].id}?output_format=${OUTPUT_FORMAT}`, {
+        method: 'POST',
+        headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+        body: JSON.stringify({ text: spokenText(l.text), model_id: voices[l.voiceName].model, voice_settings: { ...VOICE_SETTINGS, stability: voices[l.voiceName].stability } }),
+      });
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      problem = `ElevenLabs answered ${res.status} ${await res.text()}`;
+      retry = res.status === 429 || res.status >= 500;
+    } catch (e) {
+      problem = `no connection: ${e.cause?.message ?? e.message}`;
+    }
+    if (!retry || attempt === ATTEMPTS) {
+      console.error(`${l.file}: ${problem}`);
+      process.exit(1);
+    }
+    await new Promise((done) => setTimeout(done, 2000 * attempt));
+  }
+};
 
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 const voices = existsSync(voicesPath) ? JSON.parse(readFileSync(voicesPath, 'utf8')) : {};
@@ -51,8 +106,8 @@ const lines = Object.entries(listeningSetsByModule)
     ),
   );
 
-const missingVoices = [...new Set(lines.map((l) => l.voiceName))].filter((v) => !voices[v]);
-const hashOf = (l) => createHash('sha256').update(`${voices[l.voiceName] ?? l.voiceName}\n${MODEL}\n${l.text}`).digest('hex').slice(0, 16);
+const missingVoices = [...new Set(lines.map((l) => l.voiceName))].filter((v) => !voices[v]?.id);
+const hashOf = (l) => createHash('sha256').update(`${voices[l.voiceName]?.id ?? l.voiceName}\n${voices[l.voiceName]?.model} ${voices[l.voiceName]?.stability}\n${spokenText(l.text)}`).digest('hex').slice(0, 16);
 const todo = lines.filter((l) => manifest[l.key]?.hash !== hashOf(l) || !existsSync(join(publicDir, manifest[l.key].file)));
 
 // Lines that are gone from the data; with --module, only that topic's.
@@ -88,23 +143,18 @@ for (const k of stale) {
 save();
 
 let made = 0;
-for (const l of todo) {
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voices[l.voiceName]}?output_format=${OUTPUT_FORMAT}`, {
-    method: 'POST',
-    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text: l.text, model_id: MODEL }),
-  });
-  if (!res.ok) {
-    console.error(`${l.file}: ElevenLabs answered ${res.status} ${await res.text()}`);
-    process.exit(1);
+const queue = [...todo];
+const worker = async () => {
+  for (let l = queue.shift(); l; l = queue.shift()) {
+    const path = join(publicDir, l.file);
+    mkdirSync(dirname(path), { recursive: true });
+    await writeLevelled(await speak(l), l.text, path);
+    manifest[l.key] = { file: l.file, hash: hashOf(l) };
+    // Saved after every line, so a run that stops keeps what it made.
+    save();
+    made += 1;
+    console.log(`  ${made}/${todo.length} ${l.file}`);
   }
-  const path = join(publicDir, l.file);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, Buffer.from(await res.arrayBuffer()));
-  manifest[l.key] = { file: l.file, hash: hashOf(l) };
-  // Saved after every line, so a run that stops keeps what it made.
-  save();
-  made += 1;
-  console.log(`  ${made}/${todo.length} ${l.file}`);
-}
+};
+await Promise.all(Array.from({ length: PARALLEL }, worker));
 console.log('Done.');

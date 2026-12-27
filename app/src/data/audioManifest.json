@@ -1,1 +1,910 @@
-{}
+{
+  "czl-sl-1-r1/0": {
+    "file": "audio/czlowiek/czl-sl-1-r1-0.mp3",
+    "hash": "4f5b3df50133ffa6"
+  },
+  "czl-sl-1-r1/1": {
+    "file": "audio/czlowiek/czl-sl-1-r1-1.mp3",
+    "hash": "368953f95896e1e8"
+  },
+  "czl-sl-1-r1/2": {
+    "file": "audio/czlowiek/czl-sl-1-r1-2.mp3",
+    "hash": "d26f04b2803c0d7a"
+  },
+  "czl-sl-1-r1/3": {
+    "file": "audio/czlowiek/czl-sl-1-r1-3.mp3",
+    "hash": "5b3e6e2d679ce86e"
+  },
+  "czl-sl-1-r1/4": {
+    "file": "audio/czlowiek/czl-sl-1-r1-4.mp3",
+    "hash": "e58f775209e8f0af"
+  },
+  "czl-sl-2-r1/0": {
+    "file": "audio/czlowiek/czl-sl-2-r1-0.mp3",
+    "hash": "61b4f4a132db813e"
+  },
+  "czl-sl-2-r2/0": {
+    "file": "audio/czlowiek/czl-sl-2-r2-0.mp3",
+    "hash": "68f776ff07eabd6a"
+  },
+  "czl-sl-2-r2/1": {
+    "file": "audio/czlowiek/czl-sl-2-r2-1.mp3",
+    "hash": "a49b13bad6d71777"
+  },
+  "czl-sl-2-r3/0": {
+    "file": "audio/czlowiek/czl-sl-2-r3-0.mp3",
+    "hash": "4d99ae01c70f0dc7"
+  },
+  "czl-sl-2-r3/1": {
+    "file": "audio/czlowiek/czl-sl-2-r3-1.mp3",
+    "hash": "17defd50f01d4e8a"
+  },
+  "czl-sl-2-r3/2": {
+    "file": "audio/czlowiek/czl-sl-2-r3-2.mp3",
+    "hash": "f5f59dda9067b80c"
+  },
+  "czl-sl-2-r3/3": {
+    "file": "audio/czlowiek/czl-sl-2-r3-3.mp3",
+    "hash": "3ad8977c45bb7166"
+  },
+  "czl-sl-3-r1/0": {
+    "file": "audio/czlowiek/czl-sl-3-r1-0.mp3",
+    "hash": "13f6722152d7eedf"
+  },
+  "czl-sl-4-r1/0": {
+    "file": "audio/czlowiek/czl-sl-4-r1-0.mp3",
+    "hash": "919ebed8636d1dd0"
+  },
+  "czl-sl-4-r1/1": {
+    "file": "audio/czlowiek/czl-sl-4-r1-1.mp3",
+    "hash": "51ae7bb4243d3c3a"
+  },
+  "czl-sl-4-r1/2": {
+    "file": "audio/czlowiek/czl-sl-4-r1-2.mp3",
+    "hash": "307bcaedfdbed901"
+  },
+  "czl-sl-4-r1/3": {
+    "file": "audio/czlowiek/czl-sl-4-r1-3.mp3",
+    "hash": "0acda9ef38f9f96d"
+  },
+  "czl-sl-4-r1/4": {
+    "file": "audio/czlowiek/czl-sl-4-r1-4.mp3",
+    "hash": "a0dfe01b718e18ad"
+  },
+  "dom-sl-1-r1/0": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-1-r1-0.mp3",
+    "hash": "27578b338698532b"
+  },
+  "dom-sl-1-r1/1": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-1-r1-1.mp3",
+    "hash": "1dba48104c88fdcf"
+  },
+  "dom-sl-1-r1/2": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-1-r1-2.mp3",
+    "hash": "630cb719fafaf8c1"
+  },
+  "dom-sl-1-r1/3": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-1-r1-3.mp3",
+    "hash": "aa54f4b52449d84a"
+  },
+  "dom-sl-1-r1/4": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-1-r1-4.mp3",
+    "hash": "b0a41a97805a734e"
+  },
+  "dom-sl-2-r1/0": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r1-0.mp3",
+    "hash": "65d6ffe804d9889a"
+  },
+  "dom-sl-2-r2/0": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r2-0.mp3",
+    "hash": "5d49011026ffa733"
+  },
+  "dom-sl-2-r2/1": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r2-1.mp3",
+    "hash": "bc18588674482d11"
+  },
+  "dom-sl-2-r2/2": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r2-2.mp3",
+    "hash": "acb4cab1bc0eaf20"
+  },
+  "dom-sl-2-r2/3": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r2-3.mp3",
+    "hash": "b6195946d1a99516"
+  },
+  "dom-sl-2-r2/4": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r2-4.mp3",
+    "hash": "6163abd52b7c6fdb"
+  },
+  "dom-sl-2-r2/5": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r2-5.mp3",
+    "hash": "942077baeffae3a2"
+  },
+  "dom-sl-2-r3/0": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r3-0.mp3",
+    "hash": "061cc63062997d07"
+  },
+  "dom-sl-2-r3/1": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r3-1.mp3",
+    "hash": "25988749c74cc078"
+  },
+  "dom-sl-2-r3/2": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r3-2.mp3",
+    "hash": "1d7ca849ef4d4a5a"
+  },
+  "dom-sl-2-r3/3": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r3-3.mp3",
+    "hash": "7b7ad3a11e87485a"
+  },
+  "dom-sl-2-r4/0": {
+    "file": "audio/miejsce-zamieszkania/dom-sl-2-r4-0.mp3",
+    "hash": "152141057bdac7ac"
+  },
+  "edu-sl-1-r1/0": {
+    "file": "audio/edukacja/edu-sl-1-r1-0.mp3",
+    "hash": "a46e090e5594e562"
+  },
+  "edu-sl-1-r2/0": {
+    "file": "audio/edukacja/edu-sl-1-r2-0.mp3",
+    "hash": "d0454884416cc6bf"
+  },
+  "edu-sl-1-r2/1": {
+    "file": "audio/edukacja/edu-sl-1-r2-1.mp3",
+    "hash": "1ff51c532aef1adf"
+  },
+  "edu-sl-1-r2/2": {
+    "file": "audio/edukacja/edu-sl-1-r2-2.mp3",
+    "hash": "2a7f27f4abade325"
+  },
+  "edu-sl-1-r2/3": {
+    "file": "audio/edukacja/edu-sl-1-r2-3.mp3",
+    "hash": "8e5059b440a794b0"
+  },
+  "edu-sl-1-r2/4": {
+    "file": "audio/edukacja/edu-sl-1-r2-4.mp3",
+    "hash": "82de9f45217dd16a"
+  },
+  "edu-sl-1-r2/5": {
+    "file": "audio/edukacja/edu-sl-1-r2-5.mp3",
+    "hash": "8d92fd4ecc25bd1e"
+  },
+  "edu-sl-1-r2/6": {
+    "file": "audio/edukacja/edu-sl-1-r2-6.mp3",
+    "hash": "b74b9feb620d1552"
+  },
+  "edu-sl-1-r3/0": {
+    "file": "audio/edukacja/edu-sl-1-r3-0.mp3",
+    "hash": "9c78f3f6bb8ea383"
+  },
+  "edu-sl-2-r1/0": {
+    "file": "audio/edukacja/edu-sl-2-r1-0.mp3",
+    "hash": "e5b2278db503ad17"
+  },
+  "edu-sl-2-r1/1": {
+    "file": "audio/edukacja/edu-sl-2-r1-1.mp3",
+    "hash": "5ef1aca976e64544"
+  },
+  "edu-sl-2-r1/2": {
+    "file": "audio/edukacja/edu-sl-2-r1-2.mp3",
+    "hash": "480b32e8c4161980"
+  },
+  "edu-sl-2-r1/3": {
+    "file": "audio/edukacja/edu-sl-2-r1-3.mp3",
+    "hash": "60ee51bf962317b0"
+  },
+  "edu-sl-2-r1/4": {
+    "file": "audio/edukacja/edu-sl-2-r1-4.mp3",
+    "hash": "2c791195ce9a42a2"
+  },
+  "kul-sl-1-r1/0": {
+    "file": "audio/kultura/kul-sl-1-r1-0.mp3",
+    "hash": "dd0635890a30cd58"
+  },
+  "kul-sl-1-r1/1": {
+    "file": "audio/kultura/kul-sl-1-r1-1.mp3",
+    "hash": "c49260c0655b35f6"
+  },
+  "kul-sl-1-r1/2": {
+    "file": "audio/kultura/kul-sl-1-r1-2.mp3",
+    "hash": "606096cfafec6fd3"
+  },
+  "kul-sl-1-r1/3": {
+    "file": "audio/kultura/kul-sl-1-r1-3.mp3",
+    "hash": "6e5712aa918be904"
+  },
+  "kul-sl-1-r1/4": {
+    "file": "audio/kultura/kul-sl-1-r1-4.mp3",
+    "hash": "14f1a632ae84f5e0"
+  },
+  "kul-sl-1-r1/5": {
+    "file": "audio/kultura/kul-sl-1-r1-5.mp3",
+    "hash": "5aed72e414d7a085"
+  },
+  "kul-sl-1-r1/6": {
+    "file": "audio/kultura/kul-sl-1-r1-6.mp3",
+    "hash": "12574ea2e3795fb8"
+  },
+  "kul-sl-1-r2/0": {
+    "file": "audio/kultura/kul-sl-1-r2-0.mp3",
+    "hash": "0d009412f0f1f2b8"
+  },
+  "kul-sl-1-r3/0": {
+    "file": "audio/kultura/kul-sl-1-r3-0.mp3",
+    "hash": "2b9bc29be04e4dda"
+  },
+  "kul-sl-1-r3/1": {
+    "file": "audio/kultura/kul-sl-1-r3-1.mp3",
+    "hash": "2572f0f4b9d22bb5"
+  },
+  "kul-sl-1-r3/2": {
+    "file": "audio/kultura/kul-sl-1-r3-2.mp3",
+    "hash": "148c083dd5d85467"
+  },
+  "kul-sl-1-r3/3": {
+    "file": "audio/kultura/kul-sl-1-r3-3.mp3",
+    "hash": "d57bde3bb1126669"
+  },
+  "kul-sl-1-r3/4": {
+    "file": "audio/kultura/kul-sl-1-r3-4.mp3",
+    "hash": "19552038322c360b"
+  },
+  "kul-sl-1-r3/5": {
+    "file": "audio/kultura/kul-sl-1-r3-5.mp3",
+    "hash": "4637d0f888338395"
+  },
+  "kul-sl-2-r1/0": {
+    "file": "audio/kultura/kul-sl-2-r1-0.mp3",
+    "hash": "185d7bc630ff3725"
+  },
+  "kul-sl-2-r1/1": {
+    "file": "audio/kultura/kul-sl-2-r1-1.mp3",
+    "hash": "ea5238edbcb35ab3"
+  },
+  "kul-sl-2-r1/2": {
+    "file": "audio/kultura/kul-sl-2-r1-2.mp3",
+    "hash": "dc6459aeec10966c"
+  },
+  "kul-sl-2-r1/3": {
+    "file": "audio/kultura/kul-sl-2-r1-3.mp3",
+    "hash": "c0a4e9ace4b0ae9c"
+  },
+  "kul-sl-2-r1/4": {
+    "file": "audio/kultura/kul-sl-2-r1-4.mp3",
+    "hash": "943be528d3cc970a"
+  },
+  "nt-sl-1-r1/0": {
+    "file": "audio/nauka-technika/nt-sl-1-r1-0.mp3",
+    "hash": "9f29f76f46c12cab"
+  },
+  "nt-sl-1-r2/0": {
+    "file": "audio/nauka-technika/nt-sl-1-r2-0.mp3",
+    "hash": "a38eca0ad3989c0c"
+  },
+  "nt-sl-1-r3/0": {
+    "file": "audio/nauka-technika/nt-sl-1-r3-0.mp3",
+    "hash": "9d72ecb429db1055"
+  },
+  "nt-sl-1-r3/1": {
+    "file": "audio/nauka-technika/nt-sl-1-r3-1.mp3",
+    "hash": "83d305da9025351d"
+  },
+  "nt-sl-1-r3/2": {
+    "file": "audio/nauka-technika/nt-sl-1-r3-2.mp3",
+    "hash": "b3f5a69468a43369"
+  },
+  "nt-sl-1-r3/3": {
+    "file": "audio/nauka-technika/nt-sl-1-r3-3.mp3",
+    "hash": "2c4e89d4269032c1"
+  },
+  "nt-sl-1-r3/4": {
+    "file": "audio/nauka-technika/nt-sl-1-r3-4.mp3",
+    "hash": "025903f5075b14a6"
+  },
+  "nt-sl-1-r3/5": {
+    "file": "audio/nauka-technika/nt-sl-1-r3-5.mp3",
+    "hash": "5d7f5040fe65634c"
+  },
+  "nt-sl-2-r1/0": {
+    "file": "audio/nauka-technika/nt-sl-2-r1-0.mp3",
+    "hash": "f54529b5b56a7f60"
+  },
+  "nt-sl-2-r1/1": {
+    "file": "audio/nauka-technika/nt-sl-2-r1-1.mp3",
+    "hash": "c5028113fc119dd9"
+  },
+  "nt-sl-2-r1/2": {
+    "file": "audio/nauka-technika/nt-sl-2-r1-2.mp3",
+    "hash": "909103c8491416c3"
+  },
+  "nt-sl-2-r1/3": {
+    "file": "audio/nauka-technika/nt-sl-2-r1-3.mp3",
+    "hash": "d0c594595dc6d7e6"
+  },
+  "pan-sl-1-r1/0": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-1-r1-0.mp3",
+    "hash": "5cfcd212c0c3316e"
+  },
+  "pan-sl-1-r1/1": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-1-r1-1.mp3",
+    "hash": "00708042d5ba247b"
+  },
+  "pan-sl-1-r1/2": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-1-r1-2.mp3",
+    "hash": "b7117a1efc8c172c"
+  },
+  "pan-sl-1-r1/3": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-1-r1-3.mp3",
+    "hash": "b895c0fe53c735d6"
+  },
+  "pan-sl-1-r1/4": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-1-r1-4.mp3",
+    "hash": "fe977d91bee7a5a3"
+  },
+  "pan-sl-2-r1/0": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-0.mp3",
+    "hash": "452f88d031766860"
+  },
+  "pan-sl-2-r1/1": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-1.mp3",
+    "hash": "7076c14db66ed429"
+  },
+  "pan-sl-2-r1/2": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-2.mp3",
+    "hash": "1e4d48cc072fd15c"
+  },
+  "pan-sl-2-r1/3": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-3.mp3",
+    "hash": "e036cf9925f06026"
+  },
+  "pan-sl-2-r1/4": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-4.mp3",
+    "hash": "96997aeac08854c5"
+  },
+  "pan-sl-2-r1/5": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-5.mp3",
+    "hash": "c9ad95442c8b6ae6"
+  },
+  "pan-sl-2-r1/6": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-6.mp3",
+    "hash": "79e646491fa96de5"
+  },
+  "pan-sl-2-r1/7": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-7.mp3",
+    "hash": "af3ff37b7a2a42f3"
+  },
+  "pan-sl-2-r1/8": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-8.mp3",
+    "hash": "8bc69f1c8e5051fe"
+  },
+  "pan-sl-2-r1/9": {
+    "file": "audio/panstwo-spoleczenstwo/pan-sl-2-r1-9.mp3",
+    "hash": "109da0c88aefcf69"
+  },
+  "pod-sl-1-r1/0": {
+    "file": "audio/podroze/pod-sl-1-r1-0.mp3",
+    "hash": "82bee8d91f0a224a"
+  },
+  "pod-sl-1-r1/1": {
+    "file": "audio/podroze/pod-sl-1-r1-1.mp3",
+    "hash": "8e2cc220b84b1380"
+  },
+  "pod-sl-1-r1/2": {
+    "file": "audio/podroze/pod-sl-1-r1-2.mp3",
+    "hash": "d8119fffe3b41929"
+  },
+  "pod-sl-1-r1/3": {
+    "file": "audio/podroze/pod-sl-1-r1-3.mp3",
+    "hash": "b258ca017d763e52"
+  },
+  "pod-sl-1-r1/4": {
+    "file": "audio/podroze/pod-sl-1-r1-4.mp3",
+    "hash": "12f2327c8a69dff0"
+  },
+  "pod-sl-2-r1/0": {
+    "file": "audio/podroze/pod-sl-2-r1-0.mp3",
+    "hash": "37b98643380b600a"
+  },
+  "pod-sl-2-r1/1": {
+    "file": "audio/podroze/pod-sl-2-r1-1.mp3",
+    "hash": "e0e109c080b18039"
+  },
+  "pod-sl-2-r1/10": {
+    "file": "audio/podroze/pod-sl-2-r1-10.mp3",
+    "hash": "b699cf3cf3e16b3b"
+  },
+  "pod-sl-2-r1/11": {
+    "file": "audio/podroze/pod-sl-2-r1-11.mp3",
+    "hash": "c4f6b4138af1d4b2"
+  },
+  "pod-sl-2-r1/2": {
+    "file": "audio/podroze/pod-sl-2-r1-2.mp3",
+    "hash": "ebf28d102e21a8b8"
+  },
+  "pod-sl-2-r1/3": {
+    "file": "audio/podroze/pod-sl-2-r1-3.mp3",
+    "hash": "be758913f53ac6ff"
+  },
+  "pod-sl-2-r1/4": {
+    "file": "audio/podroze/pod-sl-2-r1-4.mp3",
+    "hash": "a73357e1c8e03419"
+  },
+  "pod-sl-2-r1/5": {
+    "file": "audio/podroze/pod-sl-2-r1-5.mp3",
+    "hash": "50c36c8b5223f708"
+  },
+  "pod-sl-2-r1/6": {
+    "file": "audio/podroze/pod-sl-2-r1-6.mp3",
+    "hash": "3e4ee0b11809a769"
+  },
+  "pod-sl-2-r1/7": {
+    "file": "audio/podroze/pod-sl-2-r1-7.mp3",
+    "hash": "f72513b1c156e935"
+  },
+  "pod-sl-2-r1/8": {
+    "file": "audio/podroze/pod-sl-2-r1-8.mp3",
+    "hash": "a11aea9fba8390ab"
+  },
+  "pod-sl-2-r1/9": {
+    "file": "audio/podroze/pod-sl-2-r1-9.mp3",
+    "hash": "218cf9cfa1715694"
+  },
+  "praca-sl-1-r1/0": {
+    "file": "audio/praca/praca-sl-1-r1-0.mp3",
+    "hash": "a7c78da9b1b65568"
+  },
+  "praca-sl-1-r1/1": {
+    "file": "audio/praca/praca-sl-1-r1-1.mp3",
+    "hash": "f9b3d57fc4d7be8e"
+  },
+  "praca-sl-1-r1/2": {
+    "file": "audio/praca/praca-sl-1-r1-2.mp3",
+    "hash": "d1a1ce8d79c0e9ac"
+  },
+  "praca-sl-2-r1/0": {
+    "file": "audio/praca/praca-sl-2-r1-0.mp3",
+    "hash": "79119dcb7e6db53d"
+  },
+  "praca-sl-2-r2/0": {
+    "file": "audio/praca/praca-sl-2-r2-0.mp3",
+    "hash": "dc7ae46dc5817151"
+  },
+  "praca-sl-2-r2/1": {
+    "file": "audio/praca/praca-sl-2-r2-1.mp3",
+    "hash": "97a288bd69f6f3ce"
+  },
+  "praca-sl-2-r2/2": {
+    "file": "audio/praca/praca-sl-2-r2-2.mp3",
+    "hash": "4eafeba6ec7019a6"
+  },
+  "praca-sl-2-r2/3": {
+    "file": "audio/praca/praca-sl-2-r2-3.mp3",
+    "hash": "833561014427da72"
+  },
+  "praca-sl-2-r2/4": {
+    "file": "audio/praca/praca-sl-2-r2-4.mp3",
+    "hash": "d661299ec7ec0663"
+  },
+  "praca-sl-2-r3/0": {
+    "file": "audio/praca/praca-sl-2-r3-0.mp3",
+    "hash": "9a4612260b9c4252"
+  },
+  "praca-sl-2-r3/1": {
+    "file": "audio/praca/praca-sl-2-r3-1.mp3",
+    "hash": "8147bfcba0dd3f6e"
+  },
+  "praca-sl-2-r3/2": {
+    "file": "audio/praca/praca-sl-2-r3-2.mp3",
+    "hash": "e20a9b8340e15c81"
+  },
+  "praca-sl-2-r3/3": {
+    "file": "audio/praca/praca-sl-2-r3-3.mp3",
+    "hash": "b680bfeee463a5dc"
+  },
+  "praca-sl-2-r4/0": {
+    "file": "audio/praca/praca-sl-2-r4-0.mp3",
+    "hash": "d1bac159b04197fa"
+  },
+  "prz-sl-1-r1/0": {
+    "file": "audio/przyroda/prz-sl-1-r1-0.mp3",
+    "hash": "9b42a0eb9bce2512"
+  },
+  "prz-sl-1-r1/1": {
+    "file": "audio/przyroda/prz-sl-1-r1-1.mp3",
+    "hash": "1e368b2c66b17d71"
+  },
+  "prz-sl-1-r1/2": {
+    "file": "audio/przyroda/prz-sl-1-r1-2.mp3",
+    "hash": "01178080582aec09"
+  },
+  "prz-sl-1-r1/3": {
+    "file": "audio/przyroda/prz-sl-1-r1-3.mp3",
+    "hash": "f95d6b9ca8003c35"
+  },
+  "prz-sl-1-r1/4": {
+    "file": "audio/przyroda/prz-sl-1-r1-4.mp3",
+    "hash": "d517084957d69440"
+  },
+  "prz-sl-1-r1/5": {
+    "file": "audio/przyroda/prz-sl-1-r1-5.mp3",
+    "hash": "4cd374382d4de78d"
+  },
+  "prz-sl-1-r1/6": {
+    "file": "audio/przyroda/prz-sl-1-r1-6.mp3",
+    "hash": "33713c1d6c697521"
+  },
+  "prz-sl-1-r1/7": {
+    "file": "audio/przyroda/prz-sl-1-r1-7.mp3",
+    "hash": "70b51fc2267c3d91"
+  },
+  "prz-sl-1-r1/8": {
+    "file": "audio/przyroda/prz-sl-1-r1-8.mp3",
+    "hash": "f11bf752eac7fcef"
+  },
+  "prz-sl-1-r1/9": {
+    "file": "audio/przyroda/prz-sl-1-r1-9.mp3",
+    "hash": "3eabd8b8ea0865fe"
+  },
+  "prz-sl-2-r1/0": {
+    "file": "audio/przyroda/prz-sl-2-r1-0.mp3",
+    "hash": "db2082fe16cb3d9d"
+  },
+  "prz-sl-2-r1/1": {
+    "file": "audio/przyroda/prz-sl-2-r1-1.mp3",
+    "hash": "e8707173307112a9"
+  },
+  "prz-sl-2-r1/2": {
+    "file": "audio/przyroda/prz-sl-2-r1-2.mp3",
+    "hash": "1fb12eec394d0124"
+  },
+  "prz-sl-2-r1/3": {
+    "file": "audio/przyroda/prz-sl-2-r1-3.mp3",
+    "hash": "ca7171a72b7e6f04"
+  },
+  "prz-sl-2-r1/4": {
+    "file": "audio/przyroda/prz-sl-2-r1-4.mp3",
+    "hash": "e397bd0e3aef0398"
+  },
+  "prz-sl-2-r1/5": {
+    "file": "audio/przyroda/prz-sl-2-r1-5.mp3",
+    "hash": "dd8d774834a849ff"
+  },
+  "prz-sl-2-r1/6": {
+    "file": "audio/przyroda/prz-sl-2-r1-6.mp3",
+    "hash": "73c7da7e5c656285"
+  },
+  "prz-sl-2-r2/0": {
+    "file": "audio/przyroda/prz-sl-2-r2-0.mp3",
+    "hash": "57cce1dd3937d670"
+  },
+  "prz-sl-2-r2/1": {
+    "file": "audio/przyroda/prz-sl-2-r2-1.mp3",
+    "hash": "b6c3f81d2016ddde"
+  },
+  "prz-sl-2-r3/0": {
+    "file": "audio/przyroda/prz-sl-2-r3-0.mp3",
+    "hash": "6519ec309ffd5f3d"
+  },
+  "sp-sl-1-r1/0": {
+    "file": "audio/sport/sp-sl-1-r1-0.mp3",
+    "hash": "d4c18b26619c7fa1"
+  },
+  "sp-sl-2-r1/0": {
+    "file": "audio/sport/sp-sl-2-r1-0.mp3",
+    "hash": "cda176f4d9fa497f"
+  },
+  "sp-sl-2-r2/0": {
+    "file": "audio/sport/sp-sl-2-r2-0.mp3",
+    "hash": "9dd3966952c40016"
+  },
+  "sp-sl-2-r2/1": {
+    "file": "audio/sport/sp-sl-2-r2-1.mp3",
+    "hash": "2a7be9b735afac8d"
+  },
+  "sp-sl-2-r2/2": {
+    "file": "audio/sport/sp-sl-2-r2-2.mp3",
+    "hash": "9cf71bc21c1800f1"
+  },
+  "sp-sl-2-r2/3": {
+    "file": "audio/sport/sp-sl-2-r2-3.mp3",
+    "hash": "9a2393151f3691fd"
+  },
+  "sp-sl-2-r3/0": {
+    "file": "audio/sport/sp-sl-2-r3-0.mp3",
+    "hash": "ca1ca79ccd418126"
+  },
+  "sp-sl-2-r3/1": {
+    "file": "audio/sport/sp-sl-2-r3-1.mp3",
+    "hash": "144e4c1612a9db1f"
+  },
+  "sp-sl-2-r3/2": {
+    "file": "audio/sport/sp-sl-2-r3-2.mp3",
+    "hash": "dc80e8299d1ea5f1"
+  },
+  "sp-sl-2-r3/3": {
+    "file": "audio/sport/sp-sl-2-r3-3.mp3",
+    "hash": "3fe0e504afdbf2ab"
+  },
+  "sp-sl-2-r4/0": {
+    "file": "audio/sport/sp-sl-2-r4-0.mp3",
+    "hash": "0063123b371db5e9"
+  },
+  "zak-sl-1-r1/0": {
+    "file": "audio/zakupy/zak-sl-1-r1-0.mp3",
+    "hash": "51c882fb3033b80e"
+  },
+  "zak-sl-1-r1/1": {
+    "file": "audio/zakupy/zak-sl-1-r1-1.mp3",
+    "hash": "1710d26a06fc4d49"
+  },
+  "zak-sl-1-r1/2": {
+    "file": "audio/zakupy/zak-sl-1-r1-2.mp3",
+    "hash": "9a09d438df5e2a16"
+  },
+  "zak-sl-1-r1/3": {
+    "file": "audio/zakupy/zak-sl-1-r1-3.mp3",
+    "hash": "b608b3b070b8c221"
+  },
+  "zak-sl-1-r1/4": {
+    "file": "audio/zakupy/zak-sl-1-r1-4.mp3",
+    "hash": "922b8acd620b8a8e"
+  },
+  "zak-sl-1-r1/5": {
+    "file": "audio/zakupy/zak-sl-1-r1-5.mp3",
+    "hash": "2682544256c19574"
+  },
+  "zak-sl-1-r1/6": {
+    "file": "audio/zakupy/zak-sl-1-r1-6.mp3",
+    "hash": "602ee47a10fba09d"
+  },
+  "zak-sl-1-r2/0": {
+    "file": "audio/zakupy/zak-sl-1-r2-0.mp3",
+    "hash": "c0dc9b86e568e55e"
+  },
+  "zak-sl-1-r3/0": {
+    "file": "audio/zakupy/zak-sl-1-r3-0.mp3",
+    "hash": "528fe56ef295a39c"
+  },
+  "zak-sl-1-r3/1": {
+    "file": "audio/zakupy/zak-sl-1-r3-1.mp3",
+    "hash": "38b560b53d09721a"
+  },
+  "zak-sl-1-r3/2": {
+    "file": "audio/zakupy/zak-sl-1-r3-2.mp3",
+    "hash": "205c521df6941b0d"
+  },
+  "zak-sl-1-r3/3": {
+    "file": "audio/zakupy/zak-sl-1-r3-3.mp3",
+    "hash": "d3455e2b0d8378c9"
+  },
+  "zak-sl-1-r3/4": {
+    "file": "audio/zakupy/zak-sl-1-r3-4.mp3",
+    "hash": "04d403399101aee0"
+  },
+  "zak-sl-1-r3/5": {
+    "file": "audio/zakupy/zak-sl-1-r3-5.mp3",
+    "hash": "232ac2ec0ae637de"
+  },
+  "zak-sl-1-r3/6": {
+    "file": "audio/zakupy/zak-sl-1-r3-6.mp3",
+    "hash": "e173ddb4074fa093"
+  },
+  "zak-sl-1-r3/7": {
+    "file": "audio/zakupy/zak-sl-1-r3-7.mp3",
+    "hash": "38504fa470bcf61e"
+  },
+  "zak-sl-2-r1/0": {
+    "file": "audio/zakupy/zak-sl-2-r1-0.mp3",
+    "hash": "aa6da2783bcc9f01"
+  },
+  "zak-sl-2-r1/1": {
+    "file": "audio/zakupy/zak-sl-2-r1-1.mp3",
+    "hash": "db328dc77f97e988"
+  },
+  "zak-sl-2-r1/2": {
+    "file": "audio/zakupy/zak-sl-2-r1-2.mp3",
+    "hash": "2895887f2506d51f"
+  },
+  "zak-sl-2-r1/3": {
+    "file": "audio/zakupy/zak-sl-2-r1-3.mp3",
+    "hash": "ebdfe9fc57a4e736"
+  },
+  "zd-sl-1-r1/0": {
+    "file": "audio/zdrowie/zd-sl-1-r1-0.mp3",
+    "hash": "468d7b1bd0ce702a"
+  },
+  "zd-sl-1-r1/1": {
+    "file": "audio/zdrowie/zd-sl-1-r1-1.mp3",
+    "hash": "888c350a2e829368"
+  },
+  "zd-sl-1-r1/2": {
+    "file": "audio/zdrowie/zd-sl-1-r1-2.mp3",
+    "hash": "dfc9ee291ee058ee"
+  },
+  "zd-sl-1-r1/3": {
+    "file": "audio/zdrowie/zd-sl-1-r1-3.mp3",
+    "hash": "45ff1595bf803afc"
+  },
+  "zd-sl-1-r1/4": {
+    "file": "audio/zdrowie/zd-sl-1-r1-4.mp3",
+    "hash": "6bb26224a2f8f450"
+  },
+  "zd-sl-2-r1/0": {
+    "file": "audio/zdrowie/zd-sl-2-r1-0.mp3",
+    "hash": "2e6aead52b7ab489"
+  },
+  "zd-sl-2-r1/1": {
+    "file": "audio/zdrowie/zd-sl-2-r1-1.mp3",
+    "hash": "5158d69ab067b9e9"
+  },
+  "zd-sl-2-r1/2": {
+    "file": "audio/zdrowie/zd-sl-2-r1-2.mp3",
+    "hash": "e405a6ec2fcb3af2"
+  },
+  "zd-sl-2-r1/3": {
+    "file": "audio/zdrowie/zd-sl-2-r1-3.mp3",
+    "hash": "b1202ab4bd9857bc"
+  },
+  "zd-sl-2-r1/4": {
+    "file": "audio/zdrowie/zd-sl-2-r1-4.mp3",
+    "hash": "4805b0fd5ef63520"
+  },
+  "zd-sl-2-r1/5": {
+    "file": "audio/zdrowie/zd-sl-2-r1-5.mp3",
+    "hash": "d478d3978c2e8562"
+  },
+  "zd-sl-2-r1/6": {
+    "file": "audio/zdrowie/zd-sl-2-r1-6.mp3",
+    "hash": "52f5040e08320fbd"
+  },
+  "zd-sl-2-r1/7": {
+    "file": "audio/zdrowie/zd-sl-2-r1-7.mp3",
+    "hash": "3b2da44bbdce30a8"
+  },
+  "zd-sl-2-r1/8": {
+    "file": "audio/zdrowie/zd-sl-2-r1-8.mp3",
+    "hash": "9dd4e3747aa96eb5"
+  },
+  "zd-sl-2-r1/9": {
+    "file": "audio/zdrowie/zd-sl-2-r1-9.mp3",
+    "hash": "8a721cab8229d030"
+  },
+  "zp-sl-1-r1/0": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-0.mp3",
+    "hash": "7c3a24e86b9961c7"
+  },
+  "zp-sl-1-r1/1": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-1.mp3",
+    "hash": "30475e6502a1bd4f"
+  },
+  "zp-sl-1-r1/2": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-2.mp3",
+    "hash": "255d6628e7ef2bce"
+  },
+  "zp-sl-1-r1/3": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-3.mp3",
+    "hash": "62b6b88845dd9b44"
+  },
+  "zp-sl-1-r1/4": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-4.mp3",
+    "hash": "541ee7d66866698c"
+  },
+  "zp-sl-1-r1/5": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-5.mp3",
+    "hash": "f5604a678e93e79f"
+  },
+  "zp-sl-1-r1/6": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-6.mp3",
+    "hash": "769db6550997a34c"
+  },
+  "zp-sl-1-r1/7": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-7.mp3",
+    "hash": "4ce15d5be6e2300a"
+  },
+  "zp-sl-1-r1/8": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-8.mp3",
+    "hash": "48c08313e3ecda91"
+  },
+  "zp-sl-1-r1/9": {
+    "file": "audio/zycie-prywatne/zp-sl-1-r1-9.mp3",
+    "hash": "57e642d90234c154"
+  },
+  "zp-sl-2-r1/0": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r1-0.mp3",
+    "hash": "52e52c25b3375eab"
+  },
+  "zp-sl-2-r1/1": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r1-1.mp3",
+    "hash": "913ca94ca4484a78"
+  },
+  "zp-sl-2-r1/2": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r1-2.mp3",
+    "hash": "ee8f57a59bbc5413"
+  },
+  "zp-sl-2-r1/3": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r1-3.mp3",
+    "hash": "9059cde99852ba2d"
+  },
+  "zp-sl-2-r1/4": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r1-4.mp3",
+    "hash": "6d88ae7634e84d6d"
+  },
+  "zp-sl-2-r2/0": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r2-0.mp3",
+    "hash": "c8f53e8fddce5843"
+  },
+  "zp-sl-2-r2/1": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r2-1.mp3",
+    "hash": "349c7ab56799eed6"
+  },
+  "zp-sl-2-r2/2": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r2-2.mp3",
+    "hash": "eaef4add9c5dc865"
+  },
+  "zp-sl-2-r2/3": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r2-3.mp3",
+    "hash": "76f3704931d07c6b"
+  },
+  "zp-sl-2-r3/0": {
+    "file": "audio/zycie-prywatne/zp-sl-2-r3-0.mp3",
+    "hash": "985d48bdd523da0c"
+  },
+  "zyw-sl-1-r1/0": {
+    "file": "audio/zywienie/zyw-sl-1-r1-0.mp3",
+    "hash": "b4c8580a1ef28e56"
+  },
+  "zyw-sl-1-r1/1": {
+    "file": "audio/zywienie/zyw-sl-1-r1-1.mp3",
+    "hash": "1f3d44c110acccc6"
+  },
+  "zyw-sl-1-r1/2": {
+    "file": "audio/zywienie/zyw-sl-1-r1-2.mp3",
+    "hash": "b7f2b2fb44fa2273"
+  },
+  "zyw-sl-1-r1/3": {
+    "file": "audio/zywienie/zyw-sl-1-r1-3.mp3",
+    "hash": "c9f180e3046c0761"
+  },
+  "zyw-sl-1-r1/4": {
+    "file": "audio/zywienie/zyw-sl-1-r1-4.mp3",
+    "hash": "bf753a5cb52d674f"
+  },
+  "zyw-sl-2-r1/0": {
+    "file": "audio/zywienie/zyw-sl-2-r1-0.mp3",
+    "hash": "b56350ce2cc806b3"
+  },
+  "zyw-sl-2-r1/1": {
+    "file": "audio/zywienie/zyw-sl-2-r1-1.mp3",
+    "hash": "a052000729d13a6f"
+  },
+  "zyw-sl-2-r1/2": {
+    "file": "audio/zywienie/zyw-sl-2-r1-2.mp3",
+    "hash": "e2ea72ab1195c67e"
+  },
+  "zyw-sl-2-r1/3": {
+    "file": "audio/zywienie/zyw-sl-2-r1-3.mp3",
+    "hash": "bec6ee83e9bffccc"
+  },
+  "zyw-sl-2-r1/4": {
+    "file": "audio/zywienie/zyw-sl-2-r1-4.mp3",
+    "hash": "48b664c7f323d288"
+  },
+  "zyw-sl-2-r1/5": {
+    "file": "audio/zywienie/zyw-sl-2-r1-5.mp3",
+    "hash": "b9d569e892eca56a"
+  },
+  "zyw-sl-2-r1/6": {
+    "file": "audio/zywienie/zyw-sl-2-r1-6.mp3",
+    "hash": "5a0a9fd5ab944587"
+  },
+  "zyw-sl-2-r1/7": {
+    "file": "audio/zywienie/zyw-sl-2-r1-7.mp3",
+    "hash": "32f732c0b642ad76"
+  },
+  "zyw-sl-2-r1/8": {
+    "file": "audio/zywienie/zyw-sl-2-r1-8.mp3",
+    "hash": "5b06b1e579a0a2e5"
+  },
+  "zyw-sl-2-r1/9": {
+    "file": "audio/zywienie/zyw-sl-2-r1-9.mp3",
+    "hash": "47439594f0701c5e"
+  }
+}

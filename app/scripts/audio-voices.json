@@ -1,9 +1,37 @@
 {
-  "gb-f-1": "",
-  "gb-f-2": "",
-  "gb-f-3": "",
-  "gb-m-1": "",
-  "gb-m-2": "",
-  "us-f-1": "",
-  "us-m-1": ""
+  "gb-f-1": {
+    "id": "Xb7hH8MSUJpSbSDYk0k2",
+    "model": "eleven_v3",
+    "stability": 1
+  },
+  "gb-f-2": {
+    "id": "pFZP5JQG7iQjIQuC4Bku",
+    "model": "eleven_v3",
+    "stability": 1
+  },
+  "gb-f-3": {
+    "id": "ThT5KcBeYPX3keUQqHPh",
+    "model": "eleven_v3",
+    "stability": 1
+  },
+  "gb-m-1": {
+    "id": "Zlb1dXrM653N07WRdFW3",
+    "model": "eleven_v3",
+    "stability": 1
+  },
+  "gb-m-2": {
+    "id": "onwK4e9ZLuTAKqWW03F9",
+    "model": "eleven_multilingual_v2",
+    "stability": 0.5
+  },
+  "us-f-1": {
+    "id": "cgSgspJ2msm6clMCkdW9",
+    "model": "eleven_v3",
+    "stability": 1
+  },
+  "us-m-1": {
+    "id": "iP95p4xoKVk53GoZ742B",
+    "model": "eleven_v3",
+    "stability": 1
+  }
 }
