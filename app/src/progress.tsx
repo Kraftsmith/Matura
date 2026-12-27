@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ApiError, clearStudentProgress, fetchProgress, putMeta, putModule } from './accountApi';
 import { ProgressContext, emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState, type ProgressValue } from './progress-context';
 import {
@@ -19,6 +20,7 @@ import {
   opUpdateCard,
   opUpdateModule,
 } from './progressOps';
+import { EMPTY, META, cacheToWrite, changedIds, fingerprint, mergeServer, metaOf, moduleData, newerIds, parseCache, sentElsewhere, stamped, withModules, type Cache, type PullStart } from './progressSync';
 import { readGuestProgress, removeGuestProgress } from './guest/guestStorage';
 import { allModules } from './data/modulesData';
 import { useSettings } from './useSettings';
@@ -27,58 +29,19 @@ import { useUser } from './useUser';
 /** The browser-only store from before accounts. Read once, for the learner it belongs to. */
 const LEGACY_KEY = 'matura.progress.v3';
 const SAVE_DELAY_MS = 1500;
+/** Work typed in another tab is sent by that tab; this one steps in only if it did not (closed, or without a connection). */
+const OTHER_TAB_SAVE_DELAY_MS = 10_000;
 const FIRST_RETRY_MS = 5000;
 const MAX_RETRY_MS = 60_000;
-
-/** Key of the last module / last deck pointers among the per-module fingerprints. */
-const META = '';
-const EMPTY = '{}';
-
-interface Cache {
-  state: ProgressState;
-  /** Modules changed here and not yet accepted by the server. */
-  dirty: string[];
-}
 
 const cacheKey = (userId: string) => `matura.progress.cache.${userId}`;
 
 const readCache = (userId: string): Cache | undefined => {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(cacheKey(userId)) ?? 'null') as Cache | null;
-    return parsed && isProgressState(parsed.state) ? { state: parsed.state, dirty: parsed.dirty ?? [] } : undefined;
+    return parseCache(window.localStorage.getItem(cacheKey(userId)));
   } catch {
     return undefined;
   }
-};
-
-const moduleData = (s: ProgressState, id: string) => ({ module: s.modules[id], cards: s.cards?.[id] });
-const metaOf = (s: ProgressState) => ({ lastModuleId: s.lastModuleId, lastDeckId: s.lastDeckId, updatedAt: s.updatedAt, oralMocks: s.oralMocks });
-
-/** One string per module, to see what changed without tracking every write. */
-const fingerprint = (s: ProgressState): Record<string, string> => {
-  const prints: Record<string, string> = { [META]: JSON.stringify(metaOf(s)) };
-  for (const id of new Set([...Object.keys(s.modules), ...Object.keys(s.cards ?? {})])) prints[id] = JSON.stringify(moduleData(s, id));
-  return prints;
-};
-
-const changedIds = (current: Record<string, string>, synced: Record<string, string>): string[] =>
-  [...new Set([...Object.keys(current), ...Object.keys(synced)])].filter((id) => (current[id] ?? EMPTY) !== (synced[id] ?? EMPTY));
-
-/** What the server has, with this browser's unsent modules on top. */
-const mergeUnsent = (server: ProgressState, local: ProgressState, dirty: string[]): ProgressState => {
-  const merged: ProgressState = { ...server, modules: { ...server.modules }, cards: { ...server.cards } };
-  for (const id of dirty) {
-    if (id === META) {
-      Object.assign(merged, metaOf(local));
-      continue;
-    }
-    const data = moduleData(local, id);
-    if (data.module) merged.modules[id] = data.module;
-    else delete merged.modules[id];
-    if (data.cards) merged.cards![id] = data.cards;
-    else delete merged.cards![id];
-  }
-  return merged;
 };
 
 const readLegacy = (userId: string): ProgressState | undefined => {
@@ -119,7 +82,13 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const userId = user.id;
   // The teacher's own practice stays in this browser; only learners' work goes to the server.
   const syncing = user.role === 'student';
-  const [state, setState] = useState<ProgressState>(() => readCache(userId)?.state ?? emptyProgressState());
+  const [initial] = useState(() => {
+    const cached = readCache(userId);
+    const prints = fingerprint(cached?.state ?? emptyProgressState());
+    const sent = cached ? Object.fromEntries(Object.entries(prints).filter(([id]) => !cached.dirty.includes(id))) : {};
+    return { state: cached?.state ?? emptyProgressState(), stamps: cached?.stamps ?? {}, prints, sent };
+  });
+  const [state, setState] = useState<ProgressState>(initial.state);
   const [saveFailed, setSaveFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -128,24 +97,44 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const retryMs = useRef(0);
   const offered = useRef(false);
-  const synced = useRef<Record<string, string>>(
-    (() => {
-      const cached = readCache(userId);
-      if (!cached) return {};
-      const prints = fingerprint(cached.state);
-      for (const id of cached.dirty) delete prints[id];
-      return prints;
-    })(),
-  );
+  const pulls = useRef({ asked: 0, answered: 0 });
+  const synced = useRef<Record<string, string>>(initial.sent);
+  /** When each module was last changed; the version with the later time wins between tabs. */
+  const stamps = useRef(initial.stamps);
+  /** The prints of the last state seen, to tell which modules the learner has just changed. */
+  const seen = useRef(initial.prints);
+  /** The state on screen came from another tab: that tab has written it to the shared copy and sends it. */
+  const fromOtherTab = useRef(false);
 
   const writeCache = useCallback(() => {
     try {
-      const cache: Cache = { state: stateRef.current, dirty: changedIds(fingerprint(stateRef.current), synced.current) };
-      window.localStorage.setItem(cacheKey(userId), JSON.stringify(cache));
+      const mine: Cache = { state: stateRef.current, dirty: changedIds(fingerprint(stateRef.current), synced.current), stamps: stamps.current };
+      window.localStorage.setItem(cacheKey(userId), JSON.stringify(cacheToWrite(mine, readCache(userId))));
     } catch {
       /* storage unavailable: the work is still in this tab and goes to the server */
     }
   }, [userId]);
+
+  /** Puts work from elsewhere on the screen at once, so a key pressed next lands on top of it and not on the old text. */
+  const show = useCallback((next: ProgressState) => {
+    seen.current = fingerprint(next);
+    stateRef.current = next;
+    flushSync(() => setState(next));
+  }, []);
+
+  /** Takes what another tab changed later than this one, and notes what it has already sent. */
+  const takeNewer = useCallback(() => {
+    const shared = readCache(userId);
+    if (!shared) return;
+    const ids = newerIds(shared.stamps, stamps.current);
+    if (ids.length > 0) {
+      stamps.current = { ...stamps.current, ...Object.fromEntries(ids.map((id) => [id, shared.stamps[id]])) };
+      fromOtherTab.current = true;
+      show(withModules(stateRef.current, shared.state, ids));
+    }
+    const prints = fingerprint(stateRef.current);
+    synced.current = { ...synced.current, ...Object.fromEntries(sentElsewhere(shared, stamps.current).map((id) => [id, prints[id] ?? EMPTY])) };
+  }, [userId, show]);
 
   const fail = useCallback(
     (e: unknown) => {
@@ -157,15 +146,29 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const pull = useCallback(async () => {
     try {
+      // Called from an effect too, where React cannot render at once.
+      await Promise.resolve();
+      takeNewer();
+      const start: PullStart = { unsent: changedIds(fingerprint(stateRef.current), synced.current), stamps: stamps.current };
+      const mine = ++pulls.current.asked;
       const server = await fetchProgress();
+      // An answer to an earlier question that came after a later one: it knows less.
+      if (mine < pulls.current.answered) return;
+      pulls.current.answered = mine;
+      takeNewer();
       const local = stateRef.current;
-      const dirty = changedIds(fingerprint(local), synced.current);
-      synced.current = fingerprint(server);
-      const merged = mergeUnsent(server, local, dirty);
-      if (JSON.stringify(fingerprint(merged)) !== JSON.stringify(fingerprint(local))) setState(merged);
+      const merged = mergeServer(server, local, synced.current, stamps.current, start);
+      synced.current = merged.synced;
+      const changed = changedIds(fingerprint(merged.state), fingerprint(local));
+      if (changed.length > 0) {
+        stamps.current = stamped(stamps.current, changed);
+        fromOtherTab.current = false;
+        show(merged.state);
+      }
       setReady(true);
 
-      const serverEmpty = Object.keys(synced.current).length === 1 && synced.current[META] === EMPTY;
+      const serverPrints = fingerprint(server);
+      const serverEmpty = Object.keys(serverPrints).length === 1 && serverPrints[META] === EMPTY;
       const legacy = offered.current ? undefined : readLegacy(userId);
       // What a guest did on the public site before signing up (Spec - Landing §8.3): offered once, then the key goes.
       const guest = offered.current ? undefined : readGuestProgress();
@@ -184,11 +187,12 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch (e) {
       fail(e);
     }
-  }, [fail, t, userId]);
+  }, [fail, show, t, takeNewer, userId]);
 
   /** Sends every changed module; true when all of them were accepted. */
   const push = useCallback((): Promise<boolean> => {
     const run = queue.current.then(async () => {
+      takeNewer();
       const current = stateRef.current;
       const prints = fingerprint(current);
       try {
@@ -209,7 +213,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
     queue.current = run;
     return run;
-  }, [fail, writeCache]);
+  }, [fail, takeNewer, writeCache]);
 
   // Callers waiting for an explicit save. Served from the effect below, after the state they changed has rendered.
   const waiting = useRef<((ok: boolean) => void)[]>([]);
@@ -229,8 +233,16 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   useEffect(() => {
+    const prints = fingerprint(state);
+    const changed = changedIds(prints, seen.current);
+    if (changed.length > 0) {
+      stamps.current = stamped(stamps.current, changed);
+      fromOtherTab.current = false;
+    }
+    seen.current = prints;
     stateRef.current = state;
-    writeCache();
+    // Writing another tab's work back would hand it an echo of its own older text.
+    if (!fromOtherTab.current) writeCache();
     if (!syncing) return;
     if (waiting.current.length > 0) {
       const waiters = waiting.current;
@@ -238,14 +250,15 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       void push().then((ok) => waiters.forEach((w) => w(ok)));
       return;
     }
-    if (!ready || changedIds(fingerprint(state), synced.current).length === 0) return;
-    const id = window.setTimeout(() => void push(), SAVE_DELAY_MS);
+    if (!ready || changedIds(prints, synced.current).length === 0) return;
+    const id = window.setTimeout(() => void push(), fromOtherTab.current ? OTHER_TAB_SAVE_DELAY_MS : SAVE_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [state, ready, retry, flushTick, syncing, push, writeCache]);
 
   // Another device may have saved while this tab slept; a lost connection may be back.
   useEffect(() => {
     if (!syncing) return;
+    // oxlint-disable-next-line react/set-state-in-effect
     void pull();
     const onVisible = () => {
       if (document.visibilityState === 'visible') void pull();
@@ -259,16 +272,14 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, [syncing, pull]);
 
-  // Another tab saved: take its data, otherwise this tab's next write would overwrite that work.
+  // Another tab saved: take what is newer there, otherwise this tab's next write would overwrite that work.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== cacheKey(userId)) return;
-      const cached = readCache(userId);
-      if (cached) setState(cached.state);
+      if (e.key === cacheKey(userId)) takeNewer();
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [userId]);
+  }, [userId, takeNewer]);
 
   const allStates = useMemo(() => {
     const all: Record<string, ProgressState> = { [userId]: state };
