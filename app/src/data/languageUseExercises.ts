@@ -150,7 +150,7 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           lines: [X('My grandfather is in hospital.'), gapY, X("Thank you. The doctors say he'll be home next week.")],
           options: ['Oh no! What happened to him?', "Never mind. It doesn't matter.", "I'm sorry to hear that. I hope he gets better soon."],
           correctIndex: 2,
-          explanation: say('„Thank you” to odpowiedź na wyrazy współczucia. Po pytaniu A usłyszelibyśmy, co się stało, a B jest tu niegrzeczne.', '«Thank you» — ответ на сочувствие. После вопроса A мы услышали бы, что случилось, а B здесь невежливо.'),
+          explanation: say('„Thank you” to odpowiedź na współczucie i życzenia zdrowia. Po pytaniu A usłyszelibyśmy, co się stało, a B jest tu niegrzeczne.', '«Thank you» — ответ на сочувствие. После вопроса A мы услышали бы, что случилось, а B здесь невежливо.'),
         },
         {
           id: 'czl-sj-4-5',
