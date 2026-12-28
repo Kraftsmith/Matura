@@ -488,7 +488,7 @@ Chair of the Student Council`,
       type: 'E-mail',
       title: 'Nieudany sprawdzian',
       taskPrompt:
-        'Niedawno nie zdałeś/zdałaś ważnego sprawdzianu. Napisz e-mail do kolegi/koleżanki z Anglii, w którym opowiesz o tej sytuacji. W swoim e-mailu:',
+        'Niedawno nie zaliczyłeś/zaliczyłaś ważnego sprawdzianu. Napisz e-mail do kolegi/koleżanki z Anglii, w którym opowiesz o tej sytuacji. W swoim e-mailu:',
       bulletPoints: [
         'poinformuj, z czego był sprawdzian i jaki wynik otrzymałeś/otrzymałaś,',
         'wyjaśnij, dlaczego sprawdzian ci się nie udał,',
@@ -553,7 +553,7 @@ XYZ`,
 
 In September I started learning Italian because I want to study in Rome one day. Besides, I love Italian songs, and I’d like to understand them.
 
-I use an app for ten minutes every morning on the bus. On Tuesdays I also go to a course with a teacher. After each lesson I write new words on flashcards.
+I use an app for ten minutes every morning on the bus. On Tuesdays I also attend a course with a teacher. After each lesson I write new words on flashcards.
 
 So which is better? The app is cheap, and you can use it anywhere, but it doesn’t explain your mistakes very well. On a course you practise speaking with real people. However, lessons are expensive, and you have to be on time! For me, it’s best to do both.
 

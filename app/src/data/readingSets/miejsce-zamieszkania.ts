@@ -77,7 +77,7 @@ export const sets: ReadingSet[] = [
         answer: 'F',
         evidence: 'our children need to practise their English, so we’re looking for somebody who can talk to them for an hour a day',
         explanation: {
-          pl: 'Rodzina szuka kogoś, kto codziennie porozmawia z dziećmi po angielsku. Zdanie A nie pasuje, bo dom stoi pięć minut od centrum.',
+          pl: 'Rodzina szuka kogoś, kto będzie codziennie rozmawiać z dziećmi po angielsku. Zdanie A nie pasuje, bo dom stoi pięć minut od centrum.',
           ru: 'Семья ищет человека, который будет каждый день говорить с детьми по-английски. A не подходит: дом в пяти минутах от центра.',
         },
       },
@@ -150,10 +150,10 @@ export const sets: ReadingSet[] = [
       {
         id: '5',
         answer: 'F',
-        evidence: 'two of them live just down the road',
+        evidence: 'I have also made new friends at my school in the village, and two of them live just down the road',
         explanation: {
           pl: '„We” to autorka i nowi przyjaciele z sąsiedztwa, o których mówi poprzednie zdanie: mieszkają blisko, więc wieczorami spotykają się przed domem.',
-          ru: '«We» — это автор и новые друзья по соседству из предыдущего предложения: они живут рядом, поэтому по вечерам встречаются у дома.',
+          ru: '«We» — это автор и новые друзья из предыдущего предложения: они живут по соседству, поэтому по вечерам встречаются у дома.',
         },
       },
     ],

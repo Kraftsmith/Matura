@@ -121,7 +121,7 @@ export const libraryPicture: PictureDescriptionData = {
       stepNamePl: 'Atmosfera i domysły', stepNameRu: 'Атмосфера и догадки',
       description: 'Nastrój i domysły, z „might” i „must”.',
       recommendedPhrases: ['They must be tired because…', 'They might have an exam…', 'The girl looks bored.'],
-      modelExample: 'They might have an important exam the next day. They must be tired because it’s late and they have probably been there for hours. The girl looks a bit bored.',
+      modelExample: 'They might have an important exam tomorrow. They must be tired because it’s late and they have probably been there for hours. The girl looks a bit bored.',
     },
     {
       stepName: 'Opinion',
