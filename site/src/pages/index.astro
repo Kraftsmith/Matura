@@ -1,13 +1,14 @@
 ---
 /**
  * Landing, from the canvas "Главная по Taste Skill": what the service is, a task from every part of the
- * exam, what the learner sees after a task, a calendar up to the exam, the exam map and the mocks, the free module, prices.
+ * exam, what the learner sees after a task, the modules, a calendar up to the exam, the exam map and the mocks, the free module, prices.
  * Exam numbers come from examFacts, prices from access.ts, counts from the content.
  */
 import Base from '../layouts/Base.astro';
 import LandingFooter from '../components/LandingFooter.astro';
 import SampleTasks from '../islands/SampleTasks';
 import ExamParts from '../islands/ExamParts';
+import ModulePictures from '../islands/ModulePictures';
 import ModulePlan from '../islands/ModulePlan';
 import OptionTask from '../islands/OptionTask';
 import { Check, ChevronDown, ChevronRight, Plus } from 'lucide-react';
@@ -43,6 +44,29 @@ const samplePoints = { listening: points('ppListening'), reading: points('ppRead
 const layers = [
   ['Słuchanie', shotListening], ['Czytanie', shotReading], ['Środki językowe', shotLanguage], ['Pisanie', shotWriting], ['Mówienie', shotSpeaking],
 ] as const;
+
+/** One picture per module, with a sentence about it and the horizontal focus in the narrow column. */
+const pictures: Record<string, [src: string, alt: string, focus: number]> = {
+  czlowiek: ['vocab/czlowiek-1-appearance', 'They are meeting at the station for the first time.', 63],
+  'miejsce-zamieszkania': ['vocab/miejsce-zamieszkania-1-flat', 'She is moving into her first flat.', 49],
+  edukacja: ['vocab/edukacja-1-exams', 'They are revising together before an exam.', 50],
+  praca: ['vocab/praca-1-interview', 'He is waiting for a job interview.', 48],
+  'zycie-prywatne': ['vocab/zycie-prywatne-1-celebration', 'The whole family is celebrating a birthday.', 50],
+  zywienie: ['vocab/zywienie-1-cooking', 'She is cooking soup for dinner.', 50],
+  zakupy: ['stimulus/zakupy-b', 'She is helping her grandmother shop online.', 48],
+  podroze: ['vocab/podroze-1-backpacking', 'They are checking the map before the next climb.', 35],
+  kultura: ['vocab/kultura-1-festival', 'The crowd is waiting for the next song.', 50],
+  sport: ['vocab/sport-1-marathon', 'He is about to finish the race.', 50],
+  zdrowie: ['vocab/zdrowie-1-doctor', 'He is telling the doctor about his symptoms.', 24],
+  'nauka-technika': ['vocab/nauka-technika-1-detox', 'He is putting his phone away to study.', 42],
+  przyroda: ['vocab/przyroda-1-bees', 'The beekeeper is checking the hives.', 46],
+  'panstwo-spoleczenstwo': ['vocab/panstwo-spoleczenstwo-1-election', 'He is voting in an election.', 40],
+};
+const planModules = allModules.map((m) => {
+  const picture = pictures[m.id];
+  if (!picture) throw new Error(`Landing: no picture for module ${m.id}`);
+  return { id: m.id, name: m.titlePl, image: `/images/${picture[0]}.webp`, alt: picture[1], focus: picture[2], free: m.id === open.id };
+});
 
 /** A made-up learner: tasks done and left in every part. */
 const map: [string, number, number][] = [['Słuchanie', 9, 11], ['Czytanie', 12, 17], ['Środki językowe', 31, 25], ['Pisanie', 3, 17], ['Mówienie', 8, 34]];
@@ -102,7 +126,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
   <script is:inline>
     (function () {
       var h = window.location.hash;
-      var own = ['#zadania', '#moduly', '#jak-to-dziala', '#otwarty-temat', '#tematy', '#rodzice', '#cennik', '#faq', '#zrodla', '#tresc'];
+      var own = ['#zadania', '#moduly', '#plan', '#jak-to-dziala', '#otwarty-temat', '#tematy', '#rodzice', '#cennik', '#faq', '#zrodla', '#tresc'];
       if (h && h.length > 1 && own.indexOf(h) === -1) window.location.replace('/app/' + h);
     })();
   </script>
@@ -143,6 +167,12 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
   </section>
 
   <section class="wrap pt-20 lg:pt-28" id="moduly">
+    <h2 class="section-title">{allModules.length} modułów, po jednym na każdy zakres tematyczny</h2>
+    <p class="lead mt-3 max-w-[1000px]">Zadania na maturze mogą dotyczyć {allModules.length} zakresów tematycznych. Na każdy masz osobny moduł.</p>
+    <ModulePictures client:visible modules={planModules} />
+  </section>
+
+  <section class="wrap pt-20 lg:pt-28" id="plan">
     <ModulePlan client:idle modules={allModules.map((m) => nb(m.titlePl))} examDate={matura.writtenDate} examTime={matura.writtenTime} builtOn={builtOn} />
   </section>
 

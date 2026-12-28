@@ -74,7 +74,7 @@ export default function ModulePlan({ modules, examDate, examTime, builtOn }: Pro
   return (
     <>
       <h2 className="section-title">Zdążysz, robiąc {pace[plan.perWeek]} w&nbsp;tygodniu</h2>
-      <p className="lead mt-3 max-w-[800px]">Każdy moduł to jeden zakres tematyczny matury. Jeśli zaczniesz w&nbsp;tym tygodniu, tak to się ułoży do egzaminu pisemnego.</p>
+      <p className="lead mt-3 max-w-[800px]">Jeśli zaczniesz w&nbsp;tym tygodniu, tak to się ułoży do egzaminu pisemnego.</p>
       <div className="mt-8 flex flex-col gap-7 lg:mt-12 lg:flex-row lg:gap-4">
         {plan.months.map((m) => (
           <div key={m.name} className="min-w-0 lg:max-w-[268px] lg:flex-1">
