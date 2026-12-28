@@ -32,7 +32,7 @@ export const obligation: RuleGuide = {
       notePl: '„Must” w znaczeniu obowiązku nie ma formy przeszłej ani przyszłej. Używamy wtedy „have to”.',
       cards: [
         { word: 'had to', notePl: 'musiałem, musieliśmy', en: 'We **had to** stay after school.', pl: 'Musieliśmy zostać po lekcjach.' },
-        { word: 'didn’t have to', notePl: 'nie musiałem, nie musieliśmy', en: 'We **didn’t have to** write a test.', pl: 'Nie musieliśmy pisać sprawdzianu.' },
+        { word: 'didn’t have to', notePl: 'nie musiałem, nie musieliśmy', en: 'We **didn’t have to** take a test.', pl: 'Nie musieliśmy pisać sprawdzianu.' },
         { word: 'will have to', notePl: 'będę musiał, będziesz musiał', en: 'You **will have to** retake the test.', pl: 'Będziesz musiał poprawić sprawdzian.' },
       ],
     },

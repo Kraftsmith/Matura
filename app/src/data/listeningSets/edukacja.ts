@@ -364,13 +364,13 @@ export const sets: ListeningSet[] = [
         evidence: 'lasts four weeks',
         explanation: {
           pl: '„Third” to data rozpoczęcia kursu (3 lipca), a nie jego długość.',
-          ru: '«Third» — это дата начала курса (3 июля), а не его длина.',
+          ru: '«Third» — это дата начала курса (3 июля), а не его продолжительность.',
         },
       },
       {
         id: '2',
         prompt: 'Students in a group: no more than ___',
-        answer: ['ten', '10'],
+        answer: ['ten', '10', 'ten students', '10 students'],
         strict: true,
         evidence: 'there are never more than ten students in a group',
         explanation: {
