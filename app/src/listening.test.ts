@@ -28,8 +28,8 @@ describe('listening data', () => {
     expect(s.options!.length).toBe(s.items.length + 1);
   });
 
-  it('adds up to the 15 points of the basic-level listening: 5 + 6 + 4, as in the 2026 paper', () => {
-    expect(listeningSetsByModule.czlowiek.filter((s) => s.level === 'P').map((s) => s.items.length)).toEqual([5, 6, 4]);
+  it('has the three basic-level tasks of the 2026 paper: 5 + 6 + 4 points, with a fifth gap by the rule of five questions', () => {
+    expect(listeningSetsByModule.czlowiek.filter((s) => s.level === 'P').map((s) => s.items.length)).toEqual([5, 6, 5]);
   });
 
   it('takes II.9 only at the extended level and wants one gap in a sentence to complete', () => {

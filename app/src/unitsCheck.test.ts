@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { unitsByModule, type CourseUnit } from './data/courseUnits';
 import { allModules } from './data/modulesData';
-import { validateUnits } from './unitsCheck';
+import { MIN_QUESTIONS, exerciseSizes, validateUnits } from './unitsCheck';
 import { hasUnits, placeOf, unitDeck, unitOfCard, unitsOf } from './units';
 import { pageTargets, parseHash, siteUrl, toHash, defaultSectionOf } from './routing';
 import { parseTarget } from './courseTargets';
@@ -31,7 +31,7 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
 
   it('finds a missing task, question of the test and card', () => {
     expect(changed((u) => u[1].sections.reading.pop())).toEqual(['czlowiek: czlowiek/slownictwo/czl-txt-3 is in no lesson']);
-    expect(changed((u) => u[0].sections['use-of-english'].pop())).toEqual(['czlowiek: czlowiek/gramatyka/test/czl-r6 is in no lesson']);
+    expect(changed((u) => u[0].sections['use-of-english'].pop())).toEqual(['czlowiek: czlowiek/gramatyka/test/czl-r14 is in no lesson']);
     expect(changed((u) => u[2].cards.pop())).toEqual(['czlowiek: card czl-23 is in no lesson']);
   });
 
@@ -48,19 +48,30 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
   });
 
   it('keeps a question of the test beside the rule it checks', () => {
-    expect(changed((u) => u[0].sections['use-of-english'].push(u[0].sections.grammar.pop()!))).toEqual(['czl-l1/use-of-english: czl-adj-6 checks gram-3 and belongs to grammar']);
-    expect(changed((u) => u[0].sections.grammar.push(u[0].sections['use-of-english'].pop()!))).toEqual(['czl-l1/grammar: czl-r6 checks no rule of the lesson']);
+    expect(changed((u) => u[0].sections['use-of-english'].push(u[0].sections.grammar.pop()!))).toEqual(['czl-l1/use-of-english: czl-adj-9 checks gram-3 and belongs to grammar']);
+    expect(changed((u) => u[0].sections.grammar.push(u[0].sections['use-of-english'].pop()!))).toEqual(['czl-l1/grammar: czl-r14 checks no rule of the lesson']);
   });
 
-  it('wants four questions after each part of a tense and a picture beside every example (§5.9)', () => {
+  it('wants questions after each part of a tense and a picture beside every example (§5.9)', () => {
     const modules = structuredClone(allModules);
     const czlowiek = modules.find((m) => m.id === 'czlowiek')!;
-    const q = czlowiek.testQuestions.find((x) => x.id === 'czl-pc-1')!;
-    delete q.grammarRef!.part;
+    for (const q of czlowiek.testQuestions) if (q.grammarRef?.part === 'use') q.grammarRef.part = 'form';
     const { errors } = validateUnits(undefined, undefined, modules);
-    expect(errors).toEqual(['czlowiek/gram-1: 3 questions on "use" instead of 4', 'czlowiek/gram-1: czl-pc-1 stands after no part of the page']);
+    expect(errors).toEqual(['czlowiek/gram-1: no questions on "use"']);
+    delete czlowiek.testQuestions.find((x) => x.id === 'czl-pc-1')!.grammarRef!.part;
+    expect(validateUnits(undefined, undefined, modules).errors).toContain('czlowiek/gram-1: czl-pc-1 stands after no part of the page');
     expect(validateUnits(undefined, undefined, undefined, () => false, false).warnings).toHaveLength(10);
     expect(validateUnits(undefined, undefined, undefined, () => false, true).errors).toHaveLength(10);
+  });
+
+  it('wants at least five questions in every exercise, as an error only for a complete module', () => {
+    const modules = structuredClone(allModules);
+    const czlowiek = modules.find((m) => m.id === 'czlowiek')!;
+    expect(exerciseSizes(czlowiek).filter(([, n]) => n < MIN_QUESTIONS)).toEqual([]);
+    czlowiek.testQuestions.find((x) => x.id === 'czl-r14')!.level = 'P';
+    const short = 'czlowiek/gramatyka/test/cw-czl-l1-r-wpis: 4 questions instead of 5';
+    expect(validateUnits(undefined, undefined, modules).errors).toEqual([short]);
+    expect(validateUnits(undefined, [], modules)).toMatchObject({ errors: [], warnings: [short] });
   });
 
   it('offers a lesson as homework line by line, each task once (§5.6)', () => {

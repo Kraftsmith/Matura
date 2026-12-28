@@ -77,7 +77,7 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
       type: 'mini-dialogue',
       level: 'P',
       functionLabel: 'Reakcje i opinie o ludziach',
-      instruction: MINI(4),
+      instruction: MINI(5),
       items: [
         {
           id: 'czl-sj-3-1',
@@ -107,6 +107,13 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           correctIndex: 0,
           explanation: say('Idiom „see eye to eye” oznacza „zgadzać się”. „Turn a blind eye” to przymykać oko, a „pull someone’s leg” to nabierać kogoś.', 'Идиома «see eye to eye» значит «сходиться во мнениях». «Turn a blind eye» — закрывать глаза на что-то, а «pull someone’s leg» — подшучивать над кем-то.'),
         },
+        {
+          id: 'czl-sj-3-5',
+          lines: [X('What does your new teacher look like?'), gapY],
+          options: ["She's quite strict, but fair.", "She's tall and has short dark hair.", 'She likes hiking and old films.'],
+          correctIndex: 1,
+          explanation: say('„What does she look like?” to pytanie o wygląd. A opisuje charakter, a C upodobania.', '«What does she look like?» — вопрос о внешности. A описывает характер, а C — увлечения.'),
+        },
       ],
     },
     {
@@ -114,7 +121,7 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
       type: 'mini-dialogue',
       level: 'P',
       functionLabel: 'Reakcje na wiadomości',
-      instruction: MINI(2),
+      instruction: MINI(5),
       tip: MINI_TIP,
       items: [
         {
@@ -130,6 +137,27 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           options: ["I'm fed up with school.", 'I miss my sister terribly.', "I'm so sorry to hear that."],
           correctIndex: 0,
           explanation: say('Trzecia kwestia mówi o szkole i przerwie świątecznej. B jest o siostrze, a C to reakcja na cudzą złą wiadomość.', 'Третья реплика о школе и рождественских каникулах. B — о сестре, а C — реакция на чужую плохую новость.'),
+        },
+        {
+          id: 'czl-sj-4-3',
+          lines: [X("I've passed my driving test!"), gapY, X("Thanks! I'm so happy.")],
+          options: ['Congratulations! Well done!', 'Really? When did you take it?', "Good luck! I'm sure you'll pass."],
+          correctIndex: 0,
+          explanation: say('X dziękuje, więc Y musiał pogratulować. B pasuje do pierwszej kwestii, ale nie dziękuje się za pytanie, a C mówimy przed egzaminem.', 'X благодарит, значит, Y поздравил. B подходит к первой реплике, но за вопрос не благодарят, а C говорят перед экзаменом.'),
+        },
+        {
+          id: 'czl-sj-4-4',
+          lines: [X('My grandfather is in hospital.'), gapY, X("Thank you. The doctors say he'll be home next week.")],
+          options: ['Oh no! What happened to him?', "Never mind. It doesn't matter.", "I'm sorry to hear that. I hope he gets better soon."],
+          correctIndex: 2,
+          explanation: say('„Thank you” to odpowiedź na wyrazy współczucia. Po pytaniu A usłyszelibyśmy, co się stało, a B jest tu niegrzeczne.', '«Thank you» — ответ на сочувствие. После вопроса A мы услышали бы, что случилось, а B здесь невежливо.'),
+        },
+        {
+          id: 'czl-sj-4-5',
+          lines: [X('Guess what! My sister is getting married in June.'), gapY, X("Not yet, but she's going to choose one this weekend.")],
+          options: ["That's wonderful news! Who is she marrying?", "That's wonderful news! Has she got a dress?", 'What a pity! Is she very upset?'],
+          correctIndex: 1,
+          explanation: say('„Not yet” i „choose one” odpowiadają na pytanie o sukienkę. A pasuje tylko do pierwszej kwestii, a C to reakcja na złą wiadomość.', '«Not yet» и «choose one» отвечают на вопрос о платье. A подходит только к первой реплике, а C — реакция на плохую новость.'),
         },
       ],
     },

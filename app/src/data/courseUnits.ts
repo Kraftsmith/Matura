@@ -38,9 +38,9 @@ export const unitsByModule: Record<string, CourseUnit[]> = {
       image: { src: '/images/vocab/czlowiek-1-appearance.webp', altPl: 'Dwoje przyjaciół spotyka się na dworcu' },
       sections: {
         speaking: ['czlowiek/opis-foto/czl-foto-2', 'czlowiek/rola'],
-        grammar: ['czlowiek/gramatyka/gram-3', ...test('czlowiek', 'czl-adj-1', 'czl-adj-2', 'czl-adj-3', 'czl-adj-4', 'test-8', 'czl-adj-5', 'czl-adj-6')],
+        grammar: ['czlowiek/gramatyka/gram-3', ...test('czlowiek', 'czl-adj-1', 'czl-adj-2', 'czl-adj-3', 'czl-adj-4', 'czl-adj-7', 'test-8', 'czl-adj-5', 'czl-adj-6', 'czl-adj-8', 'czl-adj-9')],
         vocabulary: [],
-        'use-of-english': ['czlowiek/srodki/czl-sj-3', 'czlowiek/srodki/czl-sj-1', ...test('czlowiek', 'test-19', 'test-20', 'test-21', 'test-12', 'czl-l1-1', 'czl-l1-2', 'czl-r4', 'czl-r5', 'czl-r6')],
+        'use-of-english': ['czlowiek/srodki/czl-sj-3', 'czlowiek/srodki/czl-sj-1', ...test('czlowiek', 'test-19', 'test-20', 'test-21', 'czl-bank-1', 'czl-bank-2', 'test-12', 'czl-l1-1', 'czl-l1-2', 'czl-l1-3', 'czl-l1-4', 'czl-r4', 'czl-r5', 'czl-r6', 'czl-r13', 'czl-r14')],
         reading: ['czlowiek/slownictwo/czl-txt-1', 'czlowiek/czytanie/czl-czyt-4', 'czlowiek/slownictwo/czl-txt-6'],
         listening: ['czlowiek/sluchanie/czl-sl-1'],
         writing: ['czlowiek/pisanie/czlowiek-p'],
@@ -54,9 +54,9 @@ export const unitsByModule: Record<string, CourseUnit[]> = {
       image: { src: '/images/vocab/czlowiek-4-stages.webp', altPl: 'Kolejne etapy życia w jednej rodzinie' },
       sections: {
         speaking: ['czlowiek/opis-foto'],
-        grammar: ['czlowiek/gramatyka/gram-2', ...test('czlowiek', 'test-4', 'czl-used-2', 'czl-used-3', 'test-18', 'czl-used-1', 'test-5', 'czl-r2')],
+        grammar: ['czlowiek/gramatyka/gram-2', ...test('czlowiek', 'test-4', 'czl-used-2', 'czl-used-3', 'czl-used-7', 'czl-used-8', 'test-18', 'czl-used-1', 'czl-used-4', 'czl-used-5', 'czl-used-6', 'test-5', 'czl-r2', 'czl-used-9', 'czl-used-10', 'czl-used-11')],
         vocabulary: [],
-        'use-of-english': ['czlowiek/srodki/czl-sj-2', ...test('czlowiek', 'test-22', 'test-23', 'test-24', 'test-17', 'czl-l2-1', 'czl-l2-2', 'test-14', 'czl-r9', 'czl-r10', 'test-15', 'czl-r7', 'czl-r8')],
+        'use-of-english': ['czlowiek/srodki/czl-sj-2', ...test('czlowiek', 'test-22', 'test-23', 'test-24', 'czl-cloze-1', 'czl-cloze-2', 'test-17', 'czl-l2-1', 'czl-l2-2', 'czl-l2-3', 'czl-l2-4', 'test-14', 'czl-r9', 'czl-r10', 'czl-r15', 'czl-r16', 'test-15', 'czl-r7', 'czl-r8', 'czl-r17', 'czl-r18')],
         reading: ['czlowiek/slownictwo/czl-txt-4', 'czlowiek/czytanie/czl-czyt-2', 'czlowiek/slownictwo/czl-txt-3'],
         listening: ['czlowiek/sluchanie/czl-sl-2'],
         writing: ['czlowiek/pisanie/czlowiek-p-2'],
@@ -72,12 +72,12 @@ export const unitsByModule: Record<string, CourseUnit[]> = {
         speaking: ['czlowiek/opis-foto/czl-foto-3', 'czlowiek/material'],
         grammar: [
           'czlowiek/gramatyka/gram-1',
-          ...test('czlowiek', 'czl-pc-1', 'czl-pc-2', 'czl-pc-3', 'czl-pc-4', 'czl-pc-5', 'czl-pc-6', 'czl-pc-7', 'czl-pc-8', 'test-6', 'czl-pc-9', 'czl-pc-10', 'czl-pc-11', 'czl-pc-12', 'czl-pc-13'),
+          ...test('czlowiek', 'czl-pc-1', 'czl-pc-2', 'czl-pc-3', 'czl-pc-4', 'czl-pc-14', 'czl-pc-5', 'czl-pc-6', 'czl-pc-7', 'czl-pc-8', 'czl-pc-15', 'test-6', 'czl-pc-9', 'czl-pc-10', 'czl-pc-16', 'czl-pc-17', 'czl-pc-11', 'czl-pc-12', 'czl-pc-13', 'czl-pc-18', 'czl-pc-19'),
           'czlowiek/gramatyka/gram-4',
-          ...test('czlowiek', 'czl-cleft-1', 'czl-cleft-2', 'czl-cleft-3', 'test-11', 'czl-r3'),
+          ...test('czlowiek', 'czl-cleft-1', 'czl-cleft-2', 'czl-cleft-4', 'czl-cleft-5', 'czl-cleft-6', 'czl-cleft-3', 'test-11', 'czl-r3', 'czl-cleft-7', 'czl-cleft-8'),
         ],
         vocabulary: [],
-        'use-of-english': ['czlowiek/srodki/czl-sj-4', ...test('czlowiek', 'test-16', 'czl-l3-3', 'czl-l3-4', 'test-13', 'czl-l3-1', 'czl-l3-2', 'test-1', 'czl-r11', 'czl-r12', 'test-2', 'test-3', 'test-9', 'test-7', 'czl-r1')],
+        'use-of-english': ['czlowiek/srodki/czl-sj-4', ...test('czlowiek', 'test-16', 'czl-l3-3', 'czl-l3-4', 'czl-l3-5', 'czl-l3-6', 'test-13', 'czl-l3-1', 'czl-l3-2', 'czl-l3-7', 'czl-l3-8', 'test-1', 'czl-r11', 'czl-r12', 'czl-r19', 'czl-r20', 'test-2', 'test-3', 'test-9', 'test-7', 'czl-r1')],
         reading: ['czlowiek/slownictwo/czl-txt-5', 'czlowiek/czytanie/czl-czyt-1', 'czlowiek/slownictwo/czl-txt-2', 'czlowiek/czytanie/czl-czyt-3'],
         listening: ['czlowiek/sluchanie/czl-sl-3', 'czlowiek/sluchanie/czl-sl-4'],
         writing: ['czlowiek/pisanie/czlowiek-p-3', 'czlowiek/pisanie/czlowiek-r'],
@@ -93,5 +93,5 @@ export const unitsByModule: Record<string, CourseUnit[]> = {
  */
 export const UNITS_LIVE: boolean = true;
 
-/** Modules whose lessons have all their content: from then on a section without a basic-level task stops the build. */
+/** Modules whose lessons have all their content: from then on a section without a basic-level task or an exercise with fewer than five questions stops the build. */
 export const unitsComplete: string[] = ['czlowiek'];

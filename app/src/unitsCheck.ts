@@ -3,7 +3,12 @@ import { UNITS_LIVE, UNIT_SECTIONS, unitsByModule, unitsComplete, type CourseUni
 import { allModules } from './data/modulesData';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { tenseParts } from './units';
-import { exerciseTarget } from './testOrder';
+import { exerciseTarget, testExercises } from './testOrder';
+import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { listeningSetsByModule } from './data/listening';
+import { readingSetsByModule } from './data/reading';
+import { vocabularyExercisesByText } from './data/vocabularyExercises';
+import { itemKeys } from './languageUse';
 import { moduleTargets, parseTarget, targetLevel, targetString, type CourseTarget } from './courseTargets';
 
 /** The app's sections whose tasks may stand in a section of a lesson. */
@@ -28,9 +33,21 @@ const taskTargets = (module: MaturaModule): string[] => [
 /** Whether a learner of the basic level gets the task unfolded. The oral exam has no level: its tasks are for everyone. */
 const isBasic = (module: MaturaModule, t: CourseTarget): boolean => targetLevel(module, t) !== 'R';
 
+/** An exercise holds at least this many questions (the owner's rule of 2026-12-28); the examiner's questions and those for a talk are not exercises. */
+export const MIN_QUESTIONS = 5;
+
+/** Every exercise of a module, by its address, with the number of its questions. */
+export const exerciseSizes = (module: MaturaModule): [target: string, questions: number][] => [
+  ...testExercises(module).map((e): [string, number] => [exerciseTarget(module.id, e), e.questions.length]),
+  ...(languageUseExercisesByModule[module.id] ?? []).map((e): [string, number] => [`${module.id}/srodki/${e.id}`, itemKeys(e).length]),
+  ...(vocabularyTextsByModule[module.id] ?? []).map((x): [string, number] => [`${module.id}/slownictwo/${x.id}`, vocabularyExercisesByText[x.id]?.items.length ?? 0]),
+  ...(readingSetsByModule[module.id] ?? []).map((s): [string, number] => [`${module.id}/czytanie/${s.id}`, s.items.length]),
+  ...(listeningSetsByModule[module.id] ?? []).map((s): [string, number] => [`${module.id}/sluchanie/${s.id}`, s.items.length]),
+];
+
 /**
  * The build's check of the lessons (Spec - Lekcje w tematach §6). Errors stop the build. A section still waiting for
- * its basic-level task is a warning until the module is in `complete`, then an error too. A missing picture is a warning
+ * its basic-level task and an exercise with too few questions are a warning until the module is in `complete`, then an error too. A missing picture is a warning
  * until learners see the lessons; `pictureExists` looks into /public, which only the build and the tests can.
  */
 export const validateUnits = (byModule: Record<string, CourseUnit[]> = unitsByModule, complete: readonly string[] = unitsComplete, modules: MaturaModule[] = allModules, pictureExists: (src: string) => boolean = () => true, live = UNITS_LIVE) => {
@@ -90,18 +107,19 @@ export const validateUnits = (byModule: Record<string, CourseUnit[]> = unitsByMo
       }
     }
 
-    // The page of a tense (§5.9): at least four questions after each part, a picture beside every example of its use.
+    // The page of a tense (§5.9): an exercise after each part, a picture beside every example of its use.
     for (const rule of module.grammarRules) {
       if (!rule.tense) continue;
       const parts = tenseParts(rule.tense);
       const questions = module.testQuestions.filter((q) => q.grammarRef?.ruleId === rule.id);
       for (const part of parts) {
-        const n = questions.filter((q) => q.grammarRef?.part === part).length;
-        if (n < 4) errors.push(`${moduleId}/${rule.id}: ${n} questions on "${part}" instead of 4`);
+        if (!questions.some((q) => q.grammarRef?.part === part)) errors.push(`${moduleId}/${rule.id}: no questions on "${part}"`);
       }
       for (const q of questions) if (!q.grammarRef?.part || !parts.includes(q.grammarRef.part)) errors.push(`${moduleId}/${rule.id}: ${q.id} stands after no part of the page`);
       for (const e of rule.tense.uses.flatMap((u) => u.examples)) if (!e.image || !pictureExists(e.image)) (live && complete.includes(moduleId) ? errors : warnings).push(`${moduleId}/${rule.id}: no picture for "${e.en.replaceAll('**', '')}"`);
     }
+
+    for (const [target, n] of exerciseSizes(module)) if (n < MIN_QUESTIONS) (complete.includes(moduleId) ? errors : warnings).push(`${target}: ${n} questions instead of ${MIN_QUESTIONS}`);
 
     for (const target of taskTargets(module)) if (!seen.has(target)) errors.push(`${moduleId}: ${target} is in no lesson`);
     const glossary = (id: string) => vocabularyTextsByModule[moduleId]?.some((x) => id.startsWith(`${x.id}-g`));

@@ -252,7 +252,7 @@ const czlowiek: ListeningSet[] = [
     format: 'open-gaps',
     title: 'Study Buddy',
     instructionPl:
-      'Usłyszysz dwukrotnie komunikat. Uzupełnij luki 1–4 w notatce zgodnie z treścią nagrania. Luki należy uzupełnić w języku angielskim.',
+      'Usłyszysz dwukrotnie komunikat. Uzupełnij luki 1–5 w notatce zgodnie z treścią nagrania. Luki należy uzupełnić w języku angielskim.',
     requirements: ['II.5'],
     readingSeconds: 30,
     recordings: [
@@ -296,6 +296,12 @@ const czlowiek: ListeningSet[] = [
         prompt: 'At the end of the year: a ___ signed by the head teacher',
         answer: ['certificate', 'study buddy certificate', 'buddy certificate'],
         evidence: 'every study buddy will get a certificate signed by the head teacher',
+      },
+      {
+        id: '5',
+        prompt: 'More information: Ms Collins, the ___ teacher',
+        answer: ['English', 'English language'],
+        evidence: 'talk to Ms Collins, the English teacher',
       },
     ],
   },

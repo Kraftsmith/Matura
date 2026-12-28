@@ -5,7 +5,7 @@ import { handbookEntries, searchHandbook } from './grammarHandbook';
 describe('the grammar handbook', () => {
   it('lists every rule of every topic', () => {
     expect(handbookEntries).toHaveLength(allModules.reduce((n, m) => n + m.grammarRules.length, 0));
-    expect(handbookEntries.find((e) => e.rule.id === 'gram-2')).toMatchObject({ module: { id: 'czlowiek' }, tasks: [{ id: 'test-4' }, { id: 'test-5' }, { id: 'test-18' }, { id: 'czl-r2' }, { id: 'czl-used-1' }, { id: 'czl-used-2' }, { id: 'czl-used-3' }] });
+    expect(handbookEntries.find((e) => e.rule.id === 'gram-2')).toMatchObject({ module: { id: 'czlowiek' }, tasks: [{ id: 'test-4' }, { id: 'test-5' }, { id: 'test-18' }, { id: 'czl-r2' }, { id: 'czl-used-1' }, { id: 'czl-used-2' }, { id: 'czl-used-3' }, ...[4, 5, 6, 7, 8, 9, 10, 11].map((n) => ({ id: `czl-used-${n}` }))] });
   });
 
   it('has an exercise for every rule', () => {

@@ -52,7 +52,7 @@ const czlowiek: ReadingSet[] = [
     format: 'headings',
     title: 'Wzory do naśladowania',
     instructionPl:
-      'Przeczytaj tekst, z którego usunięto nagłówki akapitów. Dobierz właściwy nagłówek (A–F) do każdego akapitu (1–4). Wpisz odpowiednią literę obok numeru akapitu. Uwaga: dwa nagłówki zostały podane dodatkowo i nie pasują do żadnego akapitu.',
+      'Przeczytaj tekst, z którego usunięto nagłówki akapitów. Dobierz właściwy nagłówek (A–G) do każdego akapitu (1–5). Wpisz odpowiednią literę obok numeru akapitu. Uwaga: dwa nagłówki zostały podane dodatkowo i nie pasują do żadnego akapitu.',
     requirements: ['III.1'],
     texts: [
       {
@@ -61,7 +61,8 @@ const czlowiek: ReadingSet[] = [
           'When people hear the words ‘role model’, many of them think of famous footballers, singers or film stars. But when our school magazine asked 200 students who they admired most, the answers were very different. Almost two thirds named someone from their own family, most often a mother, a father or a grandparent. Teachers and sports coaches came next. Only a handful of students chose a celebrity, and most of them could not say much about that person’s real life.',
           'There is a good reason to be careful with famous heroes. On social media, stars show us only what they want us to see: the perfect body, the expensive holiday, the moment of victory. We rarely see the hours of boring training, the injuries or the days when they feel sad and lonely. ‘If you compare your ordinary life with someone else’s best photos, you will always feel like a failure,’ says psychologist Anna Webb. It is hard to learn from people when you only know half of their story.',
           'So what makes a good role model? According to Webb, it is not someone who never fails, but someone who is honest about their failures. Seventeen-year-old Kuba agrees. His hero is his uncle, who lost his job at fifty and decided to train as a nurse. ‘He failed one of his exams twice, and he told the whole family about it,’ Kuba says. ‘He didn’t hide it or make excuses. He just studied harder and passed the third time. That taught me more than any success story.’',
-          'Finally, remember that you don’t have to be rich or famous to be a role model. Younger brothers and sisters, cousins and neighbours are probably watching you more closely than you think. The way you speak to a shop assistant, how you behave when you lose a game, whether you keep your promises: all these small things send a message. You may already be somebody’s hero without knowing it.',
+          'Remember, too, that you don’t have to be rich or famous to be a role model. Younger brothers and sisters, cousins and neighbours are probably watching you more closely than you think. The way you speak to a shop assistant, how you behave when you lose a game, whether you keep your promises: all these small things send a message. You may already be somebody’s hero without knowing it.',
+          'Finally, don’t worry if you can’t name one single hero. Some people never find a person they want to copy in everything, and that is perfectly normal. Webb gives teenagers a simple tip: choose one quality from each person you know. It could be your grandmother’s patience, your friend’s courage or your teacher’s sense of humour. ‘Nobody has all the best qualities, so learn something different from each person,’ she says. In this way, you can put together a role model of your own.',
         ].join('\n\n'),
       },
     ],
@@ -72,6 +73,7 @@ const czlowiek: ReadingSet[] = [
       { id: 'D', text: 'A perfect picture, but not the whole truth' },
       { id: 'E', text: 'Stars who use social media wisely' },
       { id: 'F', text: 'Honest about getting it wrong' },
+      { id: 'G', text: 'Take a little from everyone' },
     ],
     items: [
       {
@@ -112,6 +114,16 @@ const czlowiek: ReadingSet[] = [
         explanation: {
           pl: 'Akapit zwraca się do czytelnika: młodsze rodzeństwo i sąsiedzi obserwują twoje zachowanie, więc sam możesz być dla kogoś wzorem.',
           ru: 'Абзац обращается к читателю: младшие братья, сёстры и соседи наблюдают за тобой, так что ты сам можешь быть для кого-то примером.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Akapit 5',
+        answer: 'G',
+        evidence: 'choose one quality from each person you know',
+        explanation: {
+          pl: 'Nie trzeba mieć jednego bohatera: od każdej znanej osoby można nauczyć się czegoś innego. Nagłówek B nie pasuje: babcia, przyjaciel i nauczyciel to tylko przykłady, a akapit nie mówi, kto jest ważniejszy.',
+          ru: 'Не обязательно иметь одного героя: у каждого знакомого можно научиться чему-то своему. B не подходит: бабушка, друг и учитель — лишь примеры, а абзац не говорит, кто важнее.',
         },
       },
     ],
@@ -374,7 +386,7 @@ const czlowiek: ReadingSet[] = [
     format: 'matching',
     title: 'Nie oceniaj po wyglądzie',
     instructionPl:
-      'Przeczytaj wypowiedzi czterech osób (1–4) oraz zdania (A–E). Do każdej wypowiedzi dobierz właściwe zdanie. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+      'Przeczytaj wypowiedzi pięciu osób (1–5) oraz zdania (A–F). Do każdej wypowiedzi dobierz właściwe zdanie. Wpisz odpowiednią literę obok numeru wypowiedzi. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
     requirements: ['III.4'],
     texts: [
       {
@@ -384,6 +396,7 @@ const czlowiek: ReadingSet[] = [
           '2 – FILIP. Every day I carry my books in an old brown leather briefcase. New people at school think I’m very serious, or that I want to look like a teacher. The truth is simple: it belonged to my grandfather, who was a doctor in a small village and took it with him to every patient. When he died, my grandmother gave it to me. It’s heavy and the lock is broken, but I wouldn’t swap it for the most expensive backpack in the world.',
           '3 – ZUZA. I’ve got big round glasses, so everyone thinks I must be the best student in the class. When I started at my new school, three people asked me to help them with maths on the first day! It was quite embarrassing because maths is my worst subject. I’m much better at sport: I play handball for my town. Now, when somebody asks me for help with homework, I invite them to one of my matches instead.',
           '4 – IGOR. My watch looks very expensive, so some people in my class decided that I was rich and spoilt. They stopped talking when I came into the room. In fact, I bought it for thirty zlotys at a flea market. One day I finally told them the story, and we all laughed about it. The next Saturday we went to the flea market together. It was a mistake to wait three months before I said anything.',
+          '5 – LENA. My hair is bright red, just like my mum’s. It’s completely natural, but people never believe it. ‘What colour do you use?’ they ask me at parties, at school, even at the dentist’s. I used to explain everything politely, but I’ve heard those words so many times that they just make me yawn. My cousin says I should dye my hair brown and then I’d have some peace. No way! I like it the way it is.',
         ].join('\n\n'),
       },
     ],
@@ -393,6 +406,7 @@ const czlowiek: ReadingSet[] = [
       { id: 'C', text: 'This person admits that they explained the truth too late.' },
       { id: 'D', text: 'This person changed their look because of other people’s opinions.' },
       { id: 'E', text: 'This person’s behaviour surprised a stranger.' },
+      { id: 'F', text: 'This person is bored with a question that people keep asking.' },
     ],
     items: [
       {
@@ -433,6 +447,16 @@ const czlowiek: ReadingSet[] = [
         explanation: {
           pl: 'Igor przyznaje, że czekał za długo: dopiero po trzech miesiącach powiedział, skąd ma zegarek.',
           ru: 'Игорь признаёт, что ждал слишком долго: только через три месяца он рассказал, откуда у него часы.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Wypowiedź 5',
+        answer: 'F',
+        evidence: 'I’ve heard those words so many times that they just make me yawn',
+        explanation: {
+          pl: 'Lenę ciągle pytają, jakiej farby używa, i to pytanie już ją nudzi. Zdanie D nie pasuje: Lena nie chce farbować włosów.',
+          ru: 'Лену постоянно спрашивают, какой краской она пользуется, и этот вопрос ей надоел. D не подходит: Лена не хочет красить волосы.',
         },
       },
     ],

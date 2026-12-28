@@ -41,7 +41,7 @@ describe('the exercises of a module test', () => {
   it('keep the wider exercise of a module that has got lessons, or of a rule that became a page of a tense', () => {
     expect(testExercises(czlowiek).some((e) => e.id === 'cw-inne-p-wybor' || e.id === 'cw-gram-1-p-wybor')).toBe(false);
     expect(findTestExercise(czlowiek, 'cw-inne-p-wybor')!.questions.length).toBe(testExercises(czlowiek).filter((e) => e.unit && e.level === 'P' && e.answer === 'choice').flatMap((e) => e.questions).length);
-    expect(findTestExercise(czlowiek, 'cw-gram-1-p-wybor')!.questions).toHaveLength(11);
+    expect(findTestExercise(czlowiek, 'cw-gram-1-p-wybor')!.questions).toHaveLength(15);
   });
 
   it('are told apart by their names', () => {

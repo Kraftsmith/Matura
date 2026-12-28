@@ -80,15 +80,15 @@ describe('homeworkItemStatus', () => {
     const exercise = item('czlowiek/gramatyka/test/cw-gram-3-p-wybor');
     const questions = questionsAt(allModules.find((m) => m.id === 'czlowiek')!, 'cw-gram-3-p-wybor');
     const ids = questions.map((q) => q.id);
-    expect(ids).toEqual(['czl-adj-1', 'czl-adj-2', 'czl-adj-3', 'czl-adj-4']);
+    expect(ids).toEqual(['czl-adj-1', 'czl-adj-2', 'czl-adj-3', 'czl-adj-4', 'czl-adj-7']);
     const done = (n: number, wrong: number, lastAt = AFTER) => state({ testTasks: Object.fromEntries(ids.slice(0, n).map((id, i) => [id, { answer: i < wrong ? 'x' : questions[i].correctAnswers[0], correct: i >= wrong, attempts: 1, lastAt: i === 0 ? lastAt : BEFORE }])) });
-    expect(homeworkItemStatus(exercise, done(3, 0), GIVEN).state).toBe('todo');
-    expect(homeworkItemStatus(exercise, done(4, 0), GIVEN)).toMatchObject({ state: 'done', evidence: { at: AFTER, score: { value: 4, of: 4 }, warn: false } });
-    expect(homeworkItemStatus(exercise, done(4, 2), GIVEN)).toMatchObject({ state: 'done', evidence: { score: { value: 2, of: 4 }, warn: true } });
-    expect(homeworkItemStatus(exercise, done(4, 0, BEFORE), GIVEN)).toMatchObject({ state: 'done', earlier: true });
+    expect(homeworkItemStatus(exercise, done(4, 0), GIVEN).state).toBe('todo');
+    expect(homeworkItemStatus(exercise, done(5, 0), GIVEN)).toMatchObject({ state: 'done', evidence: { at: AFTER, score: { value: 5, of: 5 }, warn: false } });
+    expect(homeworkItemStatus(exercise, done(5, 2), GIVEN)).toMatchObject({ state: 'done', evidence: { score: { value: 3, of: 5 }, warn: true } });
+    expect(homeworkItemStatus(exercise, done(5, 0, BEFORE), GIVEN)).toMatchObject({ state: 'done', earlier: true });
     expect(selfTickable(exercise)).toBe(false);
-    expect(workForItem(exercise, done(4, 2))).toMatchObject({ score: { correct: 2, total: 4 } });
-    expect(workForItem(exercise, done(4, 2))?.answers).toHaveLength(4);
+    expect(workForItem(exercise, done(5, 2))).toMatchObject({ score: { correct: 3, total: 5 } });
+    expect(workForItem(exercise, done(5, 2))?.answers).toHaveLength(5);
   });
 
   it('a task checked before tasks kept their own time is dated by the finished test', () => {
