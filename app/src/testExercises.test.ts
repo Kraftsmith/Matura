@@ -44,6 +44,28 @@ describe('the exercises of a module test', () => {
     expect(findTestExercise(czlowiek, 'cw-gram-1-p-wybor')!.questions).toHaveLength(11);
   });
 
+  it('never hold a single question in a module with lessons', () => {
+    for (const id of Object.keys(unitsByModule)) expect(testExercises(allModules.find((m) => m.id === id)!).filter((e) => e.questions.length < 2).map((e) => e.id), id).toEqual([]);
+  });
+
+  it('keep the addresses Miejsce zamieszkania had before its lessons', () => {
+    const module = allModules.find((m) => m.id === 'miejsce-zamieszkania')!;
+    const before = ['cw-dom-g1-p-wybor', 'cw-dom-g1-p-wpis', 'cw-dom-g1-r-wpis', 'cw-dom-p-bank-p-wpis', 'cw-dom-r-cloze-r-wybor', 'cw-inne-p-wybor', 'cw-inne-p-wpis', 'cw-inne-r-wpis'];
+    for (const id of before) {
+      expect(findTestExercise(module, id)?.questions.length, id).toBeGreaterThan(0);
+      expect(parseTarget(`miejsce-zamieszkania/gramatyka/test/${id}`), id).toBeTruthy();
+    }
+  });
+
+  it('keep the addresses Edukacja had before its lessons', () => {
+    const module = allModules.find((m) => m.id === 'edukacja')!;
+    const before = ['cw-edu-g1-r-wpis', 'cw-edu-p-cloze-p-wpis', 'cw-edu-r-bank-r-wpis', 'cw-inne-p-wybor', 'cw-inne-p-wpis', 'cw-inne-r-wpis'];
+    for (const id of before) {
+      expect(findTestExercise(module, id)?.questions.length, id).toBeGreaterThan(0);
+      expect(parseTarget(`edukacja/gramatyka/test/${id}`), id).toBeTruthy();
+    }
+  });
+
   it('are told apart by their names', () => {
     for (const m of allModules) {
       const names = testExercises(m).map((e) => JSON.stringify(describeTarget(parseTarget(exerciseTarget(m.id, e))!)!.item));

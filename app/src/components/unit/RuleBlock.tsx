@@ -3,6 +3,7 @@ import type { AdjectiveGroup, AdjectiveOrder, GrammarRule } from '../../types';
 import { Check, X } from 'lucide-react';
 import { useSettings } from '../../useSettings';
 import { LevelChip } from '../LevelFilter';
+import { GuideCard } from './GuideCard';
 import { TaskBlock } from './parts';
 
 const tone: Record<AdjectiveGroup | 'noun', string> = { opinion: 'bg-warning-tint', look: 'bg-primary-tint', origin: 'bg-band', noun: 'bg-chip' };
@@ -172,7 +173,9 @@ export const RuleBlock: React.FC<{ target: string; rule: GrammarRule }> = ({ tar
   const { t, tr } = useSettings();
   return (
     <TaskBlock target={target} title={rule.lessonTitle ?? rule.title}>
-      {rule.adjectiveOrder ? (
+      {rule.guide ? (
+        <GuideCard guide={rule.guide} />
+      ) : rule.adjectiveOrder ? (
         <OrderTable order={rule.adjectiveOrder} />
       ) : (
         <section className="card grid gap-6 p-6">

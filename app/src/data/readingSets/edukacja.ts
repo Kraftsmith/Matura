@@ -8,7 +8,7 @@ export const sets: ReadingSet[] = [
     format: 'open-gaps',
     title: 'Nowe centrum nauki w szkole',
     instructionPl:
-      'Przeczytaj tekst. Uzupełnij luki 1–4 w notatce zgodnie z treścią tekstu. Luki należy uzupełnić w języku polskim. W każdą lukę możesz wpisać maksymalnie sześć wyrazów.',
+      'Przeczytaj tekst. Uzupełnij luki 1–5 w notatce zgodnie z treścią tekstu. Luki należy uzupełnić w języku polskim. W każdą lukę możesz wpisać maksymalnie sześć wyrazów.',
     requirements: ['III.4'],
     texts: [
       {
@@ -18,7 +18,7 @@ export const sets: ReadingSet[] = [
           'The centre has twenty new computers, a quiet reading room and two smaller rooms where groups of up to six students can work on projects together. You can book these rooms at the front desk, but not online yet – we hope to change that next year.',
           'Of course, you can still borrow books. The most popular change is that you can now keep a book for three weeks instead of two. However, textbooks that students need for their final exams can only be borrowed for seven days, because so many people want to use them.',
           'Every Tuesday and Thursday after lessons, older students will run free help sessions in maths and chemistry. Mr Davies, who organised them, says the idea came from students themselves. ‘Many of you told us that it’s easier to ask a friend than a teacher,’ he explains. You don’t need to sign up in advance – just come along with your questions.',
-          'Finally, a small request. Food is not allowed anywhere in the centre, but you may bring water in a bottle. Please help us to keep this beautiful new space clean!',
+          'Finally, a small request. Food is not allowed anywhere in the centre, but you may bring water in a bottle. Please help us to keep this beautiful new space clean! And if you have an idea for the centre, write it down and put it in the yellow box at the front desk.',
         ].join('\n\n'),
       },
     ],
@@ -118,6 +118,32 @@ export const sets: ReadingSet[] = [
           ru: 'Еду приносить нельзя, но можно воду в бутылке («water in a bottle»). Просто «wodę» — неполный ответ: в нём нет условия «в бутылке».',
         },
       },
+      {
+        id: '5',
+        prompt: 'Pomysły dotyczące centrum należy wrzucać do ___.',
+        answer: [
+          'żółtego pudełka',
+          'żółtej skrzynki',
+          'żółtego pojemnika',
+          'żółtego pudła',
+          'żółtej skrzyni',
+          'żółtej puszki',
+          'żółtego pudełka przy recepcji',
+          'żółtej skrzynki przy recepcji',
+          'żółtego pojemnika przy recepcji',
+          'żółtego pudełka w recepcji',
+          'żółtej skrzynki w recepcji',
+          'żółtego pudełka na recepcji',
+          'żółtej skrzynki na recepcji',
+        ],
+        answerLanguage: 'pl',
+        maxWords: 6,
+        evidence: 'put it in the yellow box at the front desk',
+        explanation: {
+          pl: '„The yellow box” to żółte pudełko albo skrzynka. „Front desk” to recepcja: tam stoi pudełko, a nie tam się wrzuca kartki.',
+          ru: '«The yellow box» — жёлтая коробка или ящик. «Front desk» — стойка при входе: там стоит коробка.',
+        },
+      },
     ],
   },
   {
@@ -126,7 +152,7 @@ export const sets: ReadingSet[] = [
     format: 'headings',
     title: 'Szkoła bez ocen',
     instructionPl:
-      'Przeczytaj tekst, z którego usunięto nagłówki akapitów. Dobierz właściwy nagłówek (A–F) do każdego akapitu (1–4). Wpisz odpowiednią literę obok numeru akapitu. Uwaga: dwa nagłówki zostały podane dodatkowo i nie pasują do żadnego akapitu.',
+      'Przeczytaj tekst, z którego usunięto nagłówki akapitów. Dobierz właściwy nagłówek (A–G) do każdego akapitu (1–5). Wpisz odpowiednią literę obok numeru akapitu. Uwaga: dwa nagłówki zostały podane dodatkowo i nie pasują do żadnego akapitu.',
     requirements: ['III.1'],
     texts: [
       {
@@ -136,6 +162,7 @@ export const sets: ReadingSet[] = [
           'The idea came from the school’s English teachers. They noticed that when students got their work back, most of them looked at the mark, compared it with their friends’ marks and put the work away in their bags. ‘We spent hours writing useful comments, and nobody read them,’ says Mrs Okafor, the head of the English department. ‘A seven or an eight told them nothing about how to improve.’',
           'At first, many students found the change confusing. Some said they no longer knew whether they were doing well, and a few parents phoned the school to ask how they could check their children’s progress. But after a few months, teachers saw a difference. Students were reading the comments carefully and asking questions about them, and the quality of their work improved, especially in writing.',
           'Not everyone at the school is convinced, though. Some teachers believe that marks motivate students to work harder, and they point out that at the end of secondary school, students will still take exams with results in numbers. The head teacher, Mr Lewis, says he understands both sides. In June, teachers, students and parents will vote on whether to keep the new system.',
+          'The experiment has already become famous in the area. After a local newspaper wrote about it, teachers from six other schools came to watch lessons at Riverside and talk to the students. Two of these schools are planning to try the same system next September. ‘We don’t know yet if it will work for us,’ says one of the visitors, ‘but we want to find out.’',
         ].join('\n\n'),
       },
     ],
@@ -146,6 +173,7 @@ export const sets: ReadingSet[] = [
       { id: 'D', text: 'Homework is a thing of the past' },
       { id: 'E', text: 'A difficult start, then clear progress' },
       { id: 'F', text: 'A problem the teachers noticed' },
+      { id: 'G', text: 'Interest from other schools' },
     ],
     items: [
       {
@@ -186,6 +214,16 @@ export const sets: ReadingSet[] = [
         explanation: {
           pl: 'Akapit przedstawia wątpliwości części nauczycieli i zapowiada głosowanie, czyli sprawa nie jest jeszcze przesądzona.',
           ru: 'Абзац излагает сомнения части учителей и сообщает о голосовании, то есть вопрос ещё не решён.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Akapit 5',
+        answer: 'G',
+        evidence: 'teachers from six other schools came to watch lessons at Riverside and talk to the students',
+        explanation: {
+          pl: 'Akapit mówi o nauczycielach z innych szkół, którzy przyjechali zobaczyć eksperyment. Nagłówek B kusi zdaniem „We don’t know yet”, ale dotyczy ono innych szkół, a nie dalszych losów systemu w Riverside.',
+          ru: 'В абзаце речь об учителях других школ, которые приехали посмотреть на эксперимент. B соблазняет фразой «We don’t know yet», но она о других школах, а не о судьбе системы в Риверсайде.',
         },
       },
     ],

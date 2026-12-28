@@ -59,8 +59,23 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
     delete q.grammarRef!.part;
     const { errors } = validateUnits(undefined, undefined, modules);
     expect(errors).toEqual(['czlowiek/gram-1: 3 questions on "use" instead of 4', 'czlowiek/gram-1: czl-pc-1 stands after no part of the page']);
-    expect(validateUnits(undefined, undefined, undefined, () => false, false).warnings).toHaveLength(10);
-    expect(validateUnits(undefined, undefined, undefined, () => false, true).errors).toHaveLength(10);
+    const only = { czlowiek: unitsByModule.czlowiek };
+    expect(validateUnits(only, undefined, undefined, () => false, false).warnings).toHaveLength(10);
+    expect(validateUnits(only, undefined, undefined, () => false, true).errors).toHaveLength(10);
+  });
+
+  it('has nothing missing in Miejsce zamieszkania but the pictures, before it is marked as complete', () => {
+    const only = { 'miejsce-zamieszkania': unitsByModule['miejsce-zamieszkania'] };
+    expect(validateUnits(only, ['miejsce-zamieszkania'])).toEqual({ errors: [], warnings: [] });
+    const module = allModules.find((m) => m.id === 'miejsce-zamieszkania')!;
+    expect(unitsOf('miejsce-zamieszkania').map((u) => unitDeck('miejsce-zamieszkania', u, module.flashcards).length)).toEqual([30, 30, 30]);
+  });
+
+  it('has nothing missing in Edukacja but the pictures and recordings, before it is marked as complete', () => {
+    const only = { edukacja: unitsByModule.edukacja };
+    expect(validateUnits(only, ['edukacja'])).toEqual({ errors: [], warnings: [] });
+    const module = allModules.find((m) => m.id === 'edukacja')!;
+    expect(unitsOf('edukacja').map((u) => unitDeck('edukacja', u, module.flashcards).length)).toEqual([30, 30, 30]);
   });
 
   it('offers a lesson as homework line by line, each task once (§5.6)', () => {

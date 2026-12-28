@@ -20,6 +20,39 @@ export const TaskBlock: React.FC<{ target?: string; title: string; instruction?:
   </section>
 );
 
+/** A sentence with the words between ** in bold. */
+export const Sentence: React.FC<{ text: string }> = ({ text }) => (
+  <span lang="en">
+    {text.split('**').map((piece, i) =>
+      i % 2 ? (
+        <b key={i} className="font-semibold text-primary-hover">
+          {piece}
+        </b>
+      ) : (
+        piece
+      ),
+    )}
+  </span>
+);
+
+export const Tile: React.FC<{ className: string; note?: string; children: React.ReactNode }> = ({ className, note, children }) => (
+  <span className={`inline-grid rounded-lg px-3 py-1.5 ${className}`}>
+    <span lang="en" className="font-semibold">
+      {children}
+    </span>
+    {note && <span className="text-sm leading-5 text-ink-2">{note}</span>}
+  </span>
+);
+
+export const Tiles: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="flex flex-wrap gap-1.5">{children}</div>;
+
+export const Part: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div className="grid gap-2.5">
+    <h4 className="text-base leading-6 font-semibold text-ink">{title}</h4>
+    {children}
+  </div>
+);
+
 /** Two columns on a desktop, one under the other on a phone; `narrowLeft` for a list beside its questions. */
 export const Columns: React.FC<{ narrowLeft?: boolean; wideLeft?: boolean; children: React.ReactNode }> = ({ narrowLeft, wideLeft, children }) => (
   <div className={`grid items-start gap-5 ${narrowLeft ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : wideLeft ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-2'}`}>{children}</div>

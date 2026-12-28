@@ -228,6 +228,86 @@ As for my room, I'm going to paint the walls light green and put a big desk by t
 Photos coming soon!`,
     },
     {
+      id: 'miejsce-zamieszkania-p-2',
+      level: 'P',
+      type: 'Wpis na blogu',
+      title: 'Moja okolica',
+      taskPrompt:
+        'Na swoim blogu piszesz o miejscu, w którym mieszkasz. Napisz wpis, w którym przedstawisz czytelnikom swoją okolicę. W swoim wpisie:',
+      bulletPoints: [
+        'opisz, jak wygląda twoja okolica,',
+        'wyjaśnij, co najbardziej lubisz w tym miejscu,',
+        'przedstaw problem, który przeszkadza mieszkańcom,',
+        'zaproponuj zmianę i napisz, jak czytelnicy mogą w niej pomóc.',
+      ],
+      usefulPhrases: [
+        'My neighbourhood is on the outskirts of…',
+        'There are three blocks of flats and…',
+        'What I like best is…',
+        'Unfortunately, there are too many…',
+        'I think we need…',
+        'If you agree with me, please…',
+      ],
+      samplePlan: [
+        'Wstęp i punkt 1: gdzie leży okolica i co w niej jest, z „there are”.',
+        'Punkt 2: park za domem i to, co w nim robisz.',
+        'Punkt 3: samochody na chodniku i dlaczego to niebezpieczne.',
+        'Punkt 4: parking obok supermarketu i prośba o podpis pod listem do prezydenta miasta.',
+      ],
+      modelAnswer: `Hi everyone! Today I’d like to show you the place where I live.
+
+My neighbourhood is on the outskirts of Rzeszów. There are three blocks of flats, a small square with old trees and a bakery that smells wonderful in the morning. Most of my neighbours have lived here for years.
+
+What I like best is the park behind my house. I run there every evening, and in summer we play volleyball on the grass.
+
+Unfortunately, there are too many cars. Drivers park on the pavement, so parents with small children have to walk in the road. It’s really dangerous!
+
+I think we need a car park next to the supermarket. If you live here and agree with me, please sign our letter to the mayor. You can find it in the bakery. Together we can make a difference!`,
+    },
+    {
+      id: 'miejsce-zamieszkania-p-3',
+      level: 'P',
+      type: 'E-mail',
+      title: 'Remont mojego pokoju',
+      taskPrompt:
+        'Niedawno odnowiłeś/odnowiłaś swój pokój. Napisz e-mail do kolegi/koleżanki z Anglii, w którym opowiesz o tej zmianie. W swoim e-mailu:',
+      bulletPoints: [
+        'wyjaśnij, dlaczego postanowiłeś/postanowiłaś odnowić pokój,',
+        'opisz, jak przebiegał remont,',
+        'przedstaw, jak pokój wygląda teraz,',
+        'zaproś kolegę/koleżankę do siebie i zaproponuj, co moglibyście razem robić.',
+      ],
+      usefulPhrases: [
+        'I’ve finally redecorated my room!',
+        'I decided to do it because…',
+        'It took us a whole weekend.',
+        'Now my room looks much bigger.',
+        'There is a desk under the window.',
+        'Why don’t you visit me in…?',
+      ],
+      samplePlan: [
+        'Wstęp: powitanie i wiadomość o remoncie.',
+        'Punkt 1: dwa powody (stary kolor ścian, brak miejsca na biurko).',
+        'Punkt 2: przebieg weekendu, kto pomagał i co się nie udało (czas przeszły).',
+        'Punkt 3: wygląd pokoju, z „there is” i przyimkami miejsca.',
+        'Punkt 4 i zakończenie: zaproszenie na luty i pomysły na wspólny czas.',
+      ],
+      modelAnswer: `Hi Alex,
+
+How are you? I’ve got great news: I’ve finally redecorated my room!
+
+I decided to do it because the walls were still pink, and I’ve hated that colour since I was ten. Besides, there was no space for my new desk.
+
+It took us a whole weekend. On Saturday Dad and I moved the furniture out and painted the walls light grey. On Sunday my sister helped me put up some shelves. One of them fell down, but we fixed it in the end!
+
+Now my room looks much bigger. There is a desk under the window, a blue rug next to the bed and a huge map of the world on the wall.
+
+Why don’t you visit me in February? We could go skating and watch films on my new sofa. Let me know!
+
+Bye,
+XYZ`,
+    },
+    {
       id: 'miejsce-zamieszkania-r',
       level: 'R',
       title: 'Wypowiedź pisemna: poziom rozszerzony',
@@ -401,6 +481,83 @@ XYZ
 Chair of the Student Council`,
         },
       ],
+    },
+    {
+      id: 'edukacja-p-2',
+      level: 'P',
+      type: 'E-mail',
+      title: 'Nieudany sprawdzian',
+      taskPrompt:
+        'Niedawno nie zdałeś/zdałaś ważnego sprawdzianu. Napisz e-mail do kolegi/koleżanki z Anglii, w którym opowiesz o tej sytuacji. W swoim e-mailu:',
+      bulletPoints: [
+        'poinformuj, z czego był sprawdzian i jaki wynik otrzymałeś/otrzymałaś,',
+        'wyjaśnij, dlaczego sprawdzian ci się nie udał,',
+        'opisz, jak zamierzasz przygotować się do poprawy,',
+        'poproś kolegę/koleżankę o radę.',
+      ],
+      usefulPhrases: [
+        'I’m a bit down because…',
+        'I got only 35 per cent.',
+        'It was my own fault.',
+        'I can retake the test in two weeks.',
+        'I’m going to study for…',
+        'Could you give me some advice?',
+      ],
+      samplePlan: [
+        'Wstęp i punkt 1: powitanie, przedmiot i wynik.',
+        'Punkt 2: dwa powody (nauka w ostatniej chwili, za mało snu), w czasie przeszłym.',
+        'Punkt 3: plan z „going to” i „will”, pomoc kolegi, zdanie z „if”.',
+        'Punkt 4 i zakończenie: pytanie o sposób nauki i prośba o radę.',
+      ],
+      modelAnswer: `Hi Sam,
+
+How are things? I’m a bit down because I failed my maths test last Friday. I got only 35 per cent.
+
+It was my own fault. I started revising the night before and slept for only four hours. During the test I couldn’t remember a single formula!
+
+At first I was really upset, but my teacher was very kind. She said I could retake the test in two weeks, so now I’ve got a plan. I’m going to study for half an hour every day instead of doing everything at once. My friend Olek, who is great at maths, will help me on Wednesdays. If I pass, we’ll go out for pizza!
+
+You always get good marks. How do you prepare for tests? Could you give me some advice?
+
+Write soon,
+XYZ`,
+    },
+    {
+      id: 'edukacja-p-3',
+      level: 'P',
+      type: 'Wpis na blogu',
+      title: 'Aplikacja czy kurs z nauczycielem?',
+      taskPrompt:
+        'Od niedawna uczysz się nowego języka obcego. Napisz na swoim blogu wpis, w którym podzielisz się swoim doświadczeniem. W swoim wpisie:',
+      bulletPoints: [
+        'poinformuj, jakiego języka się uczysz i dlaczego go wybrałeś/wybrałaś,',
+        'opisz, jak wygląda twoja nauka,',
+        'porównaj naukę z aplikacją i na kursie z nauczycielem,',
+        'zachęć czytelników do nauki języków i poproś o ich rady.',
+      ],
+      usefulPhrases: [
+        'In September I started learning…',
+        'I use an app for ten minutes every morning.',
+        'The app is cheap, but…',
+        'On a course you practise speaking.',
+        'For me, it’s best to…',
+        'Write your tips in the comments!',
+      ],
+      samplePlan: [
+        'Wstęp i punkt 1: język i dwa powody wyboru.',
+        'Punkt 2: jak wygląda nauka w tygodniu, w Present Simple.',
+        'Punkt 3: po jednej zalecie i jednej wadzie aplikacji i kursu, potem wniosek.',
+        'Punkt 4 i zakończenie: zachęta i pytanie do czytelników.',
+      ],
+      modelAnswer: `Hi everybody!
+
+In September I started learning Italian because I want to study in Rome one day. Besides, I love Italian songs, and I’d like to understand them.
+
+I use an app for ten minutes every morning on the bus. On Tuesdays I also go to a course with a teacher. After each lesson I write new words on flashcards.
+
+So which is better? The app is cheap, and you can use it anywhere, but it doesn’t explain your mistakes very well. On a course you practise speaking with real people. However, lessons are expensive, and you have to be on time! For me, it’s best to do both.
+
+If you’re thinking about learning a language, don’t wait. Start today, even with five words! And how do you learn? Write your tips in the comments!`,
     },
   ],
 

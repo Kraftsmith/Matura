@@ -185,7 +185,8 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
       type: 'mini-dialogue',
       level: 'P',
       functionLabel: 'Pytanie o drogę w okolicy',
-      instruction: MINI(3),
+      instruction: MINI(5),
+      tip: MINI_TIP,
       items: [
         {
           id: 'dom-sj-3-1',
@@ -208,6 +209,20 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           correctIndex: 2,
           explanation: say('X prosi o wskazanie drogi. A i B mówią o bibliotece, ale nie wskazują drogi.', 'X просит объяснить дорогу. A и B говорят о библиотеке, но дорогу не объясняют.'),
         },
+        {
+          id: 'dom-sj-3-4',
+          lines: [X('Is there a supermarket on your estate?'), gapY, X('Oh, that’s quite far. Do you go by car?')],
+          options: ['Yes, it’s open every day.', 'No, the nearest one is three kilometres away.', 'No, I don’t like shopping.'],
+          correctIndex: 1,
+          explanation: say('„That’s quite far” wskazuje, że Y podał odległość. A pasuje do pytania, ale nie do ostatniej kwestii.', '«That’s quite far» показывает, что Y назвал расстояние. A подходит к вопросу, но не к последней реплике.'),
+        },
+        {
+          id: 'dom-sj-3-5',
+          lines: [X('Excuse me, is this the right way to the swimming pool?'), gapY],
+          options: ['I’m afraid not. You need to go back the way you came.', 'Yes, I go swimming twice a week.', 'The water is quite cold today.'],
+          correctIndex: 0,
+          explanation: say('X pyta o drogę. B mówi o pływaniu, a C o wodzie.', 'X спрашивает дорогу. B — о плавании, C — о воде.'),
+        },
       ],
     },
     {
@@ -215,7 +230,7 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
       type: 'mini-dialogue',
       level: 'P',
       functionLabel: 'Wynajem i problemy w domu',
-      instruction: MINI(3),
+      instruction: MINI(5),
       tip: MINI_TIP,
       items: [
         {
@@ -238,6 +253,20 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           options: ['Sorry, I have to help my parents paint the kitchen.', "Sure, I'll bring some snacks.", 'What time does it start?'],
           correctIndex: 0,
           explanation: say('„Maybe next week” pasuje tylko do odmowy. B i C oznaczają zainteresowanie zaproszeniem.', '«Maybe next week» подходит только после отказа. B и C означают интерес к приглашению.'),
+        },
+        {
+          id: 'dom-sj-4-4',
+          lines: [X('How much is the deposit?'), gapY, X('Fine. Can I pay it by bank transfer?')],
+          options: ['I’ve already paid it, thank you.', 'It’s the same as one month’s rent.', 'You’ll get it back when you move out.'],
+          correctIndex: 1,
+          explanation: say('X pyta o wysokość kaucji. A nie pasuje, bo X dopiero chce zapłacić, a C mówi o zwrocie, nie o kwocie.', 'X спрашивает о сумме залога. A не подходит: X ещё только хочет заплатить. C — о возврате, а не о сумме.'),
+        },
+        {
+          id: 'dom-sj-4-5',
+          lines: [X('There’s no hot water in the bathroom again.'), gapY],
+          options: ['Yes, please. I’d love a hot bath.', 'You’re welcome. It was no trouble.', 'I’m sorry about that. I’ll send a plumber today.'],
+          correctIndex: 2,
+          explanation: say('X zgłasza usterkę, więc Y przeprasza i obiecuje pomoc. A to odpowiedź na propozycję, a B na podziękowanie.', 'X сообщает о поломке, поэтому Y извиняется и обещает помощь. A — ответ на предложение, B — на благодарность.'),
         },
       ],
     },
@@ -293,7 +322,8 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
       type: 'mini-dialogue',
       level: 'P',
       functionLabel: 'Usprawiedliwianie się i zachęcanie',
-      instruction: MINI(3),
+      instruction: MINI(5),
+      tip: MINI_TIP,
       items: [
         {
           id: 'edu-sj-3-1',
@@ -316,6 +346,20 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           correctIndex: 2,
           explanation: say('Na prośbę o pozwolenie odpowiadamy „Of course”. A ma złą osobę: pozwalamy komuś, więc „you may”.', 'На просьбу о разрешении отвечаем «Of course». В A неверное лицо: разрешаем другому, значит, «you may».'),
         },
+        {
+          id: 'edu-sj-3-4',
+          lines: [X('I’m so nervous about the exam tomorrow.'), gapY],
+          options: ['Congratulations! You passed.', 'It was really difficult.', 'You’ll be fine. You’ve worked so hard.'],
+          correctIndex: 2,
+          explanation: say('Egzamin jest dopiero jutro, więc pasuje dodanie otuchy. A i B mówią o egzaminie, który już się odbył.', 'Экзамен только завтра, поэтому подходит ободрение. A и B говорят об экзамене, который уже прошёл.'),
+        },
+        {
+          id: 'edu-sj-3-5',
+          lines: [X('You’re late again, Jake.'), gapY, X('All right, but set two alarms tomorrow.')],
+          options: ['I’m sorry, I overslept.', 'Never mind. Don’t worry about it.', 'No, the lesson starts at eight.'],
+          correctIndex: 0,
+          explanation: say('Rada z budzikami wskazuje, że Jake zaspał. B to odpowiedź na przeprosiny.', 'Совет про будильники показывает, что Джейк проспал. B — ответ на извинение.'),
+        },
       ],
     },
     {
@@ -323,7 +367,7 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
       type: 'mini-dialogue',
       level: 'P',
       functionLabel: 'Prośba o pomoc i o pozwolenie',
-      instruction: MINI(3),
+      instruction: MINI(5),
       tip: MINI_TIP,
       items: [
         {
@@ -346,6 +390,20 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           options: ['All right, but not a day later.', 'No, the deadline was last week.', "I'm afraid that's impossible."],
           correctIndex: 0,
           explanation: say('Uczeń dziękuje i obiecuje, więc nauczyciel się zgodził. B i C to odmowy.', 'Ученик благодарит и обещает, значит, учитель согласился. B и C — отказы.'),
+        },
+        {
+          id: 'edu-sj-4-4',
+          lines: [X('Could you explain this exercise to me?'), gapY, X('Thanks. Is six o’clock OK?')],
+          options: ['Sure, let’s do it right now.', 'I’m busy now, but I can help you this evening.', 'Sorry, I don’t understand it either.'],
+          correctIndex: 1,
+          explanation: say('X proponuje godzinę szóstą, więc Y obiecał pomoc później. A znaczy „od razu”, a C to odmowa.', 'X предлагает шесть часов, значит, Y обещал помочь позже. A — «прямо сейчас», C — отказ.'),
+        },
+        {
+          id: 'edu-sj-4-5',
+          lines: [X('Do you mind if I open the window? It’s hot in here.'), gapY],
+          options: ['Not at all. Go ahead.', 'No, thank you. I’m not hungry.', 'Yes, I was there too.'],
+          correctIndex: 0,
+          explanation: say('„Do you mind if…?” to pytanie, czy coś przeszkadza. „Not at all” znaczy „ani trochę”, czyli zgodę.', '«Do you mind if…?» — вопрос, не помешает ли это. «Not at all» значит «нисколько», то есть согласие.'),
         },
       ],
     },
