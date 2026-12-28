@@ -88,3 +88,77 @@
 .landing .wrap { max-width: 1168px; }
 .landing :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .landing .on-dark :focus-visible { outline-color: #fff; }
+@media (min-width: 64rem) {
+  .landing .section-title { font-size: 2.5rem; line-height: 46px; letter-spacing: -0.015em; }
+}
+
+/*
+  Hero of the landing: five screens of the service in a tilted pile, one per part of the exam, each with
+  its label at the right corner. Drawn for 450 x 535 px; --s scales the pile, the labels keep their size.
+*/
+.exam-stack {
+  --s: 0.44;
+  position: relative;
+  flex: none;
+  width: calc(450px * var(--s) + 126px);
+  height: calc(535px * var(--s));
+  margin-inline: auto;
+}
+.exam-stack-screens {
+  position: absolute;
+  left: calc(34px * var(--s));
+  top: calc(292px * var(--s));
+  width: calc(382px * var(--s));
+  height: calc(255px * var(--s));
+  transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-38deg);
+}
+.exam-stack-screens img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  border-radius: calc(12px * var(--s));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(30 34 40 / 0.12), calc(-14px * var(--s)) calc(18px * var(--s)) calc(30px * var(--s)) rgb(10 50 56 / 0.38);
+  transform: translateZ(calc(90px * var(--level) * var(--s)));
+}
+.exam-stack li {
+  position: absolute;
+  left: calc(450px * var(--s) + 6px);
+  top: calc((106px + 76px * var(--row)) * var(--s) - 14px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  line-height: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.exam-stack li::before { content: ""; width: 8px; height: 1px; background: currentColor; }
+@media (min-width: 40rem) {
+  .exam-stack { --s: 0.8; width: calc(450px * var(--s) + 180px); }
+  .exam-stack li { left: calc(450px * var(--s) + 12px); gap: 10px; font-size: 1.125rem; }
+  .exam-stack li::before { width: 24px; }
+}
+@media (min-width: 64rem) { .exam-stack { margin-inline: 0; } }
+@media (min-width: 80rem) { .exam-stack { --s: 1; } }
+
+/*
+  "Po każdym zadaniu wiesz, co poprawić" on the landing: the open part draws a line for 7 seconds, and its
+  end opens the next part. With reduced motion there is no animation, so the parts change only on a click.
+*/
+.part-line { position: absolute; inset-inline: 0; bottom: 4px; height: 2px; border-radius: 2px; background: var(--color-primary); transform-origin: 0 50%; animation: part-line 7s linear both; }
+.part-text { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.35s ease-out, opacity 0.35s; }
+.part-text.is-open { grid-template-rows: 1fr; opacity: 1; }
+.part-text > * { overflow: hidden; min-height: 0; }
+.part-scene mark { background: linear-gradient(var(--color-primary-tint-2), var(--color-primary-tint-2)) 0 50% / 100% 100% no-repeat; color: inherit; padding: 2px 0; }
+.part-scene.is-on { animation: part-in 0.45s ease-out both; }
+.part-scene.is-on .part-late { animation: part-in 0.45s 1.2s ease-out both; }
+.part-scene.is-on mark { animation: part-mark 0.9s 0.5s ease-out both; }
+@keyframes part-line { from { transform: scaleX(0); } }
+@keyframes part-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes part-mark { from { background-size: 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .part-line { display: none; } }

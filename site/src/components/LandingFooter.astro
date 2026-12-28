@@ -13,12 +13,12 @@ const link = 'underline underline-offset-[3px] hover:no-underline';
 ---
 
 <footer class="on-dark bg-side text-white">
-  <div class="wrap pt-12 pb-10">
+  <div class="wrap pt-16 pb-10 lg:pt-[88px]">
     <div class="flex flex-wrap items-center justify-between gap-6">
-      <p class="section-title">Sprawdź dziś, co musisz jeszcze poćwiczyć.</p>
+      <p class="max-w-[680px] text-3xl leading-tight font-medium tracking-[-0.015em] text-balance sm:text-4xl xl:text-5xl xl:leading-[53px]">Sprawdź dziś, co musisz jeszcze poćwiczyć.</p>
       <a href={ctaHref} class="inline-flex min-h-12 items-center rounded-lg bg-surface px-6 text-base font-semibold text-ink hover:bg-primary-tint" data-event="cta_test" data-block="final">{ctaLabel}</a>
     </div>
-    <div class="mt-10 flex flex-wrap justify-between gap-x-14 gap-y-4 border-t border-ink-2 pt-6 text-sm leading-5" id="zrodla">
+    <div class="mt-14 flex flex-wrap justify-between gap-x-14 gap-y-4 text-sm lg:mt-20 leading-5" id="zrodla">
       <p class="max-w-[620px]">
         Źródła: <a href={examFacts.ppPoints.sourceUrl} class={link} rel="noopener">Informator CKE</a> (punkty i&nbsp;zadania),{' '}
         <a href={examFacts.passThreshold.sourceUrl} class={link} rel="noopener">Dz.U. 2024 poz. 1933</a> (próg {examFacts.passThreshold.value}),{' '}

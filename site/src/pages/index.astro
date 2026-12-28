@@ -1,13 +1,14 @@
 ---
 /**
- * Landing, from the canvas "Главная по новой спеке": what the service is, a task from every part of the
- * exam, how each part is practised, the time left, the exam map and the mocks, the free module, prices.
+ * Landing, from the canvas "Главная по Taste Skill": what the service is, a task from every part of the
+ * exam, what the learner sees after a task, a calendar up to the exam, the exam map and the mocks, the free module, prices.
  * Exam numbers come from examFacts, prices from access.ts, counts from the content.
  */
 import Base from '../layouts/Base.astro';
 import LandingFooter from '../components/LandingFooter.astro';
 import SampleTasks from '../islands/SampleTasks';
-import ModulePlan, { weeksTo } from '../islands/ModulePlan';
+import ExamParts from '../islands/ExamParts';
+import ModulePlan from '../islands/ModulePlan';
 import OptionTask from '../islands/OptionTask';
 import { Check, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import audio from '../assets/landing/listen.mp3';
@@ -33,51 +34,15 @@ const points = (id: ExamFactId) => parseInt(examFacts[id].value, 10);
 const pass = (max: number) => Math.ceil((max * parseInt(examFacts.passThreshold.value, 10)) / 100);
 const minutes = (id: ExamFactId) => examFacts[id].value.replace(/minut$/, 'min');
 const date = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+const builtOn = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
 const written = points('ppPoints');
 const oral = points('oralPoints');
 const samplePoints = { listening: points('ppListening'), reading: points('ppReading'), language: points('ppLanguage'), writing: points('ppWriting'), oral };
 
-const contents = [
-  ['Słuchanie', 'nagrania jak na maturze i transkrypcje'],
-  ['Czytanie', 'teksty i wyjaśnienia odpowiedzi'],
-  ['Środki językowe', 'gramatyka, słownictwo i ćwiczenia'],
-  ['Pisanie', 'e-mail i wpis, z wzorem odpowiedzi'],
-  ['Mówienie', 'trzy zadania z egzaminu ustnego'],
-  ['Próbna matura', 'ustna, a wkrótce także pisemna'],
-  ['Mapa egzaminu', 'co już umiesz, a co zostało'],
-];
-
-/* The screenshots are wider than their frame; the first four hide their empty left edge. */
-const parts = [
-  { name: 'Rozumienie ze słuchu', points: samplePoints.listening, head: 'Słuchasz nagrań i odpowiadasz', text: 'W trybie egzaminu masz czas na przeczytanie zadań, a nagranie leci dwa razy, bez zatrzymywania. Potem czytasz transkrypcję i wyjaśnienia.', img: shotListening, alt: 'Zadanie ze słuchu w trybie egzaminu' },
-  { name: 'Rozumienie tekstów pisanych', points: samplePoints.reading, head: 'Czytasz teksty i rozwiązujesz zadania', text: 'Dobierasz nagłówki, wybierasz odpowiedzi, uzupełniasz luki. Po sprawdzeniu widzisz w tekście miejsce, z którego wynika odpowiedź.', img: shotReading, alt: 'Tekst do czytania w serwisie' },
-  { name: 'Znajomość środków językowych', points: samplePoints.language, head: 'Ćwiczysz gramatykę i słownictwo w zadaniach', text: 'Każda odpowiedź ma wyjaśnienie. Reguły powtarzasz w konspekcie modułu, a słówka na fiszkach.', img: shotLanguage, alt: 'Dobieranie reakcji do zdań' },
-  { name: 'Wypowiedź pisemna', points: samplePoints.writing, head: `Piszesz e-mail albo wpis na ${examFacts.ppWritingWords.value}`, text: 'Masz polecenie z czterema punktami, licznik słów i wzorcową odpowiedź. Wkrótce: ocena AI według kryteriów CKE, z wyjaśnieniem punktów i błędów.', img: shotWriting, alt: 'Polecenie do wypowiedzi pisemnej' },
-  { name: 'Część ustna', points: oral, head: 'Mówisz na czas, jak przed komisją', text: 'Odgrywasz rolę, opisujesz ilustrację, wybierasz i uzasadniasz. Możesz się nagrać, porównać z wzorem i ocenić według kryteriów.', img: shotSpeaking, alt: 'Zadanie ustne: licznik czasu i przycisk nagrywania', wide: true },
-];
-
-/** One picture per module, with a sentence about it and the horizontal focus in the narrow column. */
-const pictures: Record<string, [src: string, alt: string, focus: number]> = {
-  czlowiek: ['vocab/czlowiek-1-appearance', 'They are meeting at the station for the first time.', 63],
-  'miejsce-zamieszkania': ['vocab/miejsce-zamieszkania-1-flat', 'She is moving into her first flat.', 49],
-  edukacja: ['vocab/edukacja-1-exams', 'They are revising together before an exam.', 50],
-  praca: ['vocab/praca-1-interview', 'He is waiting for a job interview.', 48],
-  'zycie-prywatne': ['vocab/zycie-prywatne-1-celebration', 'The whole family is celebrating a birthday.', 50],
-  zywienie: ['vocab/zywienie-1-cooking', 'She is cooking soup for dinner.', 50],
-  zakupy: ['stimulus/zakupy-b', 'She is helping her grandmother shop online.', 48],
-  podroze: ['vocab/podroze-1-backpacking', 'They are checking the map before the next climb.', 35],
-  kultura: ['vocab/kultura-1-festival', 'The crowd is waiting for the next song.', 50],
-  sport: ['vocab/sport-1-marathon', 'He is about to finish the race.', 50],
-  zdrowie: ['vocab/zdrowie-1-doctor', 'He is telling the doctor about his symptoms.', 24],
-  'nauka-technika': ['vocab/nauka-technika-1-detox', 'He is putting his phone away to study.', 42],
-  przyroda: ['vocab/przyroda-1-bees', 'The beekeeper is checking the hives.', 46],
-  'panstwo-spoleczenstwo': ['vocab/panstwo-spoleczenstwo-1-election', 'He is voting in an election.', 40],
-};
-const planModules = allModules.map((m) => {
-  const picture = pictures[m.id];
-  if (!picture) throw new Error(`Landing: no picture for module ${m.id}`);
-  return { id: m.id, name: m.titlePl, image: `/images/${picture[0]}.webp`, alt: picture[1], focus: picture[2], free: m.id === open.id };
-});
+/* The hero: one screen of the service per part of the exam, from the top layer down. */
+const layers = [
+  ['Słuchanie', shotListening], ['Czytanie', shotReading], ['Środki językowe', shotLanguage], ['Pisanie', shotWriting], ['Mówienie', shotSpeaking],
+] as const;
 
 /** A made-up learner: tasks done and left in every part. */
 const map: [string, number, number][] = [['Słuchanie', 9, 11], ['Czytanie', 12, 17], ['Środki językowe', 31, 25], ['Pisanie', 3, 17], ['Mówienie', 8, 34]];
@@ -142,76 +107,58 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
     })();
   </script>
 
-  <section class="on-dark bg-primary text-white">
-    <div class="wrap flex flex-col gap-10 py-12 lg:flex-row lg:items-center lg:gap-16 lg:py-16">
-      <div class="min-w-0 flex-1">
-        <h1 class="display text-white">Przygotowanie do&nbsp;matury z&nbsp;angielskiego</h1>
+  <section class="on-dark overflow-hidden bg-primary text-white">
+    <div class="wrap flex flex-col gap-10 py-12 lg:min-h-[655px] lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:py-14">
+      <div class="lg:max-w-[400px] xl:max-w-[470px]">
+        <h1 class="text-4xl leading-tight font-medium tracking-[-0.02em] text-white sm:text-5xl sm:leading-[1.1] xl:text-[64px] xl:leading-[68px]">Przygotowanie do&nbsp;matury z&nbsp;angielskiego</h1>
         <p class="mt-5 text-lg leading-7 sm:text-xl">Wszystkie ćwiczenia w&nbsp;serwisie powstały na podstawie wyników poprzednich matur i&nbsp;są zgodne z&nbsp;wymaganiami CKE.</p>
         <div class="mt-7 flex flex-wrap gap-3">
           <a href={test.href} class:list={[button, 'bg-surface text-ink hover:bg-primary-tint']} data-event="cta_test" data-block="hero">{test.label}</a>
           <a href={registerLink('hero')} class:list={[button, 'border border-white text-white hover:bg-primary-hover']} data-event="cta_register" data-block="hero">Zacznij naukę</a>
         </div>
       </div>
-      <div class="rounded-2xl bg-surface px-6 pt-6 pb-3 text-ink lg:w-[480px] lg:shrink-0">
-        <h2 class="mb-3 text-xl leading-7 font-semibold">Cały egzamin w&nbsp;{allModules.length} modułach</h2>
-        <dl>
-          {contents.map(([name, text]) => (
-            <div class="grid gap-x-4 border-t border-line-soft py-3.5 text-base leading-6 sm:grid-cols-[132px_1fr]">
-              <dt class="font-semibold">{name}</dt>
-              <dd class="text-ink-2">{nb(text!)}</dd>
-            </div>
+      <div class="exam-stack">
+        <div class="exam-stack-screens" aria-hidden="true">
+          {layers.map(([, img], i) => (
+            <img src={img.src} alt="" width={img.width} height={img.height} style={`--level: ${layers.length - 1 - i}`} />
           ))}
-        </dl>
+        </div>
+        <ul aria-label="Części egzaminu">
+          {layers.map(([name], i) => <li style={`--row: ${i}`}>{name}</li>)}
+        </ul>
       </div>
     </div>
   </section>
 
-  <section class="wrap scroll-mt-16 pt-20" id="zadania">
+  <section class="wrap scroll-mt-16 pt-20 lg:pt-28" id="zadania">
     <h2 class="section-title">Jak wyglądają zadania na maturze?</h2>
     <p class="lead mt-3 max-w-[680px]">Zrób po jednym z&nbsp;każdej części. Po odpowiedzi zobaczysz, dlaczego jest dobra albo zła.</p>
     <SampleTasks client:load audio={audio} points={samplePoints} />
   </section>
 
-  <section class="wrap pt-20" id="jak-to-dziala">
-    <h2 class="section-title">Jak przygotujesz się do każdej części</h2>
-    <p class="lead mt-3 max-w-[680px]">Ćwiczysz to, za co są punkty. W&nbsp;części pisemnej zdajesz od {pass(written)} z {written} punktów, w ustnej od {pass(oral)} z {oral}.</p>
-    <ul class="mt-4 divide-y divide-line">
-      {parts.map((p) => (
-        <li class="flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:gap-10">
-          <div class="lg:w-60 lg:shrink-0">
-            <h3 class="text-xl leading-7">{p.name}</h3>
-            <p class="mt-1 text-ink-2">{p.points} punktów</p>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold">{nb(p.head)}</p>
-            <p class="mt-1 text-ink-2">{nb(p.text)}</p>
-          </div>
-          <div class="h-[200px] w-full max-w-[360px] shrink-0 overflow-hidden rounded-lg border border-line">
-            <img src={p.img.src} alt={p.alt} loading="lazy" width={p.wide ? 840 : 382} height={p.wide ? 560 : 255} class:list={['block max-w-none', p.wide ? 'h-[560px] w-[840px]' : '-ml-3 h-[255px] w-[382px]']} />
-          </div>
-        </li>
-      ))}
-    </ul>
+  <section class="wrap pt-20 lg:pt-28" id="jak-to-dziala">
+    <h2 class="section-title">Po każdym zadaniu wiesz, co&nbsp;poprawić</h2>
+    <p class="lead mt-3 max-w-[760px]">Widzisz, skąd wzięła się odpowiedź. Przy pisaniu i&nbsp;mówieniu masz wzór i&nbsp;kryteria.</p>
+    <ExamParts client:visible points={samplePoints} passLine={nb(`Zdajesz od ${pass(written)} z ${written} punktów w części pisemnej i od ${pass(oral)} z ${oral} w ustnej.`)} />
   </section>
 
-  <section class="wrap pt-20" id="moduly">
-    <h2 class="section-title">Czy zdążysz do maja?</h2>
-    <ModulePlan client:visible modules={planModules} examDate={matura.writtenDate} examLabel={`${date(matura.writtenDate)}, ${matura.writtenTime}`} builtWeeks={weeksTo(matura.writtenDate)} />
+  <section class="wrap pt-20 lg:pt-28" id="moduly">
+    <ModulePlan client:idle modules={allModules.map((m) => nb(m.titlePl))} examDate={matura.writtenDate} examTime={matura.writtenTime} builtOn={builtOn} />
   </section>
 
-  <section class="wrap pt-20">
+  <section class="wrap pt-20 lg:pt-28">
     <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-14">
       <div class="lg:w-[400px] lg:shrink-0">
         <h2 class="section-title">Co już umiesz, a&nbsp;co jeszcze zostało?</h2>
         <p class="lead mt-3">Mapa egzaminu pokazuje przy każdej części, co już masz za sobą i&nbsp;co jeszcze zostało. Potem sprawdzasz się na próbnej maturze.</p>
       </div>
-      <div class="tile min-w-0 flex-1 px-7 pt-6 pb-4">
+      <div class="tile min-w-0 flex-1 px-6 pt-6 pb-5 sm:px-8 sm:pt-7 sm:pb-6">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
           <h3 class="text-xl leading-7">Mapa egzaminu</h3>
           <span class="text-sm text-ink-2">przykład ucznia, liczba zadań</span>
         </div>
         {map.map(([name, done, left]) => (
-          <div class="grid items-center gap-x-4 gap-y-1 border-t border-line py-3 text-base leading-6 sm:grid-cols-[136px_1fr_200px]">
+          <div class="grid items-center gap-x-4 gap-y-1 py-2.5 text-base leading-6 sm:grid-cols-[136px_1fr_200px]">
             <span class="font-semibold">{name}</span>
             <span class="block h-2 overflow-hidden rounded-full bg-line" aria-hidden="true"><span class="block h-2 rounded-full bg-primary" style={`width: ${Math.round((done / (done + left)) * 100)}%`}></span></span>
             <span class="text-ink-2 tabular-nums sm:text-right">zrobione {done}, zostało {left}</span>
@@ -226,7 +173,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
           <p class="mt-1 mb-4 text-ink-2">{m.summary}</p>
           <dl>
             {m.rows.map(([name, value]) => (
-              <div class="flex justify-between gap-6 border-t border-line py-2 text-base leading-6"><dt>{nb(name!)}</dt><dd class="shrink-0 text-ink-2">{value}</dd></div>
+              <div class="flex justify-between gap-6 py-1.5 text-base leading-6"><dt>{nb(name!)}</dt><dd class="shrink-0 text-ink-2">{value}</dd></div>
             ))}
           </dl>
           <p class="mt-3 text-ink-2">{nb(m.note)}</p>
@@ -235,14 +182,14 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
     </div>
   </section>
 
-  <section class="wrap pt-20" id="otwarty-temat">
-    <div class="on-dark flex flex-col gap-10 rounded-[28px] bg-side px-6 py-10 text-white sm:px-14 sm:py-12 lg:flex-row lg:items-center lg:gap-14">
-      <div class="flex-1">
-        <h2 class="text-3xl leading-tight text-white sm:text-4xl sm:leading-[1.15]">Cały moduł {open.titlePl} za darmo</h2>
-        <p class="mt-3 mb-7">Bez logowania i&nbsp;bez karty. Przejdziesz przez wszystkie części egzaminu i&nbsp;zobaczysz, czy taki sposób nauki Ci odpowiada. Z&nbsp;darmowym kontem zapiszesz postęp.</p>
+  <section class="on-dark mt-20 bg-side text-white lg:mt-28" id="otwarty-temat">
+    <div class="wrap flex flex-col gap-10 py-16 lg:flex-row lg:items-center lg:gap-[72px] lg:py-24">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-4xl leading-tight tracking-[-0.02em] text-white sm:text-5xl sm:leading-[1.1] xl:text-[64px] xl:leading-[68px]">Cały moduł {open.titlePl} za darmo</h2>
+        <p class="mt-5 mb-8">Bez logowania i&nbsp;bez karty. Przejdziesz przez wszystkie części egzaminu i&nbsp;zobaczysz, czy taki sposób nauki Ci odpowiada. Z&nbsp;darmowym kontem zapiszesz postęp.</p>
         <a href={topicPath(open.id)} class:list={[button, 'bg-surface text-ink hover:bg-primary-tint']}>Otwórz moduł {open.titlePl}</a>
       </div>
-      <ul class="flex-1 divide-y divide-ink-2">
+      <ul class="lg:w-[440px] lg:shrink-0">
         {freeSections.map(([name, count, href]) => (
           <li>
             <a href={href} class="flex items-center gap-3 py-3.5 leading-6 hover:underline">
@@ -254,7 +201,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
     </div>
   </section>
 
-  <section class="wrap pt-20">
+  <section class="wrap pt-20 lg:pt-28">
     <div class="flex flex-col gap-8 lg:flex-row lg:gap-14">
       <div class="lg:w-[400px] lg:shrink-0">
         <h2 class="section-title">Zdajesz też poziom rozszerzony?</h2>
@@ -269,7 +216,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
     </div>
   </section>
 
-  <section class="wrap pt-20" id="cennik">
+  <section class="wrap pt-20 lg:pt-28" id="cennik">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
       <h2 class="section-title">Ile kosztuje pełny dostęp?</h2>
       <a href="/cennik" class={textLink}>Pełny cennik</a>
@@ -287,11 +234,11 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
             <h3 class="text-xl leading-7">{p.name}</h3>
             <p class="mt-1 text-ink-2">{p.tagline}</p>
             <div class="mt-5" data-price="month">
-              <p class="flex items-baseline gap-2"><strong class="text-4xl leading-10 font-semibold tabular-nums">{formatPrice(p.monthly)}</strong><span class="text-ink-2">miesięcznie</span></p>
+              <p class="flex items-baseline gap-2"><strong class="text-5xl leading-[60px] font-medium tracking-[-0.02em] tabular-nums xl:text-[56px]">{formatPrice(p.monthly)}</strong><span class="text-ink-2">miesięcznie</span></p>
               <p class:list={['mt-1 text-ink-2 lg:min-h-6', p.season === null && 'hidden lg:block']}>{p.season !== null && `albo ${formatPrice(p.season)} raz, do ${seasonEnd}`}</p>
             </div>
             <div class="mt-5" data-price="year" hidden>
-              <p class="flex items-baseline gap-2"><strong class="text-4xl leading-10 font-semibold tabular-nums">{formatPrice(p.yearly)}</strong><span class="text-ink-2">za rok</span></p>
+              <p class="flex items-baseline gap-2"><strong class="text-5xl leading-[60px] font-medium tracking-[-0.02em] tabular-nums xl:text-[56px]">{formatPrice(p.yearly)}</strong><span class="text-ink-2">za rok</span></p>
               <p class="mt-1 text-ink-2">12 miesięcy w&nbsp;cenie {p.yearly / p.monthly}</p>
             </div>
             <p class="mt-5 mb-3 font-semibold">{p.seats}</p>
@@ -315,7 +262,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
     </script>
   </section>
 
-  <section class="wrap py-20" id="faq">
+  <section class="wrap py-20 lg:py-28" id="faq">
     <div class="flex flex-col gap-6 lg:flex-row lg:gap-14">
       <h2 class="section-title lg:w-[400px] lg:shrink-0">A&nbsp;jeśli…?</h2>
       <div class="tile min-w-0 flex-1 divide-y divide-line px-6 py-1">
