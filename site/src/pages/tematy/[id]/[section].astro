@@ -1,4 +1,5 @@
 ---
+import { hasPicture } from '../../../lib/pictures';
 import Topic from '../../../layouts/Topic.astro';
 import AccessWall from '../../../components/AccessWall.astro';
 import VocabularyIsland from '../../../islands/VocabularyIsland';
@@ -75,7 +76,7 @@ const [title, description] = TITLES[section];
         <ul class="grid gap-4 sm:grid-cols-2">
           {texts.map((t) => (
             <li class="card overflow-hidden">
-              <img src={t.image.src} alt={t.image.alt} width="1200" height="800" loading="lazy" class="aspect-[3/2] w-full object-cover" />
+              {hasPicture(t.image.src) && <img src={t.image.src} alt={t.image.alt} width="1200" height="800" loading="lazy" class="aspect-[3/2] w-full object-cover" />}
               <div class="p-4">
                 <p class="text-xs font-bold uppercase text-ink-3">{t.subtopic} · {t.level}</p>
                 <h4 class="font-bold"><a href={topicPath(moduleId, 'slownictwo', t.id)} class="hover:text-primary">{t.title}</a></h4>

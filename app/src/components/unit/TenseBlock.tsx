@@ -3,7 +3,7 @@ import { Check, X } from 'lucide-react';
 import type { SentencePart, TenseExample, TenseGuide, TenseMistake, TensePart, TimelineKind } from '../../types';
 import { useSettings } from '../../useSettings';
 import { LevelChip } from '../LevelFilter';
-import { CardTitle, TaskBlock } from './parts';
+import { CardTitle, Part, Sentence, TaskBlock, Tile, Tiles } from './parts';
 
 /** One colour for a part of the sentence on the whole page; the part is always named too (§5.9). */
 const tone: Record<SentencePart, string> = {
@@ -15,47 +15,17 @@ const tone: Record<SentencePart, string> = {
   rest: 'bg-chip',
 };
 
-/** A sentence with the form of the verb in bold. */
-const Sentence: React.FC<{ text: string }> = ({ text }) => (
-  <span lang="en">
-    {text.split('**').map((piece, i) =>
-      i % 2 ? (
-        <b key={i} className="font-semibold text-primary-hover">
-          {piece}
-        </b>
-      ) : (
-        piece
-      ),
-    )}
-  </span>
-);
-
-const Tile: React.FC<{ className: string; note?: string; children: React.ReactNode }> = ({ className, note, children }) => (
-  <span className={`inline-grid rounded-lg px-3 py-1.5 ${className}`}>
-    <span lang="en" className="font-semibold">
-      {children}
-    </span>
-    {note && <span className="text-sm leading-5 text-ink-2">{note}</span>}
-  </span>
-);
-
-const Tiles: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="flex flex-wrap gap-1.5">{children}</div>;
-
-const Part: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="grid gap-2.5">
-    <h4 className="text-base leading-6 font-semibold text-ink">{title}</h4>
-    {children}
-  </div>
-);
-
 const WAVE = 'q3-9 6 0t6 0';
 /** The word under the line, if this kind of line has one. */
-const LINE_LABEL: Partial<Record<TimelineKind, { x: number; text: string }>> = { 'after-signal': { x: 118, text: 'Look!' }, temporary: { x: 100, text: 'this week' }, plan: { x: 146, text: 'next week' } };
+const LINE_LABEL: Partial<Record<TimelineKind, { x: number; text: string }>> = { 'after-signal': { x: 118, text: 'Look!' }, temporary: { x: 100, text: 'this week' }, plan: { x: 146, text: 'next week' }, 'until-now': { x: 44, text: 'since 2015' }, just: { x: 128, text: 'just' } };
+
+/** The action began or happened before now, so most of the line lies in the past. */
+const PAST: TimelineKind[] = ['until-now', 'experience', 'result', 'just'];
 
 /** The time line of a use: where "now" is and what the action looks like on it. The note beside it says the same in words. */
 const Timeline: React.FC<{ kind: TimelineKind }> = ({ kind }) => {
   const { t } = useSettings();
-  const now = kind === 'plan' ? 56 : 100;
+  const now = kind === 'plan' ? 56 : PAST.includes(kind) ? 150 : 100;
   const label = LINE_LABEL[kind];
   return (
     <svg aria-hidden viewBox="0 0 200 74" className="mx-auto block h-auto w-full max-w-60">
@@ -67,6 +37,21 @@ const Timeline: React.FC<{ kind: TimelineKind }> = ({ kind }) => {
           <circle cx="146" cy="48" r="7" className="fill-warning" />
           <path d="M62 38q42-26 78 2" fill="none" className="stroke-warning" strokeWidth="2" strokeDasharray="4 4" />
         </>
+      ) : kind === 'until-now' ? (
+        <>
+          <path d={`M44 40${WAVE.repeat(8)}q3-9 6 0t4 0`} fill="none" className="stroke-warning" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="44" cy="48" r="5" className="fill-warning" />
+        </>
+      ) : kind === 'experience' ? (
+        [36, 72, 108].map((x) => <circle key={x} cx={x} cy="48" r="7" className="fill-warning-tint stroke-warning" strokeWidth="2" strokeDasharray="3 2.5" />)
+      ) : kind === 'result' ? (
+        <>
+          <circle cx="66" cy="48" r="7" className="fill-warning" />
+          <path d="M72 37q34-24 68-3" fill="none" className="stroke-warning" strokeWidth="2" strokeDasharray="4 4" />
+          <path d="m134 27 9 9-12 1z" className="fill-warning" />
+        </>
+      ) : kind === 'just' ? (
+        <circle cx="128" cy="48" r="7" className="fill-warning" />
       ) : (
         <path
           d={kind === 'now' ? `M76 40${WAVE.repeat(4)}` : kind === 'after-signal' ? `M100 40${WAVE.repeat(3)}` : kind === 'temporary' ? `M52 40${WAVE.repeat(8)}` : 'M40 44h20v-5h24v-5h30v-6h26v-6h20'}
@@ -247,7 +232,7 @@ export const TenseBlock: React.FC<{ target: string; title: string; tense: TenseG
     <TaskBlock target={target} title={title}>
       <section className="card grid gap-7 p-4 text-base leading-6 text-ink sm:p-6">
         <CardTitle>{t('tense.use')}</CardTitle>
-        <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-5 xl:gap-4">
+        <div className={`grid gap-7 sm:grid-cols-2 xl:gap-4 ${tense.uses.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-5'}`}>
           {tense.uses.map((u) => (
             <div key={u.titlePl} className="grid content-start gap-3">
               <div className="rounded-lg bg-primary-tint px-3 py-2.5 xl:min-h-21">

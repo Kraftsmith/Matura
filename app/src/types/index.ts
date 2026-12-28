@@ -187,13 +187,38 @@ export interface GrammarRule {
   adjectiveOrder?: AdjectiveOrder;
   /** The page of a tense: only a rule about one tense has it. */
   tense?: TenseGuide;
+  /** The rule worked out with coloured blocks and diagrams; without it the page shows the summary and the examples. */
+  guide?: RuleGuide;
+}
+
+/** What a coloured block of a rule's scheme stands for; each scheme names its blocks in `legend`. */
+export type GuideTone = 'noun' | 'link' | 'clause' | 'place' | 'rest';
+
+/** Prepositions of place that have a drawing. */
+export type PlaceKind = 'in' | 'on' | 'under' | 'above' | 'next-to' | 'between' | 'behind' | 'in-front-of' | 'opposite' | 'corner';
+
+/** English words in `en` are wrapped in double asterisks where the page shows them in bold. */
+export interface GuideSection {
+  titlePl: string;
+  notePl?: string;
+  /** Sentences taken apart into blocks, with the names of the blocks above them. */
+  scheme?: { legend: [GuideTone, string][]; rows: { blocks: [GuideTone, string][]; pl: string }[] };
+  /** Words or forms beside each other: when to use each, with one example. */
+  cards?: { word: string; notePl: string; en: string; pl: string }[];
+  places?: { kind: PlaceKind; word: string; pl: string }[];
+}
+
+export interface RuleGuide {
+  introPl: string;
+  sections: GuideSection[];
+  mistakes: { notePl: string; good: [GuideTone, string][]; bad: [GuideTone, string][] }[];
 }
 
 /** The parts of a tense's page, each followed by an exercise of four questions (Spec - Lekcje w tematach §5.9). */
 export type TensePart = 'use' | 'form' | 'exceptions';
 
 /** Kinds of the time line a use is drawn with. */
-export type TimelineKind = 'now' | 'after-signal' | 'temporary' | 'plan' | 'change';
+export type TimelineKind = 'now' | 'after-signal' | 'temporary' | 'plan' | 'change' | 'until-now' | 'experience' | 'result' | 'just';
 
 export type SentencePart = 'question-word' | 'subject' | 'auxiliary' | 'not' | 'verb' | 'rest';
 

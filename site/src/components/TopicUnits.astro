@@ -1,5 +1,5 @@
 ---
-import { UNIT_SECTIONS, UNITS_LIVE } from '@app/data/courseUnits';
+import { UNIT_SECTIONS, learnersHaveUnits } from '@app/data/courseUnits';
 import { dictionaries } from '@app/i18n';
 import { parseHash, siteUrl } from '@app/routing';
 import { assignRows } from '@app/unitAssign';
@@ -9,7 +9,7 @@ import { allModules, topicPath } from '../lib/content';
 /** The three lessons of a module: goals and links to the task pages the site already has (Spec - Lekcje w tematach §5.7). Shown once the learners have the lessons in the app. */
 const { moduleId } = Astro.props as { moduleId: string };
 const m = allModules.find((x) => x.id === moduleId)!;
-const units = UNITS_LIVE ? unitsOf(moduleId) : [];
+const units = learnersHaveUnits(moduleId) ? unitsOf(moduleId) : [];
 const pl = dictionaries.pl;
 
 /** Tasks without a page of their own are left out: the pictures of the later lessons and the questions of the test. */

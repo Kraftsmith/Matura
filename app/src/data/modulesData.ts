@@ -2,6 +2,13 @@ import type { MaturaModule, TestPassage, TestQuestion } from '../types';
 import { module1Czlowiek } from './modules/module1_czlowiek';
 import { withGlossaryFlashcards } from './glossaryFlashcards';
 import * as miejsceZamieszkaniaTest from './topicTests/miejsce-zamieszkania';
+import { homeFlashcards } from './flashcards/miejsce-zamieszkania';
+import { relativeClauses, thereIsAndPlaces } from './guides/miejsce-zamieszkania';
+import { movingPicture, streetPicture } from './pictures/miejsce-zamieszkania';
+import { presentPerfect } from './tenses/presentPerfect';
+import { educationFlashcards } from './flashcards/edukacja';
+import { firstConditional, ingOrTo, modalsInThePast, obligation } from './guides/edukacja';
+import { clubPicture, libraryPicture } from './pictures/edukacja';
 import * as edukacjaTest from './topicTests/edukacja';
 import * as pracaTest from './topicTests/praca';
 import * as zyciePrywatneTest from './topicTests/zycie-prywatne';
@@ -33,7 +40,7 @@ const baseModules: MaturaModule[] = [
       'Wynajem, kupno i koszty utrzymania',
       'Prace i obowiązki domowe'
     ],
-    grammarSummary: 'There is / There are, Relative Clauses (who, which, where, whose), Passive Voice w opisie wnętrz i renowacji.',
+    grammarSummary: 'There is / There are i przyimki miejsca, Present Perfect, zdania przydawkowe (who, which, where, whose), strona bierna w opisie wnętrz i remontu.',
     flashcards: [
       {
         id: 'dom-1',
@@ -84,7 +91,8 @@ const baseModules: MaturaModule[] = [
         backMeaningEn: 'to change something so that it can have a different use',
         exampleSentence: 'We plan to convert the dusty attic into a cozy guest bedroom.',
         category: 'Remont'
-      }
+      },
+      ...homeFlashcards
     ],
     pictureDescriptions: [{
       imageSrc: '/images/matura_12_home.webp',
@@ -141,7 +149,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'The photograph presents a spacious and beautifully designed open-plan living room. In the foreground, a young woman is laying a solid timber dining table, while a young man is watering the plants by the window. The natural light, wooden floor and bookshelves create an inviting and comfortable living space. Personally, I would love to live in a flat like this because it feels like the beating heart of a home.'
-    }],
+    }, streetPicture, movingPicture],
     testQuestions: [
       {
         id: 'dom-t1',
@@ -189,8 +197,73 @@ const baseModules: MaturaModule[] = [
           {
             english: 'The house that we rented last summer was very close to the beach.',
             polish: 'Dom, który wynajęliśmy zeszłego lata, był bardzo blisko plaży.', russian: 'Дом, который мы снимали прошлым летом, был совсем рядом с пляжем.'
+          },
+          {
+            english: 'Our flat, which is on the top floor, has a great view.',
+            polish: 'Nasze mieszkanie, które jest na ostatnim piętrze, ma świetny widok.', russian: 'Из нашей квартиры, которая находится на последнем этаже, открывается прекрасный вид.'
+          },
+          {
+            english: 'The village where she was born is tiny.',
+            polish: 'Wieś, w której się urodziła, jest maleńka.', russian: 'Деревня, где она родилась, совсем крошечная.'
+          },
+          {
+            english: 'The neighbour whose dog barks all night has moved out.',
+            polish: 'Sąsiad, którego pies szczeka całą noc, wyprowadził się.', russian: 'Сосед, чья собака лает всю ночь, съехал.'
           }
-        ]
+        ],
+        lessonTitle: 'Zdania przydawkowe: who, which, where, whose',
+        guide: relativeClauses
+      },
+      {
+        id: 'dom-g2',
+        title: 'Present Perfect',
+        level: 'P/R',
+        tense: presentPerfect,
+        formula: 'have / has + III forma czasownika | for + okres | since + początek',
+        ruleSummary: 'Present Perfect łączy przeszłość z teraźniejszością: coś trwa do dziś, zdarzyło się kiedyś w życiu albo ma skutek teraz. Gdy podajesz, kiedy to było (yesterday, last week, in 2020), użyj Past Simple.',
+        examples: [
+          {
+            english: 'We have lived in this house for ten years.',
+            polish: 'Mieszkamy w tym domu od dziesięciu lat.', russian: 'Мы живём в этом доме десять лет.'
+          },
+          {
+            english: 'Have you ever lived in a big city?',
+            polish: 'Czy mieszkałeś kiedyś w dużym mieście?', russian: 'Ты когда-нибудь жил в большом городе?'
+          },
+          {
+            english: 'I have lost my keys.',
+            polish: 'Zgubiłem klucze.', russian: 'Я потерял ключи.'
+          },
+          {
+            english: 'I will call you as soon as I have found a flat.',
+            polish: 'Zadzwonię, gdy tylko znajdę mieszkanie.', russian: 'Я позвоню, как только найду квартиру.',
+            level: 'R'
+          }
+        ],
+        maturaTrap: '„For” łączy się z okresem (for two years), a „since” z początkiem (since 2015, since I was ten).'
+      },
+      {
+        id: 'dom-g3',
+        title: 'There is / there are i przyimki miejsca',
+        level: 'P',
+        guide: thereIsAndPlaces,
+        formula: 'There is + liczba pojedyncza lub rzeczownik niepoliczalny | There are + liczba mnoga | Is there…? Are there…?',
+        ruleSummary: 'Gdy mówisz, że coś gdzieś jest, użyj „there is” (liczba pojedyncza i rzeczowniki niepoliczalne) albo „there are” (liczba mnoga). Miejsce zwykle stoi na końcu: in, on, under, above, next to, between, behind, in front of, opposite.',
+        examples: [
+          {
+            english: 'There is a desk by the window.',
+            polish: 'Przy oknie jest biurko.', russian: 'У окна стоит письменный стол.'
+          },
+          {
+            english: 'There are two armchairs in the corner.',
+            polish: 'W rogu są dwa fotele.', russian: 'В углу стоят два кресла.'
+          },
+          {
+            english: 'Are there any shops near your house?',
+            polish: 'Czy blisko twojego domu są jakieś sklepy?', russian: 'Рядом с твоим домом есть магазины?'
+          }
+        ],
+        maturaTrap: 'Nie pomijaj „there”: „There is a table in the kitchen”, a nie „In the kitchen is a table”.'
       }
     ],
     vocabularyList: [
@@ -207,7 +280,7 @@ const baseModules: MaturaModule[] = [
     iconName: 'GraduationCap',
     level: 'P',
     subtopics: ['System oświaty i przedmioty', 'Życie szkoły i zajęcia pozalekcyjne', 'Egzaminy i ocenianie', 'Uczenie się i technologie w edukacji'],
-    grammarSummary: 'Czasowniki modalne zasad i zakazów (must, have to, shouldn\'t), Modals in the past (should have, needn\'t have; R), bezokolicznik i gerund.',
+    grammarSummary: 'Must, have to, mustn’t i don’t have to, pierwszy okres warunkowy, czasownik + -ing lub to + czasownik, modals in the past (should have, needn’t have; R).',
     flashcards: [
       {
         id: 'edu-1',
@@ -238,7 +311,8 @@ const baseModules: MaturaModule[] = [
         backMeaningEn: 'fail to keep up with work, studies, or deadlines',
         exampleSentence: 'After missing two weeks of classes due to illness, he fell behind in physics.',
         category: 'Nauka'
-      }
+      },
+      ...educationFlashcards
     ],
     pictureDescriptions: [{
       imageSrc: '/images/matura_01_education.webp',
@@ -288,7 +362,7 @@ const baseModules: MaturaModule[] = [
         }
       ],
       fullModelAnswer: 'In the picture, I can see a group of young students sitting together at a wooden table in a modern study room. They are discussing an assignment, taking notes, and sharing ideas. Everyone looks involved and concentrated on teamwork. The atmosphere is very productive and supportive.'
-    }],
+    }, clubPicture, libraryPicture],
     testQuestions: [
       {
         id: 'edu-t1',
@@ -311,8 +385,55 @@ const baseModules: MaturaModule[] = [
         formula: 'should have + V3 (należało było) | needn\'t have + V3 (niepotrzebnie zrobiono)',
         ruleSummary: 'Służą do oceniania zdarzeń przeszłych, krytyki lub domysłów.',
         examples: [
-          { english: 'She needn\'t have revised the whole chapter; it wasn\'t in the test.', polish: 'Niepotrzebnie powtarzała cały rozdział; nie było go w teście.', russian: 'Ей не нужно было повторять всю главу; её не было в тесте.' }
-        ]
+          { english: 'She needn\'t have revised the whole chapter; it wasn\'t in the test.', polish: 'Niepotrzebnie powtarzała cały rozdział; nie było go w teście.', russian: 'Ей не нужно было повторять всю главу; её не было в тесте.' },
+          { english: 'You should have started earlier.', polish: 'Trzeba było zacząć wcześniej.', russian: 'Надо было начать раньше.' },
+          { english: 'I shouldn’t have gone to bed so late.', polish: 'Nie trzeba było kłaść się tak późno.', russian: 'Не надо было ложиться так поздно.' }
+        ],
+        lessonTitle: 'Should have, needn’t have',
+        guide: modalsInThePast
+      },
+      {
+        id: 'edu-g2',
+        title: 'Must, have to, mustn’t, don’t have to',
+        level: 'P',
+        guide: obligation,
+        formula: 'must / have to + czasownik (muszę) | mustn’t + czasownik (nie wolno) | don’t have to + czasownik (nie trzeba)',
+        ruleSummary: '„Must” i „have to” wyrażają obowiązek, „mustn’t” zakaz, a „don’t have to” brak obowiązku. W przeszłości używamy „had to”, a w przyszłości „will have to”.',
+        examples: [
+          { english: 'We have to wear a uniform.', polish: 'Musimy nosić mundurki.', russian: 'Мы должны носить форму.' },
+          { english: 'You mustn’t use your phone in class.', polish: 'Na lekcji nie wolno używać telefonu.', russian: 'На уроке нельзя пользоваться телефоном.' },
+          { english: 'You don’t have to join a club.', polish: 'Nie musisz zapisywać się do kółka.', russian: 'Ты не обязан записываться в кружок.' }
+        ],
+        maturaTrap: '„Mustn’t” nie znaczy „nie muszę”. „Nie muszę” to „I don’t have to”.'
+      },
+      {
+        id: 'edu-g3',
+        title: 'Pierwszy okres warunkowy (First Conditional)',
+        level: 'P',
+        guide: firstConditional,
+        lessonTitle: 'Pierwszy okres warunkowy',
+        formula: 'If + Present Simple, will + czasownik',
+        ruleSummary: 'Mówi o tym, co naprawdę może się wydarzyć w przyszłości, jeśli spełni się warunek. Zamiast „will” może stać tryb rozkazujący, can, may, might lub should.',
+        examples: [
+          { english: 'If you revise every day, you will pass.', polish: 'Jeśli będziesz codziennie powtarzać materiał, zdasz.', russian: 'Если будешь повторять каждый день, сдашь.' },
+          { english: 'You won’t pass if you don’t revise.', polish: 'Nie zdasz, jeśli nie będziesz powtarzać materiału.', russian: 'Ты не сдашь, если не будешь повторять.' },
+          { english: 'If you feel nervous, take a deep breath.', polish: 'Jeśli się denerwujesz, weź głęboki oddech.', russian: 'Если нервничаешь, сделай глубокий вдох.' }
+        ],
+        maturaTrap: 'Po „if” nie ma „will”: „If I pass, I will be happy”.'
+      },
+      {
+        id: 'edu-g4',
+        title: 'Czasownik + -ing czy to + czasownik',
+        level: 'P',
+        guide: ingOrTo,
+        formula: 'enjoy, avoid, good at + -ing | decide, want, hope, easy + to + czasownik',
+        ruleSummary: 'O formie drugiego czasownika decyduje to, co stoi przed nim. Po enjoy, avoid, finish i po przyimkach stoi -ing, a po decide, want, hope i po przymiotnikach „to” i czasownik.',
+        examples: [
+          { english: 'I enjoy studying with music on.', polish: 'Lubię uczyć się przy muzyce.', russian: 'Я люблю заниматься под музыку.' },
+          { english: 'I decided to make a study plan.', polish: 'Postanowiłem zrobić plan nauki.', russian: 'Я решил составить план занятий.' },
+          { english: 'She’s good at remembering dates.', polish: 'Dobrze zapamiętuje daty.', russian: 'Она хорошо запоминает даты.' }
+        ],
+        maturaTrap: 'Remember, stop i try zmieniają znaczenie: „remember doing” (pamiętam, że robiłem), „remember to do” (nie zapomnij zrobić).'
       }
     ],
     vocabularyList: [

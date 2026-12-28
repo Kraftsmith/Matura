@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unitsByModule, type CourseUnit } from './data/courseUnits';
+import { unitsByModule, unitsComplete, type CourseUnit } from './data/courseUnits';
 import { allModules } from './data/modulesData';
 import { MIN_QUESTIONS, exerciseSizes, validateUnits } from './unitsCheck';
 import { hasUnits, placeOf, unitDeck, unitOfCard, unitsOf } from './units';
@@ -60,8 +60,23 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
     expect(errors).toEqual(['czlowiek/gram-1: no questions on "use"']);
     delete czlowiek.testQuestions.find((x) => x.id === 'czl-pc-1')!.grammarRef!.part;
     expect(validateUnits(undefined, undefined, modules).errors).toContain('czlowiek/gram-1: czl-pc-1 stands after no part of the page');
-    expect(validateUnits(undefined, undefined, undefined, () => false, false).warnings).toHaveLength(10);
-    expect(validateUnits(undefined, undefined, undefined, () => false, true).errors).toHaveLength(10);
+    const only = { czlowiek: unitsByModule.czlowiek };
+    expect(validateUnits(only, undefined, undefined, () => false, false).warnings).toHaveLength(10);
+    expect(validateUnits(only, undefined, undefined, () => false, true).errors).toHaveLength(10);
+  });
+
+  it('has nothing missing in Miejsce zamieszkania but the pictures, before it is marked as complete', () => {
+    const only = { 'miejsce-zamieszkania': unitsByModule['miejsce-zamieszkania'] };
+    expect(validateUnits(only, ['miejsce-zamieszkania'])).toEqual({ errors: [], warnings: [] });
+    const module = allModules.find((m) => m.id === 'miejsce-zamieszkania')!;
+    expect(unitsOf('miejsce-zamieszkania').map((u) => unitDeck('miejsce-zamieszkania', u, module.flashcards).length)).toEqual([30, 30, 30]);
+  });
+
+  it('has nothing missing in Edukacja but the pictures and recordings, before it is marked as complete', () => {
+    const only = { edukacja: unitsByModule.edukacja };
+    expect(validateUnits(only, ['edukacja'])).toEqual({ errors: [], warnings: [] });
+    const module = allModules.find((m) => m.id === 'edukacja')!;
+    expect(unitsOf('edukacja').map((u) => unitDeck('edukacja', u, module.flashcards).length)).toEqual([30, 30, 30]);
   });
 
   it('wants at least five questions in every exercise, as an error only for a complete module', () => {
@@ -72,6 +87,14 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
     const short = 'czlowiek/gramatyka/test/cw-czl-l1-r-wpis: 4 questions instead of 5';
     expect(validateUnits(undefined, undefined, modules).errors).toEqual([short]);
     expect(validateUnits(undefined, [], modules)).toMatchObject({ errors: [], warnings: [short] });
+  });
+
+  it('opens the lessons to learners only in a complete module, to the teacher in every one', () => {
+    expect(parseHash('#czlowiek').section).toBe('lekcja');
+    for (const id of Object.keys(unitsByModule).filter((m) => !unitsComplete.includes(m))) {
+      expect(parseHash(`#${id}`).section).toBe('opis-foto');
+      expect(parseHash(`#${id}`, true).section).toBe('lekcja');
+    }
   });
 
   it('offers a lesson as homework line by line, each task once (§5.6)', () => {

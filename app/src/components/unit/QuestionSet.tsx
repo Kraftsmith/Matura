@@ -32,8 +32,8 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
 
   // The questions of one text often share their instruction: it is said once, above them.
   const same = questions.length > 1 && questions.every((q) => q.prompt === questions[0].prompt);
-  // On the page of a tense the sentences speak for themselves (§5.9): no instruction at all.
-  const plain = questions.every((q) => q.grammarRef?.part);
+  // On the page of a tense the sentences speak for themselves (§5.9): no instruction, unless it holds the sentence to transform.
+  const plain = questions.every((q) => q.grammarRef?.part && q.type !== 'key-word-transformation');
   const shared = same && !plain ? questions[0].prompt : undefined;
 
   const card = (

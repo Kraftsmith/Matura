@@ -1,4 +1,5 @@
 ---
+import { hasPicture } from '../../../../lib/pictures';
 import Topic from '../../../../layouts/Topic.astro';
 import AccessWall from '../../../../components/AccessWall.astro';
 import VocabularyIsland from '../../../../islands/VocabularyIsland';
@@ -84,7 +85,7 @@ const gap = text ? vocabularyExercisesByText[text.id] : undefined;
     <VocabularyIsland client:load moduleId={moduleId} textId={text.id} allowedModules={allowed} />
   ) : (
     <div class="paywall-teaser card overflow-hidden">
-      <img src={text.image.src} alt={text.image.alt} width="1200" height="800" class="aspect-[3/2] w-full object-cover" />
+      {hasPicture(text.image.src) && <img src={text.image.src} alt={text.image.alt} width="1200" height="800" class="aspect-[3/2] w-full object-cover" />}
       <div class="p-6">
         <p class="text-xs font-bold uppercase text-ink-3">{text.subtopic} · {text.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'}</p>
         <h2 class="text-2xl font-bold">{text.title}</h2>

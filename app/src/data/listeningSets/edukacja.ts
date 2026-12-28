@@ -230,4 +230,186 @@ export const sets: ListeningSet[] = [
       },
     ],
   },
+  {
+    id: 'edu-sl-3',
+    level: 'P',
+    format: 'speakers',
+    title: 'Jak przygotowuję się do egzaminów',
+    instructionPl:
+      'Usłyszysz dwukrotnie pięć wypowiedzi na temat przygotowań do egzaminów. Do każdej wypowiedzi (1–5) dopasuj odpowiadające jej zdanie (A–F). Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej wypowiedzi.',
+    requirements: ['II.3', 'II.5'],
+    readingSeconds: 60,
+    options: [
+      { id: 'A', text: 'The speaker studies best with other people.' },
+      { id: 'B', text: 'The speaker learns while doing something else.' },
+      { id: 'C', text: 'The speaker rests on the day before an exam.' },
+      { id: 'D', text: 'The speaker uses technology to plan their revision.' },
+      { id: 'E', text: 'The speaker prefers to study early in the morning.' },
+      { id: 'F', text: 'The speaker gives themselves small rewards.' },
+    ],
+    recordings: [
+      {
+        id: 'edu-sl-3-r1',
+        label: 'Wypowiedzi 1–5',
+        lines: [
+          {
+            speaker: 'Speaker 1',
+            voice: 'gb-m-1',
+            text: 'I can’t sit at a desk for more than ten minutes. That’s why I record my notes on my phone and listen to them while I’m walking the dog. My parents were worried at first, because they never saw me with a book. But I remember much more this way. When I’m trying to think of a date in a history test, I can see the exact tree I was walking past when I heard it.',
+          },
+          {
+            speaker: 'Speaker 2',
+            voice: 'gb-f-1',
+            text: 'Everybody in my class studies until midnight before a big exam. I used to do that too, and I was always so tired that I couldn’t read the questions properly. So now I finish all my revision two days earlier. On the last day I don’t open a single book. I meet my friends, watch something funny and go to bed at ten.',
+          },
+          {
+            speaker: 'Speaker 3',
+            voice: 'us-m-1',
+            text: 'I’ve got a quiet room and a nice big desk, but when I’m alone, I just look out of the window. So every Wednesday I meet two friends in the library. We ask each other questions, and if one of us doesn’t understand something, the others explain it. We laugh a lot, too, but we always get the work done.',
+          },
+          {
+            speaker: 'Speaker 4',
+            voice: 'gb-f-3',
+            text: 'I’m not a very patient person, so I need a good reason to finish a chapter. My trick is simple. When I finish one topic, I have a piece of chocolate or watch one episode of my favourite series. Never before! Last week I had eight topics in biology, so you can imagine how much chocolate I ate.',
+          },
+          {
+            speaker: 'Speaker 5',
+            voice: 'gb-m-2',
+            text: 'With six exams in May, I didn’t know where to start. Then my sister showed me an app. You put in the dates of your exams, and it makes a plan for every day and sends you a message when it’s time to study. I don’t always like those messages, especially when I’m out with friends, but I haven’t missed a single topic since March.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Wypowiedź 1',
+        answer: 'B',
+        evidence: 'listen to them while I’m walking the dog',
+        explanation: {
+          pl: 'Chłopak słucha notatek na spacerze z psem. Zdanie D kusi telefonem, ale telefon służy tu do nagrywania, a nie do planowania.',
+          ru: 'Парень слушает записи на прогулке с собакой. D соблазняет телефоном, но телефон здесь для записи, а не для планирования.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Wypowiedź 2',
+        answer: 'C',
+        evidence: 'On the last day I don’t open a single book.',
+        explanation: {
+          pl: 'Dziewczyna kończy naukę dwa dni wcześniej, a ostatniego dnia odpoczywa. Spotkanie z przyjaciółmi to odpoczynek, a nie wspólna nauka, więc A nie pasuje.',
+          ru: 'Девушка заканчивает учёбу за два дня, а в последний день отдыхает. Встреча с друзьями — это отдых, а не совместная учёба, поэтому A не подходит.',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'Wypowiedź 3',
+        answer: 'A',
+        evidence: 'We ask each other questions, and if one of us doesn’t understand something, the others explain it.',
+        explanation: {
+          pl: 'Sam nie może się skupić, a z przyjaciółmi w bibliotece zawsze kończy pracę.',
+          ru: 'Один он не может сосредоточиться, а с друзьями в библиотеке всегда доводит дело до конца.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'Wypowiedź 4',
+        answer: 'F',
+        evidence: 'When I finish one topic, I have a piece of chocolate or watch one episode of my favourite series.',
+        explanation: {
+          pl: 'Czekolada albo odcinek serialu to nagroda za skończony temat. Serial nie leci w czasie nauki, więc B nie pasuje.',
+          ru: 'Шоколад или серия сериала — награда за законченную тему. Сериал она смотрит не во время учёбы, поэтому B не подходит.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Wypowiedź 5',
+        answer: 'D',
+        evidence: 'it makes a plan for every day and sends you a message when it’s time to study',
+        explanation: {
+          pl: 'Aplikacja układa plan i przypomina o nauce.',
+          ru: 'Приложение составляет план и напоминает об учёбе.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'edu-sl-4',
+    level: 'P',
+    format: 'open-gaps',
+    title: 'Letni kurs językowy',
+    instructionPl:
+      'Usłyszysz dwukrotnie informację o kursie językowym. Uzupełnij luki 1–5 w notatce zgodnie z treścią nagrania. Luki należy uzupełnić w języku angielskim.',
+    requirements: ['II.5'],
+    readingSeconds: 30,
+    recordings: [
+      {
+        id: 'edu-sl-4-r1',
+        label: 'Informacja o kursie',
+        lines: [
+          {
+            speaker: 'Karen',
+            voice: 'gb-f-2',
+            text: 'Hello, everyone. My name’s Karen, and I’m from Seaview Language School in Brighton. I’d like to tell you about our summer course. It starts on the third of July and lasts four weeks. You have lessons every morning from nine to half past twelve, and there are never more than ten students in a group. In the afternoon you can choose an activity. Last year most people chose surfing, but this year we’ve also got something new: a cooking class, where you’ll learn to make traditional English dishes. You’ll stay with a local family, so you’ll speak English at breakfast and dinner, too. What should you bring? We’ll give you all the books, so you don’t have to buy any. But don’t forget a warm jumper, because it’s often windy by the sea, even in July. To book a place, visit our website or call us today.',
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: '1',
+        prompt: 'Length of the course: ___ weeks',
+        answer: ['four', '4'],
+        strict: true,
+        evidence: 'lasts four weeks',
+        explanation: {
+          pl: '„Third” to data rozpoczęcia kursu (3 lipca), a nie jego długość.',
+          ru: '«Third» — это дата начала курса (3 июля), а не его длина.',
+        },
+      },
+      {
+        id: '2',
+        prompt: 'Students in a group: no more than ___',
+        answer: ['ten', '10'],
+        strict: true,
+        evidence: 'there are never more than ten students in a group',
+        explanation: {
+          pl: '„Never more than ten” znaczy „najwyżej dziesięciu”.',
+          ru: '«Never more than ten» — «не больше десяти».',
+        },
+      },
+      {
+        id: '3',
+        prompt: 'New activity this year: a ___ class',
+        answer: ['cooking'],
+        strict: true,
+        evidence: 'this year we’ve also got something new: a cooking class',
+        explanation: {
+          pl: 'Surfing był już w zeszłym roku. Nowe są zajęcia z gotowania.',
+          ru: 'Сёрфинг был уже в прошлом году. Новое — занятия по кулинарии.',
+        },
+      },
+      {
+        id: '4',
+        prompt: 'You will stay with a local ___',
+        answer: ['family'],
+        strict: true,
+        evidence: 'You’ll stay with a local family',
+        explanation: {
+          pl: 'Uczestnicy mieszkają u miejscowej rodziny, więc mówią po angielsku także przy posiłkach.',
+          ru: 'Участники живут в местной семье, поэтому говорят по-английски и за едой.',
+        },
+      },
+      {
+        id: '5',
+        prompt: 'Bring a warm ___',
+        answer: ['jumper', 'sweater', 'pullover'],
+        evidence: 'don’t forget a warm jumper',
+        explanation: {
+          pl: 'Nad morzem często wieje, więc potrzebny jest ciepły sweter. Książki daje szkoła.',
+          ru: 'У моря часто ветрено, поэтому нужен тёплый свитер. Книги выдаёт школа.',
+        },
+      },
+    ],
+  },
 ];

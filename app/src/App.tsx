@@ -10,7 +10,7 @@ import { ModuleHeader } from './components/ModuleHeader';
 import { UnitHeader, UnitModuleHeader } from './components/unit/UnitHeader';
 import { ModuleWords, UnitsTab } from './components/unit/ModuleTabs';
 import { UnitSectionPage } from './components/unit/UnitSectionPage';
-import { UNITS_LIVE } from './data/courseUnits';
+import { learnersHaveUnits } from './data/courseUnits';
 import { hasUnits, placeOf, unitsOf } from './units';
 import { DashboardView } from './components/DashboardView';
 import { FlashcardsView } from './components/FlashcardsView';
@@ -66,8 +66,8 @@ export function App() {
   const schedule = useSchedule();
   const now = useNow();
   const isTeacher = user.role === 'teacher';
-  // Learners get the lessons once their content is complete (courseUnits.ts); the teacher and the dev server see them now.
-  const unitsOn = UNITS_LIVE || isTeacher || import.meta.env.DEV;
+  // Learners get the lessons of a module once its content is complete (courseUnits.ts); the teacher and the dev server see them all.
+  const unitsOn = isTeacher || import.meta.env.DEV ? true : undefined;
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash, unitsOn));
 
   const { cardsOf, setLive } = useTeacherCards();
@@ -76,7 +76,7 @@ export function App() {
   const inFiszkiModule = activeSection === 'fiszki-hub' || !!route.fromHub;
   const inModulePage = !isStandalone(activeSection) && !route.fromHub;
   // In a module with lessons a task opens on the page of its lesson; the old pages stay for what is wider than one lesson.
-  const withUnits = unitsOn && inModulePage && hasUnits(currentModuleId);
+  const withUnits = (unitsOn ?? learnersHaveUnits(currentModuleId)) && inModulePage && hasUnits(currentModuleId);
   const place = withUnits ? placeOf(route) : undefined;
   const moduleTab = !withUnits || place ? undefined : activeSection === 'lekcja' ? 'units' : activeSection === 'fiszki' && !route.item ? 'words' : undefined;
   /** The old page to show, if any. */

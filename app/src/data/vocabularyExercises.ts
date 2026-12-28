@@ -80,6 +80,26 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'The kitchen is ___: it has a dishwasher, an oven and a microwave.', answer: 'well-equipped' },
     ],
   },
+  'dom-txt-2': {
+    items: [
+      { sentence: 'They live in a large ___ with a garden all around it.', answer: 'detached house' },
+      { sentence: 'We live on the ___ of Poznań, so it takes an hour to get to the centre.', answer: 'outskirts' },
+      { sentence: 'We have run out of milk. Can you go to the ___?', answer: 'corner shop' },
+      { sentence: 'I don’t need a car because ___ in my city is cheap and fast.', answer: 'public transport' },
+      { sentence: 'The bus was so ___ that I had to stand all the way home.', answer: 'crowded' },
+      { sentence: 'Our dog jumped over the ___ and ran into the street.', answer: 'fence' },
+    ],
+  },
+  'dom-txt-3': {
+    items: [
+      { sentence: 'Dinner is almost ready. Can you ___, please? We need five plates.', answer: 'lay the table' },
+      { sentence: 'The kitchen smells awful. Who should ___ today?', answer: 'take out the rubbish' },
+      { sentence: 'Dad can’t ___ today because the grass is wet.', answer: 'mow the lawn' },
+      { sentence: 'I never ___, so all my shirts are creased.', answer: 'do the ironing' },
+      { sentence: 'We ___ to cook: I do it one day and my sister does it the next.', answer: 'take turns' },
+      { sentence: 'There are dirty plates in the ___ again. Please wash them.', answer: 'sink' },
+    ],
+  },
 
   // Edukacja
   'edu-txt-1': {
@@ -90,6 +110,26 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: "I missed two weeks of school and now I can't ___ the rest of the class.", answer: 'keep up with' },
       { sentence: 'You must ___ your essay by Friday at the latest.', answer: 'hand in' },
       { sentence: 'My parents pay a private ___ to help me with chemistry.', answer: 'tutor' },
+    ],
+  },
+  'edu-txt-2': {
+    items: [
+      { sentence: 'According to our ___, we have maths first on Mondays.', answer: 'timetable' },
+      { sentence: 'I keep my trainers in my ___ at school.', answer: 'locker' },
+      { sentence: 'We usually have lunch in the school ___.', answer: 'canteen' },
+      { sentence: 'I want to ___ the drama club before the list is full.', answer: 'sign up for' },
+      { sentence: 'Our ___ often meets our parents to talk about the class.', answer: 'form teacher' },
+      { sentence: 'We do experiments in the ___.', answer: 'science lab' },
+    ],
+  },
+  'edu-txt-3': {
+    items: [
+      { sentence: 'I can’t ___ on my homework when the TV is on.', answer: 'concentrate' },
+      { sentence: 'You can ___ new words in an online dictionary.', answer: 'look up' },
+      { sentence: 'Her ___ is so good that people think she comes from London.', answer: 'pronunciation' },
+      { sentence: 'The actors have to know the whole play ___.', answer: 'by heart' },
+      { sentence: 'Don’t ___! You will learn to drive in the end.', answer: 'give up' },
+      { sentence: 'I always ___ during the lesson, so I have something to revise from.', answer: 'take notes' },
     ],
   },
 

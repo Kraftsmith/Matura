@@ -8,7 +8,7 @@ export const sets: ReadingSet[] = [
     format: 'matching',
     title: 'Ogłoszenia o wynajmie',
     instructionPl:
-      'Przeczytaj ogłoszenia (1–4) oraz zdania (A–E). Do każdego ogłoszenia dobierz właściwe zdanie. Wpisz odpowiednią literę obok numeru ogłoszenia. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnego ogłoszenia.',
+      'Przeczytaj ogłoszenia (1–5) oraz zdania (A–F). Do każdego ogłoszenia dobierz właściwe zdanie. Wpisz odpowiednią literę obok numeru ogłoszenia. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnego ogłoszenia.',
     requirements: ['III.4'],
     texts: [
       {
@@ -18,6 +18,7 @@ export const sets: ReadingSet[] = [
           '2 – FLAT FOR THE SUMMER. We are going to work abroad in July and August and need someone to look after our flat while we’re away. It’s a sunny one-bedroom flat on the fourth floor, with a small balcony overlooking the park. The rent is very low, but in return you will need to water our plants and empty the letterbox every few days. We’ll be back on 1 September. Email Tom and Anna at ta.flat@mailbox.co.uk.',
           '3 – STUDIO FLAT IN THE CENTRE. Modern studio flat above a bakery in the Old Town, perfect for one person. It has a sofa bed, a small kitchen and a new shower room. Shops, cafés and the main bus station are just around the corner. Rent: £650 a month; bills are not included. The minimum contract is twelve months. Please note that smoking is not allowed anywhere in the building, and pets cannot be kept in the flat. Call Mr Harris on 01632 960452.',
           '4 – COTTAGE IN THE COUNTRY. Small two-bedroom cottage in Little Hadley, a quiet village fifteen kilometres from the city. It has a large garden with apple trees and a wood stove in the living room. There is a bus to the city every half hour, and the journey takes about twenty-five minutes. Pets are welcome. The owner has moved abroad, so the cottage is available for a long time. Rent: £700 a month plus bills. Contact Green Homes Agency on 01632 960871.',
+          '5 – ROOM WITH A FAMILY. We are a family of four with a spare room on the top floor of our house, five minutes from the city centre. The room has a desk, a double bed and its own bathroom. The rent is £300 a month plus bills. We speak Spanish at home, and our children need to practise their English, so we’re looking for somebody who can talk to them for an hour a day. You can stay for as long as you like. Call Marta on 01632 960318.',
         ].join('\n\n'),
       },
     ],
@@ -27,6 +28,7 @@ export const sets: ReadingSet[] = [
       { id: 'C', text: 'The tenant will not be allowed to do certain things.' },
       { id: 'D', text: 'The owners are looking for someone to take care of their animal.' },
       { id: 'E', text: 'The place is available for a limited time only.' },
+      { id: 'F', text: 'The tenant will be expected to help with a language.' },
     ],
     items: [
       {
@@ -69,6 +71,16 @@ export const sets: ReadingSet[] = [
           ru: 'Домик находится в деревне в пятнадцати километрах от города. Животные здесь приветствуются, но никто не просит за ними ухаживать, поэтому D не подходит.',
         },
       },
+      {
+        id: '5',
+        prompt: 'Ogłoszenie 5',
+        answer: 'F',
+        evidence: 'our children need to practise their English, so we’re looking for somebody who can talk to them for an hour a day',
+        explanation: {
+          pl: 'Rodzina szuka kogoś, kto codziennie porozmawia z dziećmi po angielsku. Zdanie A nie pasuje, bo dom stoi pięć minut od centrum.',
+          ru: 'Семья ищет человека, который будет каждый день говорить с детьми по-английски. A не подходит: дом в пяти минутах от центра.',
+        },
+      },
     ],
   },
   {
@@ -77,7 +89,7 @@ export const sets: ReadingSet[] = [
     format: 'gapped-text',
     title: 'Przeprowadzka na wieś',
     instructionPl:
-      'Przeczytaj tekst, z którego usunięto cztery zdania. Wpisz w luki (1–4) litery, którymi oznaczono brakujące zdania (A–E), tak aby otrzymać logiczny i spójny tekst. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.',
+      'Przeczytaj tekst, z którego usunięto pięć zdań. Wpisz w luki (1–5) litery, którymi oznaczono brakujące zdania (A–F), tak aby otrzymać logiczny i spójny tekst. Uwaga: jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.',
     requirements: ['III.5'],
     texts: [
       {
@@ -86,7 +98,7 @@ export const sets: ReadingSet[] = [
           'Two years ago my parents announced that they had bought an old farmhouse in a village forty kilometres from Kraków and that we were going to leave our flat on the eleventh floor. I was fifteen, and I was furious. All my friends lived within walking distance of our block, and I couldn’t imagine life without them. [[1]] I refused to help with the packing and spent our last week in the city in my room, listening to sad music.',
           'The house itself didn’t help. Nobody had lived in it for years, the roof leaked and there was no central heating. [[2]] So for the first few weeks the four of us slept on mattresses in the living room, next to an old stove that Dad had to light every morning.',
           'Then, slowly, things began to change. My parents gave me the attic and said I could decorate it however I wanted. I painted the walls dark blue, built a bed out of old wooden boxes and hung fairy lights along the beams. [[3]] When my old friends came to stay in the autumn, they couldn’t believe it was the same dusty space I had sent them photos of in the spring.',
-          'I still miss some things about the city, especially being able to go to the cinema whenever I want. The bus to town only runs every two hours, so I have to plan everything. [[4]] I have also made new friends at my school in the village, and two of them live just down the road. Would I move back? Probably not.',
+          'I still miss some things about the city, especially being able to go to the cinema whenever I want. The bus to town only runs every two hours, so I have to plan everything. [[4]] I have also made new friends at my school in the village, and two of them live just down the road. [[5]] Would I move back? Probably not.',
         ].join('\n\n'),
       },
     ],
@@ -96,6 +108,7 @@ export const sets: ReadingSet[] = [
       { id: 'C', text: 'The landlord promised to repair it, but nothing happened for months.' },
       { id: 'D', text: 'On the other hand, I have learnt to enjoy the silence and the view of the fields from my window.' },
       { id: 'E', text: 'Worse, the bedrooms upstairs were so cold that nobody could sleep in them.' },
+      { id: 'F', text: 'In the evenings we often sit on the old wall outside and talk until it gets dark.' },
     ],
     items: [
       {
@@ -132,6 +145,15 @@ export const sets: ReadingSet[] = [
         explanation: {
           pl: '„On the other hand” wprowadza zalety wsi po wadach (rzadki autobus, brak kina), a następne zdanie dodaje kolejną zaletę słowem „also”.',
           ru: '«On the other hand» вводит плюсы деревни после минусов (редкий автобус, нет кино), а следующее предложение добавляет ещё один плюс словом «also».',
+        },
+      },
+      {
+        id: '5',
+        answer: 'F',
+        evidence: 'two of them live just down the road',
+        explanation: {
+          pl: '„We” to autorka i nowi przyjaciele z sąsiedztwa, o których mówi poprzednie zdanie: mieszkają blisko, więc wieczorami spotykają się przed domem.',
+          ru: '«We» — это автор и новые друзья по соседству из предыдущего предложения: они живут рядом, поэтому по вечерам встречаются у дома.',
         },
       },
     ],

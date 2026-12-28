@@ -6,7 +6,7 @@ import { listeningSetsByModule } from './data/listening';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { readingSetsByModule } from './data/reading';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
-import { UNITS_LIVE, unitsByModule, type UnitSection } from './data/courseUnits';
+import { learnersHaveUnits, unitsByModule, type UnitSection } from './data/courseUnits';
 import { isPictureItem } from './pictureAnchors';
 import { exerciseTarget, questionsAt, testExercises } from './testOrder';
 import { routeOf } from './userRoute';
@@ -60,7 +60,7 @@ export const UNIT_SECTION_SLUGS: Record<UnitSection, string> = {
 const unitSectionOf = (slug: string | undefined) => (Object.keys(UNIT_SECTION_SLUGS) as UnitSection[]).find((s) => UNIT_SECTION_SLUGS[s] === slug);
 
 /** The first tab of a module: its lessons where it has them and they are shown, else the first of the old tabs. */
-export const defaultSectionOf = (moduleId: string, unitsOn = UNITS_LIVE): SectionType => (unitsOn && unitsByModule[moduleId] ? 'lekcja' : DEFAULT_SECTION);
+export const defaultSectionOf = (moduleId: string, unitsOn = learnersHaveUnits(moduleId)): SectionType => (unitsOn && unitsByModule[moduleId] ? 'lekcja' : DEFAULT_SECTION);
 
 /** The old tab with the tasks of a lesson's section, for a learner who does not see the lessons yet. */
 const OLD_SECTION: Record<UnitSection, SectionType> = {
@@ -133,8 +133,8 @@ export const validItem = (moduleId: string, section: SectionType, item?: string)
   return undefined;
 };
 
-/** `unitsOn`: whether this user sees the lessons; without them a lesson's address opens the old tab with its tasks. */
-export const parseHash = (hash: string, unitsOn = UNITS_LIVE): Route => {
+/** `sees`: whether this user sees the lessons, by default as a learner does, module by module; without them a lesson's address opens the old tab with its tasks. */
+export const parseHash = (hash: string, sees?: boolean): Route => {
   const raw = routeOf(hash);
   const [a, rawB, c, d] = raw.split('/');
   const b = rawB && legacySections[rawB] ? legacySections[rawB] : rawB;
@@ -163,6 +163,7 @@ export const parseHash = (hash: string, unitsOn = UNITS_LIVE): Route => {
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
   if (a === 'profile') return { moduleId: DEFAULT_MODULE, section: 'profile' };
   if (isModuleId(a)) {
+    const unitsOn = sees ?? learnersHaveUnits(a);
     const section = b && isSection(b) && !isStandalone(b) ? b : defaultSectionOf(a, unitsOn);
     if (section === 'lekcja') {
       const unitSection = unitSectionOf(d);
