@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { track } from '../lib/analytics';
 
 type Role = 'student' | 'parent' | 'teacher';
 
@@ -59,6 +60,7 @@ export default function LeadForm({ source, defaultRole = 'student', title, text,
         body: JSON.stringify({ email, role, source, lang: 'pl', utm: utmOfVisit(), website }),
       });
       setState(res.ok ? 'sent' : 'error');
+      if (res.ok) track('lead_submit', { role, block: source });
     } catch {
       setState('error');
     }
@@ -125,7 +127,6 @@ export default function LeadForm({ source, defaultRole = 'student', title, text,
         type="submit"
         disabled={!consent || state === 'sending'}
         className="mt-3 rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-        data-event="lead_submit"
       >
         {state === 'sending' ? 'Wysyłanie…' : 'Zapisz mnie'}
       </button>

@@ -26,6 +26,8 @@ const crumbs = [{ name: 'Potwierdzenie zapisu', href: '/potwierdz' }];
     box.querySelector(`[data-${which}]`)?.removeAttribute('hidden');
   };
   const token = new URLSearchParams(window.location.search).get('token');
+  // The token must not travel on in the referrer: the next page may run Google Analytics.
+  window.history.replaceState(null, '', window.location.pathname);
   if (!token) show('bad');
   else {
     fetch('/api/account?action=lead-confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) })

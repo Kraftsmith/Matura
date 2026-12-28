@@ -1,0 +1,21 @@
+---
+/** The question about Google Analytics cookies. Hidden until the script sees that no choice was made; both answers look the same on purpose (RODO). */
+const button = 'min-h-11 flex-1 rounded-lg border border-primary px-4 text-base font-semibold text-primary hover:bg-primary-tint';
+---
+
+<section data-consent hidden aria-label="Zgoda na pliki cookie" class="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-line bg-surface p-5 shadow-card sm:inset-x-auto sm:left-6 sm:bottom-6 sm:w-[400px]">
+  <p class="text-base font-semibold text-ink">Czy możemy zbierać statystyki odwiedzin?</p>
+  <p class="mt-1 text-sm text-ink-2">
+    Pomaga nam w tym Google Analytics, które zapisuje pliki cookie. Bez Twojej zgody go nie włączymy, a strona będzie działać tak samo.
+    Wybór zmienisz w stopce. <a href="/polityka-prywatnosci#cookie" class="text-primary underline underline-offset-2">Polityka prywatności</a>
+  </p>
+  <div class="mt-4 flex gap-3">
+    <button type="button" data-consent-choice="denied" class={button}>Odrzucam</button>
+    <button type="button" data-consent-choice="granted" class={button}>Akceptuję</button>
+  </div>
+</section>
+
+<script>
+  import { startAnalytics } from '../lib/analytics';
+  startAnalytics();
+</script>

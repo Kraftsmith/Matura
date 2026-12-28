@@ -23,6 +23,7 @@ const follow = [
           {col.links.map(([href, label]) => (
             <li><a href={href} class="text-side-text hover:underline">{label}</a></li>
           ))}
+          {col.title === 'Firma' && <li><button type="button" class="text-side-text hover:underline" data-consent-open>Ustawienia plików cookie</button></li>}
         </ul>
       </div>
     ))}

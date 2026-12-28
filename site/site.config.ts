@@ -40,4 +40,7 @@ export const social = {
   youtube: '',
 };
 
+/** Google Tag Manager container; Google Analytics (G-4QT4M1586Z) is set up inside it. Loaded only after consent, see src/lib/analytics.ts. */
+export const GTM_ID = 'GTM-NWG3C8BX';
+
 export const CONTACT_EMAIL = 'kontakt@example.com';
