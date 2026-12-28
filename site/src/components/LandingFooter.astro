@@ -1,0 +1,33 @@
+---
+/** The end of the landing: the last call, the exam sources in one line and the legal links. */
+import { examFacts, matura } from '../../site.config';
+
+interface Props {
+  ctaHref: string;
+  ctaLabel: string;
+}
+const { ctaHref, ctaLabel } = Astro.props;
+const checkedOn = new Date(`${matura.checkedOn}T00:00:00`).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+const links = [['/dla-nauczycieli', 'Dla nauczycieli'], ['/kontakt', 'Kontakt'], ['/regulamin', 'Regulamin'], ['/polityka-prywatnosci', 'Prywatność']];
+const link = 'underline underline-offset-[3px] hover:no-underline';
+---
+
+<footer class="on-dark bg-side text-white">
+  <div class="wrap pt-12 pb-10">
+    <div class="flex flex-wrap items-center justify-between gap-6">
+      <p class="section-title">Sprawdź dziś, co musisz jeszcze poćwiczyć.</p>
+      <a href={ctaHref} class="inline-flex min-h-12 items-center rounded-lg bg-surface px-6 text-base font-semibold text-ink hover:bg-primary-tint" data-event="cta_test" data-block="final">{ctaLabel}</a>
+    </div>
+    <div class="mt-10 flex flex-wrap justify-between gap-x-14 gap-y-4 border-t border-ink-2 pt-6 text-sm leading-5" id="zrodla">
+      <p class="max-w-[620px]">
+        Źródła: <a href={examFacts.ppPoints.sourceUrl} class={link} rel="noopener">Informator CKE</a> (punkty i&nbsp;zadania),{' '}
+        <a href={examFacts.passThreshold.sourceUrl} class={link} rel="noopener">Dz.U. 2024 poz. 1933</a> (próg {examFacts.passThreshold.value}),{' '}
+        <a href={matura.sourceUrl} class={link} rel="noopener">harmonogram CKE na {matura.year} rok</a>.{' '}
+        Stan na {checkedOn}. Serwis nie jest związany z&nbsp;CKE.
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {links.map(([href, label]) => <li><a href={href} class={link}>{label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>

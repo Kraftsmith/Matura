@@ -16,9 +16,11 @@ interface Props {
   noindex?: boolean;
   /** Pages of a topic get the dark footer only; the sidebar takes the rest. */
   bodyClass?: string;
+  /** The landing: its own palette (global.css, .landing), header look and footer (slot "footer"). */
+  landing?: boolean;
 }
 
-const { title, description, path, jsonLd = [], ogImage, noindex = false, bodyClass = '' } = Astro.props;
+const { title, description, path, jsonLd = [], ogImage, noindex = false, bodyClass = '', landing = false } = Astro.props;
 const canonicalPath = path ?? (Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/');
 const canonical = absolute(canonicalPath);
 const fullTitle = pageTitle(title);
@@ -54,12 +56,12 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization(), web
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
     <slot name="head" />
   </head>
-  <body class={`flex min-h-screen flex-col font-sans ${bodyClass}`}>
+  <body class={`flex min-h-screen flex-col font-sans ${landing ? 'landing' : ''} ${bodyClass}`}>
     <a href="#tresc" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:shadow-card">Przejdź do treści</a>
-    <Header />
+    <Header landing={landing} />
     <main id="tresc" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <slot name="footer"><Footer /></slot>
   </body>
 </html>

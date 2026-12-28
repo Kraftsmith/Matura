@@ -1,9 +1,17 @@
 ---
 import { SITE_NAME } from '../../site.config';
 import { appLink } from '../lib/content';
+import Countdown from './Countdown.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  /** The landing: the wordmark instead of the square, the countdown instead of the button. */
+  landing?: boolean;
+}
+const { landing = false } = Astro.props;
 
 const nav = [
-  { href: '/tematy', label: 'Tematy' },
+  { href: '/tematy', label: landing ? 'Moduły' : 'Tematy' },
   { href: '/matura-z-angielskiego', label: 'Matura' },
   { href: '/cennik', label: 'Cennik' },
   { href: '/dla-rodzicow', label: 'Dla rodziców' },
@@ -16,15 +24,21 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
 <header class="sticky top-0 z-40 border-b border-line-soft bg-surface/95 backdrop-blur">
   <div class="wrap flex h-16 items-center justify-between gap-4">
     <a href="/" class="flex items-center gap-2 text-lg font-bold text-ink" aria-label={`${SITE_NAME}: strona główna`}>
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">MA</span>
-      <span class="hidden sm:inline">{SITE_NAME}</span>
+      {landing ? (
+        <Logo />
+      ) : (
+        <>
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">MA</span>
+          <span class="hidden sm:inline">{SITE_NAME}</span>
+        </>
+      )}
     </a>
 
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Główna nawigacja">
+    <nav class:list={['hidden items-center gap-1 md:flex', landing && 'mr-auto']} aria-label="Główna nawigacja">
       {nav.map((n) => (
         <a
           href={n.href}
-          class:list={['rounded-lg px-3 py-2 text-sm font-semibold hover:bg-hero', isActive(n.href) ? 'text-primary' : 'text-ink-2']}
+          class:list={['rounded-lg px-3 py-2 hover:bg-hero', landing ? 'text-base text-ink' : 'text-sm font-semibold', !landing && (isActive(n.href) ? 'text-primary' : 'text-ink-2')]}
           aria-current={isActive(n.href) ? 'page' : undefined}
         >
           {n.label}
@@ -33,8 +47,9 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href={appLink('login')} class="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink-2 hover:bg-hero sm:inline-block" data-event="cta_login">Zaloguj się</a>
-      <a href={appLink('register?src=header')} class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover" data-event="cta_register" data-block="header">Zacznij za darmo</a>
+      {landing && <div class="hidden lg:block"><Countdown plain /></div>}
+      <a href={appLink('login')} class:list={['hidden rounded-lg px-3 py-2 font-semibold hover:bg-hero sm:inline-block', landing ? 'text-base text-ink' : 'text-sm text-ink-2']} data-event="cta_login">Zaloguj się</a>
+      {!landing && <a href={appLink('register?src=header')} class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover" data-event="cta_register" data-block="header">Zacznij za darmo</a>}
       <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 hover:bg-hero md:hidden" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle aria-label="Menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>

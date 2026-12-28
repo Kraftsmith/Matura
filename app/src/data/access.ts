@@ -24,10 +24,12 @@ export interface Plan {
    * The student and parent prices are the spec's defaults (§15, question 3) until the owner confirms them.
    */
   season: number | null;
+  /** Price of a year paid at once: ten months' worth. The owner's switch of 28.12.2026; the amounts await confirmation. */
+  yearly: number;
   /** What the plan includes, in the order the card lists it. */
   includes: readonly string[];
-  /** Price of one more seat per month, when the plan can buy one. */
-  extraSeat: { price: number; label: string } | null;
+  /** Price of one more seat per month and per year, when the plan can buy one. */
+  extraSeat: { price: number; yearly: number; label: string } | null;
   /** Whose full access the plan pays for. */
   seats: string;
 }
@@ -44,6 +46,7 @@ export const plans: readonly Plan[] = [
     tagline: 'Dla ucznia, który płaci sam',
     monthly: 20,
     season: 99,
+    yearly: 200,
     includes: ['Wszystkie 14 tematów w całości', 'Każdy tekst, ćwiczenie, test i talia fiszek', 'Postęp na koncie, na każdym urządzeniu'],
     extraSeat: null,
     seats: 'Pełny dostęp dla Ciebie',
@@ -54,8 +57,9 @@ export const plans: readonly Plan[] = [
     tagline: 'Dla rodzica, który chce widzieć postępy',
     monthly: 30,
     season: 149,
+    yearly: 300,
     includes: ['Pełny dostęp dla jednego dziecka', 'Panel rodzica: tematy, wyniki, ostatnia aktywność, zadania domowe', 'E-mail z podsumowaniem raz w tygodniu'],
-    extraSeat: { price: 20, label: 'Drugie dziecko' },
+    extraSeat: { price: 20, yearly: 200, label: 'Drugie dziecko' },
     seats: 'Miejsce dla jednego dziecka w cenie',
   },
   {
@@ -64,8 +68,9 @@ export const plans: readonly Plan[] = [
     tagline: 'Dla nauczyciela i korepetytora',
     monthly: 30,
     season: null,
+    yearly: 300,
     includes: ['Pełny dostęp dla Ciebie i miejsce dla jednego ucznia', 'Klasa, kalendarz, zadania domowe i notatki: zawsze za darmo', 'Uczeń może też płacić sam albo dostać miejsce od rodzica'],
-    extraSeat: { price: 15, label: 'Każdy kolejny uczeń' },
+    extraSeat: { price: 15, yearly: 150, label: 'Każdy kolejny uczeń' },
     seats: 'Miejsce dla jednego ucznia w cenie',
   },
 ];

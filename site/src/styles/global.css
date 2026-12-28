@@ -61,3 +61,30 @@
 .prose-site :is(strong) { @apply text-ink; }
 .prose-site :is(blockquote) { @apply my-4 border-l-4 border-line pl-4 italic; }
 .prose-site :is(code) { @apply rounded bg-chip px-1 py-0.5 font-mono text-[0.9em] text-ink; }
+
+/*
+  The landing already uses the new four-colour palette (ink, teal, ochre, white and their mixes); the
+  other pages and the app keep app/src/tokens.css until the owner moves them. When that happens, these
+  values go to tokens.css and this block goes away. Ochre takes the place of the "warning" pair.
+*/
+.landing {
+  --color-primary: #126975;
+  --color-primary-hover: #155762;
+  --color-primary-tint: #e3edee;
+  --color-primary-tint-2: #d0e1e3;
+  --color-warning: #965a00;
+  --color-warning-tint: #f2ebe0;
+  --color-ink: #1e2228;
+  --color-ink-2: #5d6064;
+  --color-ink-3: #686b6f;
+  --color-line: #dfe0e1;
+  --color-line-soft: #ededee;
+  --color-page: #ededee;
+  --color-hero: #f6f6f6;
+  --color-tile: #f6f6f6;
+  --color-side: #3e4146;
+}
+/* The content of the landing is 1120 px wide, without the side padding. */
+.landing .wrap { max-width: 1168px; }
+.landing :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.landing .on-dark :focus-visible { outline-color: #fff; }

@@ -2,6 +2,12 @@
 /** "Do matury 2027: N dni" from site.config; recomputed in the browser so a cached page stays right. */
 import { matura } from '../../site.config';
 
+interface Props {
+  /** Small grey text, for the header of the landing. */
+  plain?: boolean;
+}
+const { plain = false } = Astro.props;
+
 const daysLeft = (iso: string) => Math.ceil((new Date(`${iso}T00:00:00`).getTime() - Date.now()) / 86_400_000);
 const days = matura.dateConfirmed ? daysLeft(matura.writtenDate) : undefined;
 const text = !matura.dateConfirmed
@@ -13,12 +19,12 @@ const text = !matura.dateConfirmed
 
 <a
   href="/matura-z-angielskiego/terminy"
-  class="inline-flex items-center gap-2 rounded-full bg-primary-tint px-4 py-1.5 text-sm font-bold text-primary-hover hover:bg-primary/15"
+  class:list={['inline-flex items-center gap-2 text-sm', plain ? 'text-ink-2 tabular-nums hover:text-primary' : 'rounded-full bg-primary-tint px-4 py-1.5 font-bold text-primary-hover hover:bg-primary/15']}
   data-countdown
   data-date={matura.dateConfirmed ? matura.writtenDate : ''}
   data-year={matura.year}
 >
-  <span class="h-2 w-2 rounded-full bg-primary" aria-hidden="true"></span>
+  {!plain && <span class="h-2 w-2 rounded-full bg-primary" aria-hidden="true"></span>}
   <span data-countdown-text>{text}</span>
 </a>
 
