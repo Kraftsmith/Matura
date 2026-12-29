@@ -50,8 +50,6 @@ export interface TrialResult {
   weakest: TrialPart | null;
   items: TrialItemReview[];
   advice: TrialAdvice[];
-  /** What was heard, for the review. */
-  transcript: string[];
 }
 
 export type { ExamAnswers as TrialAnswers };

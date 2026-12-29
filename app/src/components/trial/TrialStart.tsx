@@ -8,7 +8,7 @@ import { Narrow, PAGE_TITLE, StateCard } from './TrialShell';
 /** The owner's own estimate, 2026-12-29. */
 const MINUTES: [TrialPart, number][] = [['listening', 4], ['reading', 5], ['language', 3]];
 
-export const TrialStart: React.FC<{ signedIn: boolean; onStart: () => void }> = ({ signedIn, onStart }) => {
+export const TrialStart: React.FC<{ signedIn: boolean | undefined; onStart: () => void }> = ({ signedIn, onStart }) => {
   const { t } = useSettings();
   return (
     <Narrow>
@@ -39,7 +39,7 @@ export const TrialStart: React.FC<{ signedIn: boolean; onStart: () => void }> = 
         <Button full onClick={onStart}>
           {t('trial.start')}
         </Button>
-        {!signedIn && <p className="mt-3 text-center text-ink-2">{t('trial.resultByEmail')}</p>}
+        {signedIn === false && <p className="mt-3 text-center text-ink-2">{t('trial.resultByEmail')}</p>}
       </section>
     </Narrow>
   );

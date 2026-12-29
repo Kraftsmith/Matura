@@ -4,6 +4,7 @@ import type { ExamItem, ExamTask } from '../../exam/types';
 import { pluralForm } from '../../i18n';
 import { TRIAL_PARTS, type Attempt } from '../../trial/attempt';
 import type { PublicTrial, TrialPart } from '../../trial/types';
+import { numberList } from '../../trial/words';
 import { useTrialRecording, type TrialSound } from '../../trial/useTrialRecording';
 import { useSettings } from '../../useSettings';
 import { Button, Dialog } from '../ui';
@@ -44,7 +45,7 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
   }, [part]);
 
   const list = blank.map((x) => numberOf(x.item.id));
-  const listed = list.length > 1 ? `${list.slice(0, -1).join(', ')} ${t('trial.and')} ${list.at(-1)}` : list.join('');
+  const listed = numberList(list, t('trial.and'));
   const questions = (columns: string, row?: boolean) => (
     <ul className="divide-y divide-line-soft">
       {task.items.map((item) => (
@@ -97,14 +98,12 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
         <h1 ref={heading} tabIndex={-1} className={PAGE_TITLE}>
           {t(`trial.head.${part}`)}
         </h1>
+        {(part === 'listening' || sound.status === 'failed' || sound.status === 'blocked') && <Sound sound={sound} onStart={start} />}
         {part === 'listening' && (
-          <>
-            <Sound sound={sound} onStart={start} />
-            <section className="card p-6 sm:p-8">
-              <Instruction task={task} />
-              {questions('min-[901px]:grid-cols-3')}
-            </section>
-          </>
+          <section className="card p-6 sm:p-8">
+            <Instruction task={task} />
+            {questions('min-[901px]:grid-cols-3')}
+          </section>
         )}
         {part === 'reading' && (
           <div className="grid items-start gap-6 min-[901px]:grid-cols-2">

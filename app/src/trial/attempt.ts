@@ -54,13 +54,16 @@ const storage = (): Store | undefined => {
     return undefined;
   }
 };
-// A browser that keeps nothing: the work lasts until the page is closed.
+// A browser that keeps nothing, or has no room left: the work lasts until the page is closed.
 const memory = new Map<string, string>();
 const read = (key: string): string | null => {
+  // What could not be written is newer than what is stored.
+  const kept = memory.get(key);
+  if (kept !== undefined) return kept;
   try {
-    return storage()?.getItem(key) ?? memory.get(key) ?? null;
+    return storage()?.getItem(key) ?? null;
   } catch {
-    return memory.get(key) ?? null;
+    return null;
   }
 };
 const write = (key: string, value: string) => {

@@ -244,6 +244,8 @@ describe('the mail with the link', () => {
     await settled();
     expect(sent()).toHaveLength(3);
     expect(await state()).toBe('failed');
+    // The mails of an account at this address still go out.
+    expect(await rows(`select 1 from rate_limits where key = 'mail:nowa@x.pl'`)).toEqual([]);
   });
   it('changes the address and switches the old link off', async () => {
     await submit();

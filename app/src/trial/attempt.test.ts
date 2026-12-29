@@ -41,6 +41,17 @@ describe('the trial in this browser', () => {
     dropAttempt();
     expect(readAttempt()).toBeUndefined();
   });
+  it('goes on from memory when the storage is full', () => {
+    const old = startAttempt();
+    const full = { getItem: (k: string) => (k === ATTEMPT_KEY ? JSON.stringify(old) : null), setItem: () => { throw new Error('quota'); }, removeItem: () => {} };
+    vi.stubGlobal('window', { localStorage: full });
+    changeAttempt(old.secret, (a) => ({ answers: withAnswer(a.answers, '1.1', 'A') }));
+    changeAttempt(old.secret, (a) => ({ answers: withAnswer(a.answers, '1.2', 'B') }));
+    expect(readAttempt()?.answers).toEqual({ '1.1': 'A', '1.2': 'B' });
+    const next = startAttempt();
+    expect(changeAttempt(next.secret, () => ({ part: 'reading' }))?.part).toBe('reading');
+    dropAttempt();
+  });
   it('ignores what it cannot read', () => {
     for (const raw of [null, '', '{', '[]', '{"secret":"x","answers":{}}', `{"secret":"${newSecret()}"}`]) expect(parseAttempt(raw)).toBeUndefined();
     expect(parseAttempt(JSON.stringify({ secret: newSecret(), answers: { '1.1': 5, '1.2': 'A' }, part: 'x', stage: 'y' }))).toMatchObject({ answers: { '1.2': 'A' }, part: 'listening', heard: false, stage: 'running' });

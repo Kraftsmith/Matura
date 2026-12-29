@@ -45,11 +45,10 @@ describe('the result', () => {
     expect(items).toHaveLength(15);
   });
   it('counts the parts and has the words of every question', () => {
-    const { parts, items, transcript } = wrongAt(9, 11, 15);
+    const { parts, items } = wrongAt(9, 11, 15);
     expect(parts).toEqual([{ part: 'listening', points: 5, max: 5 }, { part: 'reading', points: 4, max: 5 }, { part: 'language', points: 3, max: 5 }]);
     for (const x of items) expect([x.n, !!x.prompt, !!x.right, !!x.explanationPl]).toEqual([x.n, true, true, true]);
     for (const x of items.slice(10)) expect(x.prompt).toContain('___');
-    expect(transcript).toHaveLength(3);
   });
   it('takes only letters of the options', () => {
     expect(cleanAnswers({ '1.1': 'D', '1.2': 'C', '2.1': 'D', '3.1': 'had slept', '9.9': 'A', '1.3': 5 })).toEqual({ '1.2': 'C', '2.1': 'D' });

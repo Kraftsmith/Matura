@@ -82,6 +82,5 @@ export const scoreTrial = (given: ExamAnswers): TrialResult => {
     weakest,
     items,
     advice: adviceFor(items.filter((x) => !x.correct), weakest),
-    transcript: trial.recordings.flatMap((r) => r.texts.flatMap((t) => t.lines.map((l) => l.text))),
   };
 };

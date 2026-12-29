@@ -235,7 +235,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   if (TRIAL_PAGE.test(hash)) {
     return (
       <Suspense fallback={null}>
-        <TrialApp hash={hash} signedIn={status === 'loading' ? undefined : status === 'ready'} />
+        <TrialApp
+          hash={hash}
+          // Without a connection nobody knows whether the session is good: the server says so when the exam is handed in.
+          signedIn={status === 'loading' ? undefined : status === 'ready' || status === 'offline'}
+          fullAccess={user?.fullAccess === true}
+          onLeave={() => {
+            if (status === 'anon') continueAsGuest();
+          }}
+        />
       </Suspense>
     );
   }
