@@ -285,6 +285,15 @@ describe('the teacher', () => {
     expect((await review(second.attempt.id, 'ewa')).body).toEqual({ error: 'wrong_state', state: 'waiting' });
     expect((await save(second.attempt.id, { answers: { '1.1': 'B' } })).status).toBe(200);
   });
+  it('is told what became of an attempt without a result', async () => {
+    const { attempt } = await start();
+    expect((await review(attempt.id, 'ewa')).body).toEqual({ error: 'wrong_state', state: 'waiting' });
+    await call('ola', 'resource=exam-abort', { attempt: attempt.id });
+    expect((await review(attempt.id, 'ewa')).body).toEqual({ error: 'wrong_state', state: 'aborted' });
+    // The teacher's own running exam: the page goes back to it.
+    const own = await start('ewa');
+    expect((await review(own.attempt.id, 'ewa')).body).toEqual({ error: 'wrong_state', state: 'open' });
+  });
   it('gives points for the text that stand instead of the learner’s own', async () => {
     const id = await handedIn();
     const check = { level: 'P', bullets: [2, 2, 2, 2], spojnosc: 2, zakres: 3, poprawnosc: 2 };
