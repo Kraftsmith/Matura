@@ -44,7 +44,8 @@ export interface Homework {
   dueAt: string;
   createdAt: string;
   items: HomeworkItem[];
-  students: ({ id: string; assignedAt: string } & CheckMark)[];
+  /** `remindedAt`: the teacher's last message to the learner about this homework. */
+  students: ({ id: string; assignedAt: string; remindedAt?: string } & CheckMark)[];
   /** item id → learner id → tick */
   ticks: Record<string, Record<string, Tick>>;
 }

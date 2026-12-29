@@ -408,7 +408,10 @@ const TeacherPanelPage: React.FC<Props> = ({ modules, tab, onTab }) => {
           homeworkId={remind.homework.id}
           initialText={t('msg.remindText', { date: formatMoment(remind.homework.dueAt, locale) })}
           onClose={() => setRemind(undefined)}
-          onSent={() => say(t('teacher.reminded', { name: nameOf(remind.studentId) }))}
+          onSent={() => {
+            void refresh();
+            say(t('teacher.reminded', { name: nameOf(remind.studentId) }));
+          }}
         />
       )}
       {toast && <Toast>{toast}</Toast>}

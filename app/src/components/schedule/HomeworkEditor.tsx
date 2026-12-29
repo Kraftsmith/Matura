@@ -7,6 +7,7 @@ import { createHomework, deleteHomework, patchHomework } from '../../scheduleApi
 import { formatMoment } from '../../time';
 import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
+import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { WorkAnswers } from '../CompletedTasks';
@@ -52,6 +53,7 @@ export const HomeworkStatusTable: React.FC<{ homework: Homework }> = ({ homework
   const locale = useLocale();
   const { students } = useUser();
   const { allStates } = useProgress();
+  const { refresh } = useSchedule();
   const [remind, setRemind] = useState<{ id: string; name: string }>();
 
   return (
@@ -80,7 +82,7 @@ export const HomeworkStatusTable: React.FC<{ homework: Homework }> = ({ homework
           </div>
         );
       })}
-      {remind && <MessageDialog students={[remind]} homeworkId={homework.id} initialText={t('msg.remindText', { date: formatMoment(homework.dueAt, locale) })} onClose={() => setRemind(undefined)} />}
+      {remind && <MessageDialog students={[remind]} homeworkId={homework.id} initialText={t('msg.remindText', { date: formatMoment(homework.dueAt, locale) })} onClose={() => setRemind(undefined)} onSent={() => void refresh()} />}
     </div>
   );
 };

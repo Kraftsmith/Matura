@@ -42,14 +42,22 @@ export const worksOf = (works: BoardWork[], group: WorkGroup): BoardWork[] =>
 
 export type Todo = { kind: 'lesson'; lesson: Lesson } | { kind: 'check' | 'overdue'; work: BoardWork };
 
-/** "Do zrobienia": lessons not filled in, works to check, late works; the oldest first in each. */
+/** The teacher wrote about it after the deadline. A reminder from before, or before the deadline was moved, does not count. */
+const chased = (w: BoardWork): boolean => {
+  const at = w.homework.students.find((s) => s.id === w.studentId)?.remindedAt;
+  return !!at && Date.parse(at) > Date.parse(w.homework.dueAt);
+};
+
+/** "Do zrobienia": lessons not filled in, works to check, late works not reminded about yet; the oldest first in each. */
 export const todosOf = (lessons: Lesson[], works: BoardWork[], now: number): Todo[] => [
   ...lessons
     .filter((l) => needsUpdate(l, now))
     .sort(byStart)
     .map((lesson): Todo => ({ kind: 'lesson', lesson })),
   ...worksOf(works, 'toCheck').map((work): Todo => ({ kind: 'check', work })),
-  ...worksOf(works, 'overdue').map((work): Todo => ({ kind: 'overdue', work })),
+  ...worksOf(works, 'overdue')
+    .filter((w) => !chased(w))
+    .map((work): Todo => ({ kind: 'overdue', work })),
 ];
 
 /** The homework line of a learner's tile: a late work before all, then one to check, then the nearest one under way. */
