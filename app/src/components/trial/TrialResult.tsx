@@ -301,7 +301,8 @@ const Mail: React.FC<{ email: string; mail: TrialView['mail']; secret: string; o
           <TriangleAlert aria-hidden className="h-6 w-6 shrink-0 text-warning" />
           <div>
             <h2 className="mb-2 text-xl leading-7 font-semibold">{t('trial.mail.failed')}</h2>
-            <p>{t(problem ?? 'trial.mail.failedText')}</p>
+            <p>{t('trial.mail.failedText')}</p>
+            {problem && <p className="mt-1">{t(problem)}</p>}
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
