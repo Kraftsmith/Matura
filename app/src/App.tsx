@@ -51,6 +51,7 @@ import { deckCounts, deckOf } from './decks';
 import { myHomeworkProgress } from './homework';
 import { useNow } from './useNow';
 import { pictureOf, pictureTarget } from './pictureAnchors';
+import { routeOf } from './userRoute';
 import { DEFAULT_MODULE, ORAL_MOCK_ITEM, PANEL_MODULES_ITEM, REVIEW_ITEM, TEACHER_FILTER_ITEM, defaultSectionOf, isSpeakingSection, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
 
 // Loaded only for the role the server gave: a learner's browser never receives this code.
@@ -254,7 +255,8 @@ export function App() {
     />
   );
 
-  const banner = !isTeacher && (inModulePage || route.fromHub || closed) ? <HomeworkBanner closed={closed} targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : pageTargets(route)} /> : null;
+  // A closed page has one content for every address, but homework is found by the exact one.
+  const banner = !isTeacher && (inModulePage || route.fromHub || closed) ? <HomeworkBanner closed={closed} targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : closed ? [...pageTargets(route), routeOf(window.location.hash)] : pageTargets(route)} /> : null;
 
   return (
     <FlashcardDialogProvider teacherSignedIn={isTeacher ? true : undefined} signIn={null} onSignedOut={markSignedOut}>

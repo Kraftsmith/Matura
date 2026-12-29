@@ -18,12 +18,16 @@ import { drawOralSet } from './speaking';
 import { unitsOf } from './units';
 import { UserContext, type UserValue } from './user-context';
 import type { AccountUser } from './users';
+import { GrammarHandbook } from './components/GrammarHandbook';
+import { emptyModuleProgress, emptyProgressState, type ProgressState } from './progress-context';
+import { GuestProgressProvider } from './guest/guestProgress';
+import { GUEST_KEY } from './guest/guestStorage';
 
 const LOCK = dictionaries.pl['closed.title'];
 const learner: AccountUser = { ...GUEST_USER, id: 'u1', name: 'Ania', fullAccess: false };
 
-const render = (hash: string, user: AccountUser = GUEST_USER, schedule: ScheduleValue = NO_SCHEDULE): string => {
-  vi.stubGlobal('window', { location: { hash: `#${hash}` }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null } });
+const render = (hash: string, user: AccountUser = GUEST_USER, schedule: ScheduleValue = NO_SCHEDULE, work?: ProgressState): string => {
+  vi.stubGlobal('window', { location: { hash: `#${hash}` }, localStorage: { getItem: (key: string) => (work && key === GUEST_KEY ? JSON.stringify(work) : null) }, sessionStorage: { getItem: () => null } });
   const value = { user, students: [], classLoaded: true } as unknown as UserValue;
   const html = renderToString(
     createElement(
@@ -32,7 +36,7 @@ const render = (hash: string, user: AccountUser = GUEST_USER, schedule: Schedule
       createElement(
         UserContext.Provider,
         { value },
-        createElement(ScheduleContext.Provider, { value: schedule }, createElement(NotificationsContext.Provider, { value: NO_NOTIFICATIONS }, createElement(App))),
+        createElement(ScheduleContext.Provider, { value: schedule }, createElement(NotificationsContext.Provider, { value: NO_NOTIFICATIONS }, createElement(GuestProgressProvider, { allowedModules: ['czlowiek'], eager: true } as never, createElement(App)))),
       ),
     ),
   );
@@ -75,9 +79,33 @@ describe('closed modules', () => {
     expect(render('fiszki')).toContain('href="#fiszki/czlowiek"');
   });
 
+  it('a learner with work in a closed module gets no way back into it, and its cards wait', () => {
+    const deck = allModules.find((m) => m.id === 'praca')!.flashcards;
+    const work: ProgressState = { ...emptyProgressState(), lastModuleId: 'praca', lastDeckId: 'praca', modules: { praca: { ...emptyModuleProgress(), review: deck.slice(0, 3).map((c) => c.id) } } };
+    expect(render('dashboard', GUEST_USER, NO_SCHEDULE, work)).toContain('Praca');
+    const review = render('fiszki/powtorka', GUEST_USER, NO_SCHEDULE, work);
+    for (const c of deck.slice(0, 3)) expect(review).not.toContain(c.front);
+    // The same state does reach the review once the module opens: the check above is not empty.
+    const opened = render('fiszki/powtorka', { ...learner, fullAccess: true }, NO_SCHEDULE, work);
+    expect(deck.slice(0, 3).some((c) => opened.includes(c.front) || opened.includes(c.backMeaningPl))).toBe(true);
+    expect(render('fiszki', GUEST_USER, NO_SCHEDULE, work)).not.toContain('#fiszki/praca');
+  });
+
+  it('the grammar handbook names the closed rules without their formulas and tasks', () => {
+    render('dashboard');
+    const html = renderToString(createElement(GuestProviders, { allowedModules: ['czlowiek'] }, createElement(UserContext.Provider, { value: { user: GUEST_USER } as unknown as UserValue }, createElement(GrammarHandbook, { onClose: () => {} }))));
+    expect(html).toContain('#czlowiek/gramatyka');
+    for (const m of closed) expect(html).not.toMatch(new RegExp(`#${m.id}/gramatyka/`));
+  });
+
   it('the exam map practises only what opens', () => {
     const canOpen = (id: string) => canOpenModule(GUEST_USER, id);
     for (const level of ['P', 'R'] as const) for (const part of courseCoverage(level, undefined, canOpen)) expect(part.next?.split('/')[0] ?? 'czlowiek').toBe('czlowiek');
+  });
+
+  it('the exam map has nothing to lead to where the open modules are done, and never a closed module', () => {
+    expect(courseCoverage('P', undefined, () => false).every((p) => p.next === undefined && p.total > 0)).toBe(true);
+    for (const p of courseCoverage('P', undefined, (id) => id === 'sport')) expect(p.next?.split('/')[0] ?? 'sport').toBe('sport');
   });
 
   it('the oral mock can be drawn from Człowiek alone', () => {

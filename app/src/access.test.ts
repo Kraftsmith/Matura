@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { canOpenModule } from './access';
 import { ClosedModule } from './components/ClosedModule';
+import { moduleContents } from './moduleContents';
 import { formatPrice, planById } from './data/access';
 import { allModules } from './data/modulesData';
 import { GuestProviders } from './guest/GuestProviders';
@@ -41,6 +42,9 @@ describe('the paywall', () => {
     expect(html).toContain(module.titlePl);
     expect(html).toContain(formatPrice(planById('student')!.monthly));
     expect(html).toContain('href="/cennik"');
+    const { rows } = moduleContents(module);
+    expect(rows.length).toBeGreaterThan(3);
+    expect(html.match(/<li/g)?.length ?? 0).toBeGreaterThanOrEqual(rows.length);
     expect(html).not.toMatch(/#register|kont[oa]|rejestr/i);
     expect(html).not.toContain(`#${module.id}/`);
     for (const q of module.testQuestions) if (q.sentencePrefix && q.sentencePrefix.length > 12) expect(html).not.toContain(q.sentencePrefix);

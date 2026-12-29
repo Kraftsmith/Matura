@@ -96,7 +96,7 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
                     {t('hw.open')}
                   </a>
                 )}
-                {manual && (
+                {manual && !closed && (
                   <Button size="sm" variant={done ? 'ghost' : 'secondary'} onClick={() => void tickMine(item.id, !done)}>
                     {done ? t('hw.untick') : t('hw.done')}
                   </Button>

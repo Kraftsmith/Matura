@@ -8,6 +8,7 @@ import { useSettings } from '../useSettings';
 import { useLessonStudent } from '../useLessonStudent';
 import { useTeacherCards } from '../useTeacherCards';
 import { useUser } from '../useUser';
+import { useCanOpen } from '../access';
 
 const UNDO_MS = 8000;
 const LINK_MS = 6000;
@@ -32,6 +33,7 @@ interface FlashcardDialogProviderProps {
 export const FlashcardDialogProvider: React.FC<FlashcardDialogProviderProps> = ({ children, teacherSignedIn, signIn, onSignedOut }) => {
   const { t } = useSettings();
   const { students } = useUser();
+  const canOpen = useCanOpen();
   const progress = useProgress();
   const teacherCards = useTeacherCards();
   const [lessonStudent, chooseStudent] = useLessonStudent(!!teacherSignedIn);
@@ -81,14 +83,13 @@ export const FlashcardDialogProvider: React.FC<FlashcardDialogProviderProps> = (
     if (arrived.length === 0) return;
     const [first] = arrived;
     const rest = arrived.length === 1 ? `${first.moduleId}/fiszki/${first.id}` : `${first.moduleId}/fiszki/od-nauczyciela`;
+    const text = arrived.length === 1 ? t('lesson.newCard', { w: first.front }) : t('lesson.newCards', { n: arrived.length });
+    // A card in a closed module: say why it does not open instead of a link to the closed page.
     // oxlint-disable-next-line react/set-state-in-effect
-    notify({
-      text: arrived.length === 1 ? t('lesson.newCard', { w: first.front }) : t('lesson.newCards', { n: arrived.length }),
-      ms: LINK_MS,
-      action: { label: t('add.openShort'), href: `#${rest}` },
-    });
+    if (canOpen(first.moduleId)) notify({ text, ms: LINK_MS, action: { label: t('add.openShort'), href: `#${rest}` } });
+    else notify({ text: `${text}. ${t('closed.card')}`, ms: LINK_MS });
     clearArrived();
-  }, [arrived, clearArrived, notify, t]);
+  }, [arrived, canOpen, clearArrived, notify, t]);
 
   const onAdded = useCallback(
     (moduleId: string, deckTitle: string, card: UserFlashcard) => {
