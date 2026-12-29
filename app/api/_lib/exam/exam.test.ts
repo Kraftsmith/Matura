@@ -152,6 +152,21 @@ describe('one answer', () => {
     expect(one(["don't have to"], '  Don’t  have to ')).toBe('right');
     expect(one(['knives'], 'knifes')).toBe('wrong');
   });
+  it('keeps hyphens apart in środki językowe only', () => {
+    const p = papers.find((x) => x.id === 'p1')!;
+    const of = (id: string, value: string) => {
+      const task = p.tasks.find((t) => t.items.some((i) => i.id === id))!;
+      return verdictOf(p, task, task.items.find((i) => i.id === id)!, value);
+    };
+    expect(one(['well-known'], 'well known')).toBe('right');
+    const hyphened = { ...p, keys: { ...p.keys, '10.3': { ...p.keys['10.3'], answer: ['well-known'] } } };
+    const task = p.tasks.find((t) => t.items.some((i) => i.id === '10.3'))!;
+    const item = task.items.find((i) => i.id === '10.3')!;
+    expect(['well–known', 'well known'].map((v) => verdictOf(hyphened, task, item, v))).toEqual(['right', 'wrong']);
+    for (const [id, value] of [['10.3', 'was-built'], ['10.3', 'was–built'], ['11.2', 'don’t-have-to-book'], ['11.2', 'do-not-have-to-book']]) expect([value, of(id, value)]).toEqual([value, 'wrong']);
+    for (const [id, value] of [['11.1', 'last time when I saw'], ['10.3', 'Was  built'], ['10.3', 'got built'], ['11.2', "don't have to book"], ['11.2', 'have no need to reserve'], ['11.2', 'have no obligation to book'], ['11.3', 'isn’t spacious enough'], ['11.3', 'hasn’t enough room'], ['11.3', 'doesn’t offer enough space']])
+      expect([value, of(id, value)]).toEqual([value, 'right']);
+  });
   it('gives 0 for good to an answer too long, empty or in Polish', () => {
     for (const [value, verdict] of [['a very red car', 'tooLong'], [' ', 'empty'], ['czerwień', 'wrongLanguage'], ['na dworcu', 'wrongLanguage']] as const) {
       expect(one(['red'], value)).toBe(verdict);

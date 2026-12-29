@@ -1,18 +1,19 @@
 import type { ExamItem, ExamPart, ExamResult, ExamTask, ExamWork, ItemVerdict, PartResult, ReviewAdvice, WritingPoints } from '../../../src/exam/types.js';
 import { isWrongLanguage } from './language.js';
 import { EXAM_POINTS, PART_POINTS, THRESHOLD, type ExamPaper } from './paper.js';
-import { countWords, normalise } from './words.js';
+import { countWords, normalise, normaliseStrict } from './words.js';
 import { capPoints, reachableFor, totalOf } from './writing.js';
 
 const MAX_REVIEW = 3;
 
 export const verdictOf = (paper: ExamPaper, task: ExamTask, item: ExamItem, value = ''): ItemVerdict => {
   const key = paper.keys[item.id];
-  const v = normalise(value);
-  if (!v) return 'empty';
+  const plain = task.part === 'language' ? normaliseStrict : normalise;
+  const v = plain(value);
+  if (!normalise(value)) return 'empty';
   if (typeof key.answer === 'string') return value.trim() === key.answer ? 'right' : 'wrong';
   if (item.open?.maxWords && countWords(value) > item.open.maxWords) return 'tooLong';
-  if (key.answer.some((a) => normalise(a) === v)) return 'right';
+  if (key.answer.some((a) => plain(a) === v)) return 'right';
   return isWrongLanguage(paper, task, item, key, value) ? 'wrongLanguage' : 'wrong';
 };
 
