@@ -13,7 +13,7 @@ const BACK_ONLINE_MS = 6_000;
 const MAX_PAUSE = 2 * 60 * 60;
 const TEN_MINUTES = 600;
 
-export type Connection = 'ok' | 'offline' | 'back' | 'signedOut';
+export type Connection = 'ok' | 'offline' | 'server' | 'back' | 'signedOut';
 
 /** The exam as the browser knows it: what the server had, with what it has not confirmed yet on top. */
 export const withUnsent = (run: ExamRun, left: Unsent | undefined): ExamRun =>
@@ -41,7 +41,7 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
   const [topicIndex, setTopicState] = useState(first.topicIndex);
   const [place, setPlaceState] = useState(first.place);
   const [connection, setConnection] = useState<Connection>('ok');
-  const [ending, setEnding] = useState<'time' | 'learner' | null>(null);
+  const [ending, setEnding] = useState<'time' | 'learner' | null>(() => (unsent(userId, id)?.finish ? 'learner' : null));
 
   /* ---------- Saving ---------- */
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -80,7 +80,7 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
     };
   }, [flush, userId, id]);
   useEffect(() => {
-    if (connection !== 'offline' && connection !== 'signedOut') return;
+    if (connection === 'ok' || connection === 'back') return;
     const again = setInterval(() => void flush(), RETRY_MS);
     return () => clearInterval(again);
   }, [connection, flush]);
@@ -158,8 +158,9 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
     ending,
     left: Math.max(0, left),
     /** The clock stands: the recording did not load. */
-    stopped: stoppedAt !== null,
-    tenMinutes: left <= TEN_MINUTES && left > TEN_MINUTES - 60,
+    stopped: stoppedAt !== null && stood < MAX_PAUSE,
+    soundLost: stoppedAt !== null,
+    tenMinutes: left <= TEN_MINUTES,
     step: steps[recording.at],
     recording: recording.status,
     // oxlint-disable-next-line react/refs

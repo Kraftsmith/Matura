@@ -37,6 +37,18 @@ export const recordingSteps = (recording: readonly ExamRecording[]): RecordingSt
     ),
   );
 
+// 1 ms of silence.
+const SILENCE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+let element: HTMLAudioElement | undefined;
+/** One element for the whole recording: a phone lets the page play sound in an element the learner has started with a tap, and in no other. */
+const examAudio = (): HTMLAudioElement => (element ??= new Audio());
+/** Called in the click that starts the exam. */
+export const unlockSound = () => {
+  const audio = examAudio();
+  audio.src = SILENCE;
+  audio.play().catch(() => {});
+};
+
 /** 'blocked': the browser waits for a click before it plays sound. 'failed': the file did not load. */
 export type RecordingStatus = 'reading' | 'playing' | 'failed' | 'blocked' | 'done';
 
@@ -59,14 +71,37 @@ export class ExamPlayer {
     this.on = on;
   }
 
-  /** From the first line not heard yet. */
+  /** From the first line not heard yet, with the time to read the questions if that was cut short. */
   start() {
-    this.run(this.at, this.at ? RESUME_SECONDS : undefined);
+    const step = this.steps[this.at];
+    this.run(this.at, this.at && step ? Math.max(RESUME_SECONDS, step.before) : undefined);
   }
 
-  /** After a click: a file that did not load, or a browser that wanted the click. */
+  /** After a click: a file that did not load, or a browser that wanted the click. Nothing is reported until the sound really plays, because the clock of the exam stands on it. */
   retry() {
-    this.run(this.at, this.rest);
+    this.stop();
+    const my = this.token;
+    const step = this.steps[this.at];
+    const url = step && fileOf(step.clip.key);
+    if (!url) return this.run(this.at, this.rest);
+    const audio = examAudio();
+    this.audio = audio;
+    audio.src = url;
+    audio.muted = true;
+    audio.play().then(
+      () => {
+        if (my !== this.token) return;
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = false;
+        this.run(this.at, this.rest);
+      },
+      (e: unknown) => {
+        if (my !== this.token) return;
+        audio.muted = false;
+        this.on.status(e instanceof DOMException && e.name === 'NotAllowedError' ? 'blocked' : 'failed', this.at);
+      },
+    );
   }
 
   stop() {
@@ -130,8 +165,11 @@ export class ExamPlayer {
       return;
     }
     // The file loads during the silence before it, so a problem shows at once.
-    const audio = new Audio(url);
+    const audio = examAudio();
+    audio.muted = false;
     audio.preload = 'auto';
+    if (audio.error || !audio.src.endsWith(url)) audio.src = url;
+    else audio.currentTime = 0;
     audio.onerror = () => fail('failed');
     this.audio = audio;
     const play = () => audio.play().catch((e: unknown) => fail(e instanceof DOMException && e.name === 'NotAllowedError' ? 'blocked' : 'failed'));

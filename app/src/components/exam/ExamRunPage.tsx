@@ -19,7 +19,7 @@ const go = (address: string) => window.location.replace(`#${address}`);
 
 /** A line under the header: calm news on grey, trouble on ochre. */
 const Banner: React.FC<{ tone?: 'calm' | 'warning'; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }> = ({ tone = 'calm', icon, action, children }) => (
-  <div role="status" className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-base leading-6 sm:px-8 ${tone === 'warning' ? 'bg-warning-tint' : 'bg-page'}`}>
+  <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-base leading-6 sm:px-8 ${tone === 'warning' ? 'bg-warning-tint' : 'bg-page'}`}>
     <p className="flex min-w-0 items-center gap-3">
       <span aria-hidden className={`shrink-0 [&>svg]:h-5 [&>svg]:w-5 ${tone === 'warning' ? 'text-warning' : 'text-ink'}`}>
         {icon}
@@ -32,6 +32,7 @@ const Banner: React.FC<{ tone?: 'calm' | 'warning'; icon: React.ReactNode; actio
 
 const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> = ({ run, loadedAt, userId }) => {
   const { t } = useSettings();
+  const { markSignedOut } = useUser();
   const { paper } = run;
   const id = run.attempt.id;
   const onClosed = useCallback(() => go(`egzamin/wynik/${id}`), [id]);
@@ -51,6 +52,7 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
 
   // Where to stand after the part has changed: its top, or the first question without an answer.
   const target = useRef<string | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const show = (p: ExamPart, anchor?: string) => {
     target.current = anchor ?? '';
     setDialog(null);
@@ -61,6 +63,7 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
     const el = target.current ? document.getElementById(target.current) : null;
     target.current = null;
     if (!el) {
+      title.current?.focus({ preventScroll: true });
       // Not returned: in new browsers scrollTo gives a promise, and an effect may not return one.
       window.scrollTo(0, 0);
       return;
@@ -69,22 +72,23 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
     (el.matches('textarea') ? el : el.querySelector<HTMLElement>('[tabindex="0"], input'))?.focus({ preventScroll: true });
   });
 
-  if (exam.ending)
+  const { ending } = exam;
+  useEffect(() => {
+    if (ending) title.current?.focus();
+  }, [ending]);
+
+  if (ending)
     return (
       <main className="mx-auto grid min-h-screen max-w-xl content-center gap-4 p-4">
-        <div className="card grid gap-3 p-8" role="status">
-          <h1 className="heading-tight text-2xl leading-8 font-semibold">{t(exam.ending === 'time' ? 'exam.timeUp' : 'exam.handingIn')}</h1>
-          {exam.connection === 'offline' || exam.connection === 'signedOut' ? (
-            <>
-              <p className="text-base leading-6">{t(exam.connection === 'offline' ? 'exam.handOffline' : 'exam.handSignedOut')}</p>
-              {exam.connection === 'signedOut' && (
-                <a href={`#login?next=egzamin/wynik/${id}`} className="font-semibold text-primary hover:underline">
-                  {t('exam.signIn')}
-                </a>
-              )}
-            </>
-          ) : (
-            <p className="text-base leading-6 text-ink-2">{t('exam.sending')}</p>
+        <div className="card grid gap-3 p-8">
+          <h1 ref={title} tabIndex={-1} className="outline-none heading-tight text-2xl leading-8 font-semibold">{t(ending === 'time' ? 'exam.timeUp' : 'exam.handingIn')}</h1>
+          <p role="status" className="text-base leading-6">
+            {t(exam.connection === 'offline' ? 'exam.handOffline' : exam.connection === 'server' ? 'exam.handServer' : exam.connection === 'signedOut' ? 'exam.handSignedOut' : 'exam.sending')}
+          </p>
+          {exam.connection === 'signedOut' && (
+            <Button className="justify-self-start" onClick={markSignedOut}>
+              {t('exam.signIn')}
+            </Button>
           )}
         </div>
       </main>
@@ -136,9 +140,11 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
             );
           })}
         </nav>
-        {exam.stopped ? (
+        <div aria-live="polite">
+        {exam.soundLost ? (
           <Banner tone="warning" icon={<AlertTriangle />} action={<Button variant="secondary" size="sm" className="min-h-11 !text-base" onClick={exam.retrySound}>{t('exam.reload')}</Button>}>
-            <b className="font-semibold">{t('exam.clockStands')}</b> {t('exam.soundLost')}
+            {exam.stopped && <b className="font-semibold">{t('exam.clockStands')} </b>}
+            {t('exam.soundLost')}
           </Banner>
         ) : exam.recording === 'blocked' ? (
           <Banner tone="warning" icon={<Volume2 />} action={<Button variant="secondary" size="sm" className="min-h-11 !text-base" onClick={exam.retrySound}>{t('exam.soundOn')}</Button>}>
@@ -147,19 +153,24 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
         ) : null}
         {exam.connection === 'offline' ? (
           <Banner tone="warning" icon={<WifiOff />}>{t('exam.offline')}</Banner>
+        ) : exam.connection === 'server' ? (
+          <Banner tone="warning" icon={<AlertTriangle />}>{t('exam.server')}</Banner>
         ) : exam.connection === 'signedOut' ? (
-          <Banner tone="warning" icon={<AlertTriangle />}>{t('exam.signedOut')}</Banner>
+          <Banner tone="warning" icon={<AlertTriangle />} action={<Button variant="secondary" size="sm" className="min-h-11 !text-base" onClick={markSignedOut}>{t('exam.signIn')}</Button>}>
+            {t('exam.signedOut')}
+          </Banner>
         ) : exam.connection === 'back' ? (
           <Banner icon={<Check />}>{t('exam.online')}</Banner>
         ) : exam.tenMinutes ? (
-          <Banner icon={<Clock />}>{t('exam.tenMinutes')}</Banner>
+          <Banner icon={<Clock />}>{t(left > 540 ? 'exam.tenMinutes' : 'exam.underTenMinutes')}</Banner>
         ) : null}
+        </div>
       </header>
 
       <main className="mx-auto grid max-w-[1264px] grid-cols-[minmax(0,1fr)] gap-6 p-4 sm:p-8 sm:pb-12">
-        <h1 className="heading-tight text-3xl leading-10 font-medium sm:text-4xl sm:leading-12">{t(`exam.partFull.${part}`)}</h1>
+        <h1 ref={title} tabIndex={-1} className="heading-tight text-3xl outline-none leading-10 font-medium sm:text-4xl sm:leading-12">{t(`exam.partFull.${part}`)}</h1>
 
-        {part === 'listening' && !exam.stopped && exam.recording !== 'blocked' && (
+        {part === 'listening' && !exam.soundLost && exam.recording !== 'blocked' && (
           <div className="flex items-center gap-4 rounded-lg bg-primary-tint px-4 py-4 sm:px-6">
             <Volume2 aria-hidden className="h-6 w-6 shrink-0 text-primary" />
             <div className="min-w-0 flex-1 text-base leading-6">
@@ -345,17 +356,39 @@ const ExamRunPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
       else setState('missing');
     }
   }, [attemptId, user.id]);
+  const [elsewhere, setElsewhere] = useState(false);
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect
-    void load();
-  }, [load]);
+    // One tab at a time: two would play the recording twice and answer past each other. The next one waits for its turn.
+    if (!navigator.locks) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      void load();
+      return;
+    }
+    const wait = new AbortController();
+    let leave = () => {};
+    const slow = setTimeout(() => setElsewhere(true), 500);
+    navigator.locks
+      .request(`matura.exam.${attemptId}`, { signal: wait.signal }, () => {
+        clearTimeout(slow);
+        if (wait.signal.aborted) return;
+        setElsewhere(false);
+        void load();
+        return new Promise<void>((done) => (leave = done));
+      })
+      .catch(() => {});
+    return () => {
+      clearTimeout(slow);
+      wait.abort();
+      leave();
+    };
+  }, [load, attemptId]);
 
   if (state && typeof state === 'object') return <ExamScreen key={attemptId} {...state} userId={user.id} />;
-  if (!state) return <div className="min-h-screen bg-page" />;
+  if (!state && !elsewhere) return <div className="min-h-screen bg-page" />;
   return (
     <main className="mx-auto grid min-h-screen max-w-xl content-center p-4">
       <div role="alert" className="card grid justify-items-start gap-4 p-8 text-base leading-6">
-        <p>{t(state === 'failed' ? 'exam.runFailed' : 'exam.runMissing')}</p>
+        <p>{t(elsewhere ? 'exam.otherTab' : state === 'failed' ? 'exam.runFailed' : 'exam.runMissing')}</p>
         {state === 'failed' ? (
           <Button onClick={() => void load()}>{t('auth.retry')}</Button>
         ) : (

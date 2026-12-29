@@ -62,7 +62,8 @@ export const scorePaper = (paper: ExamPaper, work: ExamWork, creditedIds: readon
   }
   const max = PART_POINTS[paper.level];
   const words = countWords(work.text);
-  const text = words === 0 ? 0 : writing && totalOf(capPoints(writing, paper.level, words));
+  const marks = words === 0 ? null : writing && capPoints(writing, paper.level, words);
+  const text = words === 0 ? 0 : marks && totalOf(marks);
   const parts: PartResult[] = [
     { part: 'listening', points: points.listening, max: max.listening },
     { part: 'reading', points: points.reading, max: max.reading },
@@ -80,6 +81,7 @@ export const scorePaper = (paper: ExamPaper, work: ExamWork, creditedIds: readon
     threshold,
     passed: threshold === null ? null : total >= threshold ? true : reachable < threshold ? false : null,
     parts,
+    writing: marks,
     weakest: weakestOf(parts),
     verdicts,
     credited,

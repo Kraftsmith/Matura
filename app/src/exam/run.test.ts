@@ -4,6 +4,7 @@ import * as api from './api';
 import { clock } from './facts';
 import { addUnsent, send, sendAll, unsent, without } from './outbox';
 import { recordingSteps } from './recording';
+import { goesOnSignOut } from '../guest/browserAccount';
 import type { ExamRun } from './types';
 import { secondsLeft, withUnsent } from './useExamRun';
 
@@ -39,7 +40,10 @@ describe('answers waiting for the server', () => {
     save.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     expect(await send('ola', 'a2')).toBe('offline');
     save.mockRejectedValueOnce(new ApiError(503));
-    expect(await send('ola', 'a2')).toBe('offline');
+    expect(await send('ola', 'a2')).toBe('server');
+    // Another learner has signed in in the next tab.
+    save.mockRejectedValueOnce(new ApiError(404));
+    expect(await send('ola', 'a2')).toBe('signedOut');
     save.mockRejectedValueOnce(new ApiError(401));
     expect(await send('ola', 'a2')).toBe('signedOut');
     expect(unsent('ola', 'a2')).toEqual({ text: 'Hi' });
@@ -77,6 +81,10 @@ describe('answers waiting for the server', () => {
     await sendAll('jan');
     expect(save).toHaveBeenCalledExactlyOnceWith('a7', { text: 'Hello' });
     expect(unsent('ola', 'a6')).toEqual({ text: 'Hi' });
+  });
+  it('go from the browser with everything else of the learner when they sign out', () => {
+    addUnsent('ola', 'a8', { text: 'Hi' });
+    expect([...store.keys()].every(goesOnSignOut)).toBe(true);
   });
   it('keep what changed after the request left', () => {
     expect(without({ answers: { a: '1', b: '2' }, text: 'x', heard: 3 }, { answers: { a: '1', b: '1' }, text: 'x', heard: 2 })).toEqual({ answers: { b: '2' }, heard: 3 });

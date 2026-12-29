@@ -3,6 +3,7 @@ import { Headphones, Square, Volume2 } from 'lucide-react';
 import { ApiError } from '../../accountApi';
 import { formatPrice, planById } from '../../data/access';
 import { startExam } from '../../exam/api';
+import { unlockSound } from '../../exam/recording';
 import { LEVEL_FACTS, PARTS, WRITING_WORDS } from '../../exam/facts';
 import type { ExamHome, PaperCard } from '../../exam/types';
 import { isGuest } from '../../guest/guestUser';
@@ -62,6 +63,7 @@ export const ExamStartPage: React.FC<{ paper: PaperCard; home: ExamHome }> = ({ 
   const before = home.attempts.some((a) => a.paperId === paper.id && a.state === 'done');
 
   const start = async () => {
+    unlockSound();
     setBusy(true);
     setError(undefined);
     try {

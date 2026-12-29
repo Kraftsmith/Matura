@@ -1,3 +1,4 @@
+import { sendAll } from './exam/outbox';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
@@ -63,6 +64,7 @@ const HomeworkListPage = lazy(() => import('./components/teacher/HomeworkListPag
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
 
 const ExamHomePage = lazy(() => import('./components/exam/ExamHomePage'));
+const ExamResultPage = lazy(() => import('./components/exam/ExamResultPage'));
 const ExamRunPage = lazy(() => import('./components/exam/ExamRunPage'));
 
 const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'zadania', 'kalendarz'];
@@ -259,6 +261,11 @@ export function App() {
   // A closed page has one content for every address, but homework is found by the exact one.
   const banner = !isTeacher && (inModulePage || route.fromHub || closed) ? <HomeworkBanner closed={closed} targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : closed ? [...pageTargets(route), routeOf(window.location.hash)] : pageTargets(route)} /> : null;
 
+  // Exam work that waited for a connection goes out on any page: the server takes it for 24 hours only.
+  useEffect(() => {
+    if (!guest) void sendAll(user.id);
+  }, [guest, user.id]);
+
   // The exam has a screen of its own: no menu, no dictionary, no cards.
   if (activeSection === 'egzamin' && route.examPage === 'proba' && route.item && !guest)
     return (
@@ -448,7 +455,7 @@ export function App() {
 
           {activeSection === 'egzamin' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : (
             <Suspense fallback={null}>
-              <ExamHomePage paperId={route.examPage ? undefined : route.item} />
+              {route.examPage === 'wynik' && route.item && !guest ? <ExamResultPage key={route.item} attemptId={route.item} /> : <ExamHomePage paperId={route.examPage ? undefined : route.item} />}
             </Suspense>
           ))}
 

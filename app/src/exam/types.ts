@@ -137,6 +137,8 @@ export interface ExamResult {
   /** null without a threshold, and while the missing marks of the text can still decide. */
   passed: boolean | null;
   parts: PartResult[];
+  /** The text criterion by criterion, with the CKE caps; null while nobody has marked it, or without a text. */
+  writing: WritingPoints | null;
   /** The part with the most points lost. */
   weakest: ExamPart | null;
   verdicts: Record<string, ItemVerdict>;

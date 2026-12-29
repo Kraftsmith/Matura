@@ -12,7 +12,8 @@ export interface Unsent extends AttemptPatch {
   finish?: boolean;
 }
 
-const PREFIX = 'matura_exam';
+/** 'matura.': goes from the browser when the learner signs out, like everything of theirs. */
+const PREFIX = 'matura.exam';
 const keyOf = (userId: string, attempt: string) => `${PREFIX}_${userId}_${attempt}`;
 /** For a browser without storage: at least until the page is closed. */
 const memory = new Map<string, Unsent>();
@@ -55,8 +56,8 @@ export const without = (now: Unsent, sent: Unsent): Unsent | undefined => {
   return Object.keys(left).length ? left : undefined;
 };
 
-/** 'closed': the attempt takes no more answers. 'offline': try again later. */
-export type SendResult = 'sent' | 'closed' | 'offline' | 'signedOut';
+/** 'closed': the attempt takes no more answers. 'offline', 'server': no connection, or the server does not take them now; try again later. */
+export type SendResult = 'sent' | 'closed' | 'offline' | 'server' | 'signedOut';
 
 const running = new Map<string, Promise<SendResult>>();
 
@@ -68,9 +69,11 @@ const sendNow = async (userId: string, attempt: string): Promise<SendResult> => 
     try {
       await (finish ? finishExam : saveExam)(attempt, patch);
     } catch (e) {
-      if (!(e instanceof ApiError) || e.status >= 500 || e.status === 429 || e.status === 408) return 'offline';
-      if (e.status === 401) return 'signedOut';
-      // Handed in or broken off elsewhere, or not an attempt any more: nothing will take these answers.
+      if (!(e instanceof ApiError)) return 'offline';
+      // 404: somebody else has signed in in this browser meanwhile. The answers wait for their owner.
+      if (e.status === 401 || e.status === 404) return 'signedOut';
+      if (e.status !== 409) return 'server';
+      // Handed in or broken off elsewhere: nothing will take these answers.
       put(userId, attempt, undefined);
       return 'closed';
     }

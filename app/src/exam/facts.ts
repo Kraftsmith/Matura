@@ -22,6 +22,7 @@ export const LEVEL_FACTS: Record<ExamLevel, LevelFacts> = {
 };
 /** '100–150' */
 export const WRITING_WORDS: Record<ExamLevel, string> = { P: examFacts.ppWritingWords.value.replace(/\s.*/, ''), R: examFacts.prWritingWords.value.replace(/\s.*/, '') };
+export const LETTERS = 'ABCDEFGH';
 /** The place of an item on the page, for links to it. */
 export const itemAnchor = (id: string) => `q-${id}`;
 export const ORAL_POINTS = num('oralPoints');

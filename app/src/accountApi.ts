@@ -5,12 +5,15 @@ export class ApiError extends Error {
   status: number;
   code?: string;
   problem?: string;
+  /** Of a mock exam: the attempt is no longer (or not yet) in the state the request needs. */
+  state?: string;
 
-  constructor(status: number, code?: string, problem?: string) {
+  constructor(status: number, code?: string, problem?: string, state?: string) {
     super(code ?? `Request failed: ${status}`);
     this.status = status;
     this.code = code;
     this.problem = problem;
+    this.state = state;
   }
 }
 
@@ -20,8 +23,8 @@ export const request = async <T>(method: string, url: string, body?: unknown): P
     headers: body === undefined ? undefined : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data = (await res.json().catch(() => null)) as { error?: string; problem?: string } | null;
-  if (!res.ok) throw new ApiError(res.status, data?.error, data?.problem);
+  const data = (await res.json().catch(() => null)) as { error?: string; problem?: string; state?: string } | null;
+  if (!res.ok) throw new ApiError(res.status, data?.error, data?.problem, data?.state);
   return data as T;
 };
 
