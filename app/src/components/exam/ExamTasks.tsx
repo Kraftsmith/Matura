@@ -4,7 +4,6 @@ import type { ExamItem, ExamTask, ExamText } from '../../exam/types';
 import { useSettings } from '../../useSettings';
 import { onRadioGroupKeyDown, radioTabIndex } from '../ui/radioGroup';
 
-
 /** `{{…}}` is the underlined fragment, `[[7.1]]` the place of a removed sentence or the number of a paragraph, `___` a gap. */
 export const Marked: React.FC<{ text: string }> = ({ text }) => (
   <>

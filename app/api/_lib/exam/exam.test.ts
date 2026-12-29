@@ -108,6 +108,16 @@ describe('the score', () => {
   });
   it('names the part with the most points lost, and none for a full score', () => {
     expect(score(15, 12).weakest).toBe('reading');
+    // Five lost in listening and five in language: language is the shorter part, so the weaker one.
+    const tie = Object.fromEntries(Object.entries(fixtureAnswers(paper, 48)).slice(5, 43));
+    expect(scorePaper(paper, { answers: tie, text }, [], points(12))).toMatchObject({ points: 50, weakest: 'language' });
+  });
+  it('gives the text criterion by criterion, after the CKE caps', () => {
+    expect(score(48, 12).writing).toEqual(points(12));
+    expect(score(48, null).writing).toBeNull();
+    expect(score(48, null, [], '  ').writing).toBeNull();
+    // Under 80 words only the content counts.
+    expect(score(48, 12, [], 'word '.repeat(50)).writing).toMatchObject({ spojnosc: 0, zakres: 0, poprawnosc: 0 });
     expect(score(48, 12)).toMatchObject({ points: 60, percent: 100, weakest: null, review: [] });
   });
   it('lets the learner count an open answer in reading and listening, not in środki językowe', () => {

@@ -35,9 +35,10 @@ const adviceFor = (paper: ExamPaper, lost: readonly string[]): ReviewAdvice[] =>
   return [...byTarget.values()].sort((a, b) => b.lost - a.lost).slice(0, MAX_REVIEW);
 };
 
+// Where equally many points are lost, the shorter part is the weaker one.
 const weakestOf = (parts: readonly PartResult[]): ExamPart | null => {
   const lost = (p: PartResult) => (p.points === null ? 0 : p.max - p.points);
-  const worst = [...parts].sort((a, b) => lost(b) - lost(a) || b.max - a.max)[0];
+  const worst = [...parts].sort((a, b) => lost(b) - lost(a) || a.max - b.max)[0];
   return lost(worst) > 0 ? worst.part : null;
 };
 
