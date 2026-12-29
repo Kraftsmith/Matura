@@ -28,8 +28,7 @@ const open = moduleById(openModules[0]!)!;
 const title = 'Przygotowanie do matury z angielskiego online';
 const description = `Wszystkie części egzaminu w ${allModules.length} modułach: słuchanie, czytanie, środki językowe, pisanie i mówienie. Moduł ${open.titlePl} za darmo, bez logowania.`;
 
-/* The short test does not exist yet: until it does, the button leads to the five sample tasks on this page. */
-const test = { href: '#zadania', label: 'Zrób próbny test' };
+const test = { href: '/probna-matura', label: 'Zrób próbny test' };
 
 const points = (id: ExamFactId) => parseInt(examFacts[id].value, 10);
 const pass = (max: number) => Math.ceil((max * parseInt(examFacts.passThreshold.value, 10)) / 100);

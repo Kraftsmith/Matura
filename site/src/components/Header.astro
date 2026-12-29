@@ -7,8 +7,10 @@ import Logo from './Logo.astro';
 interface Props {
   /** The landing: the wordmark instead of the square, the countdown instead of the button. */
   landing?: boolean;
+  /** No countdown and no menu button: the page has one thing to do. */
+  plain?: boolean;
 }
-const { landing = false } = Astro.props;
+const { landing = false, plain = false } = Astro.props;
 
 const nav = [
   { href: '/tematy', label: landing ? 'Moduły' : 'Tematy' },
@@ -47,24 +49,28 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
     </nav>
 
     <div class="flex items-center gap-2">
-      {landing && <div class="hidden lg:block"><Countdown plain /></div>}
-      <a href={appLink('login')} class:list={['hidden rounded-lg px-3 py-2 font-semibold hover:bg-hero sm:inline-block', landing ? 'text-base text-ink' : 'text-sm text-ink-2']} data-event="cta_login">Zaloguj się</a>
+      {landing && !plain && <div class="hidden lg:block"><Countdown plain /></div>}
+      <a href={appLink('login')} class:list={['rounded-lg px-3 py-2 font-semibold hover:bg-hero', !plain && 'hidden sm:inline-block', landing ? 'text-base text-ink' : 'text-sm text-ink-2']} data-event="cta_login">Zaloguj się</a>
       {!landing && <a href={startLink} class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover" data-event="cta_start" data-block="header">Zacznij za darmo</a>}
-      <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 hover:bg-hero md:hidden" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle aria-label="Menu">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-      </button>
+      {!plain && (
+        <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 hover:bg-hero md:hidden" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      )}
     </div>
   </div>
 
-  <nav id="menu-mobile" class="hidden border-t border-line-soft bg-surface md:hidden" aria-label="Menu" hidden>
-    <div class="wrap flex flex-col py-2">
-      {nav.map((n) => (
-        <a href={n.href} class="rounded-lg px-3 py-3 text-base font-semibold text-ink hover:bg-hero">{n.label}</a>
-      ))}
-      <a href="/dla-nauczycieli" class="rounded-lg px-3 py-3 text-base font-semibold text-ink-2 hover:bg-hero">Dla nauczycieli</a>
-      <a href={appLink('login')} class="rounded-lg px-3 py-3 text-base font-semibold text-ink-2 hover:bg-hero">Zaloguj się</a>
-    </div>
-  </nav>
+  {!plain && (
+    <nav id="menu-mobile" class="hidden border-t border-line-soft bg-surface md:hidden" aria-label="Menu" hidden>
+      <div class="wrap flex flex-col py-2">
+        {nav.map((n) => (
+          <a href={n.href} class="rounded-lg px-3 py-3 text-base font-semibold text-ink hover:bg-hero">{n.label}</a>
+        ))}
+        <a href="/dla-nauczycieli" class="rounded-lg px-3 py-3 text-base font-semibold text-ink-2 hover:bg-hero">Dla nauczycieli</a>
+        <a href={appLink('login')} class="rounded-lg px-3 py-3 text-base font-semibold text-ink-2 hover:bg-hero">Zaloguj się</a>
+      </div>
+    </nav>
+  )}
 </header>
 
 <script>

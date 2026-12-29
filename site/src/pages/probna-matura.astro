@@ -1,0 +1,92 @@
+---
+/** Where the ads lead: what the trial matura is, what its result looks like, and one button that opens it. */
+import Base from '../layouts/Base.astro';
+import { appLink } from '../lib/content';
+import { nb } from '../lib/text';
+import { faqPage } from '../lib/seo';
+
+const title = 'Próbna matura z angielskiego online za darmo';
+const description = '15 pytań w formacie matury na poziomie podstawowym: słuchanie, czytanie i środki językowe. 12 minut, bez konta, z wynikiem i omówieniem.';
+
+/** The example in the hero. */
+const sample = [['Słuchanie', 5], ['Czytanie', 4], ['Środki językowe', 3]] as const;
+const right = sample.reduce((n, [, points]) => n + points, 0);
+
+const parts = [
+  ['Słuchanie', '5 pytań. Jedno nagranie, odtwarzane dwa razy', '4 min'],
+  ['Czytanie', '5 pytań. Jeden tekst, około 200 słów', '5 min'],
+  ['Środki językowe', '5 pytań. Tekst z lukami: gramatyka i słownictwo', '3 min'],
+];
+
+const faq = [
+  { q: 'Czy to naprawdę nic nie kosztuje?', a: 'Tak. Próbna matura, wynik i omówienie wszystkich pytań są bezpłatne.' },
+  { q: 'Po co podaję adres e-mail?', a: 'Wyślemy na niego link do wyniku, żebyś mógł do niego wrócić. Bez Twojej zgody nie wyślemy ofert.' },
+  { q: 'Czy ten wynik mówi, ile dostanę na maturze?', a: 'Nie. To szacunek na podstawie 15 pytań. Pokazuje, czy jesteś blisko progu i co powtórzyć najpierw.' },
+];
+const h2 = 'text-3xl leading-[38px] font-medium tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]';
+const two = 'grid gap-6 min-[901px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[901px]:gap-20';
+---
+
+<Base title={title} description={description} path="/probna-matura" jsonLd={[faqPage(faq)]} bodyClass="bg-surface" landing plainHeader>
+  <section class="on-dark bg-primary text-white">
+    <div class="wrap grid items-center gap-10 py-10 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[901px]:gap-20 min-[901px]:py-[88px]">
+      <div>
+        <h1 class="text-[42px] leading-[48px] font-medium tracking-[-0.02em] text-white lg:text-[64px] lg:leading-[70px]">Zdasz maturę z&nbsp;angielskiego?</h1>
+        <p class="mt-5 mb-8 max-w-[34ch] text-xl leading-7">Sprawdź w&nbsp;12&nbsp;minut. Próbna matura jest bezpłatna i&nbsp;nie wymaga konta.</p>
+        <a href={appLink('probna-matura')} class="inline-flex min-h-14 w-full items-center justify-center rounded-lg bg-surface px-7 text-lg font-semibold text-primary hover:bg-primary-tint sm:w-auto" data-event="cta_test" data-block="probna-matura">Zacznij próbną maturę</a>
+        <p class="mt-4 text-base leading-6">Wynik zobaczysz po podaniu adresu e-mail.</p>
+      </div>
+      <figure class="rounded-2xl bg-surface p-6 text-base leading-6 text-ink sm:p-8">
+        <figcaption class="mb-3 text-ink-2">Tak wygląda wynik</figcaption>
+        <p class="text-2xl leading-8 font-semibold tracking-[-0.01em] text-primary sm:text-3xl sm:leading-10">Duża szansa, że zdasz</p>
+        <p class="mt-1 mb-5 text-xl leading-7">{Math.round((100 * right) / 15)}% poprawnych odpowiedzi</p>
+        <div aria-hidden="true" class="flex gap-1">
+          {Array.from({ length: 15 }, (_, i) => <span class:list={['h-3 flex-1 rounded-[3px]', i < right ? 'bg-primary' : 'bg-[#d2d3d3]']} />)}
+        </div>
+        <ul class="mt-4 divide-y divide-line-soft">
+          {sample.map(([name, points]) => <li class="flex justify-between py-3"><span>{name}</span><span>{points} z 5</span></li>)}
+        </ul>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap pt-14 min-[901px]:pt-24">
+    <div class={two}>
+      <div>
+        <h2 class={h2}>15 pytań w&nbsp;formacie matury</h2>
+        <p class="mt-3 text-lg leading-7 text-ink-2">Poziom podstawowy, część pisemna. Bez pisania i&nbsp;bez części ustnej.</p>
+      </div>
+      <ul class="divide-y divide-line-soft">
+        {parts.map(([name, what, time]) => (
+          <li class="flex items-baseline justify-between gap-4 py-5 text-base leading-6">
+            <span><b class="block text-xl leading-7 font-semibold">{name}</b><span class="text-ink-2">{nb(what!)}</span></span>
+            <span class="text-xl whitespace-nowrap">{time}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap py-14 min-[901px]:py-24">
+    <div class={two}>
+      <h2 class={h2}>Zanim zaczniesz</h2>
+      <div class="flex flex-col gap-7">
+        {faq.map(({ q, a }) => (
+          <div>
+            <h3 class="mb-1 text-xl leading-7">{nb(q)}</h3>
+            <p class="max-w-[60ch] text-base leading-6 text-ink-2">{nb(a)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <footer slot="footer" class="on-dark bg-side text-base text-white">
+    <div class="wrap flex flex-wrap gap-x-8 gap-y-2 py-6">
+      {[['/kontakt', 'Kontakt'], ['/regulamin', 'Regulamin'], ['/polityka-prywatnosci', 'Polityka prywatności']].map(([href, label]) => (
+        <a href={href} class="inline-flex min-h-11 items-center underline hover:no-underline">{label}</a>
+      ))}
+      <button type="button" class="inline-flex min-h-11 items-center underline hover:no-underline" data-consent-open>Pliki cookie</button>
+    </div>
+  </footer>
+</Base>

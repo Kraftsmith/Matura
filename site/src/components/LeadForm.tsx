@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { track } from '../lib/analytics';
+import { utmOfVisit } from '../lib/utm';
 
 type Role = 'student' | 'parent' | 'teacher';
 
@@ -18,28 +19,6 @@ const ROLES: { id: Role; label: string }[] = [
   { id: 'parent', label: 'Rodzic' },
   { id: 'teacher', label: 'Nauczyciel' },
 ];
-
-const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
-
-/** UTM parameters of the visit, kept for the whole session so a form on another page still knows them. */
-const utmOfVisit = (): Record<string, string> | undefined => {
-  try {
-    const fromUrl = new URLSearchParams(window.location.search);
-    const found: Record<string, string> = {};
-    for (const k of UTM_KEYS) {
-      const v = fromUrl.get(k);
-      if (v) found[k] = v.slice(0, 80);
-    }
-    if (Object.keys(found).length > 0) {
-      window.sessionStorage.setItem('site.utm', JSON.stringify(found));
-      return found;
-    }
-    const stored = window.sessionStorage.getItem('site.utm');
-    return stored ? (JSON.parse(stored) as Record<string, string>) : undefined;
-  } catch {
-    return undefined;
-  }
-};
 
 /** Waiting-list form (Spec - Landing §10.1). Posts to the app's API on the same host; always shows one answer. */
 export default function LeadForm({ source, defaultRole = 'student', title, text, compact = false }: Props) {
