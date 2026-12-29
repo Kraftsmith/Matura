@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isFreeAccountModule } from '../../data/access';
 import { allModules } from '../../data/modulesData';
 import { describeTarget, moduleTargets, targetString, type CourseTarget } from '../../courseTargets';
 import { assignRows } from '../../unitAssign';
@@ -133,6 +134,7 @@ export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }
           {t('hw.addItem')}
         </Button>
       </div>
+      {!isFreeAccountModule(moduleId) && <p className="text-sm leading-5 text-ink-2">{t('closed.assign')}</p>}
     </div>
   );
 };

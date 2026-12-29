@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Volume2, X } from 'lucide-react';
 import type { PartOfSpeech, TeacherFlashcard, UserFlashcard } from '../types';
+import { useCanOpen } from '../access';
 import { allModules } from '../data/modulesData';
 import { findInDeck, isTeacherCard } from '../decks';
 import type { CardRequest } from '../flashcard-dialog-context';
@@ -48,7 +49,11 @@ export const AddFlashcardDialog: React.FC<AddFlashcardDialogProps> = ({ request,
   const start = { ...prefill, ...editing };
   const rus = translationLang === 'ru';
 
-  const [moduleId, setModuleId] = useState(startModule);
+  const canOpen = useCanOpen();
+  // A learner's deck can be any module's; the user's own cards go only where they can open them.
+  const choices = targetUserId ? allModules : allModules.filter((m) => canOpen(m.id));
+  const [chosen, setModuleId] = useState(startModule);
+  const moduleId = choices.some((m) => m.id === chosen) ? chosen : choices[0].id;
   const [front, setFront] = useState(start.front ?? '');
   const [pos, setPos] = useState<PartOfSpeech>(start.partOfSpeech ?? (start.front?.includes(' ') ? 'phrase' : 'noun'));
   const [meaningPl, setMeaningPl] = useState(start.backMeaningPl ?? '');
@@ -158,7 +163,7 @@ export const AddFlashcardDialog: React.FC<AddFlashcardDialogProps> = ({ request,
               <label className="grid gap-1.5 text-base font-semibold text-ink">
                 {t('add.deck')}
                 <select className={`${fieldClass} font-normal`} value={moduleId} onChange={(e) => setModuleId(e.target.value)}>
-                  {allModules.map((m) => (
+                  {choices.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.number}. {m.titlePl}
                     </option>

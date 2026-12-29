@@ -6,7 +6,7 @@ import { useProgress } from '../../useProgress';
 import { useUser } from '../../useUser';
 import { isGuest } from '../../guest/guestUser';
 import { allModules } from '../../data/modulesData';
-import { isFreeAccountModule } from '../../data/access';
+import { useCanOpen } from '../../access';
 import { rolePlayByModule, stimulusByModule, warmUpQuestions } from '../../data/speaking';
 import { COMMUNICATION_MAX, ORAL_LANGUAGE_CRITERIA, communicationScore, drawOralSet, marksComplete, mockScore, pickWarmUp, type OralMockResult, type OralTask } from '../../speaking';
 import { Button, Callout, SectionTitle } from '../ui';
@@ -14,13 +14,6 @@ import { RolePlayRunner } from './RolePlay';
 import { StimulusRunner } from './Stimulus';
 import { PictureRunner } from './PictureRunner';
 import { ListenButton } from './parts';
-
-/**
- * Accounts carry no plan yet (Spec - Subskrypcje i cennik), so every account opens all topics. Once they do, a free
- * account draws only from its open topics (Spec - Egzamin i luki §19, decision 10).
- */
-const FULL_ACCESS = true;
-const openModules = () => (FULL_ACCESS ? allModules : allModules.filter((m) => isFreeAccountModule(m.id)));
 
 const TASK_LABEL = { rola: 'speak.task1', opis: 'speak.task2', material: 'speak.task3' } as const;
 
@@ -32,6 +25,7 @@ export const OralMockView: React.FC = () => {
   const { t } = useSettings();
   const { saveOralMock } = useProgress();
   const { user } = useUser();
+  const canOpen = useCanOpen();
   const [step, setStep] = useState<Step>({ kind: 'intro' });
   const [set, setSet] = useState<Drawn | null>(null);
   const [none, setNone] = useState(false);
@@ -42,7 +36,7 @@ export const OralMockView: React.FC = () => {
   const saved = useRef(false);
 
   const draw = () => {
-    const drawn = drawOralSet(openModules());
+    const drawn = drawOralSet(allModules.filter((m) => canOpen(m.id)));
     setNone(!drawn);
     if (!drawn) return;
     setSet(drawn);

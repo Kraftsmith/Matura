@@ -81,6 +81,7 @@ export function App() {
   const { moduleId: currentModuleId, section: activeSection } = route;
   const inFiszkiModule = activeSection === 'fiszki-hub' || !!route.fromHub;
   const canOpen = useCanOpen();
+  const openModules = useMemo(() => allModules.filter((m) => canOpen(m.id)), [canOpen]);
   /** Any page of a module that takes a subscription, by whatever address: its contents and the price stand there instead. */
   const closed = !isStandalone(activeSection) && !canOpen(currentModuleId);
   const inModulePage = !isStandalone(activeSection) && !route.fromHub && !closed;
@@ -168,10 +169,10 @@ export function App() {
       const counts = deckCounts(decks[m.id], progress.modules[m.id]);
       mastered[m.id] = counts.mastered;
       sizes[m.id] = decks[m.id].length;
-      review += counts.review;
+      if (canOpen(m.id)) review += counts.review;
     }
     return { masteredCardsMap: mastered, deckSizeMap: sizes, reviewCount: review };
-  }, [decks, progress]);
+  }, [decks, progress, canOpen]);
 
   const testScoresMap = useMemo(() => {
     const map: Record<string, number> = {};
@@ -253,7 +254,7 @@ export function App() {
     />
   );
 
-  const banner = !isTeacher && (inModulePage || route.fromHub) ? <HomeworkBanner targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : pageTargets(route)} /> : null;
+  const banner = !isTeacher && (inModulePage || route.fromHub || closed) ? <HomeworkBanner closed={closed} targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : pageTargets(route)} /> : null;
 
   return (
     <FlashcardDialogProvider teacherSignedIn={isTeacher ? true : undefined} signIn={null} onSignedOut={markSignedOut}>
@@ -325,9 +326,9 @@ export function App() {
             />
           )}
 
-          {closed && <ClosedModule module={currentModule} />}
-
           {banner}
+
+          {closed && <ClosedModule module={currentModule} />}
 
           {dashboard}
 
@@ -353,7 +354,7 @@ export function App() {
             </Suspense>
           )}
 
-          {activeSection === 'fiszki-hub' && (route.item === REVIEW_ITEM ? <ReviewSession modules={allModules} /> : <FlashcardsHubView modules={allModules} />)}
+          {activeSection === 'fiszki-hub' && (route.item === REVIEW_ITEM ? <ReviewSession modules={openModules} /> : <FlashcardsHubView modules={openModules} closed={allModules.length - openModules.length} />)}
 
           {shownSection === 'fiszki' &&
             (route.fromHub ? (

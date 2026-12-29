@@ -19,17 +19,17 @@ export interface PartCoverage {
   /** Tasks of this part at the level, in all topics. 0 means the course has none yet ("wkrótce"). */
   total: number;
   done: number;
-  /** The first task not done yet, as a route for "Ćwicz"; undefined when all are done or there are none. */
+  /** The first task not done yet that the learner can open, as a route for "Ćwicz"; undefined when there is none. */
   next?: string;
 }
 
 type Level = 'P' | 'R';
 
-const part = (p: CoveragePart, items: { route: string; done: boolean }[]): PartCoverage => ({
+const part = (p: CoveragePart, items: { route: string; done: boolean }[], canOpen: (moduleId: string) => boolean): PartCoverage => ({
   part: p,
   total: items.length,
   done: items.filter((i) => i.done).length,
-  next: items.find((i) => !i.done)?.route,
+  next: items.find((i) => !i.done && canOpen(i.route.split('/')[0]))?.route,
 });
 
 interface CourseTask {
@@ -106,15 +106,15 @@ export const moduleTaskCount = (m: MaturaModule, state: ProgressState | undefine
 };
 
 /** What the course has for each part at a level, and how much of it the learner did. */
-export const courseCoverage = (level: Level, state: ProgressState | undefined): PartCoverage[] => {
+export const courseCoverage = (level: Level, state: ProgressState | undefined, canOpen: (moduleId: string) => boolean = () => true): PartCoverage[] => {
   const modules = allModules.map((m) => moduleTasks(m, level, state?.modules[m.id]));
   return [
-    part('listening', modules.flatMap((m) => m.listening)),
-    part('reading', modules.flatMap((m) => m.reading)),
+    part('listening', modules.flatMap((m) => m.listening), canOpen),
+    part('reading', modules.flatMap((m) => m.reading), canOpen),
     // Środki are the section's exercises and the topic test (§15): the section is basic, R practice is in the test (§3, decision 7).
-    part('language', modules.flatMap((m) => [...m.exercises, ...m.test])),
-    part('writing', modules.flatMap((m) => m.writing)),
-    part('speaking', allModules.flatMap((m) => oralTasks(m, state?.modules[m.id]))),
+    part('language', modules.flatMap((m) => [...m.exercises, ...m.test]), canOpen),
+    part('writing', modules.flatMap((m) => m.writing), canOpen),
+    part('speaking', allModules.flatMap((m) => oralTasks(m, state?.modules[m.id])), canOpen),
   ];
 };
 
