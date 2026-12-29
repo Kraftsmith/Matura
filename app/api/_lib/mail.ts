@@ -3,7 +3,7 @@ import { addHit, hitCount } from './rateLimit.js';
 
 type Lang = 'pl' | 'en';
 
-export type MailKind = 'verify' | 'exists' | 'reset' | 'setPassword' | 'newEmail' | 'emailChanging' | 'passwordChanged' | 'accountDeleted' | 'invite' | 'leadConfirm' | 'contactCopy' | 'teacherMessage' | 'homeworkDone' | 'digest';
+export type MailKind = 'verify' | 'exists' | 'reset' | 'setPassword' | 'newEmail' | 'emailChanging' | 'passwordChanged' | 'accountDeleted' | 'invite' | 'leadConfirm' | 'contactCopy' | 'teacherMessage' | 'homeworkDone' | 'digest' | 'trialResult';
 
 interface Template {
   subject: string;
@@ -32,6 +32,7 @@ const TEMPLATES: Record<Lang, Record<MailKind, Template>> = {
     teacherMessage: { subject: 'Wiadomość od nauczyciela', body: '{teacher} napisał(a) do Ciebie:\n\n{text}', button: 'Otwórz' },
     homeworkDone: { subject: '{name}: zadanie domowe zrobione', body: '{name} zrobił(a) zadanie domowe z terminem {date}. Otwórz stronę ucznia, aby zobaczyć odpowiedzi.', button: 'Zobacz odpowiedzi' },
     digest: { subject: 'Twoje podsumowanie · {date}', body: '{body}', button: 'Otwórz' },
+    trialResult: { subject: 'Twój wynik próbnej matury', body: 'Kliknij przycisk, aby zobaczyć wynik i wyjaśnienia do wszystkich pytań. Link działa na każdym urządzeniu. Jeśli to nie Ty, zignoruj tę wiadomość.', button: 'Zobacz wynik' },
   },
   en: {
     verify: { subject: 'Confirm your email', body: 'Click the button to activate your account. The link works for 24 hours.', button: 'Confirm email' },
@@ -48,10 +49,12 @@ const TEMPLATES: Record<Lang, Record<MailKind, Template>> = {
     teacherMessage: { subject: 'A message from your teacher', body: '{teacher} wrote to you:\n\n{text}', button: 'Open' },
     homeworkDone: { subject: '{name}: homework done', body: '{name} has done the homework due {date}. Open the student page to see the answers.', button: 'See the answers' },
     digest: { subject: 'Your summary · {date}', body: '{body}', button: 'Open' },
+    trialResult: { subject: 'Your trial matura result', body: 'Click the button to see your result and the explanations of all questions. The link works on any device. If this was not you, ignore this message.', button: 'See the result' },
   },
 };
 
-const MAX_PER_HOUR = 3;
+/** Mails to one address in an hour: our forms must not be a way to flood someone's inbox. */
+export const MAX_PER_HOUR = 3;
 
 /**
  * Origin of the deployment: the public site at its root, the app under /app/. Links come only from this setting:

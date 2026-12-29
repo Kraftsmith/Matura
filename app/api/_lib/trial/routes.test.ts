@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublicTrial, TrialView } from '../../../src/trial/types.js';
 import { trial } from './content.js';
 
@@ -12,6 +12,14 @@ vi.mock('@neondatabase/serverless', () => ({
     return Object.assign(run, { query: (q: string, values?: unknown[]) => pg.db.query(q, values).then((r) => r.rows) });
   },
 }));
+
+// What runs after the response, caught so that a test can wait for it; Resend is a stand-in too.
+const { pending } = vi.hoisted(() => ({ pending: [] as Promise<unknown>[] }));
+vi.mock('@vercel/functions', () => ({ waitUntil: (p: Promise<unknown>) => void pending.push(p) }));
+const resend = vi.fn<typeof fetch>(async () => new Response('{}', { status: 200 }));
+vi.stubGlobal('fetch', resend);
+vi.stubEnv('RESEND_API_KEY', 'test');
+vi.stubEnv('APP_URL', 'https://matura.test');
 
 const { GET, POST, DELETE } = await import('../../account.js');
 const { POST: AUTH } = await import('../../auth.js');
@@ -46,7 +54,13 @@ beforeAll(async () => {
   for (const id of ['ola', 'jan', 'ewa']) await pg.db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() + interval '1 day')`, [hash(id), id]);
   await pg.db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1, 'ola', now() - interval '1 hour')`, [hash('stara')]);
 }, 60_000);
+afterAll(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 beforeEach(async () => {
+  await Promise.all(pending.splice(0));
+  resend.mockClear();
   for (const table of ['trial_results', 'trial_steps', 'rate_limits']) await pg.db.query(`delete from ${table}`);
 });
 
@@ -136,7 +150,7 @@ describe('opening a result', () => {
     expect((await act('trial-open', { secret: secret('a') })).body.result.points).toBe(15);
     expect(await rows('select email_confirmed_at from trial_results')).toEqual([{ email_confirmed_at: null }]);
     const [{ id }] = await rows('select id from trial_results');
-    const token = await newLink(id as string);
+    const token = await newLink(id as string, 'nowa@x.pl');
     expect((await act('trial-open', { token })).body.result.points).toBe(15);
     expect((await rows('select email_confirmed_at from trial_results'))[0].email_confirmed_at).toBeTruthy();
     // The one does not stand for the other.
@@ -177,6 +191,88 @@ describe('the steps', () => {
   it('take only what the page may say', async () => {
     for (const body of [{ run: 'x', step: 'started' }, { run: RUN, step: 'email' }, { run: RUN }, null]) expect((await act('trial-step', body)).status).toBe(400);
     expect(await steps()).toEqual([]);
+  });
+});
+
+describe('the mail with the link', () => {
+  const sent = () => resend.mock.calls.map(([, init]) => JSON.parse((init as { body: string }).body) as { to: string; subject: string; text: string });
+  const tokenOf = (text: string) => /#probna-matura\/wynik\/([\w-]{43})/.exec(text)?.[1] ?? '';
+  const settled = () => Promise.all(pending.splice(0));
+  const state = async () => (await act('trial-open', { secret: secret('a') })).body.mail;
+
+  it('goes once, at once, and opens the same result elsewhere', async () => {
+    expect((await submit()).body.mail).toBe('sending');
+    await settled();
+    expect(await state()).toBe('sent');
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0]).toMatchObject({ to: 'nowa@x.pl', subject: 'Twój wynik próbnej matury' });
+    expect(sent()[0].text).toContain('https://matura.test/app/#probna-matura/wynik/');
+    expect((await act('trial-open', { token: tokenOf(sent()[0].text) })).body.result.points).toBe(15);
+    // The page asks again after a reload: no second mail.
+    await submit();
+    await settled();
+    expect(sent()).toHaveLength(1);
+  });
+  it('does not go to a signed-in learner', async () => {
+    expect((await submit({}, 'ola')).body.mail).toBeNull();
+    await settled();
+    expect(sent()).toEqual([]);
+    expect((await act('trial-mail', { secret: secret('a'), email: 'x@x.pl' })).status).toBe(404);
+  });
+  it('tries a second time by itself', async () => {
+    resend.mockResolvedValueOnce(new Response('', { status: 500 }));
+    await submit();
+    await settled();
+    expect(sent()).toHaveLength(2);
+    expect(await state()).toBe('sent');
+  });
+  it('says when both tries failed, and sends again on request', async () => {
+    resend.mockRejectedValueOnce(new Error('net')).mockResolvedValueOnce(new Response('', { status: 500 }));
+    const { status, body } = await submit();
+    expect([status, body.result.points]).toEqual([200, 15]);
+    await settled();
+    expect(await state()).toBe('failed');
+    expect((await act('trial-mail', { secret: secret('a') })).body.mail).toBe('sending');
+    await settled();
+    expect(await state()).toBe('sent');
+    expect(sent()).toHaveLength(3);
+  });
+  it('never calls a mail sent that the limit held back', async () => {
+    for (const c of 'bcd') await submit({ secret: secret(c) });
+    await submit();
+    await settled();
+    expect(sent()).toHaveLength(3);
+    expect(await state()).toBe('failed');
+  });
+  it('changes the address and switches the old link off', async () => {
+    await submit();
+    await settled();
+    expect((await act('trial-mail', { secret: secret('a'), email: 'zla' })).status).toBe(400);
+    expect((await act('trial-mail', { secret: secret('a'), email: 'Dobra@x.pl' })).body).toMatchObject({ email: 'dobra@x.pl', mail: 'sending' });
+    await settled();
+    const [old, fresh] = sent();
+    expect(fresh.to).toBe('dobra@x.pl');
+    expect((await act('trial-open', { token: tokenOf(old.text) })).status).toBe(404);
+    expect((await act('trial-open', { token: tokenOf(fresh.text) })).status).toBe(200);
+  });
+  it('keeps the first link when the mail is sent again', async () => {
+    await submit();
+    await settled();
+    await act('trial-mail', { secret: secret('a') });
+    await settled();
+    for (const { text } of sent()) expect((await act('trial-open', { token: tokenOf(text) })).status).toBe(200);
+  });
+  it('listens only to the browser that made the result', async () => {
+    await submit();
+    await settled();
+    expect((await act('trial-mail', { token: tokenOf(sent()[0].text), email: 'x@x.pl' })).status).toBe(400);
+    expect((await act('trial-mail', { secret: secret('z'), email: 'x@x.pl' })).status).toBe(404);
+  });
+  it('does not wait for ever for a send that died', async () => {
+    await submit();
+    await settled();
+    await pg.db.query(`update trial_results set mail_status = 'sending', mail_at = now() - interval '2 minutes'`);
+    expect(await state()).toBe('failed');
   });
 });
 

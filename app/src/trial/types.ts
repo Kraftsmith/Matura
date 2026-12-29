@@ -60,5 +60,7 @@ export type { ExamAnswers as TrialAnswers };
 export interface TrialView {
   /** Where the link went; null for a signed-in learner, who gets none. */
   email: string | null;
+  /** The mail with the link; null when there is none to send. */
+  mail: 'sending' | 'sent' | 'failed' | null;
   result: TrialResult;
 }

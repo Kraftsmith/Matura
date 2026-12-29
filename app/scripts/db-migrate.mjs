@@ -335,6 +335,9 @@ await sql`
     consent_at timestamptz,
     consent_version text,
     lang text not null default 'pl',
+    -- The mail with the link; null for a signed-in learner, who gets none.
+    mail_status text check (mail_status in ('sending', 'sent', 'failed')),
+    mail_at timestamptz,
     created_at timestamptz not null default now(),
     check ((user_id is null) <> (email is null)),
     check ((consent_at is null) = (consent_version is null))
