@@ -7,7 +7,7 @@ import { validateLanguageUseExercises } from './src/data/languageUseExercises.ts
 import { validateListeningSets } from './src/data/listening.ts'
 import { validateReadingSets } from './src/readingCheck.ts'
 
-/** Stops the build on an exercise or a set with a broken key, a writing task off the exam format or a topic without one, a broken topic-test task or oral task, a task missing from the lessons or standing in two, or a finished topic below the minimum; warns about the rest. */
+/** Stops the build on an exercise or a set with a broken key, a writing task off the exam format or a topic without one, a broken topic-test task or oral task, a task missing from the lessons or standing in two, a mock exam off the CKE format, or a finished topic below the minimum; warns about the rest. */
 const checkLanguageUseExercises = (): Plugin => ({
   name: 'check-language-use-exercises',
   async buildStart() {
@@ -28,6 +28,9 @@ const checkLanguageUseExercises = (): Plugin => ({
     const units = module.validateUnits(undefined, undefined, undefined, (src) => existsSync(new URL(`./public${src}`, import.meta.url)))
     if (units.errors.length) this.error(`Lekcje:\n${units.errors.join('\n')}`)
     if (units.warnings.length) this.warn(`Lekcje, czego jeszcze brakuje:\n${units.warnings.join('\n')}`)
+    const { module: exam } = await runnerImport<{ examReport: () => string[] }>('./api/_lib/exam/report.ts', { configFile: false, logLevel: 'silent' })
+    const papers = exam.examReport()
+    if (papers.length) this.error(`Egzamin:\n${papers.join('\n')}`)
     const coverage = module.coverageReport()
     if (coverage.errors.length) this.error(`Objętość kursu (Spec - Egzamin i luki §5):\n${coverage.errors.join('\n')}`)
     if (coverage.warnings.length) this.warn(`Objętość kursu, czego jeszcze brakuje (§5):\n${coverage.warnings.join('\n')}`)

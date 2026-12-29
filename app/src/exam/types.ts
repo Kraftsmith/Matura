@@ -1,0 +1,132 @@
+/**
+ * Shapes of the mock written exam shared by the functions and the app (Claude Doc "Экзамен"). Types only: the papers
+ * and their keys live in api/_lib/exam and reach the browser in parts, so the key cannot be read before the end.
+ */
+
+export type ExamLevel = 'P' | 'R';
+export type ExamPart = 'listening' | 'reading' | 'language' | 'writing';
+
+/** One numbered item, 1 point. With `options` a choice, with `open` a gap, otherwise a letter of the task's options. */
+export interface ExamItem {
+  /** '<task>.<n>', e.g. '4.2'. */
+  id: string;
+  /** The question or the sentence; `___` marks the gap of an open item. */
+  prompt?: string;
+  options?: string[];
+  open?: { maxWords?: number; lang: 'en' | 'pl' };
+  /** Key word transformation: the first sentence and the word to use unchanged. */
+  source?: string;
+  keyword?: string;
+}
+
+export interface ExamText {
+  /** 'A', 'B' for a set of short texts. */
+  label?: string;
+  title?: string;
+  /** Paragraphs parted by an empty line; `[[7.1]]` stands where a sentence was removed. */
+  body: string;
+}
+
+export interface ExamTask {
+  n: number;
+  part: Exclude<ExamPart, 'writing'>;
+  title: string;
+  instructionPl: string;
+  /** Shared options, lettered A, B, C… in this order. */
+  options?: string[];
+  texts?: ExamText[];
+  /** Words in the frame. */
+  box?: string[];
+  items: ExamItem[];
+}
+
+export type ExamWriting =
+  | { level: 'P'; type: string; promptPl: string; bullets: string[] }
+  | { level: 'R'; promptPl: string; topics: { type: string; title: string }[] };
+
+/** A page of a module that helps with a mistake: the app's own address and its name. */
+export interface ReviewLink {
+  moduleId: string;
+  /** Route inside the app, e.g. 'czlowiek/gramatyka/gram-2'. */
+  target: string;
+  titlePl: string;
+}
+
+export interface ExamKey {
+  /** The letter of the right option, or the accepted answers of an open item, the model one first. */
+  answer: string | string[];
+  /** Open items of reading and listening that allow no other answer: numbers, dates, common words. */
+  strict?: boolean;
+  /** The words of the text or the recording with the answer, verbatim. */
+  evidence?: string;
+  explanationPl: string;
+  review?: ReviewLink;
+}
+
+/** What the exam screen gets: no key, no transcript, no model answer. */
+export interface PublicPaper {
+  id: string;
+  level: ExamLevel;
+  number: number;
+  minutes: number;
+  tasks: ExamTask[];
+  writing: ExamWriting;
+}
+
+export type ExamAnswers = Record<string, string>;
+
+export interface ExamWork {
+  answers: ExamAnswers;
+  text: string;
+  /** Extended level: which of the two topics the text is about. */
+  topicIndex?: 0 | 1;
+}
+
+export type ItemVerdict = 'right' | 'wrong' | 'empty' | 'tooLong' | 'wrongLanguage';
+
+/** The learner's own marks by the CKE criteria, the same marks as in the module's writing tasks. */
+export type WritingCheck =
+  | { level: 'P'; bullets: number[]; spojnosc: number; zakres: number; poprawnosc: number }
+  | { level: 'R'; content: number[]; form: number[]; spojnosc: number; zakres: number; poprawnosc: number };
+
+/** Points given by the teacher, criterion by criterion. */
+export interface WritingPoints {
+  tresc: number;
+  spojnosc: number;
+  zakres: number;
+  poprawnosc: number;
+}
+
+export interface PartResult {
+  part: ExamPart;
+  /** null: the text is not marked yet. */
+  points: number | null;
+  max: number;
+}
+
+export interface ReviewAdvice extends ReviewLink {
+  lost: number;
+  /** The items it helps with. */
+  items: string[];
+}
+
+export interface ExamResult {
+  points: number;
+  /** 60, or the maximum without the text while it is not marked. */
+  max: number;
+  /** null while the text is not marked. */
+  percent: number | null;
+  /** 18 at P; the extended level has no threshold in 2027. */
+  threshold: number | null;
+  /** null without a threshold, and while the missing marks of the text can still decide. */
+  passed: boolean | null;
+  parts: PartResult[];
+  /** The part with the most points lost. */
+  weakest: ExamPart | null;
+  verdicts: Record<string, ItemVerdict>;
+  /** Items the learner counted as right themselves. */
+  credited: string[];
+  /** Items the learner may still count as right. */
+  creditable: string[];
+  review: ReviewAdvice[];
+}
