@@ -263,7 +263,7 @@ export const MaturaView: React.FC = () => {
         </ul>
         <p className="text-base leading-6 text-ink">{t('matura.oralPoints', { pts: fact('oralPoints'), p: fact('passThreshold'), k: pointsAt(fact('passThreshold'), fact('oralPoints')) })}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <a href={`#matura/${ORAL_MOCK_ITEM}`} className={buttonClass('secondary', 'sm')}>
+          <a href={`#egzamin/${ORAL_MOCK_ITEM}`} className={buttonClass('secondary', 'sm')}>
             {t('matura.oralMock')}
           </a>
           {!isTeacher && speaking.next && (

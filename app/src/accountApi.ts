@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-const request = async <T>(method: string, url: string, body?: unknown): Promise<T> => {
+export const request = async <T>(method: string, url: string, body?: unknown): Promise<T> => {
   const res = await fetch(url, {
     method,
     headers: body === undefined ? undefined : { 'content-type': 'application/json' },

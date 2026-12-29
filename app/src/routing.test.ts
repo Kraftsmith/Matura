@@ -132,3 +132,14 @@ describe('routes for the calendar and the lessons page', () => {
     expect(pageTargets(parseHash('#kalendarz'))).toEqual([]);
   });
 });
+
+describe('addresses of the exam', () => {
+  const id = '3f2b8c1e-5a4d-4c3b-9e2f-1a2b3c4d5e6f';
+  it('open the section, a paper, an attempt, its result and the oral exam', () => {
+    for (const address of ['egzamin', 'egzamin/p1', 'egzamin/r2', 'egzamin/ustny', `egzamin/proba/${id}`, `egzamin/wynik/${id}`]) expect(toHash(parseHash(`#${address}`))).toBe(address);
+    expect(parseHash(`#egzamin/wynik/${id}`)).toMatchObject({ examPage: 'wynik', item: id });
+  });
+  it('fall back to the section when the rest is not an address', () => {
+    for (const address of ['egzamin/x9', 'egzamin/proba', 'egzamin/proba/nonsense']) expect(toHash(parseHash(`#${address}`))).toBe('egzamin');
+  });
+});

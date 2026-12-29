@@ -21,7 +21,7 @@ const TASK_LABEL = { rola: 'speak.task1', opis: 'speak.task2', material: 'speak.
 type Step = { kind: 'intro' } | { kind: 'warmup' } | { kind: 'task'; index: number } | { kind: 'summary' };
 type Drawn = { task: OralTask; moduleId: string }[];
 
-/** "Próbna matura ustna" (#matura/proba-ustna, Spec - Egzamin i luki §7.5). */
+/** "Próbna matura ustna" (#egzamin/ustny, Spec - Egzamin i luki §7.5). */
 export const OralMockView: React.FC = () => {
   const { t } = useSettings();
   const { saveOralMock } = useProgress();
@@ -71,7 +71,7 @@ export const OralMockView: React.FC = () => {
 
   const topic = (id: string) => allModules.find((m) => m.id === id);
   const back = (
-    <a href="#matura" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+    <a href="#egzamin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
       <ArrowLeft className="h-4 w-4" />
       {step.kind === 'task' || step.kind === 'warmup' ? t('mock.quit') : t('mock.back')}
     </a>

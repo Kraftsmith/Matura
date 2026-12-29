@@ -1,7 +1,6 @@
 import React from 'react';
 import type { MaturaModule } from '../types';
 import { LockKeyhole, X } from 'lucide-react';
-import { matura } from '../data/exam';
 import { useCanOpen } from '../access';
 import { isGuest } from '../guest/guestUser';
 import { useSettings } from '../useSettings';
@@ -30,8 +29,8 @@ interface SidebarProps {
   /** Cards marked "Do powtórki" across all decks. */
   reviewCount: number;
   fiszkiActive: boolean;
-  /** The "Matura" section is open. */
-  maturaActive: boolean;
+  /** The "Egzamin" section is open. */
+  examActive: boolean;
   testScoresMap: Record<string, number>;
   /** The teacher's menu: the panel with the calendar and the homework in it, then the modules; no progress of their own. */
   isTeacher: boolean;
@@ -44,7 +43,7 @@ interface SidebarProps {
   onSelectUnit: (unitId: string) => void;
   onSelectDashboard: () => void;
   onSelectFiszki: () => void;
-  onSelectMatura: () => void;
+  onSelectExam: () => void;
   onSelectSchedule: () => void;
   onSelectHomework: () => void;
   isOpen: boolean;
@@ -73,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   deckSizeMap,
   reviewCount,
   fiszkiActive,
-  maturaActive,
+  examActive,
   testScoresMap,
   isTeacher,
   dashboardActive,
@@ -83,7 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectUnit,
   onSelectDashboard,
   onSelectFiszki,
-  onSelectMatura,
+  onSelectExam,
   onSelectSchedule,
   onSelectHomework,
   isOpen,
@@ -142,13 +141,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {row(t('side.teacherPanel'), dashboardActive, onSelectDashboard)}
               {scheduleRow && planRow(scheduleRow, onSelectSchedule, true)}
               {homeworkRow && planRow(homeworkRow, onSelectHomework, true)}
+              {row(t('exam.title'), examActive, onSelectExam)}
             </>
           ) : (
             <>
               {row(t('side.myProgress'), dashboardActive, onSelectDashboard)}
               {scheduleRow && planRow(scheduleRow, onSelectSchedule)}
               {row(t('side.flashcards'), fiszkiActive, onSelectFiszki, reviewCount > 0 ? t('side.toReview', { n: reviewCount }) : undefined)}
-              {row(t('matura.nav', { year: matura.year }), maturaActive, onSelectMatura)}
+              {row(t('exam.title'), examActive, onSelectExam)}
             </>
           )}
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, GraduationCap, Menu, Palette, LayoutDashboard, ChevronDown, LogIn, LogOut, Settings, UserRound } from 'lucide-react';
-import { matura } from '../data/exam';
+import { BookOpen, Menu, Palette, LayoutDashboard, ChevronDown, LogIn, LogOut, Settings, UserRound } from 'lucide-react';
 import type { SectionType } from '../types';
 import { Button } from './ui';
 import { useSettings } from '../useSettings';
@@ -126,19 +125,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                     </div>
                     <div className="my-1 border-t border-line-soft" />
                   </>
-                )}
-                {isTeacher && (
-                  <a
-                    href="#matura"
-                    role="menuitem"
-                    onClick={() => setUserMenuOpen(false)}
-                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-base leading-6 hover:bg-hero focus-visible:bg-hero focus-visible:outline-none ${
-                      activeSection === 'matura' ? 'font-semibold text-primary' : 'text-ink'
-                    }`}
-                  >
-                    <GraduationCap className="h-5 w-5 text-ink-2" />
-                    {t('matura.nav', { year: matura.year })}
-                  </a>
                 )}
                 <button
                   type="button"

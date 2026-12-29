@@ -107,9 +107,11 @@ describe('addresses of the oral tasks (§7.1)', () => {
   it('opens tasks 1 and 3 of a topic and the mock exam', () => {
     expect(parseHash('#czlowiek/rola')).toMatchObject({ moduleId: 'czlowiek', section: 'rola' });
     expect(parseHash('#praca/material')).toMatchObject({ moduleId: 'praca', section: 'material' });
-    expect(parseHash('#matura/proba-ustna')).toMatchObject({ section: 'matura', item: 'proba-ustna' });
-    expect(parseHash('#matura/cos')).toMatchObject({ section: 'matura', item: undefined });
-    expect(toHash({ moduleId: 'czlowiek', section: 'matura', item: 'proba-ustna' })).toBe('matura/proba-ustna');
+    expect(parseHash('#egzamin/ustny')).toMatchObject({ section: 'egzamin', item: 'ustny' });
+    // The old address still opens.
+    expect(parseHash('#matura/proba-ustna')).toMatchObject({ section: 'egzamin', item: 'ustny' });
+    expect(parseHash('#matura/cos').item).toBeUndefined();
+    expect(toHash({ moduleId: 'czlowiek', section: 'egzamin', item: 'ustny' })).toBe('egzamin/ustny');
     expect(toHash({ moduleId: 'czlowiek', section: 'rola' })).toBe('czlowiek/rola');
   });
 

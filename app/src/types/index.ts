@@ -30,7 +30,9 @@ export type SectionType =
   /** The bell's full list. */
   | 'powiadomienia'
   /** The exam in one place: dates, what passing needs, the exam map, rules (Spec - Egzamin i luki §12). */
-  | 'matura';
+  | 'matura'
+  /** The mock exams: the papers, an attempt, a result, the oral exam. */
+  | 'egzamin';
 
 export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb' | 'idiom' | 'phrasal_verb' | 'phrase';
 

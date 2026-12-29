@@ -62,6 +62,8 @@ const CalendarPage = lazy(() => import('./components/schedule/CalendarPage'));
 const HomeworkListPage = lazy(() => import('./components/teacher/HomeworkListPage'));
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
 
+const ExamHomePage = lazy(() => import('./components/exam/ExamHomePage'));
+
 const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'zadania', 'kalendarz'];
 
 export function App() {
@@ -143,7 +145,7 @@ export function App() {
   const handleOpenDeck = (moduleId: string) => navigate({ moduleId, section: 'fiszki', fromHub: true });
   const handleOpenReview = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub', item: REVIEW_ITEM });
   const handleOpenHub = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub' });
-  const handleOpenMatura = () => navigate({ moduleId: DEFAULT_MODULE, section: 'matura' });
+  const handleOpenExam = () => navigate({ moduleId: DEFAULT_MODULE, section: 'egzamin' });
   const handleBackToClass = () => navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
   const handleOpenLesson = useCallback((id: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', lessonId: id }), [navigate]);
   const handleCalendar = useCallback((day: string | undefined, lessonId?: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', item: day, lessonId }), [navigate]);
@@ -274,7 +276,7 @@ export function App() {
           deckSizeMap={deckSizeMap}
           reviewCount={reviewCount}
           fiszkiActive={inFiszkiModule}
-          maturaActive={activeSection === 'matura'}
+          examActive={activeSection === 'egzamin' || activeSection === 'matura'}
           testScoresMap={testScoresMap}
           isTeacher={isTeacher}
           dashboardActive={activeSection === 'dashboard'}
@@ -286,7 +288,7 @@ export function App() {
           onSelectModule={handleModuleChange}
           onSelectDashboard={handleBackToClass}
           onSelectFiszki={handleOpenHub}
-          onSelectMatura={handleOpenMatura}
+          onSelectExam={handleOpenExam}
           onSelectSchedule={handleOpenSchedule}
           onSelectHomework={handleOpenHomework}
           isOpen={sidebarOpen}
@@ -433,7 +435,13 @@ export function App() {
 
           {activeSection === 'design-system' && <DesignSystemShowcase />}
 
-          {activeSection === 'matura' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : <MaturaView />)}
+          {activeSection === 'matura' && <MaturaView />}
+
+          {activeSection === 'egzamin' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : (
+            <Suspense fallback={null}>
+              <ExamHomePage />
+            </Suspense>
+          ))}
 
           {activeSection === 'profile' && !guest && <ProfilePage />}
 
