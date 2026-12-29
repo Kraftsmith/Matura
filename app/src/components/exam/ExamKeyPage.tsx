@@ -9,7 +9,7 @@ import { useUser } from '../../useUser';
 import { Button, buttonClass } from '../ui';
 import { Explanation, Fold, Transcript } from './ExamAnswers';
 import { ExamHeader } from './ExamShell';
-import { Marked, OptionList, TextBlock } from './ExamTasks';
+import { Marked, OptionList, TextBlock, WordBox } from './ExamTasks';
 
 const Item: React.FC<{ view: ExamKeyView; task: ExamTask; item: ExamItem }> = ({ view, task, item }) => {
   const key = view.keys[item.id];
@@ -96,6 +96,7 @@ const View: React.FC<{ view: ExamKeyView }> = ({ view }) => {
                       <OptionList options={task.options} />
                     </Fold>
                   )}
+                  {task.box && <WordBox words={task.box} />}
                   <ul className="divide-y divide-line-soft border-t border-line-soft">
                     {task.items.map((item) => (
                       <Item key={item.id} view={view} task={task} item={item} />

@@ -4,7 +4,12 @@ import { useEffect } from 'react';
 let question: string | undefined;
 
 /** False when the person chose to stay. */
-export const mayLeave = (): boolean => question === undefined || window.confirm(question);
+export const mayLeave = (): boolean => {
+  if (question !== undefined && !window.confirm(question)) return false;
+  // A click on a link is followed by a change of the address: the same leaving is not asked about twice.
+  question = undefined;
+  return true;
+};
 
 /** While `text` is set, leaving the page asks it first; closing the tab brings up the browser's own question. */
 export const useLeaveGuard = (text: string | undefined) => {

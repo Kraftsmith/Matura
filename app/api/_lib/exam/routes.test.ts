@@ -15,7 +15,7 @@ vi.mock('@neondatabase/serverless', () => ({
 }));
 vi.mock('./papers.js', () => ({ papers: shelf.papers, paperById: (id: unknown) => (shelf.papers as ExamPaper[]).find((p) => p.id === id) }));
 
-const { GET, POST } = await import('../../progress.js');
+const { GET, POST, PUT } = await import('../../progress.js');
 const { GET: classGET } = await import('../../class.js');
 const { roughStanding } = await import('../notify.js');
 
@@ -344,6 +344,12 @@ describe('the teacher', () => {
     const higher = { ...own, range: 4 };
     expect((await oral('ewa', { student: 'ola', at, points: higher })).status).toBe(200);
     expect((await call<{ state: ProgressState }>('ola', '')).body.state.oralMocks).toEqual([{ at, tasks, points: own, teacher: higher }]);
+    // The learner's own save neither forges the teacher's points nor wipes them out.
+    for (const extra of [{ teacher: { ...own, range: 0 } }, {}]) {
+      const body = JSON.stringify({ oralMocks: [{ at, tasks, points: own, ...extra }] });
+      expect((await PUT(new Request('http://localhost/api/progress', { method: 'PUT', headers: { cookie: 'matura_session=ola' }, body }))).status).toBe(200);
+      expect((await call<{ state: ProgressState }>('ola', '')).body.state.oralMocks).toEqual([{ at, tasks, points: own, teacher: higher }]);
+    }
     expect((await oral('adam', { student: 'ola', at, points: own })).status).toBe(404);
     expect((await oral('ola', { student: 'ola', at, points: own })).status).toBe(404);
     expect((await oral('ewa', { student: 'ola', at: 'other', points: own })).status).toBe(404);

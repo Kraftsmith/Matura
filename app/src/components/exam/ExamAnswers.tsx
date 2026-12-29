@@ -5,7 +5,7 @@ import type { I18nKey } from '../../i18n';
 import { useSettings } from '../../useSettings';
 import { Button } from '../ui';
 import { answerText, itemAnchor } from '../../exam/facts';
-import { Marked, OptionList, TextBlock } from './ExamTasks';
+import { Marked, OptionList, TextBlock, WordBox } from './ExamTasks';
 
 const WHY: Partial<Record<ItemVerdict, I18nKey>> = { tooLong: 'exam.tooLong', wrongLanguage: 'exam.wrongLanguage' };
 
@@ -167,6 +167,7 @@ export const TaskAnswers: React.FC<AnswersProps & { task: ExamTask }> = ({ task,
         <span className="tabular-nums">{t('exam.xOfY', { x: got, y: task.items.length })}</span>
         <ChevronDown aria-hidden className="h-5 w-5 text-ink-2 transition-transform group-open:rotate-180" />
       </summary>
+      {task.box && <WordBox words={task.box} />}
       <ul className="divide-y divide-line-soft border-t border-line-soft">
         {task.items.map((item) => (
           <Item key={item.id} task={task} item={item} {...props} />

@@ -53,6 +53,15 @@ export const Prompt: React.FC<{ item: ExamItem }> = ({ item }) => (
   </span>
 );
 
+/** The words to choose from, in a frame as on paper. */
+export const WordBox: React.FC<{ words: string[] }> = ({ words }) => (
+  <ul lang="en" className="mb-2 inline-flex flex-wrap gap-x-5 gap-y-1 rounded border border-ink-2 px-4 py-2 text-base leading-6 font-semibold">
+    {words.map((w) => (
+      <li key={w}>{w}</li>
+    ))}
+  </ul>
+);
+
 /** The shared options of a task, A to F. */
 export const OptionList: React.FC<{ options: string[] }> = ({ options }) => (
   <ul lang="en" className="divide-y divide-line-soft text-base leading-6">
@@ -210,13 +219,7 @@ export const TaskCard: React.FC<{ task: ExamTask; answers: Record<string, string
       ) : (
         questions
       )}
-      {task.box && (
-        <ul lang="en" className="mb-2 inline-flex flex-wrap gap-x-5 gap-y-1 rounded border border-ink-2 px-4 py-2 text-base leading-6 font-semibold">
-          {task.box.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-      )}
+      {task.box && <WordBox words={task.box} />}
       {gaps.length > 0 &&
         (task.part === 'language' ? (
           <ul className="divide-y divide-line-soft">
