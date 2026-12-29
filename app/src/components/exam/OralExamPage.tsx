@@ -272,7 +272,7 @@ const Recordings: React.FC<{ clips: Record<string, Clip> }> = ({ clips }) => {
 };
 
 /** The learner listens to the recordings and gives the 30 points. */
-const MarkScreen: React.FC<{ set: OralSet; clips: Record<string, Clip>; onSaved: () => void; onAgain: () => void }> = ({ set, clips, onSaved, onAgain }) => {
+const MarkScreen: React.FC<{ set: OralSet; clips: Record<string, Clip>; onSaved: (saved: boolean) => void; onAgain: () => void }> = ({ set, clips, onSaved, onAgain }) => {
   const { t } = useSettings();
   const { saveOralMock } = useProgress();
   const [draft, setDraft] = useState<OralDraft>({ tasks: set.tasks.map(() => undefined) });
@@ -280,11 +280,12 @@ const MarkScreen: React.FC<{ set: OralSet; clips: Record<string, Clip>; onSaved:
   const change = (fn: (d: OralDraft) => OralDraft) => {
     setDraft(fn);
     setState('idle');
+    onSaved(false);
   };
   const save = () => {
     if (!isOralComplete(draft)) return setState('missing');
     saveOralMock({ at: set.at, tasks: set.tasks, points: draft });
-    onSaved();
+    onSaved(true);
     setState('saved');
   };
   useEffect(() => {
@@ -387,7 +388,7 @@ const OralExamPage: React.FC<{ onRunning: (running: boolean) => void }> = ({ onR
   };
 
   if (set && running) return <PartScreen key={step} part={PARTS[step]} set={set} voice={voice} onDone={next} onQuit={leave} />;
-  if (set) return <MarkScreen key={set.at} set={set} clips={voice.clips} onSaved={() => setSaved(true)} onAgain={leave} />;
+  if (set) return <MarkScreen key={set.at} set={set} clips={voice.clips} onSaved={setSaved} onAgain={leave} />;
 
   const free = allModules.find((m) => m.id === freeAccountModules[0]);
   return (

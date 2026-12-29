@@ -81,11 +81,11 @@ export const attemptsOf = async (userId: string): Promise<Attempt[]> => {
 };
 
 /** Hands in the attempts whose time has run out. Once `opened` the result is seen and the answers cannot change; until then late ones are taken. */
-export const closeExpired = async (userId: string, paperId: string, opened: boolean): Promise<void> => {
+export const closeExpired = async (userId: string, paperId: string, opened: boolean, lateHours = 0): Promise<void> => {
   await db()`
     update exam_attempts set submitted_at = started_at + make_interval(mins => minutes, secs => paused_seconds), closed_by_clock = ${!opened}::boolean
     where user_id = ${userId} and paper_id = ${paperId} and (submitted_at is null or closed_by_clock) and aborted_at is null
-      and started_at + make_interval(mins => minutes, secs => paused_seconds) <= now()`;
+      and started_at + make_interval(mins => minutes, secs => paused_seconds, hours => ${lateHours}::int) <= now()`;
 };
 
 /** A second click or a second device gets the attempt already running: one open attempt for a paper. */

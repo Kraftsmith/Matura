@@ -282,7 +282,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
   };
 
   // The points on this page may have changed since the list was read.
-  const same = attempts.filter((a) => a.paperId === attempt.paperId).map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a)).map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a));
+  const same = attempts.filter((a) => a.paperId === attempt.paperId).map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a));
   const waits = result.percent === null;
   const teacher = review.teacherPoints !== null;
   const handedIn = attempt.submittedAt ?? attempt.endsAt;
@@ -373,10 +373,6 @@ const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
   const { t } = useSettings();
   const { user, markSignedOut } = useUser();
   const { refresh, allStates } = useProgress();
-  const states = useRef(allStates);
-  useEffect(() => {
-    states.current = allStates;
-  }, [allStates]);
   const [state, setState] = useState<{ review: ExamReview; attempts: ExamMark[] } | 'failed' | 'missing' | 'waiting' | null>(null);
   const asked = useRef(0);
   const load = useCallback(async () => {
@@ -387,8 +383,9 @@ const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
       // Reading the result closes an exam whose time is over: the answers of this browser have to be there first.
       if (unsent(user.id, attemptId)) return my === asked.current ? setState('failed') : undefined;
       const review = await fetchReview(attemptId);
+      // The class loads by itself, maybe later than this: its attempts are read while drawing.
       const attempts = review.learner
-        ? (states.current[review.learner.id]?.exams ?? [])
+        ? []
         : (await fetchExams()).attempts.filter((a) => a.state === 'done').map((a): ExamMark => ({ ...a, at: a.submittedAt ?? a.endsAt }));
       if (my !== asked.current) return;
       setState({ review, attempts });
@@ -396,18 +393,21 @@ const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
       void refresh();
     } catch (e) {
       if (my !== asked.current) return;
-      if (user.role === 'teacher' && e instanceof ApiError && e.status === 409) setState('waiting');
+      if (e instanceof ApiError && e.state === 'waiting') setState('waiting');
       else if (e instanceof ApiError && e.state === 'open') window.location.replace(`#egzamin/proba/${attemptId}`);
       else if (e instanceof ApiError && e.status === 401) markSignedOut();
       else setState(e instanceof ApiError && (e.status === 404 || e.status === 409) ? 'missing' : 'failed');
     }
-  }, [attemptId, user.id, user.role, markSignedOut, refresh]);
+  }, [attemptId, user.id, markSignedOut, refresh]);
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     void load();
   }, [load]);
 
-  if (state && typeof state === 'object') return <Result key={attemptId} first={state.review} attempts={state.attempts} />;
+  if (state && typeof state === 'object') {
+    const { learner } = state.review;
+    return <Result key={attemptId} first={state.review} attempts={learner ? (allStates[learner.id]?.exams ?? []) : state.attempts} />;
+  }
   return (
     <div className="grid gap-6">
       <ExamHeader title={t('exam.result')} />

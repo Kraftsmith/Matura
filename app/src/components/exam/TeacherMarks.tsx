@@ -38,7 +38,8 @@ export const TeacherMarks: React.FC<{ review: ExamReview; onSave: (points: Writi
   };
 
   return (
-    <>
+    // What is typed while the points travel would look saved.
+    <fieldset disabled={state === 'saving'} className="contents">
       <h4 className="text-xl leading-7 font-semibold">{t('exam.mark')}</h4>
       {review.check && <p className="text-base leading-6">{t('oral.selfMark', { x: ownPoints(review.check, words), y: maxScore[level] })}</p>}
       <div className="divide-y divide-line-soft">
@@ -71,13 +72,13 @@ export const TeacherMarks: React.FC<{ review: ExamReview; onSave: (points: Writi
         <p className="mr-auto text-base leading-6">
           {t('exam.total')} <b className="font-semibold tabular-nums">{t('exam.xOfY', { x: full ? total : '…', y: maxScore[level] })}</b>
         </p>
-        <Button onClick={() => void save()} disabled={state === 'saving'}>
+        <Button onClick={() => void save()}>
           {t('exam.saveMark')}
         </Button>
       </div>
       <p role="status" className={`text-base leading-6 empty:hidden ${state === 'saved' ? 'font-semibold text-primary' : 'text-warning'}`}>
         {state === 'saved' ? t('oral.saved') : state === 'missing' ? t('exam.markMissing') : state === 'failed' ? t('exam.markFailed') : ''}
       </p>
-    </>
+    </fieldset>
   );
 };

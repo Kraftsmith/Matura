@@ -62,14 +62,13 @@ export const TeacherPaperItem: React.FC<{ paper: PaperCard; attempts: ExamStandi
       chip={paper.released ? undefined : <Chip>{t('exam.unreleased')}</Chip>}
       actions={
         <>
+          {paper.released && assign.button}
           {/* A learner does not see an unreleased paper: the teacher sits it first. */}
-          {paper.released
-            ? assign.button
-            : paper.open && (
-                <a href={running ? `#egzamin/proba/${running.id}` : `#egzamin/${paper.id}`} className={cardLink('secondary')}>
-                  {t(running ? 'exam.continue' : 'exam.sitIt')}
-                </a>
-              )}
+          {(running || (!paper.released && paper.open)) && (
+            <a href={running ? `#egzamin/proba/${running.id}` : `#egzamin/${paper.id}`} className={cardLink('secondary')}>
+              {t(running ? 'exam.continue' : 'exam.sitIt')}
+            </a>
+          )}
           {paper.open ? (
             <a href={`#egzamin/odpowiedzi/${paper.id}`} className={TEXT_LINK}>
               {t('exam.withAnswers')}

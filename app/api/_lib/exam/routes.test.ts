@@ -276,6 +276,15 @@ describe('the teacher', () => {
     await age(attempt.id, 24 * 60);
     expect((await review(attempt.id, 'ewa')).body.result.points).toBe(3);
   });
+  it('closes an old attempt without touching the newer one whose answers may still come', async () => {
+    const first = await start();
+    await age(first.attempt.id, 60 * 24 * 3);
+    const second = await start();
+    await age(second.attempt.id, 180);
+    expect((await review(first.attempt.id, 'ewa')).status).toBe(200);
+    expect((await review(second.attempt.id, 'ewa')).body).toEqual({ error: 'wrong_state', state: 'waiting' });
+    expect((await save(second.attempt.id, { answers: { '1.1': 'B' } })).status).toBe(200);
+  });
   it('gives points for the text that stand instead of the learner’s own', async () => {
     const id = await handedIn();
     const check = { level: 'P', bullets: [2, 2, 2, 2], spojnosc: 2, zakres: 3, poprawnosc: 2 };

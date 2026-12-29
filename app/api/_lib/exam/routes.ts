@@ -142,15 +142,14 @@ export const examGet = async (req: Request, params: URLSearchParams): Promise<Re
   const state = stateOf(found.a);
   if (resource === 'exam') return state === 'open' ? json(runOf(found.a, found.paper)) : wrongState(state);
   if (resource !== 'exam-review') return notFound();
-  if (state !== 'done') return wrongState(state);
+  if (state !== 'done') return wrongState(work ? 'waiting' : state);
   // From the moment the key is shown the answers cannot change, so time that ran out becomes a submission first.
   // The teacher does not cut off the answers still on their way from the learner's browser: they wait for the learner, or for a day.
-  const late = found.a.now.getTime() > found.a.endsAt.getTime() + LATE_HOURS * 3_600_000;
-  if (!work || late) await closeExpired(found.a.userId, found.a.paperId, true);
+  await closeExpired(found.a.userId, found.a.paperId, true, work ? LATE_HOURS : 0);
   const all = await attemptsOf(found.a.userId);
   // A pause saved at the same moment may have moved the end: without a submission there is no key.
   const now = all.find((x) => x.id === found.a.id);
-  if (!now || !isSettled(now)) return wrongState(now ? stateOf(now) : 'done');
+  if (!now || !isSettled(now)) return wrongState(work ? 'waiting' : now ? stateOf(now) : 'done');
   return json({ ...reviewOf(now, found.paper, all), ...(work ? { learner: work.learner } : {}) });
 };
 
