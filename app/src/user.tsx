@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, fetchClass, fetchMe, logout, patchMe } from './accountApi';
 import { AuthGate, type GateStatus } from './components/auth/AuthGate';
 import { RETURN_KEY } from './components/auth/returnTo';
@@ -7,8 +7,13 @@ import { readGuestUser, writeGuestLevel } from './guest/guestUser';
 import { claimedBy, dropClaim } from './guest/transfer';
 import { UserContext, type UserValue } from './user-context';
 import { publicPage } from './userRoute';
+import { useHash } from './trial/useHash';
 import { useSettings } from './useSettings';
 import type { AccountUser, ClassStudent } from './users';
+
+const TrialApp = lazy(() => import('./components/trial/TrialApp'));
+/** The short trial matura: outside the gate and the app, open to anybody, also where a session is over. */
+const TRIAL_PAGE = /^#\/?probna-matura(\/|$)/;
 
 const takeReturnTo = (): string | undefined => {
   try {
@@ -225,6 +230,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : null,
     [user, guest, status, students, classLoaded, refreshClass, setGuestAccount, signOut, markSignedOut],
   );
+
+  const hash = useHash();
+  if (TRIAL_PAGE.test(hash)) {
+    return (
+      <Suspense fallback={null}>
+        <TrialApp hash={hash} signedIn={status === 'loading' ? undefined : status === 'ready'} />
+      </Suspense>
+    );
+  }
 
   return (
     <UserContext.Provider value={value}>

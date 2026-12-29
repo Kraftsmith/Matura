@@ -19,6 +19,21 @@
   }
 }
 
+/* The trial matura already wears the four colours of the design (ink, teal, ochre, white); the rest of the app follows later. */
+.trial-palette {
+  --color-primary: #126975;
+  --color-primary-hover: #155762;
+  --color-primary-tint: #E3EDEE;
+  --color-primary-tint-2: #D0E1E3;
+  --color-ink-2: #5D6064;
+  --color-page: #EDEDEE;
+  --color-line-soft: #EDEDEE;
+  --color-chip: #D2D3D3;
+  --color-error: #965A00;
+  --color-warning: #965A00;
+  --color-warning-tint: #F2EBE0;
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
