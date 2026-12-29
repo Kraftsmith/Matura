@@ -1,6 +1,6 @@
 # Próbna matura: тексты, вопросы и ключи
 
-Основа — макет [Test Exam](https://claude.ai/artifact/8BdpAfmCZyeReoJNMerrw2), экраны 88–90 и 92. Проверено 2026-12-29: уровень P, один верный ответ на вопрос, доказательство есть в тексте, грамматика вопросов 11 и 15 входит в список уровня P (Informator CKE). Отличия от макета: в вопросе 3 добавлено слово «thing», в вопросе 13 вариант A «on» заменён на «to», потому что «on» спорный.
+Основа — макет [Test Exam](https://claude.ai/artifact/8BdpAfmCZyeReoJNMerrw2), экраны 88–90 и 92. Проверено 2026-12-29: уровень P, один верный ответ на вопрос, доказательство есть в тексте, грамматика вопросов 11 и 15 входит в список уровня P (Informator CKE). Отличия от макета: текст для чтения и вопросы 6–10 новые, потому что текст в макете повторял историю из задания 7 Arkusza 1; в вопросе 3 добавлено слово «thing», в вопросе 13 вариант A «on» заменён на «to», потому что «on» спорный.
 
 ## Rozumienie ze słuchu
 
@@ -22,21 +22,21 @@ Usłyszysz wypowiedź wolontariuszki. Wybierz właściwą odpowiedź. Голос
 
 Przeczytaj tekst. Wybierz właściwą odpowiedź.
 
-**Tents, drills and novels**
+**Bread at four in the morning**
 
-Three years ago the library in Hallby was almost empty. Most people read on their phones, and the town council was planning to close the building. Then Nora Lind, who had just started working there, noticed something. A visitor asked if she could borrow a drill. She needed it for ten minutes, and a new one cost more than she wanted to pay.
+Ella Marsh has a small bakery in Dunmore. Like most bakers, she starts work at two in the morning, and for years she worked alone with the door locked. The shop opened at eight. One winter night somebody knocked on the window. It was a nurse on her way home from the hospital. She had smelled the bread from the street, and she wanted to know if she could buy a roll.
 
-Nora wrote to the people of Hallby and asked them to give the library things they rarely used. In one month she received over two hundred objects: tents, sewing machines, a chocolate fountain and four drills. Now anyone with a library card can take one home for a week, free of charge. If something breaks, nobody has to pay. Volunteers repair it every Thursday, and visitors can sit down and learn how to do it themselves.
+Ella gave her one for free and thought about it all day. How many people in Dunmore were awake at that hour? A week later she put a lamp and two chairs outside and opened the door at four. The first customers were nurses and taxi drivers. Then students began to come before their exams. Nobody can order a cake or a sandwich at that time: there is only warm bread, butter and tea, and people pay what they want.
 
-The council has changed its plans. The library is open longer than before, and twice as many people come in. “They come for a tent and leave with a novel,” Nora says. “I didn’t expect that.” Two nearby towns have already asked her for advice. She always tells them the same thing: don’t buy anything. Ask your neighbours first, because they will care more about things that used to be theirs.
+Ella was afraid that she would lose money, but those early hours are now her best. There is one thing she had not expected, though. “People who work at night are often lonely,” she says. “Here they sit down and talk to strangers. Two of my customers are getting married in June.” When other bakers ask her how to begin, she does not talk about bread. “Unlock the door,” she says, “and see who is already outside.”
 
 | Nr | Pytanie | A | B | C | D | Klucz | Wyjaśnienie |
 |---|---|---|---|---|---|---|---|
-| 6 | Three years ago the library | was going to be closed. | had just been opened. | was moving to a new building. | was popular with young people. | A | „The town council was planning to close the building”. |
-| 7 | Nora got her idea from | a newspaper article. | the town council. | a visitor’s question. | one of the volunteers. | C | „A visitor asked if she could borrow a drill”. |
-| 8 | What happens when an object breaks? | The borrower pays for it. | The borrower buys a new one. | The library throws it away. | Volunteers repair it. | D | „Nobody has to pay. Volunteers repair it every Thursday”. |
-| 9 | What surprised Nora? | People gave the library a lot of tents. | People who come for objects also borrow books. | The library is open longer than before. | Visitors want to learn how to repair things. | B | „They come for a tent and leave with a novel”, „I didn’t expect that”. |
-| 10 | What does Nora tell other towns to do? | ask local people for things | buy good tools | charge a small fee | start with books | A | „Don’t buy anything. Ask your neighbours first”. |
+| 6 | For years Ella | baked while the shop was closed. | sold bread only at night. | kept the shop open all day and night. | worked in a hospital. | A | „For years she worked alone with the door locked”. |
+| 7 | Ella got her idea from | a taxi driver. | another baker. | a woman who wanted to buy a roll. | a group of students. | C | Pielęgniarka zapukała w okno i „wanted to know if she could buy a roll”. |
+| 8 | What can people get at four in the morning? | a sandwich to take away | a birthday cake | free coffee | bread with butter | D | „There is only warm bread, butter and tea”. Ciasta ani kanapki nie można wtedy zamówić. |
+| 9 | What surprised Ella? | She started to lose money. | Her customers get to know each other. | Students wanted to work for her. | Nobody wanted to come so early. | B | „There is one thing she had not expected”: „Here they sit down and talk to strangers”. |
+| 10 | What does Ella tell other bakers to do? | let people in while they are working | bake better bread | open a second shop | ask customers what they want to eat | A | „Unlock the door”, „see who is already outside”. |
 
 ## Znajomość środków językowych
 

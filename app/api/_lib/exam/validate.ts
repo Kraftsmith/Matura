@@ -9,7 +9,10 @@ const READING_WORDS = { P: [1100, 1500], R: [1400, 1800] } as const;
 const MODEL_WORDS = { P: [100, 150], R: [200, 250] } as const;
 const outside = (n: number, [min, max]: readonly [number, number]) => n < min || n > max;
 
-const checkItem = (paper: ExamPaper, task: ExamTask, item: ExamItem): string[] => {
+/** What the checks of the tasks and keys need: a full paper or the short trial. */
+type Sheet = Pick<ExamPaper, 'tasks' | 'keys' | 'recordings'>;
+
+const checkItem = (paper: Sheet, task: ExamTask, item: ExamItem): string[] => {
   const problems: string[] = [];
   const key = paper.keys[item.id];
   if (!key) return ['no key'];
@@ -36,6 +39,27 @@ const checkItem = (paper: ExamPaper, task: ExamTask, item: ExamItem): string[] =
   return problems;
 };
 
+/** Numbering, keys, gaps and recordings. */
+export const sheetProblems = (paper: Sheet): string[] => {
+  const problems: string[] = [];
+  const add = (text: string) => problems.push(text);
+  const ids = paper.tasks.flatMap((t) => t.items.map((i) => i.id));
+  if (new Set(ids).size !== ids.length) add('an item id is used twice');
+  for (const id of Object.keys(paper.keys)) if (!ids.includes(id)) add(`a key for ${id}, which is not in the paper`);
+  paper.tasks.forEach((task, i) => {
+    if (task.n !== i + 1) add(`task ${task.n} stands in place ${i + 1}`);
+    task.items.forEach((item, j) => {
+      if (item.id !== `${task.n}.${j + 1}`) add(`item ${item.id} should be ${task.n}.${j + 1}`);
+      for (const p of checkItem(paper, task, item)) add(`${item.id}: ${p}`);
+    });
+    const gaps = (task.texts ?? []).flatMap((t) => [...t.body.matchAll(GAP)].map((m) => m[1]));
+    if (gaps.length && gaps.join() !== task.items.map((x) => x.id).join()) add(`task ${task.n}: the gaps do not match the items`);
+    const played = paper.recordings.filter((r) => r.task === task.n).length;
+    if (played !== (task.part === 'listening' ? 1 : 0)) add(`task ${task.n} has ${played} recordings`);
+  });
+  return problems;
+};
+
 /** Stops the build on a paper off the CKE format or with a broken key. */
 export const validatePapers = (papers: readonly ExamPaper[]): string[] => {
   const problems: string[] = [];
@@ -47,20 +71,7 @@ export const validatePapers = (papers: readonly ExamPaper[]): string[] => {
       const n = paper.tasks.filter((t) => t.part === part).reduce((sum, t) => sum + t.items.length, 0);
       if (n !== max[part]) add(`${part} has ${n} points, the exam gives ${max[part]}`);
     }
-    const ids = paper.tasks.flatMap((t) => t.items.map((i) => i.id));
-    if (new Set(ids).size !== ids.length) add('an item id is used twice');
-    for (const id of Object.keys(paper.keys)) if (!ids.includes(id)) add(`a key for ${id}, which is not in the paper`);
-    paper.tasks.forEach((task, i) => {
-      if (task.n !== i + 1) add(`task ${task.n} stands in place ${i + 1}`);
-      task.items.forEach((item, j) => {
-        if (item.id !== `${task.n}.${j + 1}`) add(`item ${item.id} should be ${task.n}.${j + 1}`);
-        for (const p of checkItem(paper, task, item)) add(`${item.id}: ${p}`);
-      });
-      const gaps = (task.texts ?? []).flatMap((t) => [...t.body.matchAll(GAP)].map((m) => m[1]));
-      if (gaps.length && gaps.join() !== task.items.map((x) => x.id).join()) add(`task ${task.n}: the gaps do not match the items`);
-      const played = paper.recordings.filter((r) => r.task === task.n).length;
-      if (played !== (task.part === 'listening' ? 1 : 0)) add(`task ${task.n} has ${played} recordings`);
-    });
+    sheetProblems(paper).forEach(add);
     const reading = paper.tasks.filter((t) => t.part === 'reading').flatMap((t) => t.texts ?? []).reduce((n, t) => n + countWords(`${t.title ?? ''} ${t.body.replace(GAP, '')}`), 0);
     if (outside(reading, READING_WORDS[paper.level])) add(`the reading texts have ${reading} words, need ${READING_WORDS[paper.level].join('–')}`);
     if (new Set(paper.topics).size < MIN_TOPICS) add(`covers ${new Set(paper.topics).size} topics, needs ${MIN_TOPICS}`);

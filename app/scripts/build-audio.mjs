@@ -2,7 +2,7 @@
 //
 //   npm run audio:build -- --dry-run            what would be made, no key needed
 //   npm run audio:build -- --module czlowiek    one topic only (the owner listens to Człowiek first)
-//   npm run audio:build -- --module egzamin     the mock exam papers only
+//   npm run audio:build -- --module egzamin     the mock exam papers and the short trial only
 //   npm run audio:build                          every topic and every paper
 //
 // One file per line of a recording: app/public/audio/<topic>/<recording id>-<line>.mp3, listed in
@@ -93,12 +93,13 @@ const speak = async (l) => {
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 const voices = existsSync(voicesPath) ? JSON.parse(readFileSync(voicesPath, 'utf8')) : {};
 
-/** Every line of the mock exam papers, under the names the exam asks for. */
+/** Every line of the mock exam papers and of the short trial, under the names the exam asks for. */
 const examLines = async () => {
   const load = async (path) => (await runnerImport(join(root, path), { root, configFile: false, logLevel: 'error' })).module;
   const { papers } = await load('api/_lib/exam/papers.ts');
   const { clipKey } = await load('api/_lib/exam/paper.ts');
-  return papers.flatMap((p) =>
+  const { trial, TRIAL_ID } = await load('api/_lib/trial/content.ts');
+  return [...papers, { id: TRIAL_ID, recordings: trial.recordings }].flatMap((p) =>
     p.recordings.flatMap(({ task, texts }) =>
       texts.flatMap(({ lines: own }, t) =>
         own.map((line, i) => {
