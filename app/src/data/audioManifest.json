@@ -267,6 +267,30 @@
     "file": "audio/edukacja/edu-sl-2-r1-4.mp3",
     "hash": "2c791195ce9a42a2"
   },
+  "edu-sl-3-r1/0": {
+    "file": "audio/edukacja/edu-sl-3-r1-0.mp3",
+    "hash": "09c4f0c5af15f0ca"
+  },
+  "edu-sl-3-r1/1": {
+    "file": "audio/edukacja/edu-sl-3-r1-1.mp3",
+    "hash": "01410a7cf7fbfa5e"
+  },
+  "edu-sl-3-r1/2": {
+    "file": "audio/edukacja/edu-sl-3-r1-2.mp3",
+    "hash": "938c2fbbc3a4a0ec"
+  },
+  "edu-sl-3-r1/3": {
+    "file": "audio/edukacja/edu-sl-3-r1-3.mp3",
+    "hash": "ed31efb7d8e0295c"
+  },
+  "edu-sl-3-r1/4": {
+    "file": "audio/edukacja/edu-sl-3-r1-4.mp3",
+    "hash": "b1743987147db2db"
+  },
+  "edu-sl-4-r1/0": {
+    "file": "audio/edukacja/edu-sl-4-r1-0.mp3",
+    "hash": "5a9da387f23ec0cd"
+  },
   "kul-sl-1-r1/0": {
     "file": "audio/kultura/kul-sl-1-r1-0.mp3",
     "hash": "dd0635890a30cd58"
