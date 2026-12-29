@@ -100,6 +100,8 @@ const verify = async (req: Request) => {
     const newEmail = row.new_email as string;
     const [taken] = await sql`select 1 from users where email = ${newEmail}`;
     if (taken) return linkGone();
+    // Trials made without signing in, under the old address: they stay with the account.
+    await sql`update trial_results t set user_id = u.id, email = null from users u where u.id = ${userId} and u.email_verified_at is not null and t.email = lower(u.email)`;
     await sql`update users set email = ${newEmail} where id = ${userId}`;
     await endAllSessions(userId);
   } else {

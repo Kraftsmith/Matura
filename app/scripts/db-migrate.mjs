@@ -321,4 +321,42 @@ await sql`
     primary key (student_id, at)
   )`;
 
+// The short trial matura (Claude Doc "Пробный Экзамен"). A result has an account or an address; it opens only by the hash of
+// the browser's secret or of a link from the mail.
+await sql`
+  create table if not exists trial_results (
+    id uuid primary key default gen_random_uuid(),
+    secret_hash text not null unique,
+    user_id text references users (id) on delete cascade,
+    email text,
+    email_confirmed_at timestamptz,
+    answers jsonb not null default '{}',
+    -- The box "Chcę dostawać plan powtórek i informacje o ofercie": when it was ticked, and which words stood by it.
+    consent_at timestamptz,
+    consent_version text,
+    lang text not null default 'pl',
+    created_at timestamptz not null default now(),
+    check ((user_id is null) <> (email is null)),
+    check ((consent_at is null) = (consent_version is null))
+  )`;
+await sql`create index if not exists trial_results_user on trial_results (user_id)`;
+await sql`create index if not exists trial_results_email on trial_results (email)`;
+await sql`
+  create table if not exists trial_links (
+    token_hash text primary key,
+    result_id uuid not null references trial_results (id) on delete cascade,
+    created_at timestamptz not null default now()
+  )`;
+await sql`create index if not exists trial_links_result on trial_links (result_id)`;
+// How many people reached each step. No address, no IP, no answers, and nothing that joins a row to a result.
+await sql`
+  create table if not exists trial_steps (
+    run_id uuid not null,
+    step text not null check (step in ('started', 'finished', 'email', 'consent')),
+    campaign text,
+    day date not null default (now() at time zone 'Europe/Warsaw')::date,
+    primary key (run_id, step)
+  )`;
+await sql`create index if not exists trial_steps_day on trial_steps (day)`;
+
 console.log('Database is up to date.');

@@ -1,0 +1,207 @@
+import { createHash } from 'node:crypto';
+import { PGlite } from '@electric-sql/pglite';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PublicTrial, TrialView } from '../../../src/trial/types.js';
+import { trial } from './content.js';
+
+// The real migration and the real queries on a Postgres in memory; the live database is not touched.
+const { pg } = vi.hoisted(() => ({ pg: { db: undefined as unknown as PGlite } }));
+vi.mock('@neondatabase/serverless', () => ({
+  neon: () => {
+    const run = (parts: TemplateStringsArray, ...values: unknown[]) => pg.db.query(parts.reduce((q, p, i) => `${q}$${i}${p}`), values).then((r) => r.rows);
+    return Object.assign(run, { query: (q: string, values?: unknown[]) => pg.db.query(q, values).then((r) => r.rows) });
+  },
+}));
+
+const { GET, POST, DELETE } = await import('../../account.js');
+const { POST: AUTH } = await import('../../auth.js');
+const { issueToken } = await import('../account.js');
+const { hashPassword } = await import('../password.js');
+const { newLink } = await import('./store.js');
+
+const hash = (t: string) => createHash('sha256').update(t).digest('hex');
+const secret = (c: string) => c.repeat(43);
+const RUN = '11111111-1111-4111-8111-111111111111';
+const right = Object.fromEntries(Object.entries(trial.keys).map(([id, k]) => [id, k.answer as string]));
+
+const ask = async <T = Record<string, unknown>>(handler: (r: Request) => Promise<Response>, method: string, query: string, body?: unknown, who?: string) => {
+  const res = await handler(new Request(`http://localhost/api/account?${query}`, { method, headers: who ? { cookie: `matura_session=${who}` } : {}, body: body === undefined ? undefined : JSON.stringify(body) }));
+  const raw = await res.text();
+  return { status: res.status, body: JSON.parse(raw) as T, raw };
+};
+const act = <T = TrialView>(action: string, body: unknown, who?: string) => ask<T>(POST, 'POST', `action=${action}`, body, who);
+const submit = (over: Record<string, unknown> = {}, who?: string) => act('trial-submit', { secret: secret('a'), run: RUN, answers: right, email: 'Nowa@x.pl', ...over }, who);
+const rows = async (q: string) => (await pg.db.query(q)).rows as Record<string, unknown>[];
+const steps = async () => (await rows('select step from trial_steps order by step')).map((r) => r.step);
+
+beforeAll(async () => {
+  pg.db = new PGlite();
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  const migration = '../../../scripts/db-migrate.mjs';
+  await import(migration);
+  // Safe to run again.
+  vi.resetModules();
+  await import(migration);
+  await pg.db.query(`insert into users (id, role, email, password_hash, email_verified_at) values ('ola', 'student', 'ola@x.pl', $1, now()), ('jan', 'student', 'jan@x.pl', $1, null), ('ewa', 'student', 'ewa@x.pl', $1, now())`, [await hashPassword('dobre-haslo-1')]);
+  for (const id of ['ola', 'jan', 'ewa']) await pg.db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() + interval '1 day')`, [hash(id), id]);
+  await pg.db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1, 'ola', now() - interval '1 hour')`, [hash('stara')]);
+}, 60_000);
+beforeEach(async () => {
+  for (const table of ['trial_results', 'trial_steps', 'rate_limits']) await pg.db.query(`delete from ${table}`);
+});
+
+describe('the questions', () => {
+  it('open without an account and carry no key', async () => {
+    const { status, body, raw } = await ask<PublicTrial>(GET, 'GET', 'resource=trial');
+    expect(status).toBe(200);
+    expect(body.tasks.flatMap((t) => t.items)).toHaveLength(15);
+    expect(raw).not.toMatch(/"(answer|evidence|explanationPl|review|lines|text)"/);
+    expect(raw).not.toContain('practise talking to strangers');
+  });
+});
+
+describe('handing in', () => {
+  it('gives nothing away without a good address', async () => {
+    for (const email of [undefined, '', 'ola', 'ola@', 5]) {
+      const { status, body } = await submit({ email });
+      expect([email, status, body]).toEqual([email, 400, { error: 'bad_email' }]);
+    }
+    expect(await rows('select 1 from trial_results')).toEqual([]);
+    expect(await steps()).toEqual([]);
+  });
+  it('shows the result at once and keeps no secret in the open', async () => {
+    const { status, body } = await submit();
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ email: 'nowa@x.pl', result: { points: 15, percent: 100, band: 'likely' } });
+    const [row] = await rows('select * from trial_results');
+    expect(row).toMatchObject({ secret_hash: hash(secret('a')), user_id: null, consent_at: null, consent_version: null });
+    expect(JSON.stringify(row)).not.toContain(secret('a'));
+  });
+  it('gives the same result with and without the tick, and stores when and to what', async () => {
+    const without = await submit();
+    const ticked = await submit({ secret: secret('b'), consent: true });
+    expect(ticked.body).toEqual(without.body);
+    const [row] = await rows(`select consent_at, consent_version from trial_results where secret_hash = '${hash(secret('b'))}'`);
+    expect(row.consent_at).toBeTruthy();
+    expect(row.consent_version).toBe('2026-12');
+    // Only a real yes is a yes.
+    await submit({ secret: secret('c'), consent: 'true' });
+    expect((await rows('select 1 from trial_results where consent_at is not null'))).toHaveLength(1);
+  });
+  it('is safe to send again after a lost answer', async () => {
+    await submit();
+    const again = await submit({ email: 'inna@x.pl', answers: {} });
+    expect(again.body).toMatchObject({ email: 'nowa@x.pl', result: { points: 15 } });
+    expect(await rows('select 1 from trial_results')).toHaveLength(1);
+    const both = await Promise.all([submit({ secret: secret('d') }), submit({ secret: secret('d') })]);
+    expect(both.map((r) => r.status)).toEqual([200, 200]);
+    expect(await rows('select 1 from trial_results')).toHaveLength(2);
+  });
+  it('asks a signed-in learner for no address', async () => {
+    const { status, body } = await submit({ email: 'obcy@x.pl', consent: true }, 'ola');
+    expect([status, body.email]).toEqual([200, null]);
+    expect(await rows('select user_id, email, consent_at from trial_results')).toEqual([{ user_id: 'ola', email: null, consent_at: null }]);
+    expect(await steps()).toEqual(['finished', 'started']);
+  });
+  it('takes a browser whose session is over for a guest', async () => {
+    expect((await ask(GET, 'GET', 'resource=trial', undefined, 'stara')).status).toBe(200);
+    expect((await submit({ email: undefined }, 'stara')).status).toBe(400);
+    expect((await submit({}, 'stara')).body.email).toBe('nowa@x.pl');
+    expect(await rows('select user_id from trial_results')).toEqual([{ user_id: null }]);
+  });
+  it('does not tell that an address has an account, and shows nothing of it', async () => {
+    const known = await submit({ email: 'ola@x.pl', answers: {} });
+    const unknown = await submit({ secret: secret('b'), email: 'nikt@x.pl', answers: {} });
+    expect({ ...known.body, email: '' }).toEqual({ ...unknown.body, email: '' });
+    expect(known.status).toBe(unknown.status);
+  });
+  it('refuses a secret that is not one, and answers that are not letters change nothing', async () => {
+    for (const bad of [undefined, 'short', `${secret('a')}!`, 5]) expect((await submit({ secret: bad })).status).toBe(400);
+    expect((await submit({ answers: { '1.1': 'x'.repeat(5000), __proto__: 'A', toString: 'A' } })).body.result.points).toBe(0);
+    expect(await rows('select answers from trial_results')).toEqual([{ answers: {} }]);
+  });
+  it('lets a whole school in, and stops a flood', async () => {
+    await pg.db.query(`insert into rate_limits (key) select 'trial:ip:unknown' from generate_series(1, 200)`);
+    expect((await submit()).status).toBe(200);
+    await pg.db.query(`insert into rate_limits (key) select 'trial:ip:unknown' from generate_series(1, 100)`);
+    expect((await submit({ secret: secret('b') })).status).toBe(429);
+    // Its own result still opens.
+    expect((await submit()).status).toBe(200);
+  });
+});
+
+describe('opening a result', () => {
+  it('needs the secret of the browser or a link', async () => {
+    await submit();
+    expect((await act('trial-open', { secret: secret('a') })).body.result.points).toBe(15);
+    expect(await rows('select email_confirmed_at from trial_results')).toEqual([{ email_confirmed_at: null }]);
+    const [{ id }] = await rows('select id from trial_results');
+    const token = await newLink(id as string);
+    expect((await act('trial-open', { token })).body.result.points).toBe(15);
+    expect((await rows('select email_confirmed_at from trial_results'))[0].email_confirmed_at).toBeTruthy();
+    // The one does not stand for the other.
+    expect((await act('trial-open', { token: secret('a') })).status).toBe(404);
+    expect((await act('trial-open', { secret: token })).status).toBe(404);
+  });
+  it('stops guessing after twenty tries', async () => {
+    for (let i = 0; i < 20; i++) expect((await act('trial-open', { token: secret('z') })).status).toBe(404);
+    expect((await act('trial-open', { token: secret('z') })).status).toBe(429);
+    // The rest of the class still opens its own.
+    await submit();
+    expect((await act('trial-open', { secret: secret('a') })).status).toBe(200);
+  });
+  it('wants one or the other', async () => {
+    for (const body of [{}, { token: 'x' }, null, []]) expect((await act('trial-open', body)).status).toBe(400);
+  });
+});
+
+describe('the steps', () => {
+  const utm = { utm_campaign: 'matura-2027', utm_source: 'google' };
+  it('count a browser once', async () => {
+    for (const step of ['started', 'started', 'finished', 'finished']) expect((await act('trial-step', { run: RUN, step, utm })).status).toBe(202);
+    await submit({ consent: true, utm });
+    await submit({ secret: secret('b'), consent: true, utm });
+    expect(await rows('select step, campaign from trial_steps order by step')).toEqual(['consent', 'email', 'finished', 'started'].map((step) => ({ step, campaign: 'matura-2027' })));
+  });
+  it('stay with the campaign the browser first came with', async () => {
+    await act('trial-step', { run: RUN, step: 'started', utm });
+    await act('trial-step', { run: RUN, step: 'finished', utm: { utm_campaign: 'inna' } });
+    await submit({ consent: true });
+    expect(await rows('select distinct campaign from trial_steps')).toEqual([{ campaign: 'matura-2027' }]);
+    expect(await steps()).toHaveLength(4);
+  });
+  it('hold nothing that leads to a person', async () => {
+    expect((await rows(`select column_name from information_schema.columns where table_name = 'trial_steps' order by 1`)).map((r) => r.column_name)).toEqual(['campaign', 'day', 'run_id', 'step']);
+    expect(JSON.stringify(await rows('select * from trial_results'))).not.toContain(RUN);
+  });
+  it('take only what the page may say', async () => {
+    for (const body of [{ run: 'x', step: 'started' }, { run: RUN, step: 'email' }, { run: RUN }, null]) expect((await act('trial-step', body)).status).toBe(400);
+    expect(await steps()).toEqual([]);
+  });
+});
+
+describe('an account', () => {
+  it('has no claim to an address it has not confirmed', async () => {
+    await submit({ email: 'jan@x.pl' });
+    expect((await ask<{ trials: unknown[] }>(GET, 'GET', '', undefined, 'jan')).body.trials).toEqual([]);
+    expect((await ask(DELETE, 'DELETE', '', { password: 'dobre-haslo-1' }, 'jan')).status).toBe(200);
+    expect(await rows('select email from trial_results')).toEqual([{ email: 'jan@x.pl' }]);
+  });
+  it('keeps the results of its old address when the address changes', async () => {
+    await submit({ email: 'ewa@x.pl' });
+    const token = await issueToken('ewa', 'change_email', 1, 'ewa2@x.pl');
+    expect((await ask(AUTH, 'POST', 'action=verify', { token })).status).toBe(200);
+    expect(await rows('select user_id, email from trial_results')).toEqual([{ user_id: 'ewa', email: null }]);
+    expect((await act('trial-open', { secret: secret('a') })).status).toBe(200);
+  });
+  it('takes its results along when it goes, also those left under its address', async () => {
+    await submit({}, 'ola');
+    await submit({ secret: secret('b'), email: 'ola@x.pl' });
+    await submit({ secret: secret('c'), email: 'inna@x.pl' });
+    const file = await ask<{ trials: { answers: unknown }[] }>(GET, 'GET', '', undefined, 'ola');
+    expect(file.body.trials).toHaveLength(2);
+    expect(file.raw).not.toContain('secret_hash');
+    expect((await ask(DELETE, 'DELETE', '', { password: 'dobre-haslo-1' }, 'ola')).status).toBe(200);
+    expect(await rows('select email from trial_results')).toEqual([{ email: 'inna@x.pl' }]);
+  });
+});

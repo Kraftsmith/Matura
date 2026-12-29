@@ -55,3 +55,10 @@ export interface TrialResult {
 }
 
 export type { ExamAnswers as TrialAnswers };
+
+/** A handed-in trial as its owner sees it. */
+export interface TrialView {
+  /** Where the link went; null for a signed-in learner, who gets none. */
+  email: string | null;
+  result: TrialResult;
+}
