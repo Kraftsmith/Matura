@@ -7,7 +7,22 @@ import { formatPrice, planById } from './data/access';
 import { allModules } from './data/modulesData';
 import { GuestProviders } from './guest/GuestProviders';
 import { GUEST_USER } from './guest/guestUser';
+import { ProgressContext, emptyModuleProgress, emptyProgressState, type ProgressState, type ProgressValue } from './progress-context';
 import { UserContext, type UserValue } from './user-context';
+import type { AccountUser } from './users';
+
+const page = (user: AccountUser, state: ProgressState) =>
+  renderToString(
+    createElement(
+      GuestProviders,
+      { allowedModules: ['czlowiek'] },
+      createElement(
+        UserContext.Provider,
+        { value: { user } as unknown as UserValue },
+        createElement(ProgressContext.Provider, { value: { state } as unknown as ProgressValue }, createElement(ClosedModule, { module: allModules.find((m) => m.id === 'praca')! })),
+      ),
+    ),
+  );
 
 const closed = allModules.filter((m) => m.id !== 'czlowiek');
 
@@ -29,5 +44,18 @@ describe('the paywall', () => {
     expect(html).not.toMatch(/#register|kont[oa]|rejestr/i);
     expect(html).not.toContain(`#${module.id}/`);
     for (const q of module.testQuestions) if (q.sentencePrefix && q.sentencePrefix.length > 12) expect(html).not.toContain(q.sentencePrefix);
+  });
+
+  it('says that the work done before is kept, only when there is some', () => {
+    const kept = 'Twoja praca w tym module jest zapisana';
+    const done = { ...emptyProgressState(), modules: { praca: { ...emptyModuleProgress(), mastered: ['x'] } } };
+    expect(page(GUEST_USER, done)).toContain(kept);
+    expect(page(GUEST_USER, { ...emptyProgressState(), modules: { czlowiek: { ...emptyModuleProgress(), mastered: ['x'] } } })).not.toContain(kept);
+  });
+
+  it('a teacher sees the price of their plan and no one-time payment', () => {
+    const html = page({ ...GUEST_USER, id: 't1', role: 'teacher' }, emptyProgressState());
+    expect(html).toContain(formatPrice(planById('teacher')!.monthly));
+    expect(html).not.toContain('30 czerwca');
   });
 });
