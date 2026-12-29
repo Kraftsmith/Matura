@@ -9,7 +9,7 @@ import { COMMUNICATION_MAX, oralScore, oralTaskPoints, type OralMockResult } fro
 const ORAL_LABEL = { rola: 'speak.task1', opis: 'speak.task2', material: 'speak.task3' } as const;
 
 /** Mock oral exams of a learner (Spec - Egzamin i luki §7.5): the date, the drawn tasks and the self-check points. */
-export const OralMocks: React.FC<{ mocks: OralMockResult[]; titleOf: (moduleId: string) => string }> = ({ mocks, titleOf }) => {
+export const OralMocks: React.FC<{ mocks: OralMockResult[]; titleOf: (moduleId: string) => string; onMark?: (mock: OralMockResult) => void }> = ({ mocks, titleOf, onMark }) => {
   const { t, uiLang } = useSettings();
   if (!mocks.length) return null;
   const locale = uiLang === 'pl' ? 'pl-PL' : 'en-GB';
@@ -21,8 +21,14 @@ export const OralMocks: React.FC<{ mocks: OralMockResult[]; titleOf: (moduleId: 
           <li key={r.at} className="grid gap-0.5 border-b border-line-soft pb-2 text-sm leading-5 last:border-b-0 last:pb-0">
             <span className="font-semibold text-ink">
               {t(r.points || r.teacher ? 'oral.row' : 'oral.rowOld', { date: new Date(r.at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), n: oralScore(r).points, max: oralScore(r).max })}
+              {r.teacher && <span className="font-normal text-ink-2">, {t(onMark ? 'oral.byYou' : 'oral.byTeacher')}</span>}
             </span>
             <span className="text-ink-2">{r.tasks.map((x, i) => `${t(ORAL_LABEL[x.task])} (${titleOf(x.moduleId)}): ${oralTaskPoints(r)[i]}/${COMMUNICATION_MAX}`).join(' · ')}</span>
+            {onMark && r.points && (
+              <button type="button" onClick={() => onMark(r)} className="min-h-11 cursor-pointer justify-self-start text-base leading-6 font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+                {t('oral.changeMark')}
+              </button>
+            )}
           </li>
         ))}
       </ul>

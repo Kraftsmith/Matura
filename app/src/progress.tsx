@@ -164,7 +164,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         stamps.current = stamped(stamps.current, changed);
         fromOtherTab.current = false;
         show(merged.state);
-      }
+      } else if (JSON.stringify(merged.state.exams) !== JSON.stringify(local.exams)) show(merged.state);
       setReady(true);
 
       const serverPrints = fingerprint(server);
@@ -415,9 +415,11 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [userId, refreshClass],
   );
 
+  const refresh = useCallback(() => (syncing ? pull() : Promise.resolve()), [syncing, pull]);
+
   const value = useMemo<ProgressValue>(
-    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed }),
-    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed],
+    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed }),
+    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
   );
 
   return (

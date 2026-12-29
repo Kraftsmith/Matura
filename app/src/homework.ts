@@ -13,8 +13,8 @@ import { questionsAt } from './testOrder';
 import type { TestQuestion } from './types';
 import { pictureNoteKey, pictureOf, pictureWorkKey, questionItem } from './pictureAnchors';
 import { unitDeck, unitsOf } from './units';
-import { UNIT_DECK_PREFIX } from './routing';
-import { oralWorkAnswers } from './speaking';
+import { ORAL_MOCK_ITEM, UNIT_DECK_PREFIX } from './routing';
+import { oralScore, oralWorkAnswers } from './speaking';
 import { addDays, dayOf, fromWarsaw } from './time';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { readingSetsByModule } from './data/reading';
@@ -24,7 +24,7 @@ export type ItemState = 'todo' | 'done';
 
 /** What the site found for the item: the saved work, or nothing. */
 export interface ItemEvidence {
-  kind: 'gap' | 'exercise' | 'test' | 'task' | 'essay' | 'deck' | 'none';
+  kind: 'gap' | 'exercise' | 'test' | 'task' | 'essay' | 'deck' | 'exam' | 'none';
   /** When the work was saved. */
   at?: string;
   /** "8/10", "72%", "240 słów", "45 z min. 200 słów" — built by the component from these parts. */
@@ -33,6 +33,8 @@ export interface ItemEvidence {
   warn?: boolean;
   /** The key was shown, so the answers are not the learner's own. */
   revealed?: boolean;
+  /** Where the result is, when it has a page of its own. */
+  href?: string;
 }
 
 export interface ItemStatus {
@@ -108,6 +110,17 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
       }
       const size = (module?.flashcards.length ?? 0) + (state?.cards?.[target.moduleId]?.length ?? 0);
       return { kind: 'deck', score: { value: p?.mastered.length ?? 0, of: size, unit: 'count' } };
+    }
+    case 'exam': {
+      if (target.item === ORAL_MOCK_ITEM) {
+        const mock = state?.oralMocks?.at(-1);
+        if (!mock) return { kind: 'exam' };
+        const { points, max } = oralScore(mock);
+        return { kind: 'exam', at: mock.at, score: { value: points, of: max, unit: 'count' } };
+      }
+      const mark = state?.exams?.filter((e) => e.paperId === target.item).at(-1);
+      if (!mark) return { kind: 'exam' };
+      return { kind: 'exam', at: mark.at, href: `#egzamin/wynik/${mark.id}`, ...(mark.points === null ? {} : { score: { value: mark.points, of: mark.max ?? undefined, unit: 'count' as const } }) };
     }
     default:
       return NONE;

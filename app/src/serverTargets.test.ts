@@ -7,6 +7,9 @@ import { allModules } from './data/modulesData';
 /** The server knows only the shape of a target: what the client offers must pass it, and count by itself in the same cases. */
 describe('homework targets on the server', () => {
   const offered = [
+    'egzamin/p1',
+    'egzamin/r2',
+    'egzamin/ustny',
     ...allModules.flatMap((m) => moduleTargets(m.id).map(targetString)),
     ...Object.entries(unitsByModule).flatMap(([id, units]) => units.flatMap((u, i) => [...Object.values(u.sections).flat(), `${id}/fiszki/lekcja-${i + 1}`])),
   ];

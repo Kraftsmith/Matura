@@ -1,6 +1,6 @@
 import { examFacts, type ExamFactId } from '../data/exam';
 import type { UiLang } from '../i18n';
-import type { ExamLevel, ExamPart } from './types';
+import type { ExamItem, ExamLevel, ExamPart, ExamTask } from './types';
 
 export const PARTS: ExamPart[] = ['listening', 'reading', 'language', 'writing'];
 
@@ -23,6 +23,13 @@ export const LEVEL_FACTS: Record<ExamLevel, LevelFacts> = {
 /** '100–150' */
 export const WRITING_WORDS: Record<ExamLevel, string> = { P: examFacts.ppWritingWords.value.replace(/\s.*/, ''), R: examFacts.prWritingWords.value.replace(/\s.*/, '') };
 export const LETTERS = 'ABCDEFGH';
+/** A letter with the words it stands for; an open answer as it was typed. */
+export const answerText = (task: ExamTask, item: ExamItem, answer: string): string => {
+  if (item.open) return answer;
+  const i = LETTERS.indexOf(answer);
+  const words = (item.options ?? task.options)?.[i] ?? task.texts?.[i]?.title;
+  return words ? `${answer}  ${words}` : answer;
+};
 /** The place of an item on the page, for links to it. */
 export const itemAnchor = (id: string) => `q-${id}`;
 export const ORAL_POINTS = num('oralPoints');

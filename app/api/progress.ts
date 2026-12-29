@@ -1,5 +1,7 @@
 import { examGet, examPost } from './_lib/exam/routes.js';
 import { badRequest, db, guarded, json, requireUser, unauthorized } from './_lib/http.js';
+import { attemptsOf } from './_lib/exam/attempts.js';
+import { marksOf, oralMarksOf } from './_lib/exam/marks.js';
 import { ownOralMocks, toProgressState, validModuleData, validModuleKey, validOralMocks } from './_lib/progress.js';
 
 // The learner's own work only: no route here takes a user id, so there is no one else's id to put in.
@@ -14,7 +16,8 @@ export const GET = guarded(async (req) => {
   const sql = db();
   const rows = await sql`select module_id, data from progress where user_id = ${user.id}`;
   const [row] = await sql`select progress_meta from users where id = ${user.id}`;
-  return json({ state: toProgressState(rows, row?.progress_meta ?? {}) });
+  const [attempts, oral] = await Promise.all([attemptsOf(user.id), oralMarksOf(user.id)]);
+  return json({ state: toProgressState(rows, row?.progress_meta ?? {}, marksOf(attempts), oral) });
 });
 
 export const PUT = guarded(async (req) => {

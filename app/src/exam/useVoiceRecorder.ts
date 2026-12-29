@@ -29,6 +29,8 @@ export const useVoiceRecorder = (): VoiceRecorder => {
   const current = useRef<{ part: string; rec: MediaRecorder } | null>(null);
   const urls = useRef<string[]>([]);
   const gone = useRef(false);
+  /** Which exam a recording belongs to: the last one of an exam broken off ends after the recordings were cleared. */
+  const exam = useRef(0);
 
   const open = useCallback(async () => {
     setMic('asking');
@@ -56,9 +58,10 @@ export const useVoiceRecorder = (): VoiceRecorder => {
         const rec = new MediaRecorder(stream.current);
         const chunks: Blob[] = [];
         const from = Date.now();
+        const mine = exam.current;
         rec.ondataavailable = (e) => chunks.push(e.data);
         rec.onstop = () => {
-          if (gone.current || !chunks.some((c) => c.size)) return;
+          if (gone.current || mine !== exam.current || !chunks.some((c) => c.size)) return;
           const url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
           urls.current.push(url);
           setClips((all) => ({ ...all, [part]: { url, seconds: Math.round((Date.now() - from) / 1000) } }));
@@ -79,6 +82,7 @@ export const useVoiceRecorder = (): VoiceRecorder => {
   }, [end]);
 
   const clear = useCallback(() => {
+    exam.current++;
     urls.current.forEach((u) => URL.revokeObjectURL(u));
     urls.current = [];
     setClips({});

@@ -119,6 +119,9 @@ const capOthers = (first: number, others: number[], contentOnly: boolean): numbe
 /** No text in the box (written on paper): the length is unknown, so no content-only cap. */
 const contentOnly = (level: 'P' | 'R', words: number): boolean => words > 0 && words < contentOnlyBelow[level];
 
+/** The points given by the teacher, criterion by criterion, under the same caps. */
+export const totalWithCaps = (first: number, others: number[], level: 'P' | 'R', words: number): number => capOthers(first, others, contentOnly(level, words));
+
 export const scoreP = (c: SelfCheckP, words: number): number => capOthers(trescP(c.bullets), [c.spojnosc, c.zakres, c.poprawnosc], contentOnly('P', words));
 
 /** The form marks at R; with text in the box the length point comes from the counter, not from the learner. */

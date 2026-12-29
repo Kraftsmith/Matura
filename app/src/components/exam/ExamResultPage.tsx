@@ -2,16 +2,18 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, ChevronRight } from 'lucide-react';
 import { useCanOpen } from '../../access';
 import { ApiError } from '../../accountApi';
-import { creditAnswer, fetchExams, fetchReview, saveCheck } from '../../exam/api';
+import { creditAnswer, fetchExams, fetchReview, saveCheck, saveTeacherMark } from '../../exam/api';
 import { PARTS, WRITING_WORDS, dayMonth, hourMinute } from '../../exam/facts';
 import { sendAll, unsent } from '../../exam/outbox';
-import type { ExamResult, ExamReview, ExamStanding, WritingCheck } from '../../exam/types';
+import type { ExamMark, ExamReview, WritingCheck, WritingPoints } from '../../exam/types';
+import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { maxScore } from '../../writing';
 import { Button, Chip } from '../ui';
 import { TaskAnswers } from './ExamAnswers';
 import { ExamHeader, ScoreBar } from './ExamShell';
+import { TeacherMarks } from './TeacherMarks';
 import { WritingMarks } from './WritingMarks';
 
 const TEXT = 'exam-writing';
@@ -70,7 +72,7 @@ export const ScoreCard: React.FC<{ review: ExamReview; children?: React.ReactNod
                 <span className="max-sm:order-1">
                   <Chip tone="warning">
                     <AlertTriangle aria-hidden className="h-4 w-4" />
-                    {t('exam.weakest')}
+                    {t(review.learner ? 'exam.mostLost' : 'exam.weakest')}
                   </Chip>
                 </span>
               )}
@@ -85,7 +87,7 @@ export const ScoreCard: React.FC<{ review: ExamReview; children?: React.ReactNod
 };
 
 /** Every task with the answers, part by part. */
-export const AnswersByPart: React.FC<{ review: ExamReview; onCredit?: (item: string, on: boolean) => void; busy: boolean; failed?: string | null }> = (props) => {
+export const AnswersByPart: React.FC<{ review: ExamReview; onCredit: (item: string, on: boolean) => void; busy: boolean; failed?: string | null }> = (props) => {
   const { t } = useSettings();
   const { paper, result } = props.review;
   return (
@@ -199,7 +201,7 @@ export const Criteria: React.FC<{ review: ExamReview; title: string }> = ({ revi
 };
 
 /** All results of this paper: the first one counts. */
-const Attempts: React.FC<{ list: ExamStanding[]; current: string }> = ({ list, current }) => {
+const Attempts: React.FC<{ list: ExamMark[]; current: string; teacherView: boolean }> = ({ list, current, teacherView }) => {
   const { t, uiLang } = useSettings();
   return (
     <section className="card grid gap-4 p-5 sm:p-8">
@@ -218,30 +220,34 @@ const Attempts: React.FC<{ list: ExamStanding[]; current: string }> = ({ list, c
                 </a>
               )}
               <span className="flex items-center gap-2 text-ink-2">
-                {dayMonth(a.submittedAt ?? a.endsAt, uiLang)}
+                {dayMonth(a.at, uiLang)}
                 {a.repeat ? <Chip>{t('exam.repeatMark')}</Chip> : `, ${t('exam.mainResult')}`}
               </span>
             </li>
           );
         })}
       </ul>
-      <p className="text-base leading-6">{t('exam.firstIsMain')}</p>
+      <p className="text-base leading-6">{t(teacherView ? 'exam.firstIsMainLearner' : 'exam.firstIsMain')}</p>
     </section>
   );
 };
 
-const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ first, attempts }) => {
+const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, attempts }) => {
   const { t, uiLang } = useSettings();
   const canOpen = useCanOpen();
   const [review, setReview] = useState(first);
   const [busy, setBusy] = useState(false);
-  const { markSignedOut } = useUser();
+  const { markSignedOut, refreshClass } = useUser();
   /** The answer whose point was not saved. */
   const [failed, setFailed] = useState<string | null>(null);
   const signedOut = (e: unknown) => e instanceof ApiError && e.status === 401 && markSignedOut();
   const [marking, setMarking] = useState(false);
-  const { result, attempt, paper } = review;
-  const set = (patch: Partial<ExamReview> & { result: ExamResult }) => setReview((r) => ({ ...r, ...patch }));
+  const { result, attempt, paper, learner } = review;
+  const set = (patch: Partial<ExamReview>) => {
+    setReview((r) => ({ ...r, ...patch }));
+    // The points of the class are on the teacher's other pages too.
+    if (learner) void refreshClass();
+  };
 
   const credit = async (item: string, on: boolean) => {
     setBusy(true);
@@ -265,16 +271,34 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
     }
   };
 
-  const same = attempts.filter((a) => a.paperId === attempt.paperId && a.state === 'done').map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a));
+  const grade = async (teacherPoints: WritingPoints, comment: string): Promise<boolean> => {
+    try {
+      set({ teacherPoints, teacherComment: comment.trim(), ...(await saveTeacherMark(attempt.id, teacherPoints, comment)) });
+      return true;
+    } catch (e) {
+      signedOut(e);
+      return false;
+    }
+  };
+
+  // The points on this page may have changed since the list was read.
+  const same = attempts.filter((a) => a.paperId === attempt.paperId).map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a)).map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a));
   const waits = result.percent === null;
   const teacher = review.teacherPoints !== null;
+  const handedIn = attempt.submittedAt ?? attempt.endsAt;
+  const date = dayMonth(handedIn, uiLang);
+  const minutes = Math.max(1, Math.round((new Date(handedIn).getTime() - new Date(attempt.startedAt).getTime()) / 60_000));
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      <ExamHeader title={t('exam.paper', { n: paper.number })} note={`${t(`exam.written.${paper.level}`)} · ${dayMonth(attempt.submittedAt ?? attempt.endsAt, uiLang)}`} />
-      {same.length > 1 && <Attempts list={same} current={attempt.id} />}
+      <ExamHeader
+        title={t('exam.paper', { n: paper.number })}
+        parent={learner && { href: `#dashboard/${learner.id}`, text: learner.name }}
+        note={[t(`exam.written.${paper.level}`), ...(learner ? [t('exam.handedOn', { date }), t('exam.took', { h: Math.floor(minutes / 60), m: minutes % 60 })] : [date])].join(' · ')}
+      />
+      {same.length > 1 && <Attempts list={same} current={attempt.id} teacherView={!!learner} />}
       <ScoreCard review={review}>
-        {waits && (
+        {waits && !learner && (
           <>
             <p className="text-base leading-6">{t('exam.markToAdd')}</p>
             <Button variant="secondary" className="justify-self-start" onClick={() => document.getElementById(TEXT)?.scrollIntoView()}>
@@ -284,7 +308,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
         )}
       </ScoreCard>
 
-      {result.review.length > 0 && (
+      {!learner && result.review.length > 0 && (
         <section className="grid gap-3">
           <h2 className={heading}>{t('exam.whatToRepeat')}</h2>
           <ul className="card divide-y divide-line-soft px-5 sm:px-8">
@@ -310,9 +334,19 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
 
       <WritingCard review={review}>
         {review.words === 0 ? (
-          <p className="text-base leading-6">{t('exam.noTextPoints')}</p>
+          <p className="text-base leading-6">{t(learner ? 'exam.noTextHanded' : 'exam.noTextPoints')}</p>
+        ) : learner ? (
+          <TeacherMarks review={review} onSave={grade} />
         ) : teacher ? (
-          <Criteria review={review} title={t('exam.teacherMark')} />
+          <>
+            <Criteria review={review} title={t('exam.teacherMark')} />
+            {review.teacherComment && (
+              <div className="tile px-4 py-3">
+                <p className="text-sm leading-5 text-ink-2">{t('hw.teacherComment')}</p>
+                <p className="text-base leading-6 whitespace-pre-wrap">{review.teacherComment}</p>
+              </div>
+            )}
+          </>
         ) : review.check && !marking ? (
           <>
             <Criteria review={review} title={t('exam.ownMark')} />
@@ -338,7 +372,12 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
 const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
   const { t } = useSettings();
   const { user, markSignedOut } = useUser();
-  const [state, setState] = useState<{ review: ExamReview; attempts: ExamStanding[] } | 'failed' | 'missing' | null>(null);
+  const { refresh, allStates } = useProgress();
+  const states = useRef(allStates);
+  useEffect(() => {
+    states.current = allStates;
+  }, [allStates]);
+  const [state, setState] = useState<{ review: ExamReview; attempts: ExamMark[] } | 'failed' | 'missing' | 'waiting' | null>(null);
   const asked = useRef(0);
   const load = useCallback(async () => {
     const my = ++asked.current;
@@ -348,15 +387,21 @@ const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
       // Reading the result closes an exam whose time is over: the answers of this browser have to be there first.
       if (unsent(user.id, attemptId)) return my === asked.current ? setState('failed') : undefined;
       const review = await fetchReview(attemptId);
-      const { attempts } = await fetchExams();
-      if (my === asked.current) setState({ review, attempts });
+      const attempts = review.learner
+        ? (states.current[review.learner.id]?.exams ?? [])
+        : (await fetchExams()).attempts.filter((a) => a.state === 'done').map((a): ExamMark => ({ ...a, at: a.submittedAt ?? a.endsAt }));
+      if (my !== asked.current) return;
+      setState({ review, attempts });
+      // The homework counts the finished paper from the learner's progress.
+      void refresh();
     } catch (e) {
       if (my !== asked.current) return;
-      if (e instanceof ApiError && e.state === 'open') window.location.replace(`#egzamin/proba/${attemptId}`);
+      if (user.role === 'teacher' && e instanceof ApiError && e.status === 409) setState('waiting');
+      else if (e instanceof ApiError && e.state === 'open') window.location.replace(`#egzamin/proba/${attemptId}`);
       else if (e instanceof ApiError && e.status === 401) markSignedOut();
       else setState(e instanceof ApiError && (e.status === 404 || e.status === 409) ? 'missing' : 'failed');
     }
-  }, [attemptId, user.id, markSignedOut]);
+  }, [attemptId, user.id, user.role, markSignedOut, refresh]);
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     void load();
@@ -368,7 +413,7 @@ const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
       <ExamHeader title={t('exam.result')} />
       {state && (
         <div role="alert" className="card grid justify-items-start gap-4 p-6 text-base leading-6">
-          <p>{t(state === 'failed' ? 'exam.resultFailed' : 'exam.runMissing')}</p>
+          <p>{t(state === 'failed' ? 'exam.resultFailed' : state === 'waiting' ? 'exam.waiting' : 'exam.runMissing')}</p>
           {state === 'failed' ? (
             <Button onClick={() => void load()}>{t('auth.retry')}</Button>
           ) : (

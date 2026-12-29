@@ -1,3 +1,4 @@
+import { scoreP, scoreR, type BulletMark } from '../writing';
 import type { WritingCheck } from './types';
 
 export type Mark = number | undefined;
@@ -32,3 +33,6 @@ export const checkOf = (level: 'P' | 'R', d: Draft, contentOnly: boolean): Writi
   const language = { spojnosc, zakres, poprawnosc };
   return level === 'P' ? { level, bullets: nums(d.content), ...language } : { level, content: nums(d.content), form: [...nums(d.form), 0], ...language };
 };
+
+/** The learner's own marks of a text as points. */
+export const ownPoints = (check: WritingCheck, words: number): number => (check.level === 'P' ? scoreP({ ...check, bullets: check.bullets as BulletMark[] }, words) : scoreR(check, words));

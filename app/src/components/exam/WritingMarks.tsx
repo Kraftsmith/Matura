@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import type { ExamWriting, WritingCheck } from '../../exam/types';
-import { LANGUAGE, checkOf, draftOf, isFull, type Draft, type Mark } from '../../exam/writingDraft';
+import { LANGUAGE, checkOf, draftOf, isFull, ownPoints, type Draft, type Mark } from '../../exam/writingDraft';
 import type { I18nKey } from '../../i18n';
 import { useSettings } from '../../useSettings';
-import { contentOnlyBelow, maxScore, scoreP, scoreR, type BulletMark } from '../../writing';
+import { contentOnlyBelow, maxScore } from '../../writing';
 import { Button } from '../ui';
 import { Scale } from './Scale';
 
@@ -29,7 +29,7 @@ export const WritingMarks: React.FC<{ writing: ExamWriting; topicIndex?: 0 | 1; 
 
   const full = isFull(draft, contentOnly);
   const next = checkOf(level, draft, contentOnly);
-  const points = next.level === 'P' ? scoreP({ ...next, bullets: next.bullets as BulletMark[] }, words) : scoreR(next, words);
+  const points = ownPoints(next, words);
 
   const save = async () => {
     if (!full) return setState('missing');

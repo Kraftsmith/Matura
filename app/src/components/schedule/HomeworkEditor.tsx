@@ -36,7 +36,7 @@ const LearnerItems: React.FC<{ homework: Homework; studentId: string }> = ({ hom
             key={item.id}
             item={item}
             status={status}
-            href={item.kind === 'link' && item.target ? `#${item.target}` : undefined}
+            href={status.evidence.href ?? (item.kind === 'link' && item.target ? `#${item.target}` : undefined)}
             note={doneAt ? formatMoment(doneAt, locale) : status.state === 'todo' && work ? t('hw.started') : undefined}
             details={work?.answers ? <WorkAnswers answers={work.answers} /> : work?.text ? <p className="max-w-[72ch] text-sm leading-6 whitespace-pre-wrap text-ink">{work.text}</p> : undefined}
           />

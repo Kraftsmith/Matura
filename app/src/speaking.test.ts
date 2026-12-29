@@ -159,7 +159,7 @@ describe('saving the oral work', () => {
 
   it('replaces the result of an exam that was marked again', () => {
     const once = opSaveOralMock(emptyProgressState(), { at: 'a', tasks: [] });
-    expect(opSaveOralMock(once, { at: 'a', tasks: [], points: { tasks: [1, 1, 1], range: 1, accuracy: 1, pronunciation: 1, fluency: 1 } }).oralMocks).toHaveLength(1);
+    expect(opSaveOralMock(once, { at: 'a', tasks: [], points: { tasks: [1, 1, 1], range: 1, accuracy: 1, pronunciation: 1, fluency: 1 } }).oralMocks?.map((r) => r.points?.range)).toEqual([1]);
   });
 
   it('keeps the later self-check of a task when a guest moves into an account', () => {

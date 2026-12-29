@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 import type { UserFlashcard } from './types/index.ts';
 import type { SelfCheckP, SelfCheckR } from './writing.ts';
+import type { ExamMark } from './exam/types.ts';
 import type { OralMockResult, OralWorkKey, SpeakingWork } from './speaking.ts';
 
 /** The test as the learner left it: answers typed so far and the tasks already checked. */
@@ -129,6 +130,8 @@ export interface ProgressState {
   updatedAt?: string;
   /** Finished mock oral exams, oldest first (Spec - Egzamin i luki §7.5). */
   oralMocks?: OralMockResult[];
+  /** Finished mock written exams, oldest first. The server's own record: read here, never sent back. */
+  exams?: ExamMark[];
 }
 
 export type CardStatus = 'mastered' | 'review' | 'none';
@@ -165,6 +168,8 @@ export interface ProgressValue {
    * The "Zapisz" buttons and signing out use it.
    */
   flush: () => Promise<boolean>;
+  /** Reads the learner's progress from the server again, after something changed there. */
+  refresh: () => Promise<void>;
   /** The last save to the server failed: the work is only in this browser for now. */
   saveFailed: boolean;
 }

@@ -1,5 +1,6 @@
 import { request } from '../accountApi';
-import type { AttemptPatch, ExamHome, ExamResult, ExamReview, ExamRun, WritingCheck } from './types';
+import type { OralPoints } from '../speaking';
+import type { AttemptPatch, ExamHome, ExamKeyView, ExamResult, ExamReview, ExamRun, WritingCheck, WritingPoints } from './types';
 
 // The exam shares the function of the progress: the hosting plan has no room for one more.
 const url = (resource: string, attempt?: string) => `/api/progress?resource=${resource}${attempt ? `&attempt=${attempt}` : ''}`;
@@ -13,4 +14,8 @@ export const saveExam = (attempt: string, patch: AttemptPatch) => post<{ ok: tru
 export const finishExam = (attempt: string, patch: AttemptPatch) => post<{ ok: true }>('exam-finish', { attempt, patch });
 export const abortExam = (attempt: string) => post<{ ok: true }>('exam-abort', { attempt });
 export const saveCheck = (attempt: string, check: WritingCheck) => post<{ result: ExamResult }>('exam-check', { attempt, check });
-export const creditAnswer = (attempt: string, item: string, on: boolean) => post<{ result: ExamResult }>('exam-credit', { attempt, item, on });
+export const creditAnswer = (attempt: string, item: string, on: boolean) => post<Pick<ExamReview, 'result' | 'teacherCredits'>>('exam-credit', { attempt, item, on });
+// The teacher's part.
+export const fetchKey = (paper: string) => request<ExamKeyView>('GET', `${url('exam-key')}&paper=${paper}`);
+export const saveTeacherMark = (attempt: string, points: WritingPoints, comment: string) => post<{ result: ExamResult }>('exam-mark', { attempt, points, comment });
+export const saveOralMark = (student: string, at: string, points: OralPoints) => post<{ ok: true }>('oral-mark', { student, at, points });

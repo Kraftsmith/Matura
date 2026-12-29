@@ -5,8 +5,10 @@ import { freeAccountModules } from '../../data/access';
 import { allModules } from '../../data/modulesData';
 import { rolePlayByModule, stimulusByModule, warmUpQuestions } from '../../data/speaking';
 import { ORAL_POINTS, ORAL_THRESHOLD } from '../../exam/facts';
+import { isOralComplete, type OralDraft } from '../../exam/oralDraft';
 import { useVoiceRecorder, type Clip, type VoiceRecorder } from '../../exam/useVoiceRecorder';
-import { COMMUNICATION_MAX, ORAL_LANGUAGE_CRITERIA, ORAL_TASKS, ORAL_TIMES, WARM_UP_SECONDS, clock, drawOralSet, oralSum, pickTwoQuestions, pickWarmUp, type OralPoints, type OralTask } from '../../speaking';
+import { ORAL_TASKS, ORAL_TIMES, WARM_UP_SECONDS, clock, drawOralSet, oralSum, pickTwoQuestions, pickWarmUp, type OralTask } from '../../speaking';
+import { useLeaveGuard } from '../../leaveGuard';
 import { speak } from '../../speech';
 import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
@@ -19,7 +21,7 @@ import { useTaskClock } from '../speaking/useTaskClock';
 import { Button, buttonClass } from '../ui';
 import { Dialog } from '../ui/Dialog';
 import { ExamHeader, ScoreBar } from './ExamShell';
-import { Scale } from './Scale';
+import { OralScales } from './OralScales';
 
 type Part = 'warmup' | OralTask;
 const PARTS: readonly Part[] = ['warmup', ...ORAL_TASKS];
@@ -184,7 +186,7 @@ const PartScreen: React.FC<{ part: Part; set: OralSet; voice: VoiceRecorder; onD
           {material && phase !== 'read' && <AskedLater list={set.pair.map((i) => material.questions[i])} over={over} />}
           {role && phase !== 'read' && (
             <div className="card p-5 sm:p-6">
-              <Conversation task={role} />
+              <Conversation task={role} over={over} />
             </div>
           )}
           <div className="grid gap-3">
@@ -269,41 +271,27 @@ const Recordings: React.FC<{ clips: Record<string, Clip> }> = ({ clips }) => {
   );
 };
 
-type Draft = { tasks: (number | undefined)[] } & { [K in keyof typeof ORAL_LANGUAGE_CRITERIA]?: number };
-const LANGUAGE = Object.keys(ORAL_LANGUAGE_CRITERIA) as (keyof typeof ORAL_LANGUAGE_CRITERIA)[];
-const complete = (d: Draft): d is OralPoints => d.tasks.every((x) => x !== undefined) && LANGUAGE.every((k) => d[k] !== undefined);
-const numbers = (max: number) => Array.from({ length: max + 1 }, (_, n) => n);
-
 /** The learner listens to the recordings and gives the 30 points. */
-const MarkScreen: React.FC<{ set: OralSet; clips: Record<string, Clip>; onAgain: () => void }> = ({ set, clips, onAgain }) => {
+const MarkScreen: React.FC<{ set: OralSet; clips: Record<string, Clip>; onSaved: () => void; onAgain: () => void }> = ({ set, clips, onSaved, onAgain }) => {
   const { t } = useSettings();
   const { saveOralMock } = useProgress();
-  const [draft, setDraft] = useState<Draft>({ tasks: set.tasks.map(() => undefined) });
+  const [draft, setDraft] = useState<OralDraft>({ tasks: set.tasks.map(() => undefined) });
   const [state, setState] = useState<'idle' | 'missing' | 'saved'>('idle');
-  const everSaved = useRef(false);
-  const change = (fn: (d: Draft) => Draft) => {
+  const change = (fn: (d: OralDraft) => OralDraft) => {
     setDraft(fn);
     setState('idle');
   };
   const save = () => {
-    if (!complete(draft)) return setState('missing');
+    if (!isOralComplete(draft)) return setState('missing');
     saveOralMock({ at: set.at, tasks: set.tasks, points: draft });
-    everSaved.current = true;
+    onSaved();
     setState('saved');
   };
-  // The recordings live in this page only.
-  useEffect(() => {
-    const ask = (e: BeforeUnloadEvent) => {
-      if (!everSaved.current) e.preventDefault();
-    };
-    window.addEventListener('beforeunload', ask);
-    return () => window.removeEventListener('beforeunload', ask);
-  }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  const sum = complete(draft) ? oralSum(draft) : null;
+  const sum = isOralComplete(draft) ? oralSum(draft) : null;
   const recorded = Object.keys(clips).length > 0;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -317,21 +305,7 @@ const MarkScreen: React.FC<{ set: OralSet; clips: Record<string, Clip>; onAgain:
         )}
         <section className="card p-5 sm:p-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <h2 className="mb-3 text-xl leading-7 font-semibold">{t('oral.markYourself')}</h2>
-          <div className="divide-y divide-line-soft">
-            {set.tasks.map(({ task }, i) => (
-              <Scale
-                key={task}
-                title={t('oral.taskN', { n: i + 1 })}
-                note={t(`oral.name.${task}`)}
-                meanings={numbers(COMMUNICATION_MAX).map((n) => t(`oral.task.${n as 0}`))}
-                value={draft.tasks[i]}
-                onChange={(v) => change((d) => ({ ...d, tasks: d.tasks.map((x, j) => (j === i ? v : x)) }))}
-              />
-            ))}
-            {LANGUAGE.map((k) => (
-              <Scale key={k} title={t(`oral.${k}`)} meanings={numbers(ORAL_LANGUAGE_CRITERIA[k]).map((n) => t(`oral.${k}.${n as 0}`))} value={draft[k]} onChange={(v) => change((d) => ({ ...d, [k]: v }))} />
-            ))}
-          </div>
+          <OralScales tasks={set.tasks.map((x) => x.task)} draft={draft} onChange={change} />
         </section>
         <div className="grid gap-4 lg:col-start-2 lg:row-start-1">
           <section className="card grid gap-3 p-5 text-base leading-6 sm:p-6">
@@ -381,6 +355,9 @@ const OralExamPage: React.FC<{ onRunning: (running: boolean) => void }> = ({ onR
   const [step, setStep] = useState(0);
   const [none, setNone] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [saved, setSaved] = useState(false);
+  // The recordings and the points live in this page only.
+  useLeaveGuard(set && !saved ? t('oral.leave') : undefined);
 
   const running = !!set && step < PARTS.length;
   useEffect(() => {
@@ -397,6 +374,7 @@ const OralExamPage: React.FC<{ onRunning: (running: boolean) => void }> = ({ onR
     setAsking(false);
     setSet({ at: new Date().toISOString(), tasks, warmUp: pickWarmUp(warmUpQuestions, 3), pair: pickTwoQuestions() });
     setStep(0);
+    setSaved(false);
   };
   const leave = useCallback(() => {
     close();
@@ -409,7 +387,7 @@ const OralExamPage: React.FC<{ onRunning: (running: boolean) => void }> = ({ onR
   };
 
   if (set && running) return <PartScreen key={step} part={PARTS[step]} set={set} voice={voice} onDone={next} onQuit={leave} />;
-  if (set) return <MarkScreen key={set.at} set={set} clips={voice.clips} onAgain={leave} />;
+  if (set) return <MarkScreen key={set.at} set={set} clips={voice.clips} onSaved={() => setSaved(true)} onAgain={leave} />;
 
   const free = allModules.find((m) => m.id === freeAccountModules[0]);
   return (
@@ -446,7 +424,7 @@ const OralExamPage: React.FC<{ onRunning: (running: boolean) => void }> = ({ onR
             <Mic aria-hidden className="h-6 w-6 shrink-0 text-ink-2" />
             {t('oral.needMic')}
           </p>
-          {user.fullAccess !== true && user.role !== 'teacher' && <p>{t('exam.oral.textFree', { title: free?.titlePl ?? '' })}</p>}
+          {user.fullAccess !== true && <p>{t('exam.oral.textFree', { title: free?.titlePl ?? '' })}</p>}
           {none && <p role="alert">{t('speak.notReady')}</p>}
           <Button onClick={() => void start()} disabled={asking}>
             {t('exam.startNow')}

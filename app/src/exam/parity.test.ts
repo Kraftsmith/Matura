@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { fixturePaper } from '../../api/_lib/exam/fixture';
 import { verdictOf } from '../../api/_lib/exam/score';
 import { countWords, normalise } from '../../api/_lib/exam/words';
-import { pointsOfCheck, totalOf } from '../../api/_lib/exam/writing';
+import { capPoints, pointsOfCheck, totalOf } from '../../api/_lib/exam/writing';
 import { openVerdict } from '../listeningCheck';
 import { normalise as appNormalise } from '../text';
-import { countWords as appWords, scoreP, scoreR, type BulletMark } from '../writing';
+import { countWords as appWords, scoreP, scoreR, totalWithCaps, type BulletMark } from '../writing';
 
 /** The functions keep their own copy of these rules; here the copies are held together. */
 describe('the exam on the server and the module tasks', () => {
@@ -23,6 +23,10 @@ describe('the exam on the server and the module tasks', () => {
       const c = { content: Array.from({ length: 5 }, (_, i) => Math.max(0, Math.min(2, content - 2 * i))), form: Array.from({ length: 4 }, (_, i) => (i < form ? 1 : 0)), spojnosc: 2, zakres: 3, poprawnosc: 3 };
       expect(totalOf(pointsOfCheck({ level: 'R', ...c }, words))).toBe(scoreR(c, words));
     }
+  });
+  it('caps the teacher’s points as the page shows them', () => {
+    for (const level of ['P', 'R'] as const) for (const words of [79, 80, 159, 160]) for (let tresc = 0; tresc <= 5; tresc += 1) for (const other of [0, 1, 2])
+      expect(totalOf(capPoints({ tresc, spojnosc: other, zakres: other, poprawnosc: other }, level, words))).toBe(totalWithCaps(tresc, [other, other, other], level, words));
   });
   it('counts words and compares text as the app does', () => {
     for (const s of ['', ' - ', 'I don’t – know', 'well-known  thing', "It's\nfine", 'A — b']) {

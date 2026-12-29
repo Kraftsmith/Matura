@@ -132,6 +132,7 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
   );
   const resetUser = useCallback(() => setState(opReset), []);
   const flush = useCallback(() => Promise.resolve(true), []);
+  const refresh = useCallback(() => Promise.resolve(), []);
 
   const allStates = useMemo(() => ({ [GUEST_USER_ID]: state }), [state]);
 
@@ -156,9 +157,10 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
       moveCard,
       resetUser,
       flush,
+      refresh,
       saveFailed,
     }),
-    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed],
+    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

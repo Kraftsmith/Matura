@@ -110,7 +110,7 @@ const StudentLessonsPage: React.FC = () => {
                       const status = myItemStatus(h, item, state);
                       const target = item.kind === 'link' ? item.target : undefined;
                       const page = target ? parseTarget(target) : undefined;
-                      return <ItemLine key={item.id} item={item} status={status} href={target ? homeworkHref(target, user.level) : undefined} closed={status.state !== 'done' && !!page && !canOpen(page.moduleId)} />;
+                      return <ItemLine key={item.id} item={item} status={status} href={status.evidence.href ?? (target ? homeworkHref(target, user.level) : undefined)} closed={status.state !== 'done' && !!page && page.section !== 'egzamin' && !canOpen(page.moduleId)} />;
                     })}
                   </ul>
                 </div>

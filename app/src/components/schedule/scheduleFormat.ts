@@ -39,7 +39,7 @@ export const useItemLabel = () => {
       if (!label) return t('hw.unknownPage');
       const parts = [label.topic, t(label.section)];
       if (label.item) parts.push(itemName(t, label.item));
-      return parts.join(' · ');
+      return parts.filter(Boolean).join(' · ');
     },
     [t],
   );

@@ -58,10 +58,10 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
       <ul className="divide-y divide-line-soft border-t border-line-soft">
         {homework.items.map((item) => {
           const status = myItemStatus(homework, item, state);
-          const href = item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined;
+          const href = status.evidence.href ?? (item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined);
           const done = status.state === 'done';
           const target = item.kind === 'link' && item.target ? parseTarget(item.target) : undefined;
-          const closed = !done && !!target && !canOpen(target.moduleId);
+          const closed = !done && !!target && target.section !== 'egzamin' && !canOpen(target.moduleId);
           const { section, title } = parts(item);
           // A page the site cannot count and a task of the teacher's own are ticked by hand; an old tick of the teacher stays.
           const manual = selfTickable(item) && status.tick?.by !== 'teacher';

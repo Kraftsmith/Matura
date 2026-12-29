@@ -301,9 +301,24 @@ await sql`
     credited jsonb not null default '[]',
     self_check jsonb,
     teacher_points jsonb,
+    teacher_comment text not null default '' check (char_length(teacher_comment) <= 2000),
+    -- Item id to true or false: an open answer the teacher has ruled on; it stands above the learner's own count.
+    teacher_credits jsonb not null default '{}',
     teacher_id text references users (id) on delete set null
   )`;
 await sql`create index if not exists exam_attempts_user on exam_attempts (user_id, started_at)`;
 await sql`create unique index if not exists exam_attempts_open on exam_attempts (user_id, paper_id) where submitted_at is null and aborted_at is null`;
+
+// The teacher's points for a learner's mock oral exam. Apart from the learner's work in progress_meta, which the learner's browser writes.
+await sql`
+  create table if not exists oral_marks (
+    student_id text not null references users (id) on delete cascade,
+    -- The mock's own key: the moment it began, as the learner's browser wrote it.
+    at text not null,
+    points jsonb not null,
+    teacher_id text references users (id) on delete set null,
+    updated_at timestamptz not null default now(),
+    primary key (student_id, at)
+  )`;
 
 console.log('Database is up to date.');

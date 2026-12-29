@@ -6,12 +6,14 @@ describe('target syntax on the server', () => {
     expect(parseTarget('czlowiek/slownictwo/czl-txt-2')).toEqual({ moduleId: 'czlowiek', section: 'slownictwo', item: 'czl-txt-2' });
     expect(parseTarget('czlowiek/pisanie')).toEqual({ moduleId: 'czlowiek', section: 'pisanie', item: undefined });
     expect(parseTarget('fiszki/praca')).toEqual({ moduleId: 'praca', section: 'fiszki' });
+    expect(parseTarget('egzamin/p1')).toEqual({ moduleId: 'egzamin', section: 'egzamin', item: 'p1' });
     expect(parseTarget('czlowiek/gramatyka/test/test-4')).toEqual({ moduleId: 'czlowiek', section: 'gramatyka', item: 'test', task: 'test-4' });
     expect(parseTarget('czlowiek/opis-foto/pytanie-2')).toEqual({ moduleId: 'czlowiek', section: 'opis-foto', item: 'pytanie-2' });
     expect(parseTarget('czlowiek/fiszki/lekcja-2')).toEqual({ moduleId: 'czlowiek', section: 'fiszki', item: 'lekcja-2' });
   });
 
   it('rejects unknown modules, sections and odd items', () => {
+    for (const wrong of ['egzamin', 'egzamin/x1', 'egzamin/p1/2', 'egzamin/wynik/abc']) expect(parseTarget(wrong)).toBeNull();
     expect(parseTarget('nope/pisanie')).toBeNull();
     expect(parseTarget('czlowiek/dashboard')).toBeNull();
     expect(parseTarget('czlowiek/fiszki')).toBeNull();

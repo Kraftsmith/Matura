@@ -115,6 +115,8 @@ export const DELETE = guarded(async (req) => {
   if (params.get('what') === 'progress') {
     await sql`update progress set data = data - 'module', updated_at = now() where user_id = ${studentId}`;
     await sql`update users set progress_meta = '{}' where id = ${studentId}`;
+    // The oral exams they belong to were in progress_meta. The written papers handed in stay, as homework does.
+    await sql`delete from oral_marks where student_id = ${studentId}`;
   } else {
     await sql`delete from teacher_students where teacher_id = ${teacher.id} and student_id = ${studentId}`;
     // The learner leaves the lessons still ahead and the weekly series; past lessons and homework stay in the record.

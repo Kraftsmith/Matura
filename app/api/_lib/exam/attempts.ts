@@ -31,6 +31,9 @@ export interface Attempt {
   credited: string[];
   check: WritingCheck | null;
   teacherPoints: WritingPoints | null;
+  teacherComment: string;
+  /** Open answers the teacher has ruled on. */
+  teacherCredits: Record<string, boolean>;
 }
 
 type Row = Record<string, unknown>;
@@ -54,9 +57,14 @@ export const toAttempt = (r: Row): Attempt => ({
   credited: r.credited as string[],
   check: (r.self_check ?? null) as WritingCheck | null,
   teacherPoints: (r.teacher_points ?? null) as WritingPoints | null,
+  teacherComment: r.teacher_comment as string,
+  teacherCredits: r.teacher_credits as Record<string, boolean>,
 });
 
 export const stateOf = (a: Attempt): AttemptState => (a.abortedAt ? 'aborted' : a.submittedAt || a.now >= a.endsAt ? 'done' : 'open');
+
+/** The answers counted beyond the key: the learner's own, then the teacher's word on them. */
+export const effectiveCredits = (a: Attempt): string[] => [...new Set([...a.credited, ...Object.keys(a.teacherCredits)])].filter((id) => a.teacherCredits[id] ?? true);
 
 export const loadAttempt = async (id: string): Promise<Attempt | null> => {
   const [row] = await db()`
@@ -149,4 +157,12 @@ export const saveCredit = async (id: string, item: string, on: boolean): Promise
   await db()`
     update exam_attempts set credited = (credited - ${item}::text) || (case when ${on}::boolean then ${JSON.stringify([item])}::jsonb else '[]'::jsonb end)
     where id = ${id}`;
+};
+
+export const saveTeacherCredit = async (id: string, teacherId: string, item: string, on: boolean): Promise<void> => {
+  await db()`update exam_attempts set teacher_credits = teacher_credits || ${JSON.stringify({ [item]: on })}::jsonb, teacher_id = ${teacherId} where id = ${id}`;
+};
+
+export const saveTeacherMark = async (id: string, teacherId: string, points: WritingPoints, comment: string): Promise<void> => {
+  await db()`update exam_attempts set teacher_points = ${JSON.stringify(points)}::jsonb, teacher_comment = ${comment}, teacher_id = ${teacherId} where id = ${id}`;
 };

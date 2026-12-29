@@ -40,6 +40,11 @@ const ItemCard: React.FC<{ work: BoardWork; item: HomeworkItem; number: number; 
         </div>
         <Chip tone={chip.tone}>{chip.text}</Chip>
       </div>
+      {status.evidence.href && (
+        <a href={status.evidence.href} className="justify-self-start text-base leading-6 font-semibold text-primary hover:underline">
+          {t('exam.seeResult')}
+        </a>
+      )}
       {done?.answers && <WorkAnswers answers={done.answers} />}
       {done?.text && <p lang="en" className="max-w-[72ch] text-base leading-6 whitespace-pre-wrap text-ink">{done.text}</p>}
     </Card>

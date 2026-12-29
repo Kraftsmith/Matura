@@ -36,7 +36,8 @@ export const RolePlayCard: React.FC<{ task: RolePlayTask }> = ({ task }) => {
 };
 
 /** The examiner's side: lines one by one, each read aloud, after the candidate's opening. */
-export const Conversation: React.FC<{ task: RolePlayTask }> = ({ task }) => {
+/** `over`: the time is up, the examiner asks nothing more. */
+export const Conversation: React.FC<{ task: RolePlayTask; over?: boolean }> = ({ task, over = false }) => {
   const { t } = useSettings();
   const [shown, setShown] = useState(0);
   const next = () => {
@@ -57,7 +58,7 @@ export const Conversation: React.FC<{ task: RolePlayTask }> = ({ task }) => {
           <ListenButton text={l.text} />
         </p>
       ))}
-      {shown < task.examinerLines.length ? (
+      {over ? null : shown < task.examinerLines.length ? (
         <Button size="sm" className="justify-self-start" onClick={next}>
           {t('speak.next')}
           <ArrowRight className="h-4 w-4" />

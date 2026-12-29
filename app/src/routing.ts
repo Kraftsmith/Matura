@@ -24,7 +24,7 @@ import { routeOf } from './userRoute';
  * #dashboard/moduly (the teacher's panel, tab "Moduły"),
  * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework, /<moduleId> their progress on that module),
  * #powiadomienia (the notifications), #matura (dates, passing, the exam map, rules), #egzamin (the mock exams), #egzamin/p1 (before a paper starts),
- * #egzamin/proba/<attempt> (the exam itself), #egzamin/wynik/<attempt> (its result), #egzamin/ustny (the mock oral exam),
+ * #egzamin/proba/<attempt> (the exam itself), #egzamin/wynik/<attempt> (its result), #egzamin/odpowiedzi/p1 (a paper with its answers, for the teacher), #egzamin/ustny (the mock oral exam),
  * #fiszki (all decks), #fiszki/powtorka (review of all decks), #fiszki/<moduleId>[/<cardId>] (one deck),
  * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework),
  * #zadania (the homework of the class), #zadania/<homeworkId>/<studentId> (one learner's work on it).
@@ -77,9 +77,11 @@ const OLD_SECTION: Record<UnitSection, SectionType> = {
 export const ORAL_MOCK_ITEM = 'ustny';
 const OLD_ORAL_MOCK = 'proba-ustna';
 /** Second segment of #egzamin before an attempt's id: the exam itself, and its result. */
-export const EXAM_PAGES = ['proba', 'wynik'] as const;
-export type ExamPage = (typeof EXAM_PAGES)[number];
+const ATTEMPT_PAGES = ['proba', 'wynik'] as const;
+/** 'odpowiedzi', before the paper's id: the paper with its answers, for the teacher. */
+export type ExamPage = (typeof ATTEMPT_PAGES)[number] | 'odpowiedzi';
 const PAPER_ID = /^[pr][1-9]$/;
+export const isExamItem = (item: string): boolean => item === ORAL_MOCK_ITEM || PAPER_ID.test(item);
 /** The three sections of the Mówienie tab, in the order of the exam. */
 export const SPEAKING_SECTIONS: SectionType[] = ['rola', 'opis-foto', 'material'];
 export const isSpeakingSection = (s: SectionType) => SPEAKING_SECTIONS.includes(s);
@@ -168,9 +170,10 @@ export const parseHash = (hash: string, sees?: boolean): Route => {
   }
   if (a === 'zajecia') return { moduleId: DEFAULT_MODULE, section: 'zajecia' };
   if (a === 'egzamin') {
-    const examPage = EXAM_PAGES.find((p) => p === b);
+    if (b === 'odpowiedzi') return c && PAPER_ID.test(c) ? { moduleId: DEFAULT_MODULE, section: 'egzamin', examPage: b, item: c } : { moduleId: DEFAULT_MODULE, section: 'egzamin' };
+    const examPage = ATTEMPT_PAGES.find((p) => p === b);
     if (examPage) return c && UUID.test(c) ? { moduleId: DEFAULT_MODULE, section: 'egzamin', examPage, item: c.toLowerCase() } : { moduleId: DEFAULT_MODULE, section: 'egzamin' };
-    return { moduleId: DEFAULT_MODULE, section: 'egzamin', item: b === ORAL_MOCK_ITEM || (b && PAPER_ID.test(b)) ? b : undefined };
+    return { moduleId: DEFAULT_MODULE, section: 'egzamin', item: b && isExamItem(b) ? b : undefined };
   }
   if (a === 'matura') return b === OLD_ORAL_MOCK ? { moduleId: DEFAULT_MODULE, section: 'egzamin', item: ORAL_MOCK_ITEM } : { moduleId: DEFAULT_MODULE, section: 'matura' };
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };

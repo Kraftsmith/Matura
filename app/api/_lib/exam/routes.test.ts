@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ExamHome, ExamReview, ExamRun } from '../../../src/exam/types.js';
+import type { ExamHome, ExamMark, ExamReview, ExamRun } from '../../../src/exam/types.js';
 import type { ExamPaper } from './paper.js';
 import { fixtureAnswers, fixturePaper } from './fixture.js';
 
@@ -16,6 +16,13 @@ vi.mock('@neondatabase/serverless', () => ({
 vi.mock('./papers.js', () => ({ papers: shelf.papers, paperById: (id: unknown) => (shelf.papers as ExamPaper[]).find((p) => p.id === id) }));
 
 const { GET, POST } = await import('../../progress.js');
+const { GET: classGET } = await import('../../class.js');
+const { roughStanding } = await import('../notify.js');
+
+interface ProgressState {
+  exams?: ExamMark[];
+  oralMocks?: unknown[];
+}
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const call = async <T = Record<string, unknown>>(who: string | null, query: string, body?: unknown): Promise<{ status: number; body: T; raw: string }> => {
@@ -49,10 +56,11 @@ beforeAll(async () => {
   // Safe to run again.
   vi.resetModules();
   await import(migration);
-  for (const [id, role, email] of [['ola', 'student', 'ola@x.pl'], ['jan', 'student', 'jan@x.pl'], ['sub', 'student', 'sub@x.pl'], ['ewa', 'teacher', 'ewa@x.pl']]) {
+  for (const [id, role, email] of [['ola', 'student', 'ola@x.pl'], ['jan', 'student', 'jan@x.pl'], ['sub', 'student', 'sub@x.pl'], ['ewa', 'teacher', 'ewa@x.pl'], ['adam', 'teacher', 'adam@x.pl']]) {
     await pg.db.query('insert into users (id, role, email) values ($1, $2, $3)', [id, role, email]);
     await pg.db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() + interval '1 day')`, [hash(id), id]);
   }
+  await pg.db.query(`insert into teacher_students (teacher_id, student_id) values ('ewa', 'ola'), ('adam', 'jan')`);
 }, 60_000);
 beforeEach(async () => {
   await pg.db.query('delete from exam_attempts');
@@ -236,5 +244,107 @@ describe('after the end', () => {
     expect(res.body.result).toMatchObject({ points: 11, max: 60 });
     expect((await review(attempt.id)).body.check).toEqual(check);
     expect((await call('ola', 'resource=exam-check', { attempt: attempt.id, check: { ...check, zakres: 9 } })).status).toBe(400);
+  });
+});
+
+describe('the teacher', () => {
+  const handedIn = async (text = 'word '.repeat(110)) => {
+    const { attempt } = await start();
+    await finish(attempt.id, { answers: fixtureAnswers(p1, 10), text });
+    return attempt.id;
+  };
+  type Changed = Pick<ExamReview, 'result' | 'teacherCredits'>;
+  const credit = (who: string, attempt: string, item: string, on: boolean) => call<Changed>(who, 'resource=exam-credit', { attempt, item, on });
+  const mark = (who: string, attempt: string, points: unknown, comment: unknown = '') => call<Changed>(who, 'resource=exam-mark', { attempt, points, comment });
+  const points = { tresc: 5, spojnosc: 2, zakres: 2, poprawnosc: 1 };
+
+  it('reads the finished work of the class, and nobody else’s', async () => {
+    const id = await handedIn();
+    const seen = await review(id, 'ewa');
+    expect(seen.body).toMatchObject({ learner: { id: 'ola' }, words: 110, teacherPoints: null, result: { points: 10 } });
+    expect((await review(id)).body.learner).toBeUndefined();
+    expect((await review(id, 'adam')).status).toBe(404);
+    // Reading is all: the exam itself stays the learner's.
+    for (const res of [await save(id, {}, 'ewa'), await finish(id, {}, 'ewa'), await call('ewa', 'resource=exam-abort', { attempt: id }), await call('ewa', `resource=exam&attempt=${id}`)]) expect(res.status).toBe(404);
+  });
+  it('does not see a running exam, and does not cut off answers still on their way', async () => {
+    const { attempt } = await start();
+    expect((await review(attempt.id, 'ewa')).status).toBe(409);
+    await age(attempt.id, 125);
+    expect((await review(attempt.id, 'ewa')).status).toBe(409);
+    expect((await save(attempt.id, { answers: fixtureAnswers(p1, 3) })).status).toBe(200);
+    await age(attempt.id, 24 * 60);
+    expect((await review(attempt.id, 'ewa')).body.result.points).toBe(3);
+  });
+  it('gives points for the text that stand instead of the learner’s own', async () => {
+    const id = await handedIn();
+    const check = { level: 'P', bullets: [2, 2, 2, 2], spojnosc: 2, zakres: 3, poprawnosc: 2 };
+    expect((await call<Changed>('ola', 'resource=exam-check', { attempt: id, check })).body.result.points).toBe(22);
+    expect((await mark('ewa', id, points, ' Dobrze! ')).body.result.points).toBe(20);
+    expect((await review(id)).body).toMatchObject({ teacherPoints: points, teacherComment: 'Dobrze!', check, result: { points: 20 } });
+    // The learner's later marks change nothing in the result.
+    expect((await call<Changed>('ola', 'resource=exam-check', { attempt: id, check: { ...check, spojnosc: 0 } })).body.result.points).toBe(20);
+  });
+  it('takes no marks from others, none out of the scale, none for an empty text', async () => {
+    const id = await handedIn();
+    expect((await mark('adam', id, points)).status).toBe(404);
+    expect((await mark('ola', id, points)).status).toBe(404);
+    for (const [p, c] of [[{ ...points, tresc: 6 }, ''], [{ ...points, poprawnosc: 3 }, ''], [{ tresc: 5 }, ''], [null, ''], [points, 5], [points, 'x'.repeat(2001)]]) expect((await mark('ewa', id, p, c)).status).toBe(400);
+    expect((await mark('ewa', await handedIn(''), points)).status).toBe(400);
+  });
+  it('has the last word on an open answer', async () => {
+    const { attempt } = await start();
+    await finish(attempt.id, { answers: fixtureAnswers(p1, 0) });
+    expect((await credit('ola', attempt.id, '2.1', true)).body.result.points).toBe(1);
+    expect((await credit('ewa', attempt.id, '2.1', false)).body).toMatchObject({ result: { points: 0, credited: [] }, teacherCredits: { '2.1': false } });
+    expect(await credit('ola', attempt.id, '2.1', true)).toMatchObject({ status: 409, body: { state: 'teacher' } });
+    expect((await credit('ewa', attempt.id, '2.1', true)).body.result.points).toBe(1);
+    expect((await credit('ola', attempt.id, '2.2', true)).body.result.points).toBe(2);
+    expect((await credit('adam', attempt.id, '2.2', false)).status).toBe(404);
+  });
+  it('opens the free paper with its answers, the others with a subscription', async () => {
+    const key = (who: string | null, paper: string) => call<ExamReview>(who, `resource=exam-key&paper=${paper}`);
+    expect((await key('ewa', 'p1')).body.keys['1.1'].answer).toBe('B');
+    expect((await key('ewa', 'p2')).status).toBe(403);
+    vi.stubEnv('FULL_ACCESS_EMAILS', 'sub@x.pl,ewa@x.pl');
+    expect((await key('ewa', 'p2')).status).toBe(200);
+    vi.stubEnv('FULL_ACCESS_EMAILS', 'sub@x.pl');
+    expect((await key('ewa', 'p9')).status).toBe(404);
+    expect((await key(null, 'p1')).status).toBe(401);
+    for (const learner of ['ola', 'sub']) {
+      const res = await key(learner, 'p1');
+      expect(res.status).toBe(404);
+      expect(res.raw).not.toMatch(/SECRET/);
+    }
+  });
+  it('sees the results in the class, the learner in their own progress', async () => {
+    const id = await handedIn();
+    const again = await handedIn();
+    const exams = [{ id, paperId: 'p1', points: 10, repeat: false }, { id: again, paperId: 'p1', points: 10, repeat: true }];
+    expect((await call<{ state: ProgressState }>('ola', '')).body.state.exams).toMatchObject(exams);
+    const { students } = (await (await classGET(new Request('http://localhost/api/class', { headers: { cookie: 'matura_session=ewa' } }))).json()) as { students: { id: string; progress: ProgressState }[] };
+    expect(students.map((s) => s.id)).toEqual(['ola']);
+    expect(students[0].progress.exams).toMatchObject(exams);
+  });
+  it('marks an oral exam anew, and the learner’s browser cannot', async () => {
+    const at = '2026-12-20T10:00:00.000Z';
+    const own = { tasks: [3, 3, 3], range: 2, accuracy: 2, pronunciation: 1, fluency: 1 };
+    const tasks = ['rola', 'opis', 'material'].map((task) => ({ task, moduleId: 'czlowiek' }));
+    await pg.db.query(`update users set progress_meta = $1 where id = 'ola'`, [JSON.stringify({ oralMocks: [{ at, tasks, points: own }] })]);
+    const oral = (who: string, body: unknown) => call(who, 'resource=oral-mark', body);
+    const higher = { ...own, range: 4 };
+    expect((await oral('ewa', { student: 'ola', at, points: higher })).status).toBe(200);
+    expect((await call<{ state: ProgressState }>('ola', '')).body.state.oralMocks).toEqual([{ at, tasks, points: own, teacher: higher }]);
+    expect((await oral('adam', { student: 'ola', at, points: own })).status).toBe(404);
+    expect((await oral('ola', { student: 'ola', at, points: own })).status).toBe(404);
+    expect((await oral('ewa', { student: 'ola', at: 'other', points: own })).status).toBe(404);
+    expect((await oral('ewa', { student: 'ola', at, points: { ...own, fluency: 3 } })).status).toBe(400);
+  });
+  it('gets a finished exam counted in the homework', async () => {
+    await handedIn();
+    const [hw] = (await pg.db.query<{ id: string }>(`insert into homework (teacher_id, due_at) values ('ewa', now() + interval '7 days') returning id`)).rows;
+    await pg.db.query(`insert into homework_items (homework_id, position, kind, target, created_at) values ($1, 0, 'link', 'egzamin/p1', now() - interval '1 day'), ($1, 1, 'link', 'egzamin/p2', now() - interval '1 day')`, [hw.id]);
+    await pg.db.query(`insert into homework_students (homework_id, student_id, assigned_at) values ($1, 'ola', now() - interval '1 day')`, [hw.id]);
+    expect(await roughStanding(hw.id, 'ola')).toMatchObject({ done: 1, seen: 1 });
   });
 });

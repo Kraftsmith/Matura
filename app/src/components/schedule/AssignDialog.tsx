@@ -19,11 +19,13 @@ interface AssignDialogProps {
   given: Assignment[];
   /** The learner chosen in the lesson bar, if any. */
   initialStudent?: string;
+  /** What to know before giving it. */
+  note?: string;
   onClose: () => void;
 }
 
 /** "Zadaj" next to an exercise: mark it as homework for the learners chosen, with a date. */
-const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStudent, onClose }) => {
+const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStudent, note, onClose }) => {
   const { t } = useSettings();
   const locale = useLocale();
   const { students } = useUser();
@@ -78,6 +80,7 @@ const AssignDialog: React.FC<AssignDialogProps> = ({ target, given, initialStude
       <p className="text-base leading-6 text-ink-2">
         {section}: {title}
       </p>
+      {note && <p className="text-base leading-6">{note}</p>}
       {given.length > 0 && (
         <div className="grid gap-1 rounded-lg bg-hero px-4 py-3 text-sm leading-5">
           <p className="font-semibold text-ink">{t('hw.alreadyGiven')}</p>

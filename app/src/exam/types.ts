@@ -220,17 +220,38 @@ export interface ExamRun {
   paused: number;
 }
 
-export interface ExamReview {
-  attempt: AttemptMeta;
+/** A finished exam in the learner's progress. */
+export interface ExamMark {
+  /** The attempt. */
+  id: string;
+  paperId: string;
+  at: string;
+  /** null until the learner has opened the result. */
+  points: number | null;
+  max: number | null;
+  repeat: boolean;
+}
+
+/** The paper with its answers, as the teacher opens it without sitting it. */
+export interface ExamKeyView {
   paper: PublicPaper;
   keys: Record<string, ExamKey>;
   transcripts: { task: number; texts: { label?: string; lines: { speaker?: string; text: string }[] }[] }[];
   models: string[];
+}
+
+export interface ExamReview extends ExamKeyView {
+  attempt: AttemptMeta;
+  /** Set when the teacher reads the work: whose it is. */
+  learner?: { id: string; name: string };
   answers: ExamAnswers;
   text: string;
   topicIndex?: 0 | 1;
   words: number;
   check: WritingCheck | null;
   teacherPoints: WritingPoints | null;
+  teacherComment: string;
+  /** Open answers the teacher has ruled on: counted or not. */
+  teacherCredits: Record<string, boolean>;
   result: ExamResult;
 }

@@ -1,4 +1,5 @@
 import { sendAll } from './exam/outbox';
+import { mayLeave } from './leaveGuard';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
@@ -64,6 +65,7 @@ const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLesso
 
 const ExamHomePage = lazy(() => import('./components/exam/ExamHomePage'));
 const ExamResultPage = lazy(() => import('./components/exam/ExamResultPage'));
+const ExamKeyPage = lazy(() => import('./components/exam/ExamKeyPage'));
 const OralExamPage = lazy(() => import('./components/exam/OralExamPage'));
 const ExamRunPage = lazy(() => import('./components/exam/ExamRunPage'));
 
@@ -102,12 +104,16 @@ export function App() {
   const shownSection = closed || place || moduleTab ? undefined : activeSection;
 
   useEffect(() => {
-    const onHashChange = (e: HashChangeEvent) => setRoute(parseHash(new URL(e.newURL).hash, unitsOn));
+    const onHashChange = (e: HashChangeEvent) => {
+      if (mayLeave()) setRoute(parseHash(new URL(e.newURL).hash, unitsOn));
+      else window.history.pushState(null, '', e.oldURL);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [unitsOn]);
 
   const navigate = useCallback((next: Route) => {
+    if (!mayLeave()) return;
     setRoute(next);
     window.location.hash = toHash(next);
   }, []);
@@ -465,7 +471,7 @@ export function App() {
             </Suspense>
           ) : (
             <Suspense fallback={null}>
-              {route.examPage === 'wynik' && route.item && !guest ? <ExamResultPage key={route.item} attemptId={route.item} /> : <ExamHomePage paperId={route.examPage ? undefined : route.item} />}
+              {route.examPage === 'wynik' && route.item && !guest ? <ExamResultPage key={route.item} attemptId={route.item} /> : route.examPage === 'odpowiedzi' && route.item && isTeacher ? <ExamKeyPage key={route.item} paperId={route.item} /> : <ExamHomePage paperId={route.examPage ? undefined : route.item} />}
             </Suspense>
           ))}
 

@@ -1,3 +1,5 @@
+import { attemptsOf } from './exam/attempts.js';
+import { marksOf } from './exam/marks.js';
 import { db } from './http.js';
 import { autoCounted, parseTarget, uuidArray } from './schedule.js';
 
@@ -90,6 +92,18 @@ export interface RoughStanding {
   seen: number;
 }
 
+/** When the learner last finished each mock exam: a paper by its id, the oral one as "ustny". */
+const lastExams = async (studentId: string): Promise<Map<string, number>> => {
+  const all = await attemptsOf(studentId);
+  const times = marksOf(all).map((m): [string, number] => [m.paperId, Date.parse(m.at)]);
+  const [row] = await db()`select progress_meta from users where id = ${studentId}`;
+  const mocks = (row?.progress_meta as { oralMocks?: { at: string }[] } | undefined)?.oralMocks ?? [];
+  times.push(...mocks.map((m): [string, number] => ['ustny', Date.parse(m.at)]));
+  const last = new Map<string, number>();
+  for (const [id, at] of times) last.set(id, Math.max(at, last.get(id) ?? 0));
+  return last;
+};
+
 /**
  * Whether a learner has shown every item of a homework, judged roughly: a tick by anyone, or for a link item the
  * module's progress saved after the item was given. The client counts the real statuses; this only stops a false
@@ -104,6 +118,7 @@ export const roughStanding = async (homeworkId: string, studentId: string): Prom
     left join homework_ticks t on t.item_id = i.id and t.student_id = ${studentId}
     where i.homework_id = ${homeworkId}`;
   const saved = new Map((await sql`select module_id, updated_at from progress where user_id = ${studentId}`).map((r) => [r.module_id as string, (r.updated_at as Date).getTime()]));
+  const exams = items.some((i) => String(i.target).startsWith('egzamin/')) ? await lastExams(studentId) : new Map<string, number>();
   let done = 0;
   let seen = 0;
   for (const item of items) {
@@ -115,7 +130,7 @@ export const roughStanding = async (homeworkId: string, studentId: string): Prom
     // Text items and pages the site cannot count need a tick, as on the client.
     const target = item.kind === 'link' ? parseTarget(item.target) : null;
     if (!target || !autoCounted(target)) continue;
-    const at = saved.get(target.moduleId);
+    const at = target.section === 'egzamin' ? exams.get(target.item as string) : saved.get(target.moduleId);
     if (at !== undefined) seen++;
     if (at !== undefined && at >= (item.given as Date).getTime()) done++;
   }

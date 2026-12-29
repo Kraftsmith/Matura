@@ -1,3 +1,4 @@
+import type { ExamMark } from '../../src/exam/types.js';
 import { isModuleId } from './notes.js';
 
 /** Far above any real module; stops a learner filling the database with whatever they like. */
@@ -59,8 +60,8 @@ export const ownOralMocks = (list: unknown) =>
 
 export const validModuleKey = (id: string | null): id is string => isModuleId(id);
 
-/** Back to the shape the app keeps in memory (ProgressState). */
-export const toProgressState = (rows: Record<string, unknown>[], meta: unknown) => {
+/** Back to the shape the app keeps in memory (ProgressState), with what the server knows about the mock exams. */
+export const toProgressState = (rows: Record<string, unknown>[], meta: unknown, exams: ExamMark[], oral: { at: string; points: unknown }[]) => {
   const modules: Record<string, unknown> = {};
   const cards: Record<string, unknown> = {};
   for (const row of rows) {
@@ -68,5 +69,11 @@ export const toProgressState = (rows: Record<string, unknown>[], meta: unknown) 
     if (data.module) modules[row.module_id as string] = data.module;
     if (data.cards) cards[row.module_id as string] = data.cards;
   }
-  return { version: 1, modules, cards, ...(meta as object) };
+  const { oralMocks, ...pointers } = (meta ?? {}) as { oralMocks?: OralMock[] };
+  // The teacher's points stand beside the learner's own; the learner's browser never writes them.
+  const mocks = oralMocks?.map((mock) => {
+    const mark = oral.find((m) => m.at === mock.at);
+    return mark ? { ...mock, teacher: mark.points } : mock;
+  });
+  return { version: 1, modules, cards, ...pointers, ...(mocks ? { oralMocks: mocks } : {}), ...(exams.length ? { exams } : {}) };
 };
