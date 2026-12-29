@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, UserPlus } from 'lucide-react';
+import { NotebookPen, Plus, UserPlus } from 'lucide-react';
 import { boardWorks, tileWork, todosOf, type BoardWork, type Todo } from '../../homeworkBoard';
 import { moduleTaskCount } from '../../maturaCoverage';
 import type { ProgressState } from '../../progress-context';
@@ -15,11 +15,13 @@ import type { ClassStudent } from '../../users';
 import { useUser } from '../../useUser';
 import { Avatar } from '../GrammarStatusChip';
 import { MessageDialog } from '../messages/MessageDialog';
+import { useNotesStrings } from '../notes/notesStrings';
 import { namesOf, useLocale } from '../schedule/scheduleFormat';
 import { Button, Card, Chip, Meter, SectionTitle, Tabs, Toast, buttonClass, fieldClass } from '../ui';
 import { ClassInvite } from './ClassInvite';
 import { HomeworkDialog } from './HomeworkDialog';
 import { InviteDialog } from './InviteDialog';
+import { NoteDialog } from './NoteDialog';
 import { PageHero } from './PageHero';
 import { useFreshClass } from './useFreshClass';
 import { groupTitle } from './workGroups';
@@ -38,8 +40,9 @@ const useMoment = () => {
   return (iso: string) => (dayOf(iso) === today() ? `${t('dash.today')}, ${clockOf(iso)}` : formatMoment(iso, locale));
 };
 
-const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | undefined; modules: MaturaModule[]; next?: Lesson; work?: BoardWork; loaded: boolean; now: number; onAssign: () => void }> = ({ student, state, modules, next, work, loaded, now, onAssign }) => {
+const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | undefined; modules: MaturaModule[]; next?: Lesson; work?: BoardWork; loaded: boolean; now: number; onAssign: () => void; onNote: () => void }> = ({ student, state, modules, next, work, loaded, now, onAssign, onNote }) => {
   const { t } = useSettings();
+  const nt = useNotesStrings();
   const locale = useLocale();
   const moment = useMoment();
   const counts = modules.map((m) => moduleTaskCount(m, state, student.level));
@@ -53,13 +56,24 @@ const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | unde
       <div className="flex items-start gap-3">
         <Avatar initials={student.initials} />
         <div className="grid min-w-0 flex-1 justify-items-start">
-          {/* The link covers the tile; the homework line and the button stand above it. */}
+          {/* The link covers the tile; the homework line and the buttons stand above it. */}
           <a href={`#dashboard/${student.id}`} className="after:absolute after:inset-0 max-w-full truncate text-lg leading-6 font-semibold text-ink hover:text-primary hover:underline">
             {student.name}
           </a>
           {student.level ? <span className="text-sm leading-5 text-ink-2">{t(levelKey(student))}</span> : <Chip size="sm" tone="warning">{t('level.unset')}</Chip>}
         </div>
-        <span className={`shrink-0 text-sm leading-6 ${quiet ? 'font-semibold text-warning' : 'text-ink-2'}`}>{formatRelative(at, t, locale, now)}</span>
+        <div className="grid shrink-0 justify-items-end">
+          <span className={`text-sm leading-6 ${quiet ? 'font-semibold text-warning' : 'text-ink-2'}`}>{formatRelative(at, t, locale, now)}</span>
+          <button
+            type="button"
+            title={nt('notes.add')}
+            aria-label={`${nt('notes.add')}: ${student.name}`}
+            className="relative z-1 -mr-3 -mb-3 grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-primary hover:bg-primary-tint"
+            onClick={onNote}
+          >
+            <NotebookPen className="h-5 w-5" />
+          </button>
+        </div>
       </div>
       <div className="grid gap-2">
         <p className={line}>
@@ -278,6 +292,7 @@ interface Props {
 /** The teacher's panel: who needs help and what to do today. Lazy chunk, teacher only. */
 const TeacherPanelPage: React.FC<Props> = ({ modules, tab, onTab }) => {
   const { t, uiLang } = useSettings();
+  const nt = useNotesStrings();
   const locale = useLocale();
   const { students: unsorted } = useUser();
   const { allStates } = useProgress();
@@ -287,6 +302,7 @@ const TeacherPanelPage: React.FC<Props> = ({ modules, tab, onTab }) => {
   const [assigning, setAssigning] = useState<string[]>();
   const [inviting, setInviting] = useState(false);
   const [remind, setRemind] = useState<BoardWork>();
+  const [noting, setNoting] = useState<ClassStudent>();
   const [toast, setToast] = useState<string>();
   const students = useMemo(() => [...unsorted].sort((a, b) => a.name.localeCompare(b.name, uiLang)), [unsorted, uiLang]);
   const works = useMemo(() => boardWorks(homework, students.map((s) => s.id), allStates, now), [homework, students, allStates, now]);
@@ -351,7 +367,7 @@ const TeacherPanelPage: React.FC<Props> = ({ modules, tab, onTab }) => {
             <SectionTitle title={t('teacher.students')} />
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {students.map((s) => (
-                <StudentTile key={s.id} student={s} state={allStates[s.id]} modules={modules} next={nextOf(s.id)} work={tileWork(works, s.id)} loaded={status === 'ready'} now={now} onAssign={() => setAssigning([s.id])} />
+                <StudentTile key={s.id} student={s} state={allStates[s.id]} modules={modules} next={nextOf(s.id)} work={tileWork(works, s.id)} loaded={status === 'ready'} now={now} onAssign={() => setAssigning([s.id])} onNote={() => setNoting(s)} />
               ))}
             </div>
           </section>
@@ -373,6 +389,16 @@ const TeacherPanelPage: React.FC<Props> = ({ modules, tab, onTab }) => {
             setAssigning(undefined);
             void refresh();
             say(t('hw.assigned', { who: ids.map(nameOf).join(', ') }));
+          }}
+        />
+      )}
+      {noting && (
+        <NoteDialog
+          student={noting}
+          onClose={() => setNoting(undefined)}
+          onSaved={() => {
+            setNoting(undefined);
+            say(nt('notes.saved', { name: noting.name }));
           }}
         />
       )}

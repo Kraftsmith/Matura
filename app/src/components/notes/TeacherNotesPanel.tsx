@@ -3,6 +3,7 @@ import { Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useSettings } from '../../useSettings';
 import { formatDayFull } from '../../time';
 import { Button, Card, TextArea } from '../ui';
+import { MAX_NOTE } from './notesApi';
 import { useNotesStrings } from './notesStrings';
 import { NoteText } from './NoteText';
 import type { ShownNote, useStudentNotes } from './useStudentNotes';
@@ -11,7 +12,6 @@ import type { ShownNote, useStudentNotes } from './useStudentNotes';
 const growing: React.CSSProperties = { fieldSizing: 'content', maxHeight: '19rem' } as React.CSSProperties;
 const LONG_NOTE_CHARS = 320;
 const LONG_NOTE_LINES = 5;
-const MAX_NOTE = 5000;
 
 const draftKey = (studentId: string) => `matura.noteDraft.${studentId}`;
 
