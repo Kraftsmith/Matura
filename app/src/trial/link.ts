@@ -1,4 +1,4 @@
-const LINK_KEY = 'matura.trialLink';
+export const LINK_KEY = 'matura.trialLink';
 
 /**
  * The token of the mail's link opens somebody's result, so it does not stay in the address: not in the history of a

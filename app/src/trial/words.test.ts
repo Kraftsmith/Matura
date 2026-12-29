@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanAnswers, scoreTrial, TRIAL_ITEMS } from '../../api/_lib/trial/score';
 import { trial } from '../../api/_lib/trial/content';
 import { dictionaries } from '../i18n';
+import { takeLink } from './link';
 import { emailProblem, lineKey, numberList, offerKeys, resultLink } from './words';
 
 /** The result with these questions left out. */
@@ -64,5 +65,23 @@ describe('the link from the mail', () => {
     expect(resultLink('#probna-matura')).toBeUndefined();
     expect(resultLink('#probna-matura/wynik')).toEqual({ token: undefined });
     expect(resultLink('#probna-matura/wynik/abc')).toEqual({ token: 'abc' });
+  });
+});
+
+describe('the token of the link', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('leaves the address and stays in the tab', () => {
+    const kept = new Map<string, string>();
+    const replaceState = vi.fn();
+    vi.stubGlobal('window', { sessionStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => kept.set(k, v) }, history: { state: null, replaceState } });
+    expect(takeLink()).toBeUndefined();
+    expect(takeLink('abc')).toBe('abc');
+    expect(replaceState).toHaveBeenCalledWith(null, '', '#probna-matura/wynik');
+    expect(takeLink()).toBe('abc');
+  });
+  it('works where nothing can be stored', () => {
+    vi.stubGlobal('window', { get sessionStorage(): never { throw new Error('blocked'); } });
+    expect(takeLink('abc')).toBe('abc');
+    expect(takeLink()).toBeUndefined();
   });
 });

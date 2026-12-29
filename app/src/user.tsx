@@ -7,6 +7,7 @@ import { readGuestUser, writeGuestLevel } from './guest/guestUser';
 import { claimedBy, dropClaim } from './guest/transfer';
 import { UserContext, type UserValue } from './user-context';
 import { publicPage } from './userRoute';
+import { LINK_KEY } from './trial/link';
 import { useHash } from './trial/useHash';
 import { useSettings } from './useSettings';
 import type { AccountUser, ClassStudent } from './users';
@@ -29,6 +30,7 @@ const takeReturnTo = (): string | undefined => {
 const clearLocalData = () => {
   try {
     window.sessionStorage.removeItem(RETURN_KEY);
+    window.sessionStorage.removeItem(LINK_KEY);
     for (const key of Object.keys(window.localStorage)) {
       if (goesOnSignOut(key)) window.localStorage.removeItem(key);
     }
