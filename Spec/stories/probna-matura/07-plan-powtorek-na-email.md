@@ -1,6 +1,6 @@
 # 07. Письма с планом повторения для тех, кто согласился
 
-Status: waiting for an answer
+Status: postponed (Spec/TASKS.md, 10c.2)
 Spec: [Пробный Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#d4f042bc-617b), «Что происходит с email»; design: нет
 Compared with: claude/egzamin `7d7dfa9`, 2026-12-29
 Depends on: 03, 04

@@ -4,7 +4,6 @@ Status: draft
 Spec: [Пробный Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#d4f042bc-617b), «Результат», пункты 3 и 5; design: [Test Exam](https://claude.ai/artifact/8BdpAfmCZyeReoJNMerrw2), screens 92–94
 Compared with: claude/egzamin `7d7dfa9`, 2026-12-29
 Depends on: 02
-Open question: куда ведёт вопрос 15? Раздела «Zakupy i usługi › Drugi tryb warunkowy» из макета в сервисе нет.
 
 **Как** ученик с результатом, **я хочу** видеть, что повторить первым, **чтобы** сразу начать с бесплатного и понять, что откроет абонемент.
 
@@ -19,7 +18,7 @@ Open question: куда ведёт вопрос 15? Раздела «Zakupy i us
 ## Критерии приёмки
 
 - [ ] Разделов не больше трёх, каждый связан с ошибкой этого ученика (1)
-- [ ] Каждая ссылка открывает названный раздел (1, 2)
+- [ ] Каждая ссылка открывает названный раздел. Если раздела ещё нет, у вопроса есть только объяснение (1, 2)
 - [ ] «Zacznij powtórkę» открывает раздел без аккаунта и оплаты (2)
 - [ ] Предложение называет модули и экзамены для слабой части этого результата (3)
 - [ ] «Zobacz abonament» открывает страницу с ценами (3)
@@ -28,11 +27,11 @@ Open question: куда ведёт вопрос 15? Раздела «Zakupy i us
 ## Для разработчика
 
 - Выбор до трёх ссылок: `adviceFor` в `app/api/_lib/exam/score.ts:24`. Что бесплатно и цена: `app/src/data/access.ts` (`freeAccountModules`, `plans`), не писать в тексте вручную.
-- Из макета проверено: «Życie prywatne › Past Perfect» есть (`zp-g1`). В «Zakupy i usługi» только `zak-g1` (wish / if only, уровень R). Drugi tryb warunkowy назван лишь в описании модуля «Zdrowie» (`app/src/data/modulesData.ts:1120`), правила нет.
+- Из макета проверено: «Życie prywatne › Past Perfect» есть (`zp-g1`). В «Zakupy i usługi» только `zak-g1` (wish / if only, уровень R). Правило про drugi okres warunkowy (P) запланировано в этом модуле: `Spec/Spec - Lekcje w 13 modułach.md:269`. До его выхода вопрос 15 остаётся без ссылки, после — ведёт туда, как в макете.
 - Проверку, что ссылки существуют, расширить в `app/src/exam/content.test.ts`.
 - Оплаты ещё нет (`checkoutOpen = false`, `access.ts:92`): кнопка ведёт на `/cennik`.
 
 ## Не в этой стори
 
-- Новый урок про drugi tryb warunkowy: это содержание модулей.
+- Урок про drugi okres warunkowy: он входит в работу над модулями.
 - Что показывать при 15 из 15: вопрос стори 02.

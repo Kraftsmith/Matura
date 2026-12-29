@@ -4,7 +4,6 @@ Status: draft
 Spec: [Пробный Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#d4f042bc-617b), «Путь ученика», шаги 1–2; design: [Test Exam](https://claude.ai/artifact/8BdpAfmCZyeReoJNMerrw2), screen 86 (phone 96)
 Compared with: claude/egzamin `7d7dfa9`, 2026-12-29
 Depends on: 01, 02
-Open question: адрес страницы (он попадёт в рекламу), предложение `/probna-matura`. «Проверка готовности» с главной и пробная матура — одно и то же? Если нет, строка 3 убирается.
 
 **Как** ученик, который нажал на рекламу, **я хочу** за минуту понять, что это бесплатно и сколько займёт, **чтобы** начать экзамен.
 

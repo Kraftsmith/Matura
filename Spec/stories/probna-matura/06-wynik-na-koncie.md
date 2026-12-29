@@ -1,6 +1,6 @@
 # 06. Результат сохраняется в аккаунте
 
-Status: waiting for an answer
+Status: postponed (Spec/TASKS.md, 10c.1)
 Spec: [Пробный Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#d4f042bc-617b), «Что происходит с email»; design: нет
 Compared with: claude/egzamin `7d7dfa9`, 2026-12-29
 Depends on: 03
