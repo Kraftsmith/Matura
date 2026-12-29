@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Clock } from 'lucide-react';
 import { formatPrice, freeAccountModules, planById } from '../../data/access';
 import { allModules } from '../../data/modulesData';
 import { fetchExams } from '../../exam/api';
 import { cardState, levelOrder } from '../../exam/card';
 import { LEVEL_FACTS, ORAL_POINTS, ORAL_THRESHOLD, clock, dayMonth } from '../../exam/facts';
+import { sendAll } from '../../exam/outbox';
 import type { ExamHome, ExamLevel, ExamStanding, PaperCard } from '../../exam/types';
 import { isGuest } from '../../guest/guestUser';
 import { ORAL_MOCK_ITEM } from '../../routing';
@@ -13,6 +14,7 @@ import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { Button, Chip, buttonClass } from '../ui';
 import { ExamHeader, ScoreBar } from './ExamShell';
+import { ExamStartPage } from './ExamStartPage';
 import { MaturaFacts } from './MaturaFacts';
 
 const link = (variant: 'primary' | 'secondary' | 'ghost') => buttonClass(variant, 'sm') + ' min-h-11 !px-4 !text-base';
@@ -169,23 +171,34 @@ const Group: React.FC<{ title: string; note: string; count: number; last?: boole
 };
 
 /** #egzamin: the papers with the learner's results, the oral exam and the facts of this year's matura. */
-const ExamHomePage: React.FC = () => {
+const ExamHomePage: React.FC<{ paperId?: string }> = ({ paperId }) => {
   const { t } = useSettings();
   const { user } = useUser();
   const [home, setHome] = useState<ExamHome>();
   const [late, setLate] = useState(0);
   const [failed, setFailed] = useState(false);
 
+  const asked = useRef(0);
   const load = useCallback(() => {
-    fetchExams()
+    // A slow answer for the guest must not cover the one for the account.
+    const my = ++asked.current;
+    // Work handed in without a connection reaches the server before the list is read.
+    sendAll(user.id)
+      .then(fetchExams)
       .then((next) => {
+        if (my !== asked.current) return;
         setLate(Date.now() - new Date(next.now).getTime());
         setHome(next);
         setFailed(false);
       })
-      .catch(() => setFailed(true));
-  }, []);
-  useEffect(load, [load, user.id]);
+      .catch(() => my === asked.current && setFailed(true));
+  }, [user.id]);
+  useEffect(load, [load]);
+
+  const paper = home?.papers.find((p) => p.id === paperId);
+  if (paper && home) return <ExamStartPage key={paper.id} paper={paper} home={home} />;
+  // The list would flash before the paper it was opened for.
+  if (paperId && !home && !failed) return <ExamHeader title={t('exam.title')} back={false} />;
 
   const levels = levelOrder(user.level);
   const written = levels.map((level, i) => {
@@ -193,7 +206,7 @@ const ExamHomePage: React.FC = () => {
     if (!papers.length) return null;
     const { parts, threshold } = LEVEL_FACTS[level];
     return (
-      <Group key={level} last={levels[0] === 'R' && i === 1} title={t(`exam.written.${level}`)} count={papers.length} note={`${t('exam.parts', { ...parts })}${threshold === null ? '' : ` ${t('exam.threshold', { n: threshold })}`}`}>
+      <Group key={level} last={levels[0] === 'R' && i === 1 && home?.papers.filter((p) => p.level === 'R').length === 2} title={t(`exam.written.${level}`)} count={papers.length} note={`${t('exam.parts', { ...parts })}${threshold === null ? '' : ` ${t('exam.threshold', { n: threshold })}`}`}>
         {papers.map((p) => (
           <PaperItem key={p.id} paper={p} attempts={home?.attempts ?? []} late={late} onOver={load} />
         ))}

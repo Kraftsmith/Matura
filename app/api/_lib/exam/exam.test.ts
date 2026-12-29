@@ -63,7 +63,7 @@ describe('what the exam screen gets', () => {
       p.tasks[2].texts = [{ body: 'A text.' }];
       p.tasks[3].texts = [{ body: 'A text.' }];
       const sent = JSON.stringify(publicPaper(p));
-      expect(sent).not.toMatch(/SECRET|"answer"|red car|"keys"|"recordings"|"models"|"review"/);
+      expect(sent).not.toMatch(/SECRET|"answer"|red car|"keys"|"recordings"|"models"|"review"|"say"/);
       expect(publicPaper(p).tasks.flatMap((t) => t.items)).toHaveLength(level === 'P' ? 48 : 47);
     }
   });

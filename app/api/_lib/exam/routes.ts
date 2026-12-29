@@ -1,4 +1,4 @@
-import type { AttemptMeta, ExamHome, ExamReview, ExamRun, ExamStanding } from '../../../src/exam/types.js';
+import type { AttemptMeta, ExamHome, ExamPart, ExamReview, ExamRun, ExamStanding, PaperCard } from '../../../src/exam/types.js';
 import { hasFullAccess } from '../access.js';
 import { badRequest, db, json, notFound, requireUser, unauthorized, type SessionUser } from '../http.js';
 import { addHit, hitCount } from '../rateLimit.js';
@@ -55,11 +55,26 @@ const standing = (a: Attempt, all: readonly Attempt[]): ExamStanding => {
   return { ...metaOf(a, all), points, max, percent, passed };
 };
 
+const cardOf = (p: ExamPaper, open: boolean): PaperCard => ({
+  id: p.id,
+  level: p.level,
+  number: p.number,
+  minutes: EXAM_MINUTES[p.level],
+  free: p.free,
+  open,
+  released: p.released,
+  parts: (['listening', 'reading', 'language'] as ExamPart[]).map((part) => {
+    const own = p.tasks.filter((t) => t.part === part);
+    return { part, tasks: own.length, items: own.reduce((n, t) => n + t.items.length, 0) };
+  }),
+  writingTypes: p.writing.level === 'P' ? [p.writing.type] : p.writing.topics.map((t) => t.type),
+});
+
 const home = async (user: SessionUser | null): Promise<Response> => {
   const [full, attempts] = await Promise.all([fullAccess(user), user ? attemptsOf(user.id) : []]);
   const body: ExamHome = {
     now: new Date().toISOString(),
-    papers: papers.filter((p) => visible(p, user)).map((p) => ({ id: p.id, level: p.level, number: p.number, minutes: EXAM_MINUTES[p.level], free: p.free, open: !!user && (p.free || full), released: p.released })),
+    papers: papers.filter((p) => visible(p, user)).map((p) => cardOf(p, !!user && (p.free || full))),
     attempts: attempts.filter((a) => !a.abortedAt).map((a) => standing(a, attempts)),
   };
   return json(body);
@@ -160,7 +175,9 @@ export const examPost = async (req: Request, params: URLSearchParams): Promise<R
     await saveCheck(a.id, cleanCheck(body.check));
   } else if (resource === 'exam-credit') {
     const { item, on } = body;
-    if (typeof item !== 'string' || typeof on !== 'boolean' || !resultOf(a, paper).creditable.includes(item)) return badRequest();
+    if (typeof item !== 'string' || typeof on !== 'boolean') return badRequest();
+    const { creditable, credited } = resultOf(a, paper);
+    if (!creditable.includes(item) && !credited.includes(item)) return badRequest();
     await saveCredit(a.id, item, on);
   } else return notFound();
   const fresh = await loadAttempt(a.id);

@@ -13,7 +13,8 @@ export interface PaperRecording {
   task: number;
   /** Seconds to read the items first. */
   readingSeconds: number;
-  texts: { label?: string; lines: RecordingLine[] }[];
+  /** `gapSeconds`: between the lines, for separate statements; a conversation has none. */
+  texts: { label?: string; gapSeconds?: number; lines: RecordingLine[] }[];
 }
 
 /** A whole paper with its key. Never send it as it is: publicPaper() is what the exam screen gets. */
@@ -44,6 +45,9 @@ export const PART_POINTS: Record<ExamLevel, Record<ExamPart, number>> = {
 /** 30% of the basic paper. The extended level has no threshold in 2027. */
 export const THRESHOLD: Record<ExamLevel, number | null> = { P: 18, R: null };
 
+/** The name of a line in audioManifest.json, for the player and for scripts/build-audio.mjs. */
+export const clipKey = (paperId: string, task: number, text: number, line: number): string => `exam-${paperId}-${task}-${text + 1}/${line}`;
+
 /** Field by field, so a new field of the data cannot slip out by itself. */
 export const publicPaper = (p: ExamPaper): PublicPaper => ({
   id: p.id,
@@ -59,6 +63,15 @@ export const publicPaper = (p: ExamPaper): PublicPaper => ({
     texts: texts?.map(({ label, title: name, body }) => ({ label, title: name, body })),
     box,
     items: items.map(({ id, prompt, options: own, open, source, keyword }) => ({ id, prompt, options: own, open: open && { maxWords: open.maxWords, lang: open.lang }, source, keyword })),
+  })),
+  recording: p.recordings.map(({ task, readingSeconds, texts }) => ({
+    task,
+    readingSeconds,
+    texts: texts.map(({ label, gapSeconds, lines }, i) => ({
+      label,
+      gapSeconds,
+      clips: lines.map(({ voice, text }, j) => ({ key: clipKey(p.id, task, i, j), ...(p.released ? {} : { say: { voice, text } }) })),
+    })),
   })),
   writing:
     p.writing.level === 'P'

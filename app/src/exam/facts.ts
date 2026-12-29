@@ -2,6 +2,8 @@ import { examFacts, type ExamFactId } from '../data/exam';
 import type { UiLang } from '../i18n';
 import type { ExamLevel, ExamPart } from './types';
 
+export const PARTS: ExamPart[] = ['listening', 'reading', 'language', 'writing'];
+
 const num = (id: ExamFactId) => parseInt(examFacts[id].value, 10);
 /** 30% of the points; our arithmetic on two facts. */
 const thresholdOf = (points: ExamFactId) => Math.ceil((num(points) * num('passThreshold')) / 100);
@@ -18,6 +20,10 @@ export const LEVEL_FACTS: Record<ExamLevel, LevelFacts> = {
   P: { minutes: num('ppMinutes'), points: num('ppPoints'), threshold: thresholdOf('ppPoints'), parts: { listening: num('ppListening'), reading: num('ppReading'), language: num('ppLanguage'), writing: num('ppWriting') } },
   R: { minutes: num('prMinutes'), points: num('prPoints'), threshold: null, parts: { listening: num('prListening'), reading: num('prReading'), language: num('prLanguage'), writing: num('prWriting') } },
 };
+/** '100–150' */
+export const WRITING_WORDS: Record<ExamLevel, string> = { P: examFacts.ppWritingWords.value.replace(/\s.*/, ''), R: examFacts.prWritingWords.value.replace(/\s.*/, '') };
+/** The place of an item on the page, for links to it. */
+export const itemAnchor = (id: string) => `q-${id}`;
 export const ORAL_POINTS = num('oralPoints');
 export const ORAL_THRESHOLD = thresholdOf('oralPoints');
 export const PASS_PERCENT = examFacts.passThreshold.value;

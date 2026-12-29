@@ -63,6 +63,21 @@ export interface ExamKey {
   review?: ReviewLink;
 }
 
+/** One line of the recording. The browser finds its file by the key in audioManifest.json; the words stay on the server. */
+export interface ExamClip {
+  key: string;
+  /** Only in a paper teachers still try out, read by the browser's voice until the file is made. */
+  say?: { voice: string; text: string };
+}
+
+export interface ExamRecording {
+  task: number;
+  /** Seconds to read the items first. */
+  readingSeconds: number;
+  /** Each text is played twice. */
+  texts: { label?: string; gapSeconds?: number; clips: ExamClip[] }[];
+}
+
 /** What the exam screen gets: no key, no transcript, no model answer. */
 export interface PublicPaper {
   id: string;
@@ -70,6 +85,7 @@ export interface PublicPaper {
   number: number;
   minutes: number;
   tasks: ExamTask[];
+  recording: ExamRecording[];
   writing: ExamWriting;
 }
 
@@ -178,6 +194,9 @@ export interface PaperCard {
   open: boolean;
   /** False: seen by teachers only. */
   released: boolean;
+  parts: { part: ExamPart; tasks: number; items: number }[];
+  /** 'E-mail'; at the extended level the kinds of the two topics. */
+  writingTypes: string[];
 }
 
 export interface ExamHome {

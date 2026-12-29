@@ -63,6 +63,7 @@ const HomeworkListPage = lazy(() => import('./components/teacher/HomeworkListPag
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
 
 const ExamHomePage = lazy(() => import('./components/exam/ExamHomePage'));
+const ExamRunPage = lazy(() => import('./components/exam/ExamRunPage'));
 
 const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'zadania', 'kalendarz'];
 
@@ -258,6 +259,14 @@ export function App() {
   // A closed page has one content for every address, but homework is found by the exact one.
   const banner = !isTeacher && (inModulePage || route.fromHub || closed) ? <HomeworkBanner closed={closed} targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : closed ? [...pageTargets(route), routeOf(window.location.hash)] : pageTargets(route)} /> : null;
 
+  // The exam has a screen of its own: no menu, no dictionary, no cards.
+  if (activeSection === 'egzamin' && route.examPage === 'proba' && route.item && !guest)
+    return (
+      <Suspense fallback={null}>
+        <ExamRunPage key={route.item} attemptId={route.item} />
+      </Suspense>
+    );
+
   return (
     <FlashcardDialogProvider teacherSignedIn={isTeacher ? true : undefined} signIn={null} onSignedOut={markSignedOut}>
     <div className="flex min-h-screen flex-col bg-page font-sans text-ink antialiased">
@@ -439,7 +448,7 @@ export function App() {
 
           {activeSection === 'egzamin' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : (
             <Suspense fallback={null}>
-              <ExamHomePage />
+              <ExamHomePage paperId={route.examPage ? undefined : route.item} />
             </Suspense>
           ))}
 

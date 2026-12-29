@@ -1,0 +1,107 @@
+import { ApiError } from '../accountApi';
+import { finishExam, saveExam } from './api';
+import type { AttemptPatch } from './types';
+
+/**
+ * What the learner has done and the server has not confirmed yet, kept in the browser: it survives a lost connection
+ * and a closed page. One entry for an attempt, under the learner's id, so another account in the same browser does
+ * not send it.
+ */
+export interface Unsent extends AttemptPatch {
+  /** The work was handed in while there was no connection. */
+  finish?: boolean;
+}
+
+const PREFIX = 'matura_exam';
+const keyOf = (userId: string, attempt: string) => `${PREFIX}_${userId}_${attempt}`;
+/** For a browser without storage: at least until the page is closed. */
+const memory = new Map<string, Unsent>();
+
+export const unsent = (userId: string, attempt: string): Unsent | undefined => {
+  const key = keyOf(userId, attempt);
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw) as Unsent;
+  } catch {
+    /* no storage */
+  }
+  return memory.get(key);
+};
+
+const put = (userId: string, attempt: string, value: Unsent | undefined) => {
+  const key = keyOf(userId, attempt);
+  if (value) memory.set(key, value);
+  else memory.delete(key);
+  try {
+    if (value) localStorage.setItem(key, JSON.stringify(value));
+    else localStorage.removeItem(key);
+  } catch {
+    /* no storage */
+  }
+};
+
+export const addUnsent = (userId: string, attempt: string, patch: Unsent) => {
+  const now = unsent(userId, attempt);
+  put(userId, attempt, { ...now, ...patch, ...(now?.answers || patch.answers ? { answers: { ...now?.answers, ...patch.answers } } : {}) });
+};
+
+export const dropUnsent = (userId: string, attempt: string) => put(userId, attempt, undefined);
+
+/** What is left after `sent` has arrived: anything changed while it travelled stays. */
+export const without = (now: Unsent, sent: Unsent): Unsent | undefined => {
+  const left = Object.fromEntries(Object.entries(now).filter(([k, v]) => k !== 'answers' && v !== sent[k as keyof Unsent])) as Unsent;
+  const answers = Object.fromEntries(Object.entries(now.answers ?? {}).filter(([id, a]) => a !== sent.answers?.[id]));
+  if (Object.keys(answers).length) left.answers = answers;
+  return Object.keys(left).length ? left : undefined;
+};
+
+/** 'closed': the attempt takes no more answers. 'offline': try again later. */
+export type SendResult = 'sent' | 'closed' | 'offline' | 'signedOut';
+
+const running = new Map<string, Promise<SendResult>>();
+
+const sendNow = async (userId: string, attempt: string): Promise<SendResult> => {
+  for (;;) {
+    const now = unsent(userId, attempt);
+    if (!now) return 'sent';
+    const { finish, ...patch } = now;
+    try {
+      await (finish ? finishExam : saveExam)(attempt, patch);
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.status >= 500 || e.status === 429 || e.status === 408) return 'offline';
+      if (e.status === 401) return 'signedOut';
+      // Handed in or broken off elsewhere, or not an attempt any more: nothing will take these answers.
+      put(userId, attempt, undefined);
+      return 'closed';
+    }
+    if (finish) {
+      put(userId, attempt, undefined);
+      return 'closed';
+    }
+    const latest = unsent(userId, attempt);
+    put(userId, attempt, latest && without(latest, now));
+  }
+};
+
+/** One request at a time for an attempt, so an older answer cannot arrive after a newer one. */
+export const send = (userId: string, attempt: string): Promise<SendResult> => {
+  const key = keyOf(userId, attempt);
+  const going = running.get(key);
+  // What was added after the running request read the store is sent by its next round.
+  if (going) return going;
+  const p = sendNow(userId, attempt).finally(() => running.delete(key));
+  running.set(key, p);
+  return p;
+};
+
+/** Sends what is left of all attempts of this learner; called before a list or a result is read. */
+export const sendAll = async (userId: string): Promise<void> => {
+  const start = `${PREFIX}_${userId}_`;
+  const attempts = new Set([...memory.keys()].filter((k) => k.startsWith(start)));
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(start)) attempts.add(k);
+  } catch {
+    /* no storage */
+  }
+  await Promise.all([...attempts].map((k) => send(userId, k.slice(start.length))));
+};
