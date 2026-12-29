@@ -117,6 +117,18 @@ export const useGapWork = (moduleId: string, textId: string, items: GapFillItem[
 };
 
 /**
+ * One press of "check": the marks of the fresh tasks, and whether the run is complete now. A run can also be complete with
+ * nothing fresh: two halves, a guest's and the account's, joined into one. Its score is still to be saved.
+ */
+export const checkRun = (work: TestWork | undefined, tasks: TestQuestion[], runTasks: TestQuestion[], isCorrect: (q: TestQuestion) => boolean) => {
+  const before = work?.checked ?? {};
+  const fresh = tasks.filter((q) => !before[q.id]);
+  const checked: Record<string, boolean> = { ...before, ...Object.fromEntries(fresh.map((q) => [q.id, true])) };
+  const first: Record<string, boolean> = { ...Object.fromEntries(fresh.map((q) => [q.id, isCorrect(q)])), ...work?.first };
+  return { fresh, checked, first, complete: !work?.finished && runTasks.length > 0 && runTasks.every((q) => checked[q.id]) };
+};
+
+/**
  * The module test. `runTasks`: the tasks the run is made of; for a basic-level learner the P tasks, the R ones being
  * folded away as extra (Spec - Egzamin i luki §6.2), for the others all of them.
  */
@@ -140,11 +152,8 @@ export const useTestWork = (moduleId: string, runTasks: TestQuestion[], onScoreS
      * each task came out the first time, so trying one again is practice and does not change it.
      */
     check: (tasks: TestQuestion[]): number | undefined => {
-      const fresh = tasks.filter((q) => !checkedIds[q.id]);
-      if (fresh.length === 0) return undefined;
-      const checked = { ...checkedIds, ...Object.fromEntries(fresh.map((q) => [q.id, true])) };
-      const first = { ...Object.fromEntries(fresh.map((q) => [q.id, isCorrect(q)])), ...work?.first };
-      const complete = !work?.finished && runTasks.every((q) => checked[q.id]);
+      const { fresh, checked, first, complete } = checkRun(work, tasks, runTasks, isCorrect);
+      if (fresh.length === 0 && !complete) return undefined;
       const results = fresh.map((q) => ({ id: q.id, answer: answers[q.id] ?? '', correct: isCorrect(q) }));
       updateModule(moduleId, (m) => withTaskResults({ ...m, testWork: { answers: {}, ...m.testWork, checked, first, finished: complete || m.testWork?.finished } }, results));
       if (!complete) return undefined;

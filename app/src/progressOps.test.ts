@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState } from './progress-context';
-import { countGuestWork, mergeGuestProgress, opSetCardStatus, withTaskResults } from './progressOps';
-import type { UserFlashcard } from './types';
+import { mergeGuestProgress, opSetCardStatus, withTaskResults } from './progressOps';
+import type { ElementMark, UserFlashcard } from './types';
+import { checkRun } from './useTaskWork';
+import { allModules } from './data/modulesData';
 import { essaysOf, legacyPromptId } from './writing';
 
 const card = (front: string): UserFlashcard => ({
@@ -30,11 +32,6 @@ const guest = (): ProgressState => ({
 });
 
 describe('guest progress moving into an account', () => {
-  it('counts what the guest checked and wrote, not what was revealed', () => {
-    expect(countGuestWork(guest())).toEqual({ exercises: 3, cards: 2 });
-    expect(countGuestWork(emptyProgressState())).toEqual({ exercises: 0, cards: 0 });
-  });
-
   it('takes a whole topic the account has not touched', () => {
     const merged = mergeGuestProgress(emptyProgressState(), guest());
     expect(merged.modules.czlowiek.test?.best).toBe(90);
@@ -100,25 +97,6 @@ describe('results of single tasks of the test', () => {
   });
 });
 
-describe('guest work that is not an exercise', () => {
-  const only = (m: Partial<ModuleProgress>): ProgressState => ({ ...emptyProgressState(), modules: { czlowiek: { ...emptyModuleProgress(), ...m } } });
-  const at = '2026-12-01T10:00:00.000Z';
-
-  it('counts an essay, a test checked task by task and the oral notes, so they are offered and not dropped', () => {
-    expect(countGuestWork(only({ essays: { 'czlowiek-p': { text: 'My friend is kind.', at } } }))).toEqual({ exercises: 1, cards: 0 });
-    expect(countGuestWork(only({ essay: { text: 'An old essay.', at } }))).toEqual({ exercises: 1, cards: 0 });
-    expect(countGuestWork(only({ testTasks: { t1: { answer: 'is', correct: true, attempts: 1, lastAt: at } } }))).toEqual({ exercises: 1, cards: 0 });
-    expect(countGuestWork(only({ testWork: { answers: { t1: 'is' }, checked: { t1: true } } }))).toEqual({ exercises: 1, cards: 0 });
-    expect(countGuestWork(only({ pictureNotes: { 1: 'a girl in a park', 2: 'she smiles' } }))).toEqual({ exercises: 1, cards: 0 });
-    // The finished test and its tasks are one test.
-    expect(countGuestWork(only({ test: { best: 50, last: 50, attempts: 1, lastAt: at }, testTasks: { t1: { answer: 'is', correct: true, attempts: 1, lastAt: at } } })).exercises).toBe(1);
-  });
-
-  it('does not count what holds no text', () => {
-    expect(countGuestWork(only({ essays: { 'czlowiek-r': { text: '  ', at, topicIndex: 1 } }, pictureNotes: { 1: ' ' }, testWork: { answers: { t1: 'is' }, checked: {} } }))).toEqual({ exercises: 0, cards: 0 });
-  });
-});
-
 describe('merging guest work into an account, nothing lost', () => {
   const at = '2026-12-01T10:00:00.000Z';
   const later = '2026-12-02T10:00:00.000Z';
@@ -127,20 +105,22 @@ describe('merging guest work into an account, nothing lost', () => {
   const legacy = legacyPromptId('czlowiek');
   const other = legacy === 'czlowiek-p' ? 'czlowiek-r' : 'czlowiek-p';
 
-  it('keeps the account\'s old single essay when the guest wrote the same task, and adds the guest\'s other essays', () => {
-    const m = merge({ essay: { text: 'The account wrote this long ago.', at } }, { essays: { [legacy]: { text: 'A guest draft.', at: later }, [other]: { text: 'The guest wrote this.', at: later } } });
+  it('keeps the later of the account\'s old single essay and the guest\'s text of the same task, and adds the guest\'s other essays', () => {
+    const m = merge({ essay: { text: 'The account wrote this.', at: later } }, { essays: { [legacy]: { text: 'An older guest draft.', at }, [other]: { text: 'The guest wrote this.', at: later } } });
     expect(m.essay).toBeUndefined();
-    expect(essaysOf(m, 'czlowiek')[legacy].text).toBe('The account wrote this long ago.');
+    expect(essaysOf(m, 'czlowiek')[legacy].text).toBe('The account wrote this.');
     expect(essaysOf(m, 'czlowiek')[other].text).toBe('The guest wrote this.');
   });
 
-  it('keeps the account\'s essay of a task over the guest\'s, unless the account\'s has no text', () => {
+  it('takes the later essay of a task, but an empty one never hides a text', () => {
     const m = merge(
-      { essays: { [legacy]: { text: 'Mine.', at }, [other]: { text: '', at, topicIndex: 1 } } },
-      { essays: { [legacy]: { text: 'Guest.', at: later }, [other]: { text: 'Guest text.', at: later } } },
+      { essays: { [legacy]: { text: 'Mine.', at }, [other]: { text: '', at: later, topicIndex: 1 } } },
+      { essays: { [legacy]: { text: 'Guest.', at: later }, [other]: { text: 'Guest text.', at } } },
     );
-    expect(m.essays?.[legacy].text).toBe('Mine.');
+    expect(m.essays?.[legacy].text).toBe('Guest.');
     expect(m.essays?.[other].text).toBe('Guest text.');
+    const mine = merge({ essays: { [legacy]: { text: 'Mine.', at } } }, { essays: { [legacy]: { text: '  ', at: later } } });
+    expect(mine.essays?.[legacy].text).toBe('Mine.');
   });
 
   it('brings the guest\'s old single essay to an account without one, and leaves the account\'s alone when the guest wrote none', () => {
@@ -169,9 +149,92 @@ describe('merging guest work into an account, nothing lost', () => {
     expect(accountBetter.listening?.l1).toEqual({ best: 90, last: 60, attempts: 2, lastAt: later });
   });
 
-  it('keeps the better best of a gap-fill, with the account\'s answers', () => {
-    const m = merge({ gapWork: { g1: { values: ['mine'], checked: true, best: 2, at } } }, { gapWork: { g1: { values: ['guest'], checked: true, best: 5, at: later } } });
-    expect(m.gapWork?.g1).toEqual({ values: ['mine'], checked: true, best: 5, at });
+  it('takes the later answers of a gap-fill and the better best of the two', () => {
+    const g = (values: string[], best: number, when: string, revealed?: boolean) => ({ values, checked: true, best, at: when, ...(revealed ? { revealed } : {}) });
+    expect(merge({ gapWork: { g1: g(['mine'], 5, at) } }, { gapWork: { g1: g(['guest'], 2, later) } }).gapWork?.g1).toEqual(g(['guest'], 5, later));
+    expect(merge({ gapWork: { g1: g(['mine'], 2, later) } }, { gapWork: { g1: g(['guest'], 5, at) } }).gapWork?.g1).toEqual(g(['mine'], 5, later));
+    // Cleared or revealed later: the learner's own answers stay.
+    expect(merge({ gapWork: { g1: g(['mine'], 2, at) } }, { gapWork: { g1: g([], 2, later) } }).gapWork?.g1.values).toEqual(['mine']);
+    expect(merge({ gapWork: { g1: g(['mine'], 2, at) } }, { gapWork: { g1: g(['key'], 2, later, true) } }).gapWork?.g1.values).toEqual(['mine']);
+  });
+
+  it('takes the later answers of an exercise, a listening and a reading set, never empty ones over real ones', () => {
+    const w = (a: string, when: string) => ({ answers: (a ? { q: a } : {}) as Record<string, string>, checked: true, at: when });
+    const m = merge(
+      { exerciseWork: { e: w('mine', at) }, listeningWork: { l: w('mine', later) }, readingWork: { r: w('mine', at) } },
+      { exerciseWork: { e: w('guest', later) }, listeningWork: { l: w('guest', at) }, readingWork: { r: w('', later), r2: w('guest', at) } },
+    );
+    expect(m.exerciseWork?.e.answers.q).toBe('guest');
+    expect(m.listeningWork?.l.answers.q).toBe('mine');
+    expect(m.readingWork?.r.answers.q).toBe('mine');
+    expect(m.readingWork?.r2.answers.q).toBe('guest');
+  });
+
+  it('takes the later result of a test and of its tasks, with the better best and every attempt', () => {
+    const m = merge(
+      { test: { best: 90, last: 90, attempts: 2, lastAt: at }, testTasks: { t1: { answer: 'mine', correct: true, attempts: 1, lastAt: at } } },
+      { test: { best: 60, last: 60, attempts: 1, lastAt: later }, testTasks: { t1: { answer: 'guest', correct: false, attempts: 2, lastAt: later } } },
+    );
+    expect(m.test).toEqual({ best: 90, last: 60, attempts: 3, lastAt: later });
+    expect(m.testTasks?.t1).toEqual({ answer: 'guest', correct: false, attempts: 3, lastAt: later });
+  });
+
+  it('keeps the account\'s answers in a running test and fills the tasks it left empty', () => {
+    const m = merge(
+      { testWork: { answers: { t1: 'mine', t2: '' }, checked: { t1: true }, first: { t1: true } } },
+      { testWork: { answers: { t1: 'guest', t2: 'guest', t3: 'guest' }, checked: { t1: true, t2: true }, first: { t1: false, t2: false } } },
+    );
+    expect(m.testWork).toEqual({ answers: { t1: 'mine', t2: 'guest', t3: 'guest' }, checked: { t1: true, t2: true }, first: { t1: true, t2: false } });
+  });
+
+  it('gives a task the account checked empty the guest\'s answer, and leaves the account\'s run unfinished', () => {
+    const m = merge(
+      { testWork: { answers: { t1: '', t2: 'mine' }, checked: { t1: true }, first: { t1: false } } },
+      { testWork: { answers: { t1: 'draft', t2: 'guest', t3: ' ' }, checked: { t2: true, t3: true }, finished: true } },
+    );
+    expect(m.testWork).toEqual({ answers: { t1: 'draft', t2: 'mine' }, checked: {}, first: {} });
+    expect(merge({}, { testWork: { answers: { t1: 'guest' }, checked: { t1: true }, finished: true } }).testWork?.finished).toBe(true);
+  });
+
+  it('takes nothing from a test that was only checked empty', () => {
+    const empty = { test: { best: 0, last: 0, attempts: 1, lastAt: later }, testWork: { answers: {}, checked: { t1: true, t2: true }, first: { t1: false, t2: false }, finished: true } };
+    const passed = { best: 90, last: 90, attempts: 1, lastAt: at };
+    expect(merge({ test: passed }, empty)).toMatchObject({ test: passed });
+    expect(merge({}, empty).test).toBeUndefined();
+    expect(merge({}, empty).testWork).toBeUndefined();
+    const draft = { answers: { t1: 'is' }, checked: {} };
+    expect(merge(empty, { testWork: draft, test: passed })).toMatchObject({ test: passed, testWork: draft });
+  });
+
+  it('two halves of a test joined into one run can still be scored, once', () => {
+    const tasks = allModules.find((m) => m.id === 'czlowiek')!.testQuestions;
+    const half = (list: typeof tasks) => ({ testWork: { answers: Object.fromEntries(list.map((q) => [q.id, 'x'])), checked: Object.fromEntries(list.map((q) => [q.id, true])), first: Object.fromEntries(list.map((q) => [q.id, true])) } });
+    const { testWork } = merge(half(tasks.slice(0, 50)), half(tasks.slice(50)));
+    const run = checkRun(testWork, tasks, tasks, () => false);
+    expect(run).toMatchObject({ fresh: [], complete: true });
+    expect(Object.values(run.first).every(Boolean)).toBe(true);
+    expect(checkRun({ ...testWork!, finished: true }, tasks, tasks, () => false).complete).toBe(false);
+  });
+
+  it('keeps a self-check: of an essay written on paper, of an oral task, and the later marks of an equal result', () => {
+    const selfCheck = { bullets: [], spojnosc: 1, zakres: 1, poprawnosc: 1 };
+    const paper = merge({ essays: { [other]: { text: '', at, selfCheck } } }, { essays: { [other]: { text: '', at: later, topicIndex: 1 } } });
+    expect(paper.essays?.[other].selfCheck).toEqual(selfCheck);
+    // A text and a self-check done on paper: both stay, whichever side has which.
+    const text = { [other]: { text: 'Mine.', at } };
+    const onPaper = { [other]: { text: '', at: later, selfCheck } };
+    expect(merge({ essays: text }, { essays: onPaper }).essays?.[other]).toEqual({ text: 'Mine.', at, selfCheck });
+    expect(merge({ essays: onPaper }, { essays: text }).essays?.[other]).toEqual({ text: 'Mine.', at, selfCheck });
+    // Marks of another topic do not belong to this text.
+    expect(merge({ essays: text }, { essays: { [other]: { ...onPaper[other], topicIndex: 1 } } }).essays?.[other]).toEqual(text[other]);
+    const oral = (a: ElementMark[], g: ElementMark[]) => merge({ speaking: { rola: { marks: a, at } } }, { speaking: { rola: { marks: g, at: later } } }).speaking?.rola?.marks;
+    const whole: ElementMark[] = ['developed', 'none', 'none', 'none'];
+    expect(oral(whole, ['addressed'])).toEqual(whole);
+    // "Not addressed" everywhere is a verdict, not an empty form.
+    expect(oral(whole, ['none', 'none', 'none', 'none'])).toEqual(['none', 'none', 'none', 'none']);
+    expect(oral(['none'], [])).toEqual(['none']);
+    const tie = merge({ reading: { r: { best: 80, last: 80, attempts: 1, lastAt: at } } }, { reading: { r: { best: 80, last: 80, attempts: 1, lastAt: later, selfAccepted: ['3'] } } });
+    expect(tie.reading?.r.selfAccepted).toEqual(['3']);
   });
 
   it('joins the oral notes question by question; the account\'s note wins unless it is empty', () => {
@@ -181,3 +244,26 @@ describe('merging guest work into an account, nothing lost', () => {
   });
 });
 
+describe('cards of a guest and of the account', () => {
+  const deck = (...cards: UserFlashcard[]): ProgressState => ({ ...emptyProgressState(), cards: { czlowiek: cards } });
+  const withStatuses = (s: ProgressState, m: Partial<ModuleProgress>): ProgressState => ({ ...s, modules: { czlowiek: { ...emptyModuleProgress(), ...m } } });
+  const mine = { ...card('scruffy'), id: 'u-mine', backMeaningPl: 'stare', exampleSentence: 'A scruffy dog.' };
+  const theirs = { ...card('Scruffy'), id: 'u-guest', backMeaningPl: 'niechlujny', createdAt: '2026-02-01T00:00:00.000Z' };
+
+  it('joins the same card: the later text, the account\'s id, no field emptied, the status not lost', () => {
+    const merged = mergeGuestProgress(deck(mine), withStatuses(deck(theirs), { mastered: ['u-guest'] }));
+    expect(merged.cards?.czlowiek).toHaveLength(1);
+    expect(merged.cards?.czlowiek[0]).toMatchObject({ id: 'u-mine', backMeaningPl: 'niechlujny', exampleSentence: 'A scruffy dog.' });
+    expect(merged.modules.czlowiek.mastered).toEqual(['u-mine']);
+  });
+
+  it('keeps the account\'s card when it is the later one, and the account\'s status', () => {
+    const edited = { ...mine, updatedAt: '2026-03-01T00:00:00.000Z' };
+    const merged = mergeGuestProgress(withStatuses(deck(edited), { review: ['u-mine'] }), withStatuses(deck(theirs), { mastered: ['u-guest'] }));
+    expect(merged.cards?.czlowiek).toEqual([edited]);
+    expect(merged.modules.czlowiek).toMatchObject({ mastered: [], review: ['u-mine'] });
+    // A field only the older card has filled is not lost.
+    const bare = mergeGuestProgress(deck({ ...edited, exampleSentence: '' }), deck({ ...theirs, exampleSentence: 'His scruffy coat.' }));
+    expect(bare.cards?.czlowiek[0]).toEqual({ ...edited, front: 'scruffy', exampleSentence: 'His scruffy coat.' });
+  });
+});

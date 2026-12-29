@@ -3,7 +3,6 @@ import { flushSync } from 'react-dom';
 import { ApiError, clearStudentProgress, fetchProgress, putMeta, putModule } from './accountApi';
 import { ProgressContext, emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState, type ProgressValue } from './progress-context';
 import {
-  countGuestWork,
   findCard,
   isProgressState,
   makeCard,
@@ -22,6 +21,7 @@ import {
 } from './progressOps';
 import { EMPTY, META, cacheToWrite, changedIds, fingerprint, mergeServer, metaOf, moduleData, newerIds, parseCache, sentElsewhere, stamped, withModules, type Cache, type PullStart } from './progressSync';
 import { readGuestProgress, removeGuestProgress } from './guest/guestStorage';
+import { countGuestWork, hasGuestWork } from './guest/guestWork';
 import { allModules } from './data/modulesData';
 import { useSettings } from './useSettings';
 import { useUser } from './useUser';
@@ -178,8 +178,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         dropLegacy(userId);
       }
       if (guest) {
-        const counts = countGuestWork(guest);
-        if ((counts.exercises > 0 || counts.cards > 0) && window.confirm(t('progress.importGuestAsk', { topics: guestTopics(guest), n: counts.exercises, m: counts.cards }))) {
+        const counts = countGuestWork(guest, allModules);
+        if (hasGuestWork(guest) && window.confirm(t('progress.importGuestAsk', { topics: guestTopics(guest), n: counts.exercises, m: counts.cards }))) {
           setState((prev) => mergeGuestProgress(prev, guest));
         }
         removeGuestProgress();

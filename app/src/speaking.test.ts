@@ -6,7 +6,8 @@ import { communicationScore, drawOralSet, marksComplete, mockScore, oralTasksOf,
 import { parseHash, siteUrl, toHash, pageTargets } from './routing';
 import { describeTarget, moduleTargets, parseTarget, targetKind } from './courseTargets';
 import { emptyModuleProgress, emptyProgressState } from './progress-context';
-import { mergeGuestProgress, opSaveOralMock, withSpeaking, MAX_ORAL_MOCKS, countGuestWork } from './progressOps';
+import { mergeGuestProgress, opSaveOralMock, withSpeaking, MAX_ORAL_MOCKS } from './progressOps';
+import { countGuestWork } from './guest/guestWork';
 import { validOralMocks } from '../api/_lib/progress';
 
 const marks = (d: number, a: number): ElementMark[] => [...Array(d).fill('developed'), ...Array(a).fill('addressed'), ...Array(4 - d - a).fill('none')];
@@ -150,7 +151,7 @@ describe('saving the oral work', () => {
     const newer = withSpeaking(emptyModuleProgress(), 'rola', marks(4, 0), '2026-12-20');
     const merged = mergeGuestProgress({ ...emptyProgressState(), modules: { czlowiek: older } }, { ...emptyProgressState(), modules: { czlowiek: newer } });
     expect(merged.modules.czlowiek.speaking?.rola?.marks).toEqual(marks(4, 0));
-    expect(countGuestWork({ ...emptyProgressState(), modules: { czlowiek: newer } }).exercises).toBe(1);
+    expect(countGuestWork({ ...emptyProgressState(), modules: { czlowiek: newer } }, []).exercises).toBe(1);
   });
 
   it('lets the server take only well-formed mock results', () => {
