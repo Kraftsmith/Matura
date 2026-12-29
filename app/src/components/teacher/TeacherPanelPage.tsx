@@ -3,7 +3,7 @@ import { Plus, UserPlus } from 'lucide-react';
 import { boardWorks, tileWork, todosOf, type BoardWork, type Todo } from '../../homeworkBoard';
 import { moduleTaskCount } from '../../maturaCoverage';
 import type { ProgressState } from '../../progress-context';
-import { formatRelative } from '../../progressSummary';
+import { daysSince, formatRelative } from '../../progressSummary';
 import { byStart, type Lesson } from '../../schedule';
 import { clockOf, dayOf, formatDate, formatMoment, formatSpan, today } from '../../time';
 import type { MaturaModule } from '../../types';
@@ -22,6 +22,7 @@ import { HomeworkDialog } from './HomeworkDialog';
 import { InviteDialog } from './InviteDialog';
 import { PageHero } from './PageHero';
 import { useFreshClass } from './useFreshClass';
+import { groupTitle } from './workGroups';
 
 const TODOS_FIRST = 5;
 const QUIET_DAYS = 7;
@@ -45,19 +46,20 @@ const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | unde
   const done = counts.reduce((n, c) => n + c.done, 0);
   const total = counts.reduce((n, c) => n + c.total, 0);
   const at = lastActive(state);
-  const quiet = !!at && now - new Date(at).getTime() > QUIET_DAYS * 86_400_000;
+  const quiet = (daysSince(at, now) ?? 0) > QUIET_DAYS;
   const line = 'flex items-center justify-between gap-3 text-base leading-6';
   return (
-    <Card as="article" className="grid content-start gap-3">
+    <Card as="article" className="relative grid content-start gap-3 hover:bg-hero">
       <div className="flex items-start gap-3">
         <Avatar initials={student.initials} />
         <div className="grid min-w-0 flex-1 justify-items-start">
-          <a href={`#dashboard/${student.id}`} className="max-w-full truncate text-lg leading-6 font-semibold text-ink hover:text-primary hover:underline">
+          {/* The link covers the tile; the homework line and the button stand above it. */}
+          <a href={`#dashboard/${student.id}`} className="after:absolute after:inset-0 max-w-full truncate text-lg leading-6 font-semibold text-ink hover:text-primary hover:underline">
             {student.name}
           </a>
           {student.level ? <span className="text-sm leading-5 text-ink-2">{t(levelKey(student))}</span> : <Chip size="sm" tone="warning">{t('level.unset')}</Chip>}
         </div>
-        <span className={`shrink-0 text-sm leading-6 ${quiet ? 'font-semibold text-warning' : 'text-ink-2'}`}>{formatRelative(at, t, locale)}</span>
+        <span className={`shrink-0 text-sm leading-6 ${quiet ? 'font-semibold text-warning' : 'text-ink-2'}`}>{formatRelative(at, t, locale, now)}</span>
       </div>
       <div className="grid gap-2">
         <p className={line}>
@@ -76,10 +78,10 @@ const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | unde
           {!work ? (
             <span>{loaded ? t('teacher.nothing') : '…'}</span>
           ) : (
-            <a href={`#zadania/${work.homework.id}/${student.id}`} className="text-right hover:text-primary hover:underline">
-              {work.group === 'overdue' ? (
-                <Chip size="sm" tone="error">
-                  {t('hw.overdue')}
+            <a href={`#zadania/${work.homework.id}/${student.id}`} className="relative z-1 text-right hover:text-primary hover:underline">
+              {work.group === 'overdue' || work.group === 'toCheck' ? (
+                <Chip size="sm" tone={work.group === 'overdue' ? 'error' : 'warning'}>
+                  {t(groupTitle[work.group])}
                 </Chip>
               ) : (
                 `${t('hwp.countOf', { done: work.done, total: work.total })} · ${t('hw.due', { date: formatDate(dayOf(work.homework.dueAt), locale) })}`
@@ -88,7 +90,7 @@ const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | unde
           )}
         </p>
       </div>
-      <Button size="sm" variant="secondary" className="mt-1 justify-self-start max-sm:hidden!" aria-label={`${t('hw.assign')}: ${student.name}`} onClick={onAssign}>
+      <Button size="sm" variant="secondary" className="relative z-1 mt-1 justify-self-start max-sm:hidden!" aria-label={`${t('hw.assign')}: ${student.name}`} onClick={onAssign}>
         <Plus className="h-4 w-4" />
         {t('hw.assign')}
       </Button>

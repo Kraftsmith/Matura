@@ -106,8 +106,9 @@ describe('the lists of the teacher', () => {
     expect(todosOf(lessons, works, NOW).map((x) => (x.kind === 'lesson' ? x.lesson.id : `${x.kind}:${x.work.homework.id}`))).toEqual(['l1', 'l2', 'check:ready', 'overdue:late1', 'overdue:late2']);
   });
 
-  it('shows on the tile a late work first, then the nearest one, and nothing checked', () => {
+  it('shows on the tile a late work first, then one to check, then the nearest one, and nothing checked', () => {
     expect(tileWork(works, 'maria')?.homework.id).toBe('late1');
+    expect(tileWork(works.filter((w) => w.group !== 'overdue'), 'maria')?.homework.id).toBe('ready');
     expect(tileWork(boardWorks([far, soon, old], ['maria'], {}, NOW), 'maria')?.homework.id).toBe('soon');
     expect(tileWork(boardWorks([old], ['maria'], {}, NOW), 'maria')).toBeUndefined();
   });

@@ -52,10 +52,10 @@ export const todosOf = (lessons: Lesson[], works: BoardWork[], now: number): Tod
   ...worksOf(works, 'overdue').map((work): Todo => ({ kind: 'overdue', work })),
 ];
 
-/** The homework line of a learner's tile: a late work before all, else the nearest one not checked yet. */
+/** The homework line of a learner's tile: a late work before all, then one to check, then the nearest one under way. */
 export const tileWork = (works: BoardWork[], studentId: string): BoardWork | undefined => {
   const mine = works.filter((w) => w.studentId === studentId);
-  return worksOf(mine, 'overdue')[0] ?? mine.filter((w) => w.group === 'open' || w.group === 'toCheck').sort(byDue)[0];
+  return worksOf(mine, 'overdue')[0] ?? worksOf(mine, 'toCheck')[0] ?? worksOf(mine, 'open')[0];
 };
 
 /** A page of the course as homework: who has it for this date and who has done it. */
