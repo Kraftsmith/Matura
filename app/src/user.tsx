@@ -120,6 +120,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (publicPage(window.location.hash)) window.location.hash = back && !publicPage(back) ? back : 'dashboard';
   }, [status]);
 
+  /** The same, but nobody asked to be a guest here: the browser stays the account's, and the next opening asks to sign in. */
+  const guestForNow = useCallback(() => {
+    generation.current++;
+    setExpired(false);
+    setStatus('guest');
+  }, []);
+
   const setGuestAccount = useCallback((next: AccountUser) => {
     writeGuestLevel(next.level);
     setGuest(next);
@@ -252,7 +259,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           fullAccess={user?.fullAccess === true}
           // Handed in by email while the account could not be checked: the free section opens all the same.
           onLeave={(byEmail) => {
-            if (status === 'anon' || (status === 'offline' && byEmail)) continueAsGuest();
+            if (status === 'anon' || (status === 'offline' && byEmail)) guestForNow();
           }}
         />
       </Suspense>

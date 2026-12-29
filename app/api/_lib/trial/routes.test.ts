@@ -319,10 +319,12 @@ describe('the mail with the link', () => {
   it('lets an older send say nothing about a newer one', async () => {
     let end = () => {};
     resend.mockReturnValueOnce(new Promise<Response>((done) => (end = () => done(new Response('{}', { status: 200 })))));
+    resend.mockImplementation(async () => new Response('', { status: 500 }));
     await submit();
+    await vi.waitFor(() => expect(resend).toHaveBeenCalled());
     await act('trial-mail', { secret: secret('a'), email: 'inna@x.pl' });
-    await act('trial-mail', { secret: secret('a'), email: 'nowa@x.pl' });
-    resend.mockResolvedValue(new Response('', { status: 500 }));
+    await vi.waitFor(async () => expect(await state()).toBe('failed'));
+    // The first one ends last, and well.
     end();
     await settled();
     resend.mockImplementation(async () => new Response('{}', { status: 200 }));

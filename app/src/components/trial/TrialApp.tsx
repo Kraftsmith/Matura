@@ -158,18 +158,22 @@ const LinkedResult: React.FC<PageProps & { given?: string }> = ({ given, signedI
     setView(undefined);
     setGone(false);
   }, [given]);
-  const toStart = () => {
-    // A result of this browser's own would open instead of the start. An exam in progress stays.
-    if (readAttempt()?.stage === 'handedIn') dropAttempt();
+  const toTrial = () => {
     window.location.hash = 'probna-matura';
     window.scrollTo(0, 0);
+  };
+  const again = () => {
+    // A result of this browser's own would open instead of the start. An exam in progress stays.
+    if (readAttempt()?.stage === 'handedIn') dropAttempt();
+    toTrial();
   };
   if (!token || gone) {
     return (
       <TrialPage>
         <Narrow>
           <StateCard title={t('trial.linkDead')} text={t('trial.linkDeadText')}>
-            <Button onClick={toStart}>{t('trial.linkDeadButton')}</Button>
+            {/* A result of this browser's own, if there is one, opens: it may have no other link. */}
+            <Button onClick={toTrial}>{t('trial.linkDeadButton')}</Button>
           </StateCard>
         </Narrow>
       </TrialPage>
@@ -177,7 +181,7 @@ const LinkedResult: React.FC<PageProps & { given?: string }> = ({ given, signedI
   }
   return (
     <Opened key={token} by={token} link view={view} onView={setView} onGone={() => setGone(true)}>
-      {(result) => <TrialResultPage view={result} signedIn={signedIn !== false} fullAccess={fullAccess} onView={setView} onLeave={onLeave} onAgain={toStart} />}
+      {(result) => <TrialResultPage view={result} signedIn={signedIn !== false} fullAccess={fullAccess} onView={setView} onLeave={onLeave} onAgain={again} />}
     </Opened>
   );
 };
