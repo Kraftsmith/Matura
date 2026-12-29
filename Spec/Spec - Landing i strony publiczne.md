@@ -522,7 +522,8 @@ create unique index leads_email_subscribe on leads (lower(email)) where kind = '
 
 | Событие | Где | Поля |
 |---|---|---|
-| `cta_register` | Любая кнопка «Zacznij za darmo» | `block` (hero, demo, topics, final…) |
+| `cta_start` | Кнопки «Zacznij naukę» и «Zacznij za darmo»: открывают первое задание без аккаунта | `block` (hero, header) |
+| `cta_register` | Кнопка, которая ведёт на регистрацию | `block` |
 | `cta_login` | «Zaloguj się» | — |
 | `guest_open` | Любая ссылка в открытую тему с сайта | `section`, `block` |
 | `lead_submit` | Отправка формы | `role`, `block` |

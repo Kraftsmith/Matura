@@ -123,7 +123,7 @@ const ld = [breadcrumbList(crumbs), learningResource({ title, description, url: 
           <p class="font-bold">Ten moduł w aplikacji</p>
           <p class="text-sm text-ink-2">{plural(c.cards, 'fiszka', 'fiszki', 'fiszek')}, {plural(c.texts, 'tekst', 'teksty', 'tekstów')} z lukami, {plural(c.exercises, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}, test gramatyczny.{open && ' Bez logowania.'}</p>
         </div>
-        <a href={appLink(next)} class="rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover" data-event="cta_start" data-block="topic-footer">
+        <a href={appLink(next)} class="rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover" data-event="topic_open_app" data-block="topic-footer">
           Otwórz w aplikacji
         </a>
       </section>
