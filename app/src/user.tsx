@@ -232,7 +232,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const hash = useHash();
-  if (TRIAL_PAGE.test(hash)) {
+  const onTrial = TRIAL_PAGE.test(hash);
+  // The gate has a button for it; the trial goes on without a connection and learns who this is when it is back.
+  useEffect(() => {
+    if (!onTrial || status !== 'offline') return;
+    window.addEventListener('online', load);
+    return () => window.removeEventListener('online', load);
+  }, [onTrial, status, load]);
+
+  if (onTrial) {
     return (
       <Suspense fallback={null}>
         <TrialApp

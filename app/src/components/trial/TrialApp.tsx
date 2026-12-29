@@ -158,6 +158,8 @@ const LinkedResult: React.FC<PageProps & { given?: string }> = ({ given, signedI
     setGone(false);
   }, [given]);
   const toStart = () => {
+    // A result of this browser's own would open instead of the start. An exam in progress stays.
+    if (readAttempt()?.stage === 'handedIn') dropAttempt();
     window.location.hash = 'probna-matura';
     window.scrollTo(0, 0);
   };

@@ -240,6 +240,7 @@ const Mail: React.FC<{ email: string; mail: TrialView['mail']; secret: string; o
 
   const send = (to?: string) => {
     setBusy(true);
+    setProblem(undefined);
     mailTrial(secret, to)
       .then(
         (v) => {
@@ -280,7 +281,13 @@ const Mail: React.FC<{ email: string; mail: TrialView['mail']; secret: string; o
           <Button type="submit" disabled={busy}>
             {t('trial.mail.send')}
           </Button>
-          <Button variant="secondary" onClick={() => setEditing(false)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setProblem(undefined);
+              setEditing(false);
+            }}
+          >
             {t('trial.mail.cancel')}
           </Button>
         </div>

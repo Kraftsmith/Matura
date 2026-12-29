@@ -166,7 +166,9 @@ const open = async (req: Request) => {
     const own = await rowBySecret(secret);
     return own ? json(viewOf(own)) : notThere();
   }
-  if (!isSecret(token)) return badRequest();
+  if (typeof token !== 'string') return badRequest();
+  // A link copied only in part.
+  if (!isSecret(token)) return notThere();
   const ipKey = `trial-open:${clientIp(req)}`;
   if ((await hitCount(ipKey, TOKEN_WINDOW_MINUTES)) >= MAX_TOKEN_FAILURES) return tooMany();
   const [found] = await db()`

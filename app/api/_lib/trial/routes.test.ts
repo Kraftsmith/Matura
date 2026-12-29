@@ -165,7 +165,9 @@ describe('opening a result', () => {
     expect((await act('trial-open', { secret: secret('a') })).status).toBe(200);
   });
   it('wants one or the other', async () => {
-    for (const body of [{}, { token: 'x' }, null, []]) expect((await act('trial-open', body)).status).toBe(400);
+    for (const body of [{}, { token: 5 }, null, []]) expect((await act('trial-open', body)).status).toBe(400);
+    // Copied only in part, or with the full stop of a sentence.
+    for (const token of ['x', `${secret('a')}.`]) expect((await act('trial-open', { token })).status).toBe(404);
   });
 });
 
@@ -192,6 +194,35 @@ describe('the steps', () => {
   it('take only what the page may say', async () => {
     for (const body of [{ run: 'x', step: 'started' }, { run: RUN, step: 'email' }, { run: RUN }, null]) expect((await act('trial-step', body)).status).toBe(400);
     expect(await steps()).toEqual([]);
+  });
+});
+
+describe('the report', () => {
+  const script = '../../../scripts/trial-report.mjs';
+  const run = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  it('splits the steps by campaign, for the chosen days only', async () => {
+    const { trialReport, asTable } = await import(script);
+    const { neon } = await import('@neondatabase/serverless');
+    const add = (n: number, campaign: string | null, day: string, ...done: string[]) => Promise.all(done.map((step) => pg.db.query('insert into trial_steps (run_id, step, campaign, day) values ($1, $2, $3, $4)', [run(n), step, campaign, day])));
+    await add(1, 'wiosna', '2027-01-01', 'started', 'finished', 'email', 'consent');
+    await add(2, 'wiosna', '2027-01-31', 'started', 'finished', 'email');
+    await add(3, 'wiosna', '2027-01-31', 'started');
+    await add(4, 'zima\u001b[2J', '2027-01-15', 'started', 'finished');
+    await add(5, null, '2027-01-15', 'started');
+    await add(6, 'wiosna', '2026-12-31', 'started');
+    await add(7, 'wiosna', '2027-02-01', 'started');
+    const table = await trialReport(neon('x'), { from: '2027-01-01', to: '2027-01-31' });
+    expect(table[0]).toEqual(['wiosna', 3, 2, 2, 1]);
+    expect(table).toContainEqual(['(bez kampanii)', 1, 0, 0, 0]);
+    expect(table.at(-1)).toEqual(['Razem', 5, 3, 2, 1]);
+    expect(asTable(table)).not.toContain('\u001b');
+    expect(await trialReport(neon('x'), { from: '2028-01-01', to: '2028-01-02' })).toEqual([['Razem', 0, 0, 0, 0]]);
+  });
+  it('reads the days', async () => {
+    const { readDays } = await import(script);
+    expect(readDays([], '2027-01-30')).toEqual({ from: '2027-01-01', to: '2027-01-30' });
+    expect(readDays(['--from', '2027-01-05', '--to', '2027-01-05'])).toEqual({ from: '2027-01-05', to: '2027-01-05' });
+    for (const bad of [['--from'], ['--from', '2027-02-31'], ['--from', '1.1.2027'], ['--day', '2027-01-01'], ['--from', '2027-01-02', '--to', '2027-01-01']]) expect(() => readDays(bad)).toThrow();
   });
 });
 
