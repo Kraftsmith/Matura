@@ -14,6 +14,7 @@ import { RolePlayRunner } from './RolePlay';
 import { StimulusRunner } from './Stimulus';
 import { PictureRunner } from './PictureRunner';
 import { ListenButton } from './parts';
+import { SaveOffer } from '../SaveOffer';
 
 const TASK_LABEL = { rola: 'speak.task1', opis: 'speak.task2', material: 'speak.task3' } as const;
 
@@ -173,6 +174,7 @@ export const OralMockView: React.FC = () => {
             <p className="text-sm leading-5 text-ink-2">{t('speak.self.note')}</p>
             {user.role === 'student' && <p className="text-sm leading-5 font-semibold text-success">{t(isGuest(user) ? 'mock.savedGuest' : 'mock.saved')}</p>}
           </section>
+          <SaveOffer done fresh />
           <Button className="justify-self-start" variant="secondary" onClick={draw}>
             <Shuffle className="h-4 w-4" />
             {t('mock.again')}

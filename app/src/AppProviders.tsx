@@ -1,6 +1,7 @@
 import React from 'react';
 import { freeAccountModules } from './data/access';
 import { GuestProgressProvider } from './guest/guestProgress';
+import { SaveOfferProvider } from './guest/SaveOfferProvider';
 import { isGuest } from './guest/guestUser';
 import { NO_NOTIFICATIONS, NO_SCHEDULE, NO_TEACHER_CARDS } from './guest/guestValues';
 import { NotificationsContext } from './notifications-context';
@@ -20,7 +21,9 @@ export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children
       <GuestProgressProvider allowedModules={freeAccountModules} eager>
         <TeacherCardsContext.Provider value={NO_TEACHER_CARDS}>
           <ScheduleContext.Provider value={NO_SCHEDULE}>
-            <NotificationsContext.Provider value={NO_NOTIFICATIONS}>{children}</NotificationsContext.Provider>
+            <NotificationsContext.Provider value={NO_NOTIFICATIONS}>
+              <SaveOfferProvider>{children}</SaveOfferProvider>
+            </NotificationsContext.Provider>
           </ScheduleContext.Provider>
         </TeacherCardsContext.Provider>
       </GuestProgressProvider>

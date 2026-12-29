@@ -22,7 +22,7 @@ import { EMPTY, META, cacheToWrite, changedIds, fingerprint, mergeServer, metaOf
 import { GuestTransfer, type TransferNotice } from './guest/GuestTransfer';
 import { readGuestProgress } from './guest/guestStorage';
 import { countGuestWork, type WorkCount } from './guest/guestWork';
-import { confirmModule, decline, dropClaim, finishTransfer, planTransfer, readPending, startTransfer, withPending, type Pending } from './guest/transfer';
+import { decline, dropClaim, planTransfer, readPending, sendAndConfirm, startTransfer, withPending, type Pending } from './guest/transfer';
 import { allModules } from './data/modulesData';
 import { useSettings } from './useSettings';
 import { useUser } from './useUser';
@@ -191,13 +191,15 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // The transfer that is in `current`; one that begins while these requests run is confirmed by the next push.
       const transfer = moving.current;
       try {
-        for (const id of changedIds(prints, synced.current)) {
-          await (id === META ? putMeta(metaOf(current)) : putModule(id, moduleData(current, id)));
-          synced.current = { ...synced.current, [id]: prints[id] ?? EMPTY };
-          if (transfer) confirmModule(window.localStorage, userId, id === META ? undefined : id);
-        }
-        if (transfer && moving.current === transfer) {
-          finishTransfer(window.localStorage, userId);
+        await sendAndConfirm(
+          changedIds(prints, synced.current),
+          (id) => (id === META ? putMeta(metaOf(current)) : putModule(id, moduleData(current, id))),
+          (id) => {
+            synced.current = { ...synced.current, [id]: prints[id] ?? EMPTY };
+          },
+          transfer && { store: window.localStorage, userId },
+        );
+        if (transfer) {
           setNotice({ kind: 'saved', count: transfer.count });
           moving.current = undefined;
         }

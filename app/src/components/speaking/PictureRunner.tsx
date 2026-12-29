@@ -67,7 +67,7 @@ export const PictureRunner: React.FC<PictureRunnerProps> = ({ data, marks, onMar
         )
       )}
       <Recorder />
-      {ended && <SelfCheck elements={pictureElements(data, t)} marks={marks} onChange={onMarks} />}
+      {ended && <SelfCheck elements={pictureElements(data, t)} marks={marks} onChange={onMarks} inMock />}
     </div>
   );
 };

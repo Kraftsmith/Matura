@@ -17,6 +17,7 @@ import { useSettings } from '../useSettings';
 import { useTeacherCards } from '../useTeacherCards';
 import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE } from '../progress-context';
 import { formatRelative, summarizeUser } from '../progressSummary';
+import { ReturnOffer } from './SaveOffer';
 
 interface DashboardViewProps {
   modules: MaturaModule[];
@@ -96,6 +97,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
       </div>
 
       <HomeworkBlock />
+      <ReturnOffer />
 
       <ExamPartsSummary state={allStates[user.id]} level={user.level} />
 

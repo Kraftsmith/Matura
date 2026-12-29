@@ -4,7 +4,7 @@ import { emptyModuleProgress, emptyProgressState, type ModuleProgress, type Prog
 import { testExercises } from '../testOrder';
 import type { UserFlashcard } from '../types';
 import { countGuestWork, hasGuestWork } from './guestWork';
-import { answeredLater, offerAfterExercise, offerOnReturn, parsePrompt } from './savePrompt';
+import { answeredLater, offerAfterExercise, offerOnReturn, parsePrompt, started } from './savePrompt';
 
 const at = '2026-12-01T10:00:00.000Z';
 const only = (m: Partial<ModuleProgress>): ProgressState => ({ ...emptyProgressState(), modules: { czlowiek: { ...emptyModuleProgress(), ...m } } });
@@ -114,5 +114,18 @@ describe('when the account is offered', () => {
     const state = answeredLater(work(3, 2), { startedOn: day1 }, day2);
     expect(parsePrompt(JSON.stringify(state))).toEqual(state);
     for (const raw of [null, '', '{', '[]', '1', '{"startedOn":"x","later":{"on":"2026-12-29"}}']) expect(parsePrompt(raw)).toEqual({});
+  });
+});
+
+describe('the day the work began', () => {
+  it('is noted once, forgotten with the work, and a "Później" of today survives a reset', () => {
+    const first = started(true, {}, '2026-12-01');
+    expect(first).toEqual({ startedOn: '2026-12-01' });
+    expect(started(true, first, '2026-12-02')).toBe(first);
+    const none = {};
+    expect(started(false, none, '2026-12-01')).toBe(none);
+    const reset = started(false, answeredLater({ exercises: 5, cards: 2 }, first, '2026-12-02'), '2026-12-02');
+    expect(offerAfterExercise({ exercises: 3, cards: 0 }, reset, '2026-12-02')).toBe(false);
+    expect(offerAfterExercise({ exercises: 3, cards: 0 }, reset, '2026-12-03')).toBe(true);
   });
 });

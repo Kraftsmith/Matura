@@ -4,7 +4,7 @@ import { AuthGate, type GateStatus } from './components/auth/AuthGate';
 import { RETURN_KEY } from './components/auth/returnTo';
 import { ACCOUNT_KEY, goesOnSignOut, readBrowserMode, statusWithoutUser, writeBrowserMode } from './guest/browserAccount';
 import { readGuestUser, writeGuestLevel } from './guest/guestUser';
-import { claimedBy } from './guest/transfer';
+import { claimedBy, dropClaim } from './guest/transfer';
 import { UserContext, type UserValue } from './user-context';
 import { publicPage } from './userRoute';
 import { useSettings } from './useSettings';
@@ -38,6 +38,14 @@ const claimOf = (email: string) => {
     return claimedBy(window.localStorage, email);
   } catch {
     return undefined;
+  }
+};
+
+const forgetClaim = (email: string) => {
+  try {
+    dropClaim(window.localStorage, email);
+  } catch {
+    /* storage unavailable: there is no claim either */
   }
 };
 
@@ -143,6 +151,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     generation.current++;
     writeBrowserMode('account');
     const claim = claimOf(me.email);
+    // Set up before this sign-in, so not by the registration here: the form does not say that an address is taken.
+    if (claim && me.onboarded) forgetClaim(me.email);
     const level = me.level ?? readGuestUser().level;
     const fresh = claim && !me.onboarded && me.role === 'student' ? { translationLang, ...(level ? { level } : {}) } : undefined;
     if (fresh) patchMe(fresh).catch(() => undefined);

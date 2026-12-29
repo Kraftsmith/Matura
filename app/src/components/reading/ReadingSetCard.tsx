@@ -13,6 +13,7 @@ import { SaveWork } from '../SaveWork';
 import { LevelChip } from '../LevelFilter';
 import { ExamItemRow } from '../exam/ExamItemRow';
 import { marked } from '../exam/marked';
+import { SaveOffer } from '../SaveOffer';
 
 interface ReadingSetCardProps {
   moduleId: string;
@@ -171,6 +172,7 @@ export const ReadingSetCard: React.FC<ReadingSetCardProps> = ({ moduleId, set, n
         )}
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
+      <SaveOffer done={phase === 'checked'} />
     </article>
   );
 };

@@ -5,6 +5,7 @@ import { useSettings } from '../../useSettings';
 import type { WorkPhase } from '../../useTaskWork';
 import { AssignButton } from '../schedule/AssignButton';
 import { Button, onRadioGroupKeyDown, radioTabIndex } from '../ui';
+import { SaveOffer } from '../SaveOffer';
 
 /** One task on the page of a section: its heading, what to do, and the task (Spec - Lekcje w tematach §5.5). */
 export const TaskBlock: React.FC<{ target?: string; title: string; instruction?: string; children: React.ReactNode }> = ({ target, title, instruction, children }) => (
@@ -100,23 +101,26 @@ export const Verdict: React.FC<{ correct: boolean; answer: string; why?: string 
 export const CheckFooter: React.FC<{ phase: WorkPhase; complete: boolean; hint: string; correct: number; total: number; onCheck: () => void; onReset: () => void }> = ({ phase, complete, hint, correct, total, onCheck, onReset }) => {
   const { t } = useSettings();
   return (
-    <div aria-live="polite">
-      {phase === 'idle' && !complete && <p className="text-base leading-6 text-ink-2">{hint}</p>}
-      {phase === 'idle' && complete && <Button onClick={onCheck}>{t('unit.check')}</Button>}
-      {phase !== 'idle' && (
-        <div className="flex flex-wrap items-center gap-3">
-          {phase === 'checked' && (
-            <span className="inline-flex items-center gap-1.5 text-base leading-6 font-semibold text-success">
-              <CheckCircle2 className="h-5 w-5" aria-hidden />
-              {t('unit.done', { n: correct, max: total })}
-            </span>
-          )}
-          <Button variant="ghost" onClick={onReset}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            {t('vocab.tryAgain')}
-          </Button>
-        </div>
-      )}
+    <div className="grid gap-4">
+      <div aria-live="polite">
+        {phase === 'idle' && !complete && <p className="text-base leading-6 text-ink-2">{hint}</p>}
+        {phase === 'idle' && complete && <Button onClick={onCheck}>{t('unit.check')}</Button>}
+        {phase !== 'idle' && (
+          <div className="flex flex-wrap items-center gap-3">
+            {phase === 'checked' && (
+              <span className="inline-flex items-center gap-1.5 text-base leading-6 font-semibold text-success">
+                <CheckCircle2 className="h-5 w-5" aria-hidden />
+                {t('unit.done', { n: correct, max: total })}
+              </span>
+            )}
+            <Button variant="ghost" onClick={onReset}>
+              <RotateCcw className="h-4 w-4" aria-hidden />
+              {t('vocab.tryAgain')}
+            </Button>
+          </div>
+        )}
+      </div>
+      <SaveOffer done={phase === 'checked'} />
     </div>
   );
 };

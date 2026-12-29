@@ -1,6 +1,7 @@
 import type { ProgressState } from '../progress-context';
 import { isProgressState, mergeGuestProgress } from '../progressOps';
 import { GUEST_KEY } from './guestStorage';
+import { PROMPT_KEY } from './savePrompt';
 import { hasGuestWork, type WorkCount } from './guestWork';
 
 /**
@@ -83,6 +84,7 @@ export const startTransfer = (store: Store, userId: string, guest: ProgressState
   const pending = { id, state: guest, count };
   store.setItem(pendingKey(userId), JSON.stringify(pending));
   store.removeItem(GUEST_KEY);
+  store.removeItem(PROMPT_KEY);
   store.removeItem(CLAIM_KEY);
   return pending;
 };
@@ -101,6 +103,19 @@ export const confirmModule = (store: Store, userId: string, moduleId: string | u
     delete state.cards![moduleId];
   }
   store.setItem(pendingKey(userId), JSON.stringify({ ...pending, state }));
+};
+
+/**
+ * Sends modules one by one ('' is the mock exams and the last places). With a transfer under way, each leaves the
+ * browser's copy only after its own answer, and the copy goes after the last one. Throws at the first refusal.
+ */
+export const sendAndConfirm = async (ids: string[], put: (id: string) => Promise<unknown>, onSent: (id: string) => void, transfer?: { store: Store; userId: string }): Promise<void> => {
+  for (const id of ids) {
+    await put(id);
+    onSent(id);
+    if (transfer) confirmModule(transfer.store, transfer.userId, id || undefined);
+  }
+  if (transfer) finishTransfer(transfer.store, transfer.userId);
 };
 
 /** Everything is on the server: the browser's copy goes. */

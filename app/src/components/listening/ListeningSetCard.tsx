@@ -13,6 +13,7 @@ import { SaveWork } from '../SaveWork';
 import { groupItems } from './groupItems';
 import { ListeningPlayer, type ListeningMode } from './ListeningPlayer';
 import { Transcript } from './Transcript';
+import { SaveOffer } from '../SaveOffer';
 
 
 interface ListeningSetCardProps {
@@ -183,6 +184,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
         )}
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
+      <SaveOffer done={phase === 'checked'} />
     </article>
   );
 };

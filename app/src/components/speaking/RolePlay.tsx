@@ -98,7 +98,7 @@ export const RolePlayRunner: React.FC<RunnerProps> = ({ task, marks, onMarks, in
       <RolePlayCard task={task} />
       {talking && <Conversation key={clock.phase === 'idle' ? 'practice' : 'timed'} task={task} />}
       <Recorder />
-      {(!inMock || ended) && <SelfCheck elements={task.elementsPl} marks={marks} onChange={onMarks} />}
+      {(!inMock || ended) && <SelfCheck elements={task.elementsPl} marks={marks} onChange={onMarks} inMock={inMock} />}
     </div>
   );
 };

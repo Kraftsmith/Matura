@@ -81,13 +81,14 @@ export const FlashcardDialogProvider: React.FC<FlashcardDialogProviderProps> = (
   // A learner hears about new cards wherever they are on the site.
   useEffect(() => {
     if (arrived.length === 0) return;
-    const [first] = arrived;
+    const openCard = arrived.find((c) => canOpen(c.moduleId));
+    const first = openCard ?? arrived[0];
     const rest = arrived.length === 1 ? `${first.moduleId}/fiszki/${first.id}` : `${first.moduleId}/fiszki/od-nauczyciela`;
     const text = arrived.length === 1 ? t('lesson.newCard', { w: first.front }) : t('lesson.newCards', { n: arrived.length });
     // A card in a closed module: say why it does not open instead of a link to the closed page.
     // oxlint-disable-next-line react/set-state-in-effect
-    if (canOpen(first.moduleId)) notify({ text, ms: LINK_MS, action: { label: t('add.openShort'), href: `#${rest}` } });
-    else notify({ text: `${text}. ${t('closed.card')}`, ms: LINK_MS });
+    if (openCard) notify({ text, ms: LINK_MS, action: { label: t('add.openShort'), href: `#${rest}` } });
+    else notify({ text: `${text}. ${t(arrived.length === 1 ? 'closed.card' : 'closed.cards')}`, ms: LINK_MS });
     clearArrived();
   }, [arrived, canOpen, clearArrived, notify, t]);
 

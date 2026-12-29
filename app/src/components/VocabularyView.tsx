@@ -14,6 +14,7 @@ import { LessonBar } from './LessonBar';
 import { SelectionCardBar } from './SelectionCardBar';
 import { speak } from '../speech';
 import { useAddFlashcard, useFlashcardDialog } from '../useAddFlashcard';
+import { SaveOffer } from './SaveOffer';
 
 /** Gap-fill sentences under a text: type the key word, check, see the answers, try again. */
 const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFillItem[] }> = ({ moduleId, textId, items }) => {
@@ -95,6 +96,7 @@ const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFi
         </Button>
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
+      <SaveOffer done={phase === 'checked'} />
 
       {bankOpen && (
         <div className="flex flex-wrap gap-1.5">

@@ -127,7 +127,7 @@ export const StimulusRunner: React.FC<RunnerProps> = ({ task, marks, onMarks, in
           </Button>
         ))}
       <Recorder />
-      {(!inMock || ended) && <SelfCheck elements={elements} marks={marks} onChange={onMarks} />}
+      {(!inMock || ended) && <SelfCheck elements={elements} marks={marks} onChange={onMarks} inMock={inMock} />}
     </div>
   );
 };

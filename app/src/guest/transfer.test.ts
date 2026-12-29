@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyModuleProgress, emptyProgressState, type ProgressState } from '../progress-context';
 import { goesOnSignOut } from './browserAccount';
 import { GUEST_KEY } from './guestStorage';
-import { CLAIM_KEY, DECLINED_KEY, claimedBy, confirmModule, decline, dropClaim, finishTransfer, pendingKey, planTransfer, readPending, startTransfer, withPending, writeClaim } from './transfer';
+import { CLAIM_KEY, DECLINED_KEY, claimedBy, confirmModule, decline, dropClaim, finishTransfer, pendingKey, planTransfer, readPending, sendAndConfirm, startTransfer, withPending, writeClaim } from './transfer';
 
 const at = '2026-12-01T10:00:00.000Z';
 const result = { best: 50, last: 50, attempts: 2, lastAt: at };
@@ -76,6 +76,25 @@ describe('the transfer', () => {
     expect(readPending(store, ola.id)).toBeUndefined();
     finishTransfer(store, ania.id);
     expect(readPending(store, ania.id)).toBeUndefined();
+  });
+
+  it('a refusal in the middle keeps the rest, and the next try finishes', async () => {
+    const store = browser(work(['czlowiek', 'praca']));
+    startTransfer(store, ania.id, work(['czlowiek', 'praca']), count, 't1');
+    const sent: string[] = [];
+    const put = (fails: string) => (id: string) => (id === fails ? Promise.reject(new Error('down')) : Promise.resolve());
+    await expect(sendAndConfirm(['czlowiek', 'praca'], put('praca'), (id) => sent.push(id), { store, userId: ania.id })).rejects.toThrow('down');
+    expect(sent).toEqual(['czlowiek']);
+    expect(Object.keys(readPending(store, ania.id)!.state.modules)).toEqual(['praca']);
+    await sendAndConfirm(['praca'], put(''), (id) => sent.push(id), { store, userId: ania.id });
+    expect(readPending(store, ania.id)).toBeUndefined();
+  });
+
+  it('nothing goes when the first request fails', async () => {
+    const store = browser(work());
+    startTransfer(store, ania.id, work(), count, 't1');
+    await expect(sendAndConfirm(['czlowiek'], () => Promise.reject(new Error('down')), () => {}, { store, userId: ania.id })).rejects.toThrow();
+    expect(readPending(store, ania.id)!.state).toEqual(work());
   });
 
   it('merges once: a repeated transfer does not double the attempts', () => {
