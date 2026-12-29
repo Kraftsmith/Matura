@@ -60,6 +60,12 @@ export const validPoints = (v: unknown, level: ExamLevel): v is WritingPoints =>
   return whole(p.tresc, max.tresc) && whole(p.spojnosc, max.spojnosc) && whole(p.zakres, max.zakres) && whole(p.poprawnosc, max.poprawnosc);
 };
 
+/** Only the marks themselves are stored, whatever else came with them. */
+export const cleanCheck = (c: WritingCheck): WritingCheck => {
+  const { spojnosc, zakres, poprawnosc } = c;
+  return c.level === 'P' ? { level: 'P', bullets: c.bullets, spojnosc, zakres, poprawnosc } : { level: 'R', content: c.content, form: c.form, spojnosc, zakres, poprawnosc };
+};
+
 export const validCheck = (v: unknown, level: ExamLevel): v is WritingCheck => {
   if (!v || typeof v !== 'object') return false;
   const c = v as Record<string, unknown>;

@@ -33,6 +33,7 @@ export const fixturePaper = (level: ExamLevel = 'P', patch: Partial<ExamPaper> =
     level,
     number: 1,
     released: true,
+    free: false,
     tasks,
     keys,
     recordings: tasks.filter((t) => t.part === 'listening').map((t) => ({ task: t.n, readingSeconds: 30, texts: [{ lines: [{ voice: 'gb-f-1', text: 'SECRETevidence in the SECRET-transcript' }] }] })),

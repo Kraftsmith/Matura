@@ -21,6 +21,8 @@ export interface ExamPaper {
   id: string;
   level: ExamLevel;
   number: number;
+  /** Open to every account; the others need a subscription. */
+  free: boolean;
   /** False hides the paper from learners until a teacher has sat it against the clock. */
   released: boolean;
   tasks: ExamTask[];

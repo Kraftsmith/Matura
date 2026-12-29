@@ -280,4 +280,30 @@ await sql`alter table users add column if not exists notify_mail_digest boolean 
 // A teacher's mail the moment a learner finishes a homework (on top of the daily digest).
 await sql`alter table users add column if not exists notify_mail_done boolean not null default true`;
 
+// Mock written exams: one row for each attempt. The paper and its key are in api/_lib/exam, the row holds the learner's work.
+await sql`
+  create table if not exists exam_attempts (
+    id uuid primary key default gen_random_uuid(),
+    user_id text not null references users (id) on delete cascade,
+    paper_id text not null,
+    minutes smallint not null check (minutes between 1 and 300),
+    started_at timestamptz not null default now(),
+    submitted_at timestamptz,
+    -- Handed in by the clock when a new attempt began, the result not opened yet: answers typed offline may still arrive.
+    closed_by_clock boolean not null default false,
+    aborted_at timestamptz,
+    paused_seconds int not null default 0 check (paused_seconds between 0 and 7200),
+    answers jsonb not null default '{}',
+    body text not null default '' check (char_length(body) <= 10000),
+    topic_index smallint check (topic_index in (0, 1)),
+    heard int not null default 0,
+    place smallint not null default 0,
+    credited jsonb not null default '[]',
+    self_check jsonb,
+    teacher_points jsonb,
+    teacher_id text references users (id) on delete set null
+  )`;
+await sql`create index if not exists exam_attempts_user on exam_attempts (user_id, started_at)`;
+await sql`create unique index if not exists exam_attempts_open on exam_attempts (user_id, paper_id) where submitted_at is null and aborted_at is null`;
+
 console.log('Database is up to date.');

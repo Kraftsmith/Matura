@@ -216,7 +216,10 @@ export const GET = guarded(async (req) => {
   if (!user) return unauthorized();
   const sql = db();
   const progress = await sql`select module_id, data, updated_at from progress where user_id = ${user.id}`;
-  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress }, 200, {
+  const exams = await sql`
+    select paper_id, started_at, submitted_at, aborted_at, answers, body as text, topic_index, credited, self_check, teacher_points
+    from exam_attempts where user_id = ${user.id} order by started_at`;
+  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams }, 200, {
     'content-disposition': 'attachment; filename="matura-english-dane.json"',
   });
 });

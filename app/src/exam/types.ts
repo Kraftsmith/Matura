@@ -130,3 +130,86 @@ export interface ExamResult {
   creditable: string[];
   review: ReviewAdvice[];
 }
+
+/* ---------- What travels between the exam screens and the functions ---------- */
+
+export type AttemptState = 'open' | 'done' | 'aborted';
+
+/** Only what changed since the last save. */
+export interface AttemptPatch {
+  answers?: ExamAnswers;
+  text?: string;
+  topicIndex?: 0 | 1;
+  /** How many lines of the recording have been played to the end, both plays counted. */
+  heard?: number;
+  /** The part on the screen, 0–3, to come back to. */
+  place?: number;
+  /** Seconds the clock has stood because the recording did not play, in all. */
+  paused?: number;
+}
+
+export interface AttemptMeta {
+  id: string;
+  paperId: string;
+  state: AttemptState;
+  startedAt: string;
+  endsAt: string;
+  submittedAt: string | null;
+  /** A later attempt at the same paper; the first result stays the main one. */
+  repeat: boolean;
+}
+
+export interface ExamStanding extends AttemptMeta {
+  /** null until the result has been opened. */
+  points: number | null;
+  max: number | null;
+  percent: number | null;
+  passed: boolean | null;
+}
+
+export interface PaperCard {
+  id: string;
+  level: ExamLevel;
+  number: number;
+  minutes: number;
+  /** Open to every account. */
+  free: boolean;
+  /** Open to this account now. */
+  open: boolean;
+  /** False: seen by teachers only. */
+  released: boolean;
+}
+
+export interface ExamHome {
+  now: string;
+  papers: PaperCard[];
+  attempts: ExamStanding[];
+}
+
+export interface ExamRun {
+  attempt: AttemptMeta;
+  /** The server's clock: the browser's may be off. */
+  now: string;
+  paper: PublicPaper;
+  answers: ExamAnswers;
+  text: string;
+  topicIndex?: 0 | 1;
+  heard: number;
+  place: number;
+  paused: number;
+}
+
+export interface ExamReview {
+  attempt: AttemptMeta;
+  paper: PublicPaper;
+  keys: Record<string, ExamKey>;
+  transcripts: { task: number; texts: { label?: string; lines: { speaker?: string; text: string }[] }[] }[];
+  models: string[];
+  answers: ExamAnswers;
+  text: string;
+  topicIndex?: 0 | 1;
+  words: number;
+  check: WritingCheck | null;
+  teacherPoints: WritingPoints | null;
+  result: ExamResult;
+}
