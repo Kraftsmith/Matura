@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, GraduationCap, Menu, Palette, LayoutDashboard, ChevronDown, LogOut, Settings, UserRound } from 'lucide-react';
+import { BookOpen, GraduationCap, Menu, Palette, LayoutDashboard, ChevronDown, LogIn, LogOut, Settings, UserRound } from 'lucide-react';
 import { matura } from '../data/exam';
 import type { SectionType } from '../types';
 import { Button } from './ui';
 import { useSettings } from '../useSettings';
 import { useProgress } from '../useProgress';
 import { useUser } from '../useUser';
+import { isGuest } from '../guest/guestUser';
 import { Avatar } from './GrammarStatusChip';
 import { NotificationBell } from './NotificationBell';
 
@@ -23,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
   const { t } = useSettings();
   const { user, signOut } = useUser();
   const isTeacher = user.role === 'teacher';
+  const guest = isGuest(user);
   const { flush } = useProgress();
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
           >
             <Menu className="h-6 w-6" />
           </button>
-          <a href={`#${user.id}/dashboard`} className="text-lg leading-none font-semibold tracking-tight text-ink sm:text-[22px]" aria-label={t('nav.home')}>
+          <a href="#dashboard" className="text-lg leading-none font-semibold tracking-tight text-ink sm:text-[22px]" aria-label={t('nav.home')}>
             matura<span className="text-primary">english</span>
           </a>
         </div>
@@ -79,7 +81,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
             </Button>
           )}
 
-          <NotificationBell />
+          {guest ? (
+            <a
+              href="#login"
+              className="inline-flex h-10 items-center rounded-lg px-3 text-sm leading-5 font-semibold whitespace-nowrap text-primary hover:bg-hero focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {t('auth.signIn')}
+            </a>
+          ) : (
+            <NotificationBell />
+          )}
 
           <div className="relative" ref={userMenuRef}>
             <button
@@ -88,24 +99,34 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
               onClick={() => setUserMenuOpen((o) => !o)}
               aria-haspopup="menu"
               aria-expanded={userMenuOpen}
-              aria-label={`${t('nav.signedIn')}: ${user.name}`}
-              title={user.name}
+              aria-label={guest ? t('nav.menu') : `${t('nav.signedIn')}: ${user.name}`}
+              title={guest ? t('nav.menu') : user.name}
               className={`flex h-10 cursor-pointer items-center gap-2 rounded-lg pr-2 pl-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 userMenuOpen ? 'bg-primary-tint' : 'hover:bg-hero'
               }`}
             >
-              <Avatar initials={user.initials} size="sm" />
-              <span className="hidden text-sm leading-5 font-semibold text-ink md:inline">{user.name}</span>
+              {guest ? (
+                <Settings className="ml-1 h-5 w-5 text-ink-2" />
+              ) : (
+                <>
+                  <Avatar initials={user.initials} size="sm" />
+                  <span className="hidden text-sm leading-5 font-semibold text-ink md:inline">{user.name}</span>
+                </>
+              )}
               <ChevronDown className="h-4 w-4 text-ink-2" />
             </button>
 
             {userMenuOpen && (
               <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-lg border border-line bg-surface py-1">
-                <div className="px-4 pt-2 pb-2">
-                  <p className="truncate text-base leading-6 font-semibold text-ink">{user.name}</p>
-                  <p className="truncate text-xs leading-4 text-ink-2">{user.email}</p>
-                </div>
-                <div className="my-1 border-t border-line-soft" />
+                {!guest && (
+                  <>
+                    <div className="px-4 pt-2 pb-2">
+                      <p className="truncate text-base leading-6 font-semibold text-ink">{user.name}</p>
+                      <p className="truncate text-xs leading-4 text-ink-2">{user.email}</p>
+                    </div>
+                    <div className="my-1 border-t border-line-soft" />
+                  </>
+                )}
                 {isTeacher && (
                   <a
                     href="#matura"
@@ -133,15 +154,17 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                   <BookOpen className="h-5 w-5 text-ink-2" />
                   {t('nav.handbook')}
                 </button>
-                <a
-                  href="#profile"
-                  role="menuitem"
-                  onClick={() => setUserMenuOpen(false)}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
-                >
-                  <UserRound className="h-5 w-5 text-ink-2" />
-                  {t('nav.profile')}
-                </a>
+                {!guest && (
+                  <a
+                    href="#profile"
+                    role="menuitem"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
+                  >
+                    <UserRound className="h-5 w-5 text-ink-2" />
+                    {t('nav.profile')}
+                  </a>
+                )}
                 <div className="my-1 border-t border-line-soft" />
                 <a
                   href="#ustawienia"
@@ -170,16 +193,33 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                     {t('nav.designSystem')}
                   </button>
                 )}
-                <div className="my-1 border-t border-line-soft" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => void handleSignOut()}
-                  className="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
-                >
-                  <LogOut className="h-5 w-5 text-ink-2" />
-                  {t('auth.signOut')}
-                </button>
+                {guest ? (
+                  <>
+                    <div className="my-1 border-t border-line-soft" />
+                    <a
+                      href="#login"
+                      role="menuitem"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
+                    >
+                      <LogIn className="h-5 w-5 text-ink-2" />
+                      {t('auth.signIn')}
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <div className="my-1 border-t border-line-soft" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleSignOut()}
+                      className="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
+                    >
+                      <LogOut className="h-5 w-5 text-ink-2" />
+                      {t('auth.signOut')}
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>

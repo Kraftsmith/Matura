@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, fetchClass, fetchMe, logout, patchMe } from './accountApi';
 import { AuthGate, type GateStatus } from './components/auth/AuthGate';
 import { RETURN_KEY } from './components/auth/returnTo';
+import { ACCOUNT_KEY, goesOnSignOut, readBrowserMode, statusWithoutUser, writeBrowserMode } from './guest/browserAccount';
+import { readGuestUser, writeGuestLevel } from './guest/guestUser';
 import { UserContext, type UserValue } from './user-context';
+import { publicPage } from './userRoute';
 import { useSettings } from './useSettings';
 import type { AccountUser, ClassStudent } from './users';
-
-/** Stay on the device: this browser's preferences, and an old copy that may belong to someone else. */
-const KEPT_KEYS = ['matura.translationLang', 'matura.uiLang', 'matura.progress.v3'];
 
 const takeReturnTo = (): string | undefined => {
   try {
@@ -22,19 +22,24 @@ const takeReturnTo = (): string | undefined => {
 /** The computer may be a school one: nothing of the learner's stays behind after signing out. */
 const clearLocalData = () => {
   try {
+    window.sessionStorage.removeItem(RETURN_KEY);
     for (const key of Object.keys(window.localStorage)) {
-      if (key.startsWith('matura.') && !KEPT_KEYS.includes(key)) window.localStorage.removeItem(key);
+      if (goesOnSignOut(key)) window.localStorage.removeItem(key);
     }
   } catch {
     /* storage unavailable: nothing was saved there either */
   }
 };
 
+const NO_STUDENTS: ClassStudent[] = [];
+const noop = async () => {};
+
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { uiLang, translationLang, setUiLang, setTranslationLang } = useSettings();
   const [status, setStatus] = useState<GateStatus>('loading');
   const [expired, setExpired] = useState(false);
   const [user, setUser] = useState<AccountUser>();
+  const [guest, setGuest] = useState<AccountUser>(readGuestUser);
   const [students, setStudents] = useState<ClassStudent[]>([]);
   const [classLoaded, setClassLoaded] = useState(false);
   const appliedFor = useRef<string>(undefined);
@@ -48,27 +53,65 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fetchMe()
       .then((me) => {
         if (mine !== generation.current) return;
+        writeBrowserMode('account');
         setUser(me);
         setStatus('ready');
       })
       .catch((e: unknown) => {
         if (mine !== generation.current) return;
-        setStatus(e instanceof ApiError && e.status === 401 ? 'anon' : 'offline');
+        setStatus(statusWithoutUser(readBrowserMode(), e instanceof ApiError && e.status === 401));
       });
   }, []);
 
   // The first check of the session after the page opens.
   useEffect(load, [load]);
 
+  const userId = user?.id;
+  const session = useRef<string>(undefined);
+  useEffect(() => {
+    session.current = userId;
+  }, [userId]);
+
   const markSignedOut = useCallback(() => {
+    // A late 401 to a request of a session that is already over: the person has signed out or gone on as a guest.
+    if (!userId || session.current !== userId) return;
+    session.current = undefined;
     generation.current++;
+    appliedFor.current = undefined;
     setUser(undefined);
     setExpired(true);
     setStatus('anon');
+  }, [userId]);
+
+  /** "Kontynuuj bez konta": from the sign-in page, or after a session that is over. */
+  const continueAsGuest = useCallback(() => {
+    generation.current++;
+    // Without a connection the session may still be good: then this is for now only, and the next opening asks again.
+    if (status !== 'offline') writeBrowserMode('guest');
+    setExpired(false);
+    setStatus('guest');
+    const back = takeReturnTo();
+    if (publicPage(window.location.hash)) window.location.hash = back && !publicPage(back) ? back : 'dashboard';
+  }, [status]);
+
+  const setGuestAccount = useCallback((next: AccountUser) => {
+    writeGuestLevel(next.level);
+    setGuest(next);
   }, []);
+
+  // Signed in in another tab: this one must not go on collecting work as a guest.
+  useEffect(() => {
+    if (status !== 'guest') return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === ACCOUNT_KEY && e.newValue === 'account') load();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [status, load]);
 
   const signedIn = useCallback((me: AccountUser) => {
     generation.current++;
+    writeBrowserMode('account');
     setUser(me);
     setExpired(false);
     setStatus('ready');
@@ -77,14 +120,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = useCallback(async () => {
     generation.current++;
+    session.current = undefined;
     await logout().catch(() => undefined);
     clearLocalData();
+    writeBrowserMode('guest');
     appliedFor.current = undefined;
     setUser(undefined);
     setStudents([]);
     setClassLoaded(false);
-    setStatus('anon');
-    window.location.hash = 'login';
+    setExpired(false);
+    setGuest(readGuestUser());
+    setStatus('guest');
+    window.location.hash = 'dashboard';
   }, []);
 
   const isTeacher = user?.role === 'teacher';
@@ -126,13 +173,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [user, uiLang, translationLang, setUiLang, setTranslationLang]);
 
   const value = useMemo<UserValue | null>(
-    () => (user ? { user, students, classLoaded, refreshClass, setAccount: setUser, signOut, markSignedOut } : null),
-    [user, students, classLoaded, refreshClass, signOut, markSignedOut],
+    () =>
+      user
+        ? { user, students, classLoaded, refreshClass, setAccount: setUser, signOut, markSignedOut }
+        : status === 'guest'
+          ? { user: guest, students: NO_STUDENTS, classLoaded: true, refreshClass: noop, setAccount: setGuestAccount, signOut: noop, markSignedOut: () => {} }
+          : null,
+    [user, guest, status, students, classLoaded, refreshClass, setGuestAccount, signOut, markSignedOut],
   );
 
   return (
     <UserContext.Provider value={value}>
-      <AuthGate status={status} expired={expired} user={user} onSignedIn={signedIn} onAccount={setUser} onRetry={load}>
+      <AuthGate status={status} expired={expired} user={user} onSignedIn={signedIn} onAccount={setUser} onRetry={load} onGuest={continueAsGuest}>
         {children}
       </AuthGate>
     </UserContext.Provider>

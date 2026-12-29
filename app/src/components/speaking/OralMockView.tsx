@@ -4,6 +4,7 @@ import type { ElementMark } from '../../types';
 import { useSettings } from '../../useSettings';
 import { useProgress } from '../../useProgress';
 import { useUser } from '../../useUser';
+import { isGuest } from '../../guest/guestUser';
 import { allModules } from '../../data/modulesData';
 import { isFreeAccountModule } from '../../data/access';
 import { rolePlayByModule, stimulusByModule, warmUpQuestions } from '../../data/speaking';
@@ -176,7 +177,7 @@ export const OralMockView: React.FC = () => {
               })}
             </p>
             <p className="text-sm leading-5 text-ink-2">{t('speak.self.note')}</p>
-            {user.role === 'student' && <p className="text-sm leading-5 font-semibold text-success">{t('mock.saved')}</p>}
+            {user.role === 'student' && <p className="text-sm leading-5 font-semibold text-success">{t(isGuest(user) ? 'mock.savedGuest' : 'mock.saved')}</p>}
           </section>
           <Button className="justify-self-start" variant="secondary" onClick={draw}>
             <Shuffle className="h-4 w-4" />

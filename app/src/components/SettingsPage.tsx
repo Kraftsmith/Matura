@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ClipboardCheck, FileText, Globe, Languages, Mail, MessageSquare } from 'lucide-react';
+import { ClipboardCheck, FileText, Globe, GraduationCap, Languages, Mail, MessageSquare } from 'lucide-react';
 import type { TranslationLang } from '../types';
 import type { UiLang } from '../i18n';
 import { patchMe } from '../accountApi';
 import { useSettings } from '../useSettings';
 import { useUser } from '../useUser';
+import { isGuest } from '../guest/guestUser';
 import { setTranscriptEarly, useTranscriptEarly } from '../listeningPrefs';
 
 const uiLangOptions: { id: UiLang; label: string }[] = [
@@ -24,7 +25,7 @@ const Segmented = <T extends string>({
   label,
 }: {
   options: { id: T; label: string }[];
-  value: T;
+  value: T | undefined;
   onChange: (v: T) => void;
   label: string;
 }) => (
@@ -137,14 +138,36 @@ const ListeningSettings: React.FC = () => {
   );
 };
 
-/** #ustawienia: the interface and translation languages, and which mails come. All stored in the account. */
+/** The exam level of a guest; with an account it is in the profile. */
+const GuestLevel: React.FC = () => {
+  const { t } = useSettings();
+  const { user, setAccount } = useUser();
+  return (
+    <section className="card p-5">
+      <Row icon={<GraduationCap className="h-5 w-5" />} title={t('settings.level')} hint={t('settings.levelHint')}>
+        <Segmented
+          options={[
+            { id: 'podstawowa', label: t('profile.levelBasic') },
+            { id: 'rozszerzona', label: t('profile.levelExtended') },
+          ]}
+          value={user.level}
+          onChange={(level) => setAccount({ ...user, level })}
+          label={t('settings.level')}
+        />
+      </Row>
+    </section>
+  );
+};
+
+/** #ustawienia: the interface and translation languages, and which mails come. Stored in the account; a guest's stay in the browser. */
 export const SettingsPage: React.FC = () => {
   const { translationLang, setTranslationLang, uiLang, setUiLang, t } = useSettings();
+  const guest = isGuest(useUser().user);
 
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-5">
       <h1 className="text-3xl leading-10 font-medium">{t('settings.title')}</h1>
-      <NotificationSettings />
+      {guest ? <GuestLevel /> : <NotificationSettings />}
       <section className="grid gap-5 card p-5">
         <h2 className="text-xl leading-7 font-semibold">{t('settings.languages')}</h2>
         <Row icon={<Globe className="h-5 w-5" />} title={t('nav.uiLang')} hint={t('settings.uiLangHint')}>
@@ -154,7 +177,7 @@ export const SettingsPage: React.FC = () => {
         <Row icon={<Languages className="h-5 w-5" />} title={t('nav.translationLang')} hint={t('settings.translationLangHint')}>
           <Segmented options={translationLangOptions} value={translationLang} onChange={setTranslationLang} label={t('nav.translationLang')} />
         </Row>
-        <p className="text-sm leading-5 text-ink-2">{t('settings.saved')}</p>
+        <p className="text-sm leading-5 text-ink-2">{t(guest ? 'settings.savedGuest' : 'settings.saved')}</p>
       </section>
       <ListeningSettings />
     </div>

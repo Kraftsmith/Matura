@@ -15,13 +15,14 @@ import {
   opUpdateCard,
   opUpdateModule,
 } from '../progressOps';
+import { GUEST_USER_ID } from './guestUser';
 import { GUEST_KEY, readGuestProgress, writeGuestProgress } from './guestStorage';
-
-export const GUEST_USER_ID = 'guest';
 
 interface GuestProgressProviderProps {
   /** Topics open on the site; writes to any other topic are ignored. */
   allowedModules: readonly string[];
+  /** In the app: there is no HTML to match, so the stored work is there from the first render. */
+  eager?: boolean;
   children: React.ReactNode;
 }
 
@@ -30,27 +31,48 @@ interface GuestProgressProviderProps {
  * The first render is empty on the server and the client alike; the stored work arrives in an effect,
  * so the HTML built at deploy time and the first client render match.
  */
-export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ allowedModules, children }) => {
-  const [state, setState] = useState<ProgressState>(emptyProgressState);
-  const loaded = useRef(false);
+export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ allowedModules, eager = false, children }) => {
+  const [initial] = useState<ProgressState>(() => (eager && readGuestProgress()) || emptyProgressState());
+  const [state, setState] = useState(initial);
+  const [saveFailed, setSaveFailed] = useState(false);
+  /** The state that came from the storage and not from the learner: writing it back could only undo another tab's work. */
+  const fromStorage = useRef(initial);
+  const latest = useRef(state);
 
   useEffect(() => {
-    const stored = readGuestProgress();
-    loaded.current = true;
-    // oxlint-disable-next-line react/set-state-in-effect
-    if (stored) setState(stored);
+    const take = (next: ProgressState) => {
+      fromStorage.current = next;
+      setState(next);
+    };
+    const stored = eager ? undefined : readGuestProgress();
+    if (stored) take(stored);
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== GUEST_KEY) return;
-      const next = readGuestProgress();
-      if (next) setState(next);
+      // No key: the whole storage was cleared. An empty key: the work has moved to an account in another tab.
+      if (e.key === GUEST_KEY || e.key === null) take(readGuestProgress() ?? emptyProgressState());
+    };
+    // A page the phone had frozen gets no storage events: what was done meanwhile in another tab is taken on coming back.
+    const onVisible = () => {
+      const next = document.visibilityState === 'visible' ? readGuestProgress() : undefined;
+      // Only what is newer: with a full storage the later work is the one on this page.
+      if (next && (next.updatedAt ?? '') > (latest.current.updatedAt ?? '')) take(next);
     };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+    window.addEventListener('pageshow', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [eager]);
 
   useEffect(() => {
-    if (loaded.current) writeGuestProgress(state);
-  }, [state]);
+    latest.current = state;
+    // The first render's state is never the learner's work either: the stored one is on its way.
+    if (state === fromStorage.current || state === initial) return;
+    // oxlint-disable-next-line react/set-state-in-effect
+    setSaveFailed(!writeGuestProgress(state));
+  }, [state, initial]);
 
   const allowed = useCallback((moduleId: string) => allowedModules.includes(moduleId), [allowedModules]);
 
@@ -129,9 +151,9 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
       moveCard,
       resetUser,
       flush,
-      saveFailed: false,
+      saveFailed,
     }),
-    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush],
+    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

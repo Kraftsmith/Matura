@@ -41,6 +41,7 @@ import { ChevronRight } from 'lucide-react';
 import { useProgress } from './useProgress';
 import { EXERCISE_PASS_SCORE } from './progress-context';
 import { useUser } from './useUser';
+import { isGuest } from './guest/guestUser';
 import { useSettings } from './useSettings';
 import { useSchedule } from './useSchedule';
 import { useTeacherCards } from './useTeacherCards';
@@ -57,6 +58,8 @@ const CalendarPage = lazy(() => import('./components/schedule/CalendarPage'));
 const HomeworkListPage = lazy(() => import('./components/teacher/HomeworkListPage'));
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
 
+const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'zadania', 'kalendarz'];
+
 export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [handbookOpen, setHandbookOpen] = useState(false);
@@ -66,6 +69,7 @@ export function App() {
   const schedule = useSchedule();
   const now = useNow();
   const isTeacher = user.role === 'teacher';
+  const guest = isGuest(user);
   // Learners get the lessons of a module once its content is complete (courseUnits.ts); the teacher and the dev server see them all.
   const unitsOn = isTeacher || import.meta.env.DEV ? true : undefined;
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash, unitsOn));
@@ -101,14 +105,22 @@ export function App() {
     if (window.location.hash !== canonical) window.history.replaceState(null, '', canonical);
   }, [route, isTeacher]);
 
+  // Pages that are about an account: a guest has none.
+  const forAccount = guest && ACCOUNT_PAGES.includes(activeSection);
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    if (forAccount) navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
+  }, [forAccount, navigate]);
+
   // The calendar is the teacher's, the lessons page the learner's: the other role lands on its dashboard.
   useEffect(() => {
+    if (guest) return;
     // oxlint-disable-next-line react/set-state-in-effect
     if ((activeSection === 'kalendarz' && !isTeacher) || (activeSection === 'zajecia' && isTeacher)) navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
     // A learner's own homework is on the lessons page.
     // oxlint-disable-next-line react/set-state-in-effect
     if (activeSection === 'zadania' && !isTeacher) navigate({ moduleId: DEFAULT_MODULE, section: 'zajecia' });
-  }, [activeSection, isTeacher, navigate]);
+  }, [activeSection, isTeacher, guest, navigate]);
 
   // Remember the module the learner worked in last, so the dashboard can offer "Kontynuuj".
   useEffect(() => {
@@ -328,7 +340,7 @@ export function App() {
             </Suspense>
           )}
 
-          {activeSection === 'zajecia' && !isTeacher && (
+          {activeSection === 'zajecia' && !isTeacher && !guest && (
             <Suspense fallback={null}>
               <StudentLessonsPage />
             </Suspense>
@@ -413,11 +425,11 @@ export function App() {
 
           {activeSection === 'matura' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : <MaturaView />)}
 
-          {activeSection === 'profile' && <ProfilePage />}
+          {activeSection === 'profile' && !guest && <ProfilePage />}
 
           {activeSection === 'ustawienia' && <SettingsPage />}
 
-          {activeSection === 'powiadomienia' && <NotificationsPage />}
+          {activeSection === 'powiadomienia' && !guest && <NotificationsPage />}
         </main>
       </div>
 

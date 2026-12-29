@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SettingsContext } from './settings-context';
 import type { TranslationLang } from './types';
 import { dictionaries, format, type I18nKey, type UiLang } from './i18n';
@@ -24,6 +24,14 @@ const readStoredUiLang = (): UiLang => {
   }
 };
 
+const store = (key: string, value: string) => {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable: keep in memory only */
+  }
+};
+
 /**
  * Both languages start as Polish and the stored choice arrives in an effect: the same component is rendered
  * to HTML for the public site, where there is no browser, and that HTML must match the first client render.
@@ -31,36 +39,25 @@ const readStoredUiLang = (): UiLang => {
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [translationLang, setLang] = useState<TranslationLang>('pl');
   const [uiLang, setUiLangState] = useState<UiLang>('pl');
-  const loaded = useRef(false);
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     setLang(readStored());
     setUiLangState(readStoredUiLang());
-    loaded.current = true;
   }, []);
 
   useEffect(() => {
-    if (!loaded.current) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, translationLang);
-    } catch {
-      /* storage unavailable: keep in memory only */
-    }
-  }, [translationLang]);
-
-  useEffect(() => {
-    if (!loaded.current) return;
-    try {
-      window.localStorage.setItem(UI_LANG_KEY, uiLang);
-    } catch {
-      /* storage unavailable: keep in memory only */
-    }
     document.documentElement.lang = uiLang;
   }, [uiLang]);
 
-  const setTranslationLang = useCallback((lang: TranslationLang) => setLang(lang), []);
-  const setUiLang = useCallback((lang: UiLang) => setUiLangState(lang), []);
+  const setTranslationLang = useCallback((lang: TranslationLang) => {
+    setLang(lang);
+    store(STORAGE_KEY, lang);
+  }, []);
+  const setUiLang = useCallback((lang: UiLang) => {
+    setUiLangState(lang);
+    store(UI_LANG_KEY, lang);
+  }, []);
 
   const tr = useCallback(
     (pl: string | undefined, ru: string | undefined) => (translationLang === 'ru' && ru ? ru : pl),

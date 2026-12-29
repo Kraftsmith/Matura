@@ -103,7 +103,17 @@ const ResendButton: React.FC<{ email: string }> = ({ email }) => {
   );
 };
 
-export const LoginScreen: React.FC<{ expired: boolean; onSignedIn: SignedIn; query?: URLSearchParams }> = ({ expired, onSignedIn, query }) => {
+/** Practising needs no account, so no screen on the way to one is a dead end. */
+export const ContinueAsGuest: React.FC<{ onGuest: () => void }> = ({ onGuest }) => {
+  const { t } = useSettings();
+  return (
+    <button type="button" onClick={onGuest} className={`cursor-pointer justify-self-start text-left ${linkClass}`}>
+      {t('auth.asGuest')}
+    </button>
+  );
+};
+
+export const LoginScreen: React.FC<{ expired: boolean; onSignedIn: SignedIn; onGuest: () => void; query?: URLSearchParams }> = ({ expired, onSignedIn, onGuest, query }) => {
   const { t } = useSettings();
   useEffect(() => rememberNext(query), [query]);
   const [email, setEmail] = useState('');
@@ -155,11 +165,12 @@ export const LoginScreen: React.FC<{ expired: boolean; onSignedIn: SignedIn; que
           {t('auth.signUp')}
         </a>
       </p>
+      <ContinueAsGuest onGuest={onGuest} />
     </AuthShell>
   );
 };
 
-export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchParams }> = ({ inviteCode, query }) => {
+export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchParams; onGuest: () => void }> = ({ inviteCode, query, onGuest }) => {
   const { t, uiLang } = useSettings();
   useEffect(() => rememberNext(query), [query]);
   const [name, setName] = useState('');
@@ -254,6 +265,8 @@ export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchPa
           {t('auth.signIn')}
         </a>
       </p>
+      {/* A teacher and an invited learner came for the account itself. */}
+      {role === 'student' && !inviteCode && <ContinueAsGuest onGuest={onGuest} />}
     </AuthShell>
   );
 };

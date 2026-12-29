@@ -4,6 +4,7 @@ import { BookOpenCheck, ClipboardCheck, Layers, MessagesSquare, Play, RotateCcw 
 import type { MaturaModule, SectionType } from '../types';
 import { daysUntil, type ExamPlan, type UserProfile } from '../users';
 import { useUser } from '../useUser';
+import { isGuest } from '../guest/guestUser';
 import { PickLevelCard } from './LevelFilter';
 import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
@@ -35,6 +36,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
   const { user: account } = useUser();
   const { cardsOf } = useTeacherCards();
   const s = summarizeUser(modules, allStates[user.id], cardsOf(user.id));
+  const guest = isGuest(user);
   const anyProgress = s.startedModules > 0;
   const locale = uiLang === 'en' ? 'en-GB' : 'pl-PL';
 
@@ -58,9 +60,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
       <div className="-mx-4 -mt-4 bg-hero px-4 pt-6 pb-6 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
         <p className="text-sm text-ink-2">{t('dash.subtitle', { year: matura.year })}</p>
         <div className="flex items-center gap-3">
-          <Avatar initials={user.initials} size="lg" />
+          {!guest && <Avatar initials={user.initials} size="lg" />}
           <h1 className="text-3xl leading-10 font-medium sm:text-4xl sm:leading-12">
-            {t('dash.title')}, {user.name}
+            {guest ? t('dash.title') : `${t('dash.title')}, ${user.name}`}
           </h1>
         </div>
         {examLine.length > 0 && <p className="mt-2 text-base leading-6 font-semibold text-ink">{examLine.join(' · ')}</p>}

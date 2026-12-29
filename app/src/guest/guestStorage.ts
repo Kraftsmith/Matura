@@ -18,11 +18,13 @@ export const readGuestProgress = (): ProgressState | undefined => {
   }
 };
 
-export const writeGuestProgress = (state: ProgressState): void => {
+/** False when the browser refused: the work then lasts until the page is closed. */
+export const writeGuestProgress = (state: ProgressState): boolean => {
   try {
     storage()?.setItem(GUEST_KEY, JSON.stringify(state));
+    return true;
   } catch {
-    /* storage unavailable: the work lasts until the page is closed */
+    return false;
   }
 };
 
