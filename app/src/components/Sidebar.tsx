@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {isOpen && <div className="fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={onClose} aria-hidden />}
 
       <aside
-        className={`fixed top-0 z-50 h-screen w-80 shrink-0 flex flex-col overflow-y-auto bg-side text-side-text transition-transform duration-300 ease-in-out lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:w-72 ${
+        className={`fixed top-0 z-50 h-dvh w-80 shrink-0 flex flex-col overflow-y-auto bg-side text-side-text transition-transform duration-300 ease-in-out lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:w-72 ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
         aria-label={t('side.menu')}
@@ -205,7 +205,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           })}
         </nav>
         {guest && (
-          <div className="sticky bottom-0 border-t border-side-line bg-side-2 px-5 py-3.5">
+          <div className="sticky bottom-0 mt-auto border-t border-side-line bg-side-2 px-5 py-3.5">
             <p className="text-sm leading-5 text-side-text">{t('offer.onlyHere')}</p>
             <a href="#register" onClick={onClose} className="text-base leading-6 font-semibold text-white underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               {t('account.save')}

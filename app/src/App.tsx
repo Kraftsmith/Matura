@@ -110,8 +110,9 @@ export function App() {
     // Only the teacher can look at another learner's page; for a student the extra segment is dropped.
     const shown = isTeacher ? route : { ...route, viewUserId: undefined, item: route.section === 'dashboard' ? undefined : route.item };
     const canonical = `#${toHash(shown)}`;
-    if (window.location.hash !== canonical) window.history.replaceState(null, '', canonical);
-  }, [route, isTeacher]);
+    // A closed page keeps the address it was opened by: the homework on it is found by that.
+    if (!closed && window.location.hash !== canonical) window.history.replaceState(null, '', canonical);
+  }, [route, isTeacher, closed]);
 
   // Pages that are about an account: a guest has none and reads why it is needed.
   const forAccount = guest && ACCOUNT_PAGES.includes(activeSection);

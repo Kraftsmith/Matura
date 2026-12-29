@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { allModules } from '../data/modulesData';
 import { dayOf } from '../time';
 import { useNow } from '../useNow';
 import { useProgress } from '../useProgress';
-import { countGuestWork, hasGuestWork } from './guestWork';
+import { countGuestWork, firstWorkAt, hasGuestWork } from './guestWork';
 import { SaveOfferContext, type SaveOfferValue } from './save-offer-context';
 import { PROMPT_KEY, answeredLater, offerAfterExercise, offerOnReturn, parsePrompt, started, type PromptState } from './savePrompt';
 import { readClaim } from './transfer';
@@ -32,12 +32,17 @@ export const SaveOfferProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [prompt, setPrompt] = useState(readPrompt);
   const [under, setUnder] = useState<string>();
 
+  /** The browser refused to store the answer: what is stored is older than what this page knows. */
+  const unsaved = useRef<PromptState>(undefined);
+  const read = useCallback(() => unsaved.current ?? readPrompt(), []);
+
   const write = useCallback((next: PromptState) => {
     setPrompt(next);
+    unsaved.current = undefined;
     try {
       window.localStorage.setItem(PROMPT_KEY, JSON.stringify(next));
     } catch {
-      /* storage unavailable: the answer holds until the page is closed */
+      unsaved.current = next;
     }
   }, []);
 
@@ -46,18 +51,19 @@ export const SaveOfferProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // The day the work began, and a clean start once it is gone. Read again: another tab may have been answered.
   useEffect(() => {
-    const stored = readPrompt();
-    const next = started(hasWork, stored, today);
+    const stored = read();
+    const first = hasWork && !stored.startedOn ? firstWorkAt(state) : undefined;
+    const next = started(hasWork, stored, today, first && dayOf(new Date(first)));
     // oxlint-disable-next-line react/set-state-in-effect
     if (next !== stored) write(next);
     else setPrompt(stored);
-  }, [hasWork, today, work, write]);
+  }, [hasWork, read, state, today, write]);
 
   const finished = useCallback((id: string) => setUnder(id), []);
   const later = useCallback(() => {
     setUnder(undefined);
-    write(answeredLater(work, readPrompt(), today));
-  }, [today, work, write]);
+    write(answeredLater(work, read(), today));
+  }, [read, today, work, write]);
 
   const value = useMemo<SaveOfferValue>(() => {
     const open = !isRegistered();

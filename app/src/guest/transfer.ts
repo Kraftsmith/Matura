@@ -105,6 +105,15 @@ export const confirmModule = (store: Store, userId: string, moduleId: string | u
   store.setItem(pendingKey(userId), JSON.stringify({ ...pending, state }));
 };
 
+/** The server has the work: a browser that cannot note it down is not a failed save. */
+const quietly = (note: () => void) => {
+  try {
+    note();
+  } catch {
+    /* storage full or unavailable: what stays is only sent again */
+  }
+};
+
 /**
  * Sends modules one by one ('' is the mock exams and the last places). With a transfer under way, each leaves the
  * browser's copy only after its own answer, and the copy goes after the last one. Throws at the first refusal.
@@ -113,9 +122,9 @@ export const sendAndConfirm = async (ids: string[], put: (id: string) => Promise
   for (const id of ids) {
     await put(id);
     onSent(id);
-    if (transfer) confirmModule(transfer.store, transfer.userId, id || undefined);
+    if (transfer) quietly(() => confirmModule(transfer.store, transfer.userId, id || undefined));
   }
-  if (transfer) finishTransfer(transfer.store, transfer.userId);
+  if (transfer) quietly(() => finishTransfer(transfer.store, transfer.userId));
 };
 
 /** Everything is on the server: the browser's copy goes. */

@@ -96,6 +96,12 @@ describe('closed modules', () => {
     const html = renderToString(createElement(GuestProviders, { allowedModules: ['czlowiek'] }, createElement(UserContext.Provider, { value: { user: GUEST_USER } as unknown as UserValue }, createElement(GrammarHandbook, { onClose: () => {} }))));
     expect(html).toContain('#czlowiek/gramatyka');
     for (const m of closed) expect(html).not.toMatch(new RegExp(`#${m.id}/gramatyka/`));
+    const text = (s: string) => renderToString(createElement('i', null, s)).slice(3, -4);
+    const open = allModules.find((m) => m.id === 'czlowiek')!.grammarRules.flatMap((r) => r.formula || []);
+    const formulas = closed.flatMap((m) => m.grammarRules.flatMap((r) => r.formula || [])).filter((f) => !open.some((o) => o.includes(f)));
+    expect(open.some((f) => html.includes(text(f)))).toBe(true);
+    expect(formulas.length).toBeGreaterThan(0);
+    for (const f of formulas) expect(html).not.toContain(text(f));
   });
 
   it('the exam map practises only what opens', () => {
@@ -122,5 +128,14 @@ describe('closed modules', () => {
     expect(page).toContain(why);
     expect(page).toContain(LOCK);
     expect(render('dashboard', learner, schedule)).toContain(why);
+  });
+
+  it('homework that is ticked by hand cannot be ticked while its module is closed', () => {
+    const item = { id: 'i1', kind: 'link', target: 'fiszki/praca', createdAt: '2026-12-01T10:00:00Z' };
+    const homework = { id: 'h1', dueAt: '2999-01-01T10:00:00Z', assignedAt: '2026-12-01T10:00:00Z', items: [item] };
+    const schedule = { ...NO_SCHEDULE, myHomework: [homework] } as unknown as ScheduleValue;
+    const button = new RegExp(`<button[^>]*>(<[^>]*>)*${dictionaries.pl['hw.done']}`);
+    expect(render('dashboard', { ...learner, fullAccess: true }, schedule)).toMatch(button);
+    expect(render('dashboard', learner, schedule)).not.toMatch(button);
   });
 });

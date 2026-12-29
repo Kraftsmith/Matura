@@ -172,7 +172,7 @@ export const ReadingSetCard: React.FC<ReadingSetCardProps> = ({ moduleId, set, n
         )}
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
-      <SaveOffer done={phase === 'checked'} />
+      <SaveOffer done={phase === 'checked' && typed} />
     </article>
   );
 };

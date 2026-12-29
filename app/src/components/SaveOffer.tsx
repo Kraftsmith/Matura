@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { pluralForm } from '../i18n';
 import { useSaveOffer } from '../guest/save-offer-context';
+import { justFinished } from '../guest/savePrompt';
 import { useSettings } from '../useSettings';
 import { Button, buttonClass } from './ui';
 
@@ -31,13 +32,13 @@ export const SaveOffer: React.FC<{ done: boolean; fresh?: boolean }> = ({ done, 
   const { t } = useSettings();
   const offer = useSaveOffer();
   const id = useId();
-  const was = useRef(done && !fresh);
+  const was = useRef<boolean>(undefined);
   const finished = offer?.finished;
 
   useEffect(() => {
-    if (done && !was.current) finished?.(id);
+    if (justFinished(was.current, done, fresh)) finished?.(id);
     was.current = done;
-  }, [done, finished, id]);
+  }, [done, finished, fresh, id]);
 
   if (!offer || !done || offer.under !== id) return null;
   const { exercises, cards } = offer.work;

@@ -3,8 +3,8 @@ import { allModules } from '../data/modulesData';
 import { emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState } from '../progress-context';
 import { testExercises } from '../testOrder';
 import type { UserFlashcard } from '../types';
-import { countGuestWork, hasGuestWork } from './guestWork';
-import { answeredLater, offerAfterExercise, offerOnReturn, parsePrompt, started } from './savePrompt';
+import { countGuestWork, firstWorkAt, hasGuestWork } from './guestWork';
+import { answeredLater, justFinished, offerAfterExercise, offerOnReturn, parsePrompt, started } from './savePrompt';
 
 const at = '2026-12-01T10:00:00.000Z';
 const only = (m: Partial<ModuleProgress>): ProgressState => ({ ...emptyProgressState(), modules: { czlowiek: { ...emptyModuleProgress(), ...m } } });
@@ -117,7 +117,25 @@ describe('when the account is offered', () => {
   });
 });
 
+describe('an exercise finished on this page', () => {
+  it('is one that became finished here, not one found finished', () => {
+    expect(justFinished(false, true, false)).toBe(true);
+    expect(justFinished(undefined, true, false)).toBe(false);
+    expect(justFinished(true, true, false)).toBe(false);
+    expect(justFinished(false, false, false)).toBe(false);
+    expect(justFinished(undefined, true, true)).toBe(true);
+  });
+});
+
 describe('the day the work began', () => {
+  it('is taken from the work itself when it was done on the public site earlier', () => {
+    const work = only({ exercises: { a: { ...result, lastAt: '2026-12-03T10:00:00.000Z' }, b: result }, pictureNotes: { q: '"at":"2020-01-01T00:00:00.000Z"' } });
+    expect(firstWorkAt(work)).toBe(at);
+    expect(firstWorkAt(only({}))).toBeUndefined();
+    expect(started(true, {}, '2026-12-03', '2026-12-01')).toEqual({ startedOn: '2026-12-01' });
+    expect(started(true, {}, '2026-12-03', '2026-12-09')).toEqual({ startedOn: '2026-12-03' });
+  });
+
   it('is noted once, forgotten with the work, and a "Później" of today survives a reset', () => {
     const first = started(true, {}, '2026-12-01');
     expect(first).toEqual({ startedOn: '2026-12-01' });

@@ -262,7 +262,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                 );
               })}
             </div>
-            <SaveOffer done={g.questions.every((q) => checkedIds[q.id])} />
+            <SaveOffer done={g.questions.every((q) => checkedIds[q.id] && answers[q.id]?.trim())} />
           </section>
         );
       });

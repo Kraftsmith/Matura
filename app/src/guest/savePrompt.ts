@@ -42,9 +42,12 @@ export const offerAfterExercise = (work: WorkCount, prompt: PromptState, today: 
 export const offerOnReturn = (hasWork: boolean, work: WorkCount, prompt: PromptState, today: string): boolean =>
   hasWork && !!prompt.startedOn && today > prompt.startedOn && mayReturn(work, prompt, today);
 
-/** Notes the day the work began. Without any work the day is forgotten, but not that "Później" was pressed today. */
-export const started = (hasWork: boolean, prompt: PromptState, today: string): PromptState => {
-  if (hasWork) return prompt.startedOn ? prompt : { ...prompt, startedOn: today };
+/** Finished here and now, not found finished on opening the page; `fresh`: the place itself appears only on finishing. */
+export const justFinished = (before: boolean | undefined, done: boolean, fresh: boolean): boolean => done && !(before ?? !fresh);
+
+/** Notes the day the work began (`firstDay`, when the work itself tells). Without any work the day is forgotten, but not that "Później" was pressed today. */
+export const started = (hasWork: boolean, prompt: PromptState, today: string, firstDay = today): PromptState => {
+  if (hasWork) return prompt.startedOn ? prompt : { ...prompt, startedOn: firstDay < today ? firstDay : today };
   if (!prompt.startedOn) return prompt;
   return prompt.later ? { later: { on: prompt.later.on, exercises: 0, cards: 0 } } : {};
 };

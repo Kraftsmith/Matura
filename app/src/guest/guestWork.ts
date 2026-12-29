@@ -48,6 +48,10 @@ export const countGuestWork = (guest: ProgressState, modules: Modules): WorkCoun
   return { exercises, cards: cards.size };
 };
 
+/** When the oldest saved work was done, if it says so: the public site saves here too, and notes no day of its own. */
+export const firstWorkAt = (guest: ProgressState): string | undefined =>
+  [...JSON.stringify(guest).matchAll(/"(?:at|lastAt|createdAt)":"(\d{4}-\d\d-\d\dT[^"]+)"/g)].map((m) => m[1]!).sort()[0];
+
 /**
  * Whether there is anything to move to an account. Wider than the count: an unfinished exercise or a note to an oral
  * question is not a finished exercise, but it is not to be lost either.

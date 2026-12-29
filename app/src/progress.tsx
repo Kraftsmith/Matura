@@ -254,14 +254,18 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     findGuestWork.current = (ask) => {
       if (moving.current) return;
-      const pending = readPending(window.localStorage, userId);
-      if (pending) return move(pending);
-      const guest = readGuestProgress();
-      const plan = planTransfer(window.localStorage, { id: userId, email: user.email }, guest);
-      if (!guest || plan === 'none') return dropClaim(window.localStorage, user.email);
-      const count = countGuestWork(guest, allModules);
-      if (plan === 'move') take(guest, count);
-      else if (ask) setGuestAsk({ guest, count });
+      try {
+        const pending = readPending(window.localStorage, userId);
+        if (pending) return move(pending);
+        const guest = readGuestProgress();
+        const plan = planTransfer(window.localStorage, { id: userId, email: user.email }, guest);
+        if (!guest || plan === 'none') return dropClaim(window.localStorage, user.email);
+        const count = countGuestWork(guest, allModules);
+        if (plan === 'move') take(guest, count);
+        else if (ask) setGuestAsk({ guest, count });
+      } catch {
+        /* storage unavailable: there is no guest's work either, and the account's own is loaded */
+      }
     };
   }, [move, take, user.email, userId]);
 

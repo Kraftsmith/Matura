@@ -97,6 +97,15 @@ describe('the transfer', () => {
     expect(readPending(store, ania.id)!.state).toEqual(work());
   });
 
+  it('a browser that cannot note a confirmation down does not make the save fail', async () => {
+    const store = browser(work());
+    startTransfer(store, ania.id, work(), count, 't1');
+    const refuses = () => {
+      throw new Error('storage');
+    };
+    await expect(sendAndConfirm(['czlowiek'], () => Promise.resolve(), () => {}, { store: { ...store, getItem: refuses, setItem: refuses, removeItem: refuses }, userId: ania.id })).resolves.toBeUndefined();
+  });
+
   it('merges once: a repeated transfer does not double the attempts', () => {
     const pending = startTransfer(browser(), ania.id, work(), count, 't1');
     const account = work();

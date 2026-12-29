@@ -184,7 +184,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
         )}
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
-      <SaveOffer done={phase === 'checked'} />
+      <SaveOffer done={phase === 'checked' && typed} />
     </article>
   );
 };

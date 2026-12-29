@@ -108,7 +108,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ moduleId, exercise, 
         )}
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
-      <SaveOffer done={phase === 'checked'} />
+      <SaveOffer done={phase === 'checked' && typed} />
     </article>
   );
 };
