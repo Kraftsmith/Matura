@@ -280,4 +280,90 @@ await sql`alter table users add column if not exists notify_mail_digest boolean 
 // A teacher's mail the moment a learner finishes a homework (on top of the daily digest).
 await sql`alter table users add column if not exists notify_mail_done boolean not null default true`;
 
+// Mock written exams: one row for each attempt. The paper and its key are in api/_lib/exam, the row holds the learner's work.
+await sql`
+  create table if not exists exam_attempts (
+    id uuid primary key default gen_random_uuid(),
+    user_id text not null references users (id) on delete cascade,
+    paper_id text not null,
+    minutes smallint not null check (minutes between 1 and 300),
+    started_at timestamptz not null default now(),
+    submitted_at timestamptz,
+    -- Handed in by the clock when a new attempt began, the result not opened yet: answers typed offline may still arrive.
+    closed_by_clock boolean not null default false,
+    aborted_at timestamptz,
+    paused_seconds int not null default 0 check (paused_seconds between 0 and 604800),
+    answers jsonb not null default '{}',
+    body text not null default '' check (char_length(body) <= 10000),
+    topic_index smallint check (topic_index in (0, 1)),
+    heard int not null default 0,
+    place smallint not null default 0,
+    credited jsonb not null default '[]',
+    self_check jsonb,
+    teacher_points jsonb,
+    teacher_comment text not null default '' check (char_length(teacher_comment) <= 2000),
+    -- Item id to true or false: an open answer the teacher has ruled on; it stands above the learner's own count.
+    teacher_credits jsonb not null default '{}',
+    teacher_id text references users (id) on delete set null
+  )`;
+await sql`create index if not exists exam_attempts_user on exam_attempts (user_id, started_at)`;
+await sql`create unique index if not exists exam_attempts_open on exam_attempts (user_id, paper_id) where submitted_at is null and aborted_at is null`;
+
+// The teacher's points for a learner's mock oral exam. Apart from the learner's work in progress_meta, which the learner's browser writes.
+await sql`
+  create table if not exists oral_marks (
+    student_id text not null references users (id) on delete cascade,
+    -- The mock's own key: the moment it began, as the learner's browser wrote it.
+    at text not null,
+    points jsonb not null,
+    teacher_id text references users (id) on delete set null,
+    updated_at timestamptz not null default now(),
+    primary key (student_id, at)
+  )`;
+
+// The short trial matura (Claude Doc "Пробный Экзамен"). A result has an account or an address; it opens only by the hash of
+// the browser's secret or of a link from the mail.
+await sql`
+  create table if not exists trial_results (
+    id uuid primary key default gen_random_uuid(),
+    secret_hash text not null unique,
+    user_id text references users (id) on delete cascade,
+    email text,
+    email_confirmed_at timestamptz,
+    answers jsonb not null default '{}',
+    -- The box "Chcę dostawać plan powtórek i informacje o ofercie": when it was ticked, and which words stood by it.
+    consent_at timestamptz,
+    consent_version text,
+    lang text not null default 'pl',
+    -- The mail with the link; null for a signed-in learner, who gets none.
+    mail_status text check (mail_status in ('sending', 'sent', 'failed')),
+    mail_at timestamptz,
+    -- Which send that is: an older one that ends later must not speak for it.
+    mail_try uuid,
+    created_at timestamptz not null default now(),
+    check ((user_id is null) <> (email is null)),
+    check ((consent_at is null) = (consent_version is null))
+  )`;
+await sql`create index if not exists trial_results_user on trial_results (user_id)`;
+await sql`create index if not exists trial_results_email on trial_results (email)`;
+await sql`
+  create table if not exists trial_links (
+    token_hash text primary key,
+    result_id uuid not null references trial_results (id) on delete cascade,
+    -- Where it went: it opens the result only while that is still its address.
+    email text not null,
+    created_at timestamptz not null default now()
+  )`;
+await sql`create index if not exists trial_links_result on trial_links (result_id)`;
+// How many people reached each step. No address, no IP, no answers, and nothing that joins a row to a result.
+await sql`
+  create table if not exists trial_steps (
+    run_id uuid not null,
+    step text not null check (step in ('started', 'finished', 'email', 'consent')),
+    campaign text,
+    day date not null default (now() at time zone 'Europe/Warsaw')::date,
+    primary key (run_id, step)
+  )`;
+await sql`create index if not exists trial_steps_day on trial_steps (day)`;
+
 console.log('Database is up to date.');

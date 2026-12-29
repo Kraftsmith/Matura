@@ -1,9 +1,11 @@
 import React from 'react';
 import { matura } from '../data/exam';
-import { BookOpenCheck, ClipboardCheck, Layers, MessagesSquare, Play, RotateCcw } from 'lucide-react';
+import { BookOpenCheck, ClipboardCheck, Layers, LockKeyhole, MessagesSquare, Play, RotateCcw } from 'lucide-react';
 import type { MaturaModule, SectionType } from '../types';
 import { daysUntil, type ExamPlan, type UserProfile } from '../users';
+import { useCanOpen } from '../access';
 import { useUser } from '../useUser';
+import { isGuest } from '../guest/guestUser';
 import { PickLevelCard } from './LevelFilter';
 import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
@@ -15,6 +17,7 @@ import { useSettings } from '../useSettings';
 import { useTeacherCards } from '../useTeacherCards';
 import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE } from '../progress-context';
 import { formatRelative, summarizeUser } from '../progressSummary';
+import { ReturnOffer } from './SaveOffer';
 
 interface DashboardViewProps {
   modules: MaturaModule[];
@@ -35,10 +38,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
   const { user: account } = useUser();
   const { cardsOf } = useTeacherCards();
   const s = summarizeUser(modules, allStates[user.id], cardsOf(user.id));
+  const guest = isGuest(user);
+  const canOpen = useCanOpen();
+  const openRows = s.rows.filter((r) => canOpen(r.module.id));
+  const reviewWords = openRows.reduce((n, r) => n + r.review, 0);
+  const lastModule = s.lastModule && canOpen(s.lastModule.id) ? s.lastModule : undefined;
   const anyProgress = s.startedModules > 0;
   const locale = uiLang === 'en' ? 'en-GB' : 'pl-PL';
 
-  const nextModule = s.lastModule ?? s.rows.find((r) => r.grammar !== 'passed' || r.mastered < r.total)?.module ?? modules[0];
+  const nextModule = lastModule ?? openRows.find((r) => r.grammar !== 'passed' || r.mastered < r.total)?.module ?? openRows[0]?.module ?? modules[0];
 
   const handleReset = () => {
     if (window.confirm(t('dash.resetConfirmMine'))) resetUser(user.id);
@@ -58,9 +66,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
       <div className="-mx-4 -mt-4 bg-hero px-4 pt-6 pb-6 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
         <p className="text-sm text-ink-2">{t('dash.subtitle', { year: matura.year })}</p>
         <div className="flex items-center gap-3">
-          <Avatar initials={user.initials} size="lg" />
+          {!guest && <Avatar initials={user.initials} size="lg" />}
           <h1 className="text-3xl leading-10 font-medium sm:text-4xl sm:leading-12">
-            {t('dash.title')}, {user.name}
+            {guest ? t('dash.title') : `${t('dash.title')}, ${user.name}`}
           </h1>
         </div>
         {examLine.length > 0 && <p className="mt-2 text-base leading-6 font-semibold text-ink">{examLine.join(' · ')}</p>}
@@ -77,7 +85,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => onOpen(nextModule.id, 'fiszki')}>
             <Play className="h-4 w-4" />
-            {s.lastModule ? `${t('dash.continue')}: ${s.lastModule.titlePl}` : `${t('dash.start')}: ${nextModule.titlePl}`}
+            {lastModule ? `${t('dash.continue')}: ${lastModule.titlePl}` : `${t('dash.start')}: ${nextModule.titlePl}`}
           </Button>
           {anyProgress && (
             <Button variant="ghost" size="sm" onClick={handleReset}>
@@ -89,6 +97,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
       </div>
 
       <HomeworkBlock />
+      <ReturnOffer />
 
       <ExamPartsSummary state={allStates[user.id]} level={user.level} />
 
@@ -149,8 +158,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
             icon={<RotateCcw className="h-5 w-5" />}
             tone="orange"
             label={t('dash.review')}
-            value={s.reviewWords}
-            hint={s.reviewWords > 0 ? t('dash.reviewHint') : t('dash.noReview')}
+            value={reviewWords}
+            hint={reviewWords > 0 ? t('dash.reviewHint') : t('dash.noReview')}
             className="h-full"
           />
         </button>
@@ -209,15 +218,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="secondary" onClick={() => onOpenDeck(m.id)}>
-                  {t('dash.openFlashcards')}
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => onOpen(m.id, 'gramatyka')}>
-                  {t('dash.openGrammar')}
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => onOpen(m.id, 'srodki')}>
-                  {t('dash.openSrodki')}
-                </Button>
+                {canOpen(m.id) ? (
+                  <>
+                    <Button size="sm" variant="secondary" onClick={() => onOpenDeck(m.id)}>
+                      {t('dash.openFlashcards')}
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => onOpen(m.id, 'gramatyka')}>
+                      {t('dash.openGrammar')}
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => onOpen(m.id, 'srodki')}>
+                      {t('dash.openSrodki')}
+                    </Button>
+                  </>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-sm leading-5 text-ink-2">
+                    <LockKeyhole aria-hidden className="h-4 w-4 shrink-0" />
+                    {t('closed.short')}
+                  </span>
+                )}
               </div>
             </div>
           ))}
@@ -226,7 +244,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
 
       <OralMocks mocks={s.oralMocks} titleOf={(id) => modules.find((m) => m.id === id)?.titlePl ?? id} />
 
-      <CompletedTasks rows={s.rows} />
+      <CompletedTasks rows={openRows} />
     </div>
   );
 };

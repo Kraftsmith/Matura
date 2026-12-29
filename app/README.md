@@ -45,13 +45,14 @@ Add a learner to a class from the start with `--student-of teacher`. Without `RE
 | `DATABASE_URL` | Postgres |
 | `APP_URL` | Base of every link in mail. Never taken from the request |
 | `RESEND_API_KEY`, `MAIL_FROM` | Sending mail; needs a verified domain |
+| `FULL_ACCESS_EMAILS` | Addresses with full access until payments exist, separated by commas. Unset: every account opens only the free module |
 | `CONTACT_TO` | Where the contact form's copy goes; unset means the message is only stored |
 
 Each file in `app/api` (outside `_lib`) is one function and the Hobby plan allows 12, so related routes share a file and pick the action from the query string.
 
 ## Access and prices
 
-`src/data/access.ts` is the one place for what is free (`freeAccountModules`) and what full access costs (`plans`, monthly and the one-time "Do matury" package, extra seats). The site reads it for `/cennik`, the landing, the access wall and the schema.org offers; the app will read it for the lock and `#dostep/kup`. `checkoutOpen` there is `false` until `api/billing.ts` exists: the site then shows the prices with the waiting list instead of buy buttons. See `Spec/Spec - Subskrypcje i cennik.md`.
+`src/data/access.ts` is the one place for what is free (`freeAccountModules`) and what full access costs (`plans`, monthly and the one-time "Do matury" package, extra seats). The site reads it for `/cennik`, the landing, the access wall and the schema.org offers; the app reads it for the lock (`src/access.ts`, `ClosedModule`). Without full access a guest and an account alike open only `freeAccountModules`; `GET /api/me` answers `fullAccess` yes or no. `checkoutOpen` there is `false` until `api/billing.ts` exists: the site then shows the prices with the waiting list instead of buy buttons. See `Spec/Spec - Subskrypcje i cennik.md`.
 
 ## Billing metrics
 

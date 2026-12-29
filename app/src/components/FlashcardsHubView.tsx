@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Plus, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, LockKeyhole, Plus, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import type { Flashcard, MaturaModule } from '../types';
 import { deckCounts, deckOf, isOwnCard } from '../decks';
@@ -61,8 +61,8 @@ const useDecks = (modules: MaturaModule[]) => {
   }, [modules, state, userId, cardsOf]);
 };
 
-/** The main page of the Fiszki module: every deck, and what to do next. */
-export const FlashcardsHubView: React.FC<{ modules: MaturaModule[] }> = ({ modules }) => {
+/** The main page of the Fiszki module: every deck this person can open, and what to do next. `closed`: how many more a subscription opens. */
+export const FlashcardsHubView: React.FC<{ modules: MaturaModule[]; closed: number }> = ({ modules, closed }) => {
   const { t } = useSettings();
   const { state } = useProgress();
   const { open } = useFlashcardDialog();
@@ -179,6 +179,16 @@ export const FlashcardsHubView: React.FC<{ modules: MaturaModule[] }> = ({ modul
             );
           })}
         </div>
+      )}
+
+      {closed > 0 && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-6 text-ink-2">
+          <LockKeyhole aria-hidden className="h-4 w-4 shrink-0" />
+          {t('closed.decks', { n: closed })}
+          <a href="/cennik" className="font-semibold text-primary hover:underline">
+            {t('closed.pricing')}
+          </a>
+        </p>
       )}
     </div>
   );

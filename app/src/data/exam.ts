@@ -30,6 +30,8 @@ export const matura = {
   /** Termin poprawkowy: written on the first date, oral on the second. */
   retakeWrittenDate: '2027-08-23',
   retakeOralDate: '2027-08-24',
+  /** Date of the announcement the dates come from. */
+  publishedOn: '2026-08-20',
   source: 'Komunikat dyrektora CKE z 20 sierpnia 2026 r. w sprawie harmonogramu egzaminu maturalnego w 2027 roku',
   sourceUrl: 'https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/komunikaty/2026_2027/20260820_E8_EM_Komunikat_o_harmonogramie_2027_fin.pdf',
   checkedOn: '2026-12-21',

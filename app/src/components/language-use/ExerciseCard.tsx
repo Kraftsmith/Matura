@@ -11,6 +11,7 @@ import { SaveWork } from '../SaveWork';
 import { MatchingBody } from './MatchingBody';
 import { MiniDialogueBody } from './MiniDialogueBody';
 import { WordBankBody } from './WordBankBody';
+import { SaveOffer } from '../SaveOffer';
 
 /** idle: the learner is answering; checked: their answers are marked; revealed: the key is shown, nothing is saved. */
 export type ExercisePhase = WorkPhase;
@@ -107,6 +108,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ moduleId, exercise, 
         )}
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
+      <SaveOffer done={phase === 'checked' && typed} />
     </article>
   );
 };

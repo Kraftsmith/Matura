@@ -3,6 +3,7 @@ import type { ElementMark } from '../../types';
 import { useSettings } from '../../useSettings';
 import { COMMUNICATION_MAX, communicationScore } from '../../speaking';
 import { onRadioGroupKeyDown, radioTabIndex } from '../ui';
+import { SaveOffer } from '../SaveOffer';
 
 const MARKS: ElementMark[] = ['none', 'addressed', 'developed'];
 
@@ -94,6 +95,7 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange,
       {!plain && <p className="text-sm leading-5 text-ink-2">
         {t('speak.self.note')} <span className="text-ink-3">{t('speak.self.source')}.</span>
       </p>}
+      <SaveOffer done={complete} />
     </section>
   );
 };

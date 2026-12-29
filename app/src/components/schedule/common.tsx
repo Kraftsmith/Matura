@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Circle, Lock } from 'lucide-react';
+import { CheckCircle2, Circle, Lock, LockKeyhole } from 'lucide-react';
 import { Chip, type ChipTone } from '../ui';
 import type { ItemStatus } from '../../homework';
 import type { HomeworkItem, LessonStatus } from '../../schedule';
@@ -18,6 +18,8 @@ export const StatusChip: React.FC<{ status: LessonStatus; size?: 'sm' | 'md' }> 
 };
 
 interface ItemLineProps {
+  /** In a module that does not open for this learner: a lock and the reason. */
+  closed?: boolean;
   item: HomeworkItem;
   status: ItemStatus;
   /** Link items open their page. */
@@ -31,16 +33,18 @@ interface ItemLineProps {
 }
 
 /** One homework item with its state: the same line for the learner and for the teacher. */
-export const ItemLine: React.FC<ItemLineProps> = ({ item, status, href, action, note, details }) => {
+export const ItemLine: React.FC<ItemLineProps> = ({ item, status, href, action, note, details, closed }) => {
   const { t } = useSettings();
   const label = useItemLabel();
   const evidence = useEvidenceText();
   const text = label(item);
   const comment = item.kind === 'link' && item.text ? item.text : undefined;
-  const bits = [...evidence(status), ...(note ? [note] : [])];
+  const bits = [...evidence(status), ...(note ? [note] : []), ...(closed ? [t('closed.homework')] : [])];
   const icon =
     status.state === 'done' ? (
       status.tick?.by === 'teacher' ? <Lock className="h-5 w-5 shrink-0 text-success" aria-label={t('hw.teacherTick')} /> : <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-label={t('hw.done')} />
+    ) : closed ? (
+      <LockKeyhole aria-hidden className="h-5 w-5 shrink-0 text-ink-2" />
     ) : (
       <Circle className="h-5 w-5 shrink-0 text-ink-3" aria-label={t('hw.todo')} />
     );

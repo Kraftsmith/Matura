@@ -14,6 +14,7 @@ import { LessonBar } from './LessonBar';
 import { SelectionCardBar } from './SelectionCardBar';
 import { speak } from '../speech';
 import { useAddFlashcard, useFlashcardDialog } from '../useAddFlashcard';
+import { SaveOffer } from './SaveOffer';
 
 /** Gap-fill sentences under a text: type the key word, check, see the answers, try again. */
 const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFillItem[] }> = ({ moduleId, textId, items }) => {
@@ -95,6 +96,7 @@ const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFi
         </Button>
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
       </div>
+      <SaveOffer done={phase === 'checked' && typed} />
 
       {bankOpen && (
         <div className="flex flex-wrap gap-1.5">
@@ -341,7 +343,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ moduleId, texts,
             <ArrowLeft className="h-4 w-4" />
             {t('vocab.allTexts')} ({texts.length})
           </a>
-          <TextCard moduleId={moduleId} text={focused} route={`${sectionRoute}/${focused.id}`} showTranslations={showTranslations} targetUserId={lessonStudent} />
+          <TextCard key={focused.id} moduleId={moduleId} text={focused} route={`${sectionRoute}/${focused.id}`} showTranslations={showTranslations} targetUserId={lessonStudent} />
         </div>
       ) : texts.length === 0 ? (
         <div className="card p-10 text-center">

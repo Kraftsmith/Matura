@@ -9,12 +9,10 @@ interface TaskClockBarProps {
   clock: TaskClock;
   /** The whole task's limit in seconds, shown before the start. */
   total: number;
-  /** The mock exam starts the clock itself and gives no second try. */
-  inMock?: boolean;
 }
 
 /** The timer of an oral task: reading time first (tasks 1 and 3), then the rest of the limit for speaking. */
-export const TaskClockBar: React.FC<TaskClockBarProps> = ({ clock, total, inMock }) => {
+export const TaskClockBar: React.FC<TaskClockBarProps> = ({ clock, total }) => {
   const { t } = useSettings();
   const { phase } = clock;
   const low = phase === 'answer' && clock.totalLeft <= 30;
@@ -33,7 +31,7 @@ export const TaskClockBar: React.FC<TaskClockBarProps> = ({ clock, total, inMock
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {phase === 'idle' && !inMock && (
+        {phase === 'idle' && (
           <Button size="sm" onClick={clock.start}>
             <Play className="h-4 w-4" />
             {t('speak.startTask')}
@@ -50,7 +48,7 @@ export const TaskClockBar: React.FC<TaskClockBarProps> = ({ clock, total, inMock
             {t('speak.finish')}
           </Button>
         )}
-        {(phase === 'done' || phase === 'up' || phase === 'answer' || phase === 'read') && !inMock && (
+        {phase !== 'idle' && (
           <Button size="sm" variant="ghost" onClick={clock.reset}>
             <RotateCcw className="h-4 w-4" />
             {t('speak.again')}

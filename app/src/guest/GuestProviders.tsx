@@ -1,40 +1,13 @@
 import React, { useMemo } from 'react';
 import { SettingsProvider } from '../settings';
 import { UserContext, type UserValue } from '../user-context';
-import { TeacherCardsContext, type TeacherCardsValue } from '../teacher-cards-context';
+import { TeacherCardsContext } from '../teacher-cards-context';
 import { FlashcardDialogProvider } from '../components/FlashcardDialogProvider';
-import { GuestProgressProvider, GUEST_USER_ID } from './guestProgress';
-import type { AccountUser } from '../users';
-
-const GUEST_USER: AccountUser = {
-  id: GUEST_USER_ID,
-  name: 'Gość',
-  initials: 'G',
-  role: 'student',
-  email: '',
-  uiLang: 'pl',
-  translationLang: 'pl',
-  onboarded: true,
-  termsAccepted: true,
-  notifyMailMessage: false,
-  notifyMailDigest: false,
-  notifyMailDone: false,
-};
+import { GuestProgressProvider } from './guestProgress';
+import { GUEST_USER } from './guestUser';
+import { NO_TEACHER_CARDS } from './guestValues';
 
 const noop = async () => {};
-const noTeacherCards = {};
-
-/** No class, no server: the teacher's cards never reach a guest. */
-const NO_TEACHER_CARDS: TeacherCardsValue = {
-  cardsOf: () => noTeacherCards,
-  arrived: [],
-  clearArrived: () => {},
-  setLive: () => {},
-  createCard: () => Promise.reject(new Error('guest')),
-  updateCard: () => Promise.reject(new Error('guest')),
-  removeCard: () => {},
-  undoRemove: () => {},
-};
 
 interface GuestProvidersProps {
   /** Topics open on the site (Spec - Landing §8). */

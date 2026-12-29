@@ -6,6 +6,7 @@ import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { assignedAtOf, defaultDueAt, homeworkItemStatus, homeworkProgress, myHomeworkProgress, selfTickable, workForItem } from './homework';
 import { emptyModuleProgress, type ModuleProgress, type ProgressState } from './progress-context';
 import type { Homework, HomeworkItem, Lesson } from './schedule';
+import { ORAL_TASKS } from './speaking';
 
 const GIVEN = '2026-11-10T00:00:00.000Z';
 const BEFORE = '2026-11-09T10:00:00.000Z';
@@ -193,5 +194,25 @@ describe('defaultDueAt', () => {
     const now = lesson('a', '2026-11-10T16:00:00Z', ['maria']);
     const cancelled = lesson('b', '2026-11-17T16:00:00Z', ['maria'], 'cancelled');
     expect(defaultDueAt(now, [now, cancelled])).toBe('2026-11-17T22:59:00.000Z');
+  });
+});
+
+describe('a mock exam as homework', () => {
+  const mark = (at: string, points: number | null, id = 'a1') => ({ id, paperId: 'p1', at, points, max: points === null ? null : 60, repeat: false });
+  const with_ = (patch: Partial<ProgressState>): ProgressState => ({ ...state({}), ...patch });
+  it('is done by the attempt finished after it was given, whatever its result', () => {
+    const task = item('egzamin/p1');
+    expect(selfTickable(task)).toBe(false);
+    expect(homeworkItemStatus(task, state({}), GIVEN).state).toBe('todo');
+    expect(homeworkItemStatus(task, with_({ exams: [{ ...mark(AFTER, 5), paperId: 'p2' }] }), GIVEN).state).toBe('todo');
+    expect(homeworkItemStatus(task, with_({ exams: [mark(BEFORE, 30), mark(AFTER, 41, 'a2')] }), GIVEN)).toMatchObject({ state: 'done', evidence: { kind: 'exam', href: '#egzamin/wynik/a2', score: { value: 41, of: 60 } } });
+    // The time is over, the result is not open yet: done, without a score.
+    expect(homeworkItemStatus(task, with_({ exams: [mark(AFTER, null)] }), GIVEN).evidence.score).toBeUndefined();
+  });
+  it('counts the oral exam with the teacher’s points when there are some', () => {
+    const points = { tasks: [3, 3, 3], range: 2, accuracy: 2, pronunciation: 1, fluency: 1 };
+    const mock = { at: AFTER, tasks: ORAL_TASKS.map((task) => ({ task, moduleId: 'czlowiek' })), points };
+    expect(homeworkItemStatus(item('egzamin/ustny'), with_({ oralMocks: [mock] }), GIVEN)).toMatchObject({ state: 'done', evidence: { score: { value: 15, of: 30 } } });
+    expect(homeworkItemStatus(item('egzamin/ustny'), with_({ oralMocks: [{ ...mock, teacher: { ...points, range: 4 } }] }), GIVEN).evidence.score?.value).toBe(17);
   });
 });

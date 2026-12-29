@@ -11,7 +11,10 @@ import type { MaturaModule } from '../../types';
 import { useSettings } from '../../useSettings';
 import { useTeacherCards } from '../../useTeacherCards';
 import type { ClassStudent } from '../../users';
+import { dayMonth } from '../../exam/facts';
+import type { OralMockResult } from '../../speaking';
 import { OralMocks, WorkAnswers } from '../CompletedTasks';
+import { OralMarkDialog } from '../exam/OralMarkDialog';
 import { useNotesStrings } from '../notes/notesStrings';
 import { useItemParts, useItemResult, useLocale } from '../schedule/scheduleFormat';
 import { Card, Chip, Meter, SectionTitle } from '../ui';
@@ -111,8 +114,9 @@ interface Props {
 
 /** Tab "Postępy": all of the course, its exam parts at the learner's level, and every module with what was done in it. */
 export const StudentProgress: React.FC<Props> = ({ modules, student, state, focusModuleId }) => {
-  const { t } = useSettings();
+  const { t, uiLang } = useSettings();
   const nt = useNotesStrings();
+  const [marking, setMarking] = useState<OralMockResult>();
   const [open, setOpen] = useState<string[]>(focusModuleId ? [focusModuleId] : []);
   useEffect(() => {
     if (focusModuleId) document.getElementById(`modul-${focusModuleId}`)?.scrollIntoView({ block: 'start' });
@@ -202,7 +206,26 @@ export const StudentProgress: React.FC<Props> = ({ modules, student, state, focu
         </Card>
       </section>
 
-      <OralMocks mocks={[...(state?.oralMocks ?? [])].reverse()} titleOf={(id) => modules.find((m) => m.id === id)?.titlePl ?? id} />
+      {!!state?.exams?.length && (
+        <section className="grid gap-3">
+          <SectionTitle title={t('exam.results')} />
+          <ul className="card divide-y divide-line-soft px-5">
+            {[...state.exams].reverse().map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-base leading-6">
+                <a href={`#egzamin/wynik/${e.id}`} className="font-semibold hover:text-primary hover:underline">
+                  {t(e.paperId[0] === 'r' ? 'exam.written.R' : 'exam.written.P')}, {t('exam.paper', { n: e.paperId.slice(1) })}
+                </a>
+                <span className="text-ink-2">{dayMonth(e.at, uiLang)}</span>
+                {e.repeat && <Chip>{t('exam.repeatMark')}</Chip>}
+                <span className="ml-auto tabular-nums">{e.points === null ? t('exam.notOpened') : t('exam.xOfY', { x: e.points, y: e.max ?? 0 })}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <OralMocks onMark={setMarking} mocks={[...(state?.oralMocks ?? [])].reverse()} titleOf={(id) => modules.find((m) => m.id === id)?.titlePl ?? id} />
+      {marking && <OralMarkDialog learner={student} mock={marking} onClose={() => setMarking(undefined)} />}
     </div>
   );
 };

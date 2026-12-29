@@ -3,11 +3,9 @@ import { flushSync } from 'react-dom';
 import { ApiError, clearStudentProgress, fetchProgress, putMeta, putModule } from './accountApi';
 import { ProgressContext, emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState, type ProgressValue } from './progress-context';
 import {
-  countGuestWork,
   findCard,
   isProgressState,
   makeCard,
-  mergeGuestProgress,
   opAddCard,
   opRemoveCard,
   opReset,
@@ -21,7 +19,10 @@ import {
   opUpdateModule,
 } from './progressOps';
 import { EMPTY, META, cacheToWrite, changedIds, fingerprint, mergeServer, metaOf, moduleData, newerIds, parseCache, sentElsewhere, stamped, withModules, type Cache, type PullStart } from './progressSync';
-import { readGuestProgress, removeGuestProgress } from './guest/guestStorage';
+import { GuestTransfer, type TransferNotice } from './guest/GuestTransfer';
+import { readGuestProgress } from './guest/guestStorage';
+import { countGuestWork, type WorkCount } from './guest/guestWork';
+import { decline, dropClaim, planTransfer, readPending, sendAndConfirm, startTransfer, withPending, type Pending } from './guest/transfer';
 import { allModules } from './data/modulesData';
 import { useSettings } from './useSettings';
 import { useUser } from './useUser';
@@ -67,15 +68,6 @@ const dropLegacy = (userId: string) => {
   }
 };
 
-/** Names the topics a guest worked in, for the transfer question. */
-const guestTopics = (guest: ProgressState): string => {
-  const ids = new Set([...Object.keys(guest.modules), ...Object.keys(guest.cards ?? {})]);
-  return allModules
-    .filter((m) => ids.has(m.id))
-    .map((m) => `„${m.titlePl}”`)
-    .join(', ');
-};
-
 export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, students, refreshClass, markSignedOut } = useUser();
   const { t } = useSettings();
@@ -105,10 +97,15 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const seen = useRef(initial.prints);
   /** The state on screen came from another tab: that tab has written it to the shared copy and sends it. */
   const fromOtherTab = useRef(false);
+  /** The guest's work on its way to the server, and the last transfer that is already in the state. */
+  const moving = useRef<Pending>(undefined);
+  const moved = useRef<string>(undefined);
+  const [guestAsk, setGuestAsk] = useState<{ guest: ProgressState; count: WorkCount }>();
+  const [notice, setNotice] = useState<TransferNotice>();
 
   const writeCache = useCallback(() => {
     try {
-      const mine: Cache = { state: stateRef.current, dirty: changedIds(fingerprint(stateRef.current), synced.current), stamps: stamps.current };
+      const mine: Cache = { state: stateRef.current, dirty: changedIds(fingerprint(stateRef.current), synced.current), stamps: stamps.current, ...(moved.current ? { moved: moved.current } : {}) };
       window.localStorage.setItem(cacheKey(userId), JSON.stringify(cacheToWrite(mine, readCache(userId))));
     } catch {
       /* storage unavailable: the work is still in this tab and goes to the server */
@@ -144,6 +141,9 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [markSignedOut],
   );
 
+  /** Set below: it needs `push`, which comes after `pull`. */
+  const findGuestWork = useRef<(ask: boolean) => void>(() => {});
+
   const pull = useCallback(async () => {
     try {
       // Called from an effect too, where React cannot render at once.
@@ -164,26 +164,19 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         stamps.current = stamped(stamps.current, changed);
         fromOtherTab.current = false;
         show(merged.state);
-      }
+      } else if (JSON.stringify(merged.state.exams) !== JSON.stringify(local.exams)) show(merged.state);
       setReady(true);
 
       const serverPrints = fingerprint(server);
       const serverEmpty = Object.keys(serverPrints).length === 1 && serverPrints[META] === EMPTY;
       const legacy = offered.current ? undefined : readLegacy(userId);
-      // What a guest did on the public site before signing up (Spec - Landing §8.3): offered once, then the key goes.
-      const guest = offered.current ? undefined : readGuestProgress();
+      const first = !offered.current;
       offered.current = true;
       if (legacy) {
         if (serverEmpty && window.confirm(t('progress.importAsk'))) setState(legacy);
         dropLegacy(userId);
       }
-      if (guest) {
-        const counts = countGuestWork(guest);
-        if ((counts.exercises > 0 || counts.cards > 0) && window.confirm(t('progress.importGuestAsk', { topics: guestTopics(guest), n: counts.exercises, m: counts.cards }))) {
-          setState((prev) => mergeGuestProgress(prev, guest));
-        }
-        removeGuestProgress();
-      }
+      findGuestWork.current(first);
     } catch (e) {
       fail(e);
     }
@@ -195,10 +188,20 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       takeNewer();
       const current = stateRef.current;
       const prints = fingerprint(current);
+      // The transfer that is in `current`; one that begins while these requests run is confirmed by the next push.
+      const transfer = moving.current;
       try {
-        for (const id of changedIds(prints, synced.current)) {
-          await (id === META ? putMeta(metaOf(current)) : putModule(id, moduleData(current, id)));
-          synced.current = { ...synced.current, [id]: prints[id] ?? EMPTY };
+        await sendAndConfirm(
+          changedIds(prints, synced.current),
+          (id) => (id === META ? putMeta(metaOf(current)) : putModule(id, moduleData(current, id))),
+          (id) => {
+            synced.current = { ...synced.current, [id]: prints[id] ?? EMPTY };
+          },
+          transfer && { store: window.localStorage, userId },
+        );
+        if (transfer) {
+          setNotice({ kind: 'saved', count: transfer.count });
+          moving.current = undefined;
         }
         retryMs.current = 0;
         setSaveFailed(false);
@@ -206,6 +209,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return true;
       } catch (e) {
         fail(e);
+        // Once per transfer: the retries go on by themselves.
+        if (transfer && retryMs.current === 0) setNotice({ kind: 'failed', count: transfer.count });
         retryMs.current = Math.min(MAX_RETRY_MS, retryMs.current * 2 || FIRST_RETRY_MS);
         window.setTimeout(() => setRetry((n) => n + 1), retryMs.current);
         return false;
@@ -213,7 +218,71 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
     queue.current = run;
     return run;
-  }, [fail, takeNewer, writeCache]);
+  }, [fail, takeNewer, userId, writeCache]);
+
+  /** Puts the guest's work into the account's, on the screen and in the shared copy at once, and sends it. */
+  const move = useCallback(
+    (pending: Pending) => {
+      takeNewer();
+      const next = withPending(stateRef.current, pending, moved.current ?? readCache(userId)?.moved);
+      const changed = changedIds(fingerprint(next), fingerprint(stateRef.current));
+      moved.current = pending.id;
+      moving.current = pending;
+      if (changed.length > 0) {
+        stamps.current = stamped(stamps.current, changed);
+        fromOtherTab.current = false;
+        show(next);
+      }
+      writeCache();
+      void push();
+    },
+    [push, show, takeNewer, userId, writeCache],
+  );
+
+  const take = useCallback(
+    (guest: ProgressState, count: WorkCount) => {
+      try {
+        move(startTransfer(window.localStorage, userId, guest, count, crypto.randomUUID()));
+      } catch {
+        // No room for the second copy: the work stays the guest's, and the next opening tries again.
+        setNotice({ kind: 'failed', count });
+      }
+    },
+    [move, userId],
+  );
+
+  useEffect(() => {
+    findGuestWork.current = (ask) => {
+      if (moving.current) return;
+      try {
+        const pending = readPending(window.localStorage, userId);
+        if (pending) return move(pending);
+        const guest = readGuestProgress();
+        const plan = planTransfer(window.localStorage, { id: userId, email: user.email }, guest);
+        if (!guest || plan === 'none') return dropClaim(window.localStorage, user.email);
+        const count = countGuestWork(guest, allModules);
+        if (plan === 'move') take(guest, count);
+        else if (ask) setGuestAsk({ guest, count });
+      } catch {
+        /* storage unavailable: there is no guest's work either, and the account's own is loaded */
+      }
+    };
+  }, [move, take, user.email, userId]);
+
+  const dismissGuestAsk = useCallback(() => setGuestAsk(undefined), []);
+  const endNotice = useCallback(() => setNotice(undefined), []);
+  const answerGuestAsk = (mine: boolean) => {
+    setGuestAsk(undefined);
+    // Read again: the tab where the work is being done may have gone on since.
+    const guest = readGuestProgress();
+    if (!guest) return;
+    if (mine) return take(guest, countGuestWork(guest, allModules));
+    try {
+      decline(window.localStorage, userId, guest);
+    } catch {
+      /* storage unavailable: asked again next time */
+    }
+  };
 
   // Callers waiting for an explicit save. Served from the effect below, after the state they changed has rendered.
   const waiting = useRef<((ok: boolean) => void)[]>([]);
@@ -346,10 +415,17 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [userId, refreshClass],
   );
 
+  const refresh = useCallback(() => (syncing ? pull() : Promise.resolve()), [syncing, pull]);
+
   const value = useMemo<ProgressValue>(
-    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed }),
-    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, saveFailed],
+    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed }),
+    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
   );
 
-  return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
+  return (
+    <ProgressContext.Provider value={value}>
+      {children}
+      <GuestTransfer ask={guestAsk?.count} name={user.name} onAnswer={answerGuestAsk} onDismiss={dismissGuestAsk} notice={notice} onNoticeEnd={endNotice} />
+    </ProgressContext.Provider>
+  );
 };

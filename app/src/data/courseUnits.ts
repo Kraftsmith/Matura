@@ -200,3 +200,6 @@ export const unitsComplete: string[] = ['czlowiek'];
 
 /** Whether learners see the lessons of a module. The teacher sees those of every module. */
 export const learnersHaveUnits = (moduleId: string): boolean => UNITS_LIVE && unitsComplete.includes(moduleId);
+
+/** Where "Zacznij naukę" on the public site leads: the first task of the first free lesson (Spec "Работа без аккаунта", "Одна система"). */
+export const START_HASH = 'czlowiek/lekcja/czl-l1/srodki';

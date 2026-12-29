@@ -18,6 +18,10 @@ const files = manifest as Record<string, AudioEntry>;
 
 export const lineKey = (recordingId: string, index: number) => `${recordingId}/${index}`;
 
+export const fileOf = (key: string): string | undefined => files[key] && `${import.meta.env.BASE_URL}${files[key].file}`;
+/** Any recording at all, to try the sound with. */
+export const sampleFile = (): string | undefined => fileOf(Object.keys(files).find((k) => k.startsWith('czl')) ?? Object.keys(files)[0]);
+
 /** True when every line of the recording has a file: the real recording, not the browser's voice. */
 export const hasRecordedAudio = (recording: Recording) => recording.lines.every((_, i) => !!files[lineKey(recording.id, i)]);
 
@@ -30,7 +34,7 @@ const FEMALE = /female|woman|libby|sonia|hazel|susan|maisie|aria|jenny|zira|sama
 const MALE = /\bmale|ryan|george|thomas|oliver|guy|david|mark|daniel|christopher|eric|andrew|brian|arthur|alex|fred|tom\b|davis|roger/i;
 
 /** The browser voice for a voice name such as 'gb-f-2': accent, then sex, then the number picks among the matches. */
-const browserVoice = (name: string): { voice?: SpeechSynthesisVoice; lang: string } => {
+export const browserVoice = (name: string): { voice?: SpeechSynthesisVoice; lang: string } => {
   const [accent, sex, n] = name.split('-');
   const lang = accent === 'us' ? 'en-US' : 'en-GB';
   const voices = window.speechSynthesis.getVoices();

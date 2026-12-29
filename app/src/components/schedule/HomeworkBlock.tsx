@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, ClipboardList } from 'lucide-react';
+import { Check, ClipboardList, LockKeyhole } from 'lucide-react';
 import { myHomeworkProgress, myItemStatus, selfTickable, workForItem } from '../../homework';
 import type { MyHomework } from '../../schedule';
 import { byStart } from '../../schedule';
@@ -9,7 +9,8 @@ import { useProgress } from '../../useProgress';
 import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
-import { homeworkHref } from '../../courseTargets';
+import { useCanOpen } from '../../access';
+import { homeworkHref, parseTarget } from '../../courseTargets';
 import { Button, Card, Chip } from '../ui';
 import { useItemParts, useItemResult, useLocale } from './scheduleFormat';
 import { useOpenHomework } from './useOpenHomework';
@@ -23,6 +24,7 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
   const result = useItemResult();
   const { state } = useProgress();
   const { tickMine } = useSchedule();
+  const canOpen = useCanOpen();
   const now = useNow();
   const p = myHomeworkProgress(homework, state, now);
 
@@ -56,8 +58,10 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
       <ul className="divide-y divide-line-soft border-t border-line-soft">
         {homework.items.map((item) => {
           const status = myItemStatus(homework, item, state);
-          const href = item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined;
+          const href = status.evidence.href ?? (item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined);
           const done = status.state === 'done';
+          const target = item.kind === 'link' && item.target ? parseTarget(item.target) : undefined;
+          const closed = !done && !!target && target.section !== 'egzamin' && !canOpen(target.moduleId);
           const { section, title } = parts(item);
           // A page the site cannot count and a task of the teacher's own are ticked by hand; an old tick of the teacher stays.
           const manual = selfTickable(item) && status.tick?.by !== 'teacher';
@@ -73,6 +77,12 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
                   <p className="text-base leading-6 whitespace-pre-wrap text-ink">{title}</p>
                 )}
                 {item.kind === 'link' && item.text && <p className="text-sm leading-5 text-ink-2">{item.text}</p>}
+                {closed && (
+                  <p className="mt-1 flex items-start gap-1.5 text-sm leading-5 text-ink-2">
+                    <LockKeyhole aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+                    {t('closed.homework')}
+                  </p>
+                )}
               </div>
               <span className="flex shrink-0 items-center gap-3">
                 {done && (
@@ -81,12 +91,12 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
                     {result(item, status, workForItem(item, state), false).text}
                   </span>
                 )}
-                {!done && href && (
+                {!done && href && !closed && (
                   <a href={href} className="text-base leading-6 font-semibold text-primary hover:underline">
                     {t('hw.open')}
                   </a>
                 )}
-                {manual && (
+                {manual && !closed && (
                   <Button size="sm" variant={done ? 'ghost' : 'secondary'} onClick={() => void tickMine(item.id, !done)}>
                     {done ? t('hw.untick') : t('hw.done')}
                   </Button>

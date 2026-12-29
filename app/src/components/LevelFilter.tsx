@@ -2,7 +2,9 @@ import React, { useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { LEVEL_CHOICES, nextLevelChoice, type LevelFilterValue } from '../levelFilter';
 import { useSettings } from '../useSettings';
-import { Callout, Chip } from './ui';
+import { useUser } from '../useUser';
+import { isGuest } from '../guest/guestUser';
+import { Button, Callout, Chip } from './ui';
 
 const LABEL: Record<LevelFilterValue, 'level.basic' | 'level.extended' | 'level.all'> = { P: 'level.basic', R: 'level.extended', all: 'level.all' };
 const choices = LEVEL_CHOICES.map((value) => ({ value, key: LABEL[value] }));
@@ -77,6 +79,21 @@ export const FoldedLevel: React.FC<{ count: number; children: React.ReactNode }>
 /** A learner without a level sees everything; this asks them to choose (Spec - Egzamin i luki §6.3). */
 export const PickLevelCard: React.FC<{ hasTeacher: boolean; className?: string }> = ({ hasTeacher, className = '' }) => {
   const { t } = useSettings();
+  const { user, setAccount } = useUser();
+  if (isGuest(user)) {
+    return (
+      <Callout className={className}>
+        <p>{t('level.pickGuest')}.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(['podstawowa', 'rozszerzona'] as const).map((level) => (
+            <Button key={level} size="sm" variant="secondary" onClick={() => setAccount({ ...user, level })}>
+              {t(level === 'rozszerzona' ? 'profile.levelExtended' : 'profile.levelBasic')}
+            </Button>
+          ))}
+        </div>
+      </Callout>
+    );
+  }
   return (
     <Callout className={className}>
       <p>

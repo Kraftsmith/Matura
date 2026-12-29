@@ -37,6 +37,16 @@ describe('two tabs', () => {
     expect(written.dirty.sort()).toEqual(['edukacja', 'praca']);
   });
 
+  it('the last transfer of a guest is remembered through reloads and other tabs: merged twice, it would double the attempts', () => {
+    const mine: Cache = { state: withText('edukacja', 'mine'), dirty: [], stamps: { edukacja: 1 } };
+    expect(parseCache(JSON.stringify({ ...mine, moved: 't1' }))?.moved).toBe('t1');
+    expect(cacheToWrite({ ...mine, moved: 't1' }, undefined).moved).toBe('t1');
+    expect(cacheToWrite(mine, { ...mine, moved: 't1' }).moved).toBe('t1');
+    const newer: Cache = { state: withText('edukacja', 'later'), dirty: [], stamps: { edukacja: 9 } };
+    expect(cacheToWrite({ ...mine, moved: 't1' }, newer).moved).toBe('t1');
+    expect(cacheToWrite(mine, { ...newer, moved: 't1' }).moved).toBe('t1');
+  });
+
   it('only the same version, already sent, counts as sent by the other tab', () => {
     const shared: Cache = { state: emptyProgressState(), dirty: ['b'], stamps: { a: 1, b: 1, c: 2 } };
     expect(sentElsewhere(shared, { a: 1, b: 1, c: 1 })).toEqual(['a']);

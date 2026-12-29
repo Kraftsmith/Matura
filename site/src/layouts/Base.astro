@@ -19,9 +19,11 @@ interface Props {
   bodyClass?: string;
   /** The landing: its own palette (global.css, .landing), header look and footer (slot "footer"). */
   landing?: boolean;
+  /** With `landing`: one thing to do on the page, so the header has neither the countdown nor the menu button. */
+  plainHeader?: boolean;
 }
 
-const { title, description, path, jsonLd = [], ogImage, noindex = false, bodyClass = '', landing = false } = Astro.props;
+const { title, description, path, jsonLd = [], ogImage, noindex = false, bodyClass = '', landing = false, plainHeader = false } = Astro.props;
 const canonicalPath = path ?? (Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/');
 const canonical = absolute(canonicalPath);
 const fullTitle = pageTitle(title);
@@ -59,11 +61,16 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization(), web
   </head>
   <body class={`flex min-h-screen flex-col font-sans ${landing ? 'landing' : ''} ${bodyClass}`}>
     <a href="#tresc" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:shadow-card">Przejdź do treści</a>
-    <Header landing={landing} />
+    <Header landing={landing} plain={plainHeader} />
     <main id="tresc" class="flex-1">
       <slot />
     </main>
     <slot name="footer"><Footer /></slot>
     <CookieConsent />
+    <script>
+      import { utmOfVisit } from '../lib/utm';
+      // The tags of the ad are in the address of the first page only.
+      utmOfVisit();
+    </script>
   </body>
 </html>

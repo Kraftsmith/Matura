@@ -20,6 +20,9 @@ export const ORAL_TIMES: Record<OralTask, { read: number; total: number }> = {
   material: { read: 60, total: 300 },
 };
 
+/** "Rozmowa wstępna": about two minutes (Informator 2024/2025, s. 9). */
+export const WARM_UP_SECONDS = 120;
+
 /** The maximum of sprawność komunikacyjna for one task (Informator 2024/2025, s. 11). */
 export const COMMUNICATION_MAX = 6;
 
@@ -45,7 +48,7 @@ export const communicationScore = (marks: readonly ElementMark[]): number => {
 
 /**
  * The other 12 of the 30 points: the examiner's marks for the whole performance (Informator 2024/2025, s. 10–12).
- * The course does not count them; the mock exam's summary names them.
+ * Only the mock exam counts them.
  */
 export const ORAL_LANGUAGE_CRITERIA = { range: 4, accuracy: 4, pronunciation: 2, fluency: 2 } as const;
 
@@ -56,10 +59,23 @@ export interface SpeakingWork {
   at: string;
 }
 
-/** One finished mock oral exam (Spec - Egzamin i luki §7.5): the drawn tasks and the learner's marks. */
+/** The 30 points of the oral exam: the three tasks in order, then the language of the whole performance. */
+export interface OralPoints {
+  tasks: number[];
+  range: number;
+  accuracy: number;
+  pronunciation: number;
+  fluency: number;
+}
+
+/** One finished mock oral exam: the drawn tasks and the learner's points. */
 export interface OralMockResult {
   at: string;
-  tasks: { task: OralTask; moduleId: string; marks: ElementMark[] }[];
+  /** `marks`: in the results from before all 30 points were given, four marks for a task and nothing for the language. */
+  tasks: { task: OralTask; moduleId: string; marks?: ElementMark[] }[];
+  points?: OralPoints;
+  /** What the teacher gave; it counts instead of the learner's own points. Kept apart from the learner's work on the server. */
+  teacher?: OralPoints;
 }
 
 /** Marks to start a self-check from. */
@@ -105,8 +121,17 @@ export const pickTwoQuestions = (rng: Rng = Math.random): [number, number] => {
   return first < second ? [first, second] : [second, first];
 };
 
-/** Sprawność komunikacyjna of a whole mock: the three tasks by TABELA A. */
-export const mockScore = (r: OralMockResult): number => r.tasks.reduce((n, t) => n + communicationScore(t.marks), 0);
+export const oralSum = (p: OralPoints): number => p.tasks.reduce((a, b) => a + b, 0) + p.range + p.accuracy + p.pronunciation + p.fluency;
+
+/** The points of each task of a mock, the teacher's first. */
+export const oralTaskPoints = (r: OralMockResult): number[] => (r.teacher ?? r.points)?.tasks ?? r.tasks.map((t) => communicationScore(t.marks ?? []));
+
+/** The result of a mock: out of 30, or out of 18 for an old one without the language. */
+export const oralScore = (r: OralMockResult): { points: number; max: number } => {
+  const given = r.teacher ?? r.points;
+  const tasks = COMMUNICATION_MAX * r.tasks.length;
+  return given ? { points: oralSum(given), max: tasks + Object.values(ORAL_LANGUAGE_CRITERIA).reduce((a, b) => a + b, 0) } : { points: oralTaskPoints(r).reduce((a, b) => a + b, 0), max: tasks };
+};
 
 /** Some questions of the rozmowa wstępna, different ones each time. */
 export const pickWarmUp = <T>(pool: readonly T[], n: number, rng: Rng = Math.random): T[] => {

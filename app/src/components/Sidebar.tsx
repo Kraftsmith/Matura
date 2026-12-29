@@ -1,8 +1,10 @@
 import React from 'react';
 import type { MaturaModule } from '../types';
-import { X } from 'lucide-react';
-import { matura } from '../data/exam';
+import { LockKeyhole, X } from 'lucide-react';
+import { useCanOpen } from '../access';
+import { isGuest } from '../guest/guestUser';
 import { useSettings } from '../useSettings';
+import { useUser } from '../useUser';
 
 /** The "Kalendarz" and "Zadania domowe" rows of the teacher, or the "Zajęcia" row of a learner with lessons or homework. */
 export interface ScheduleRow {
@@ -27,8 +29,8 @@ interface SidebarProps {
   /** Cards marked "Do powtórki" across all decks. */
   reviewCount: number;
   fiszkiActive: boolean;
-  /** The "Matura" section is open. */
-  maturaActive: boolean;
+  /** The "Egzamin" section is open. */
+  examActive: boolean;
   testScoresMap: Record<string, number>;
   /** The teacher's menu: the panel with the calendar and the homework in it, then the modules; no progress of their own. */
   isTeacher: boolean;
@@ -41,7 +43,7 @@ interface SidebarProps {
   onSelectUnit: (unitId: string) => void;
   onSelectDashboard: () => void;
   onSelectFiszki: () => void;
-  onSelectMatura: () => void;
+  onSelectExam: () => void;
   onSelectSchedule: () => void;
   onSelectHomework: () => void;
   isOpen: boolean;
@@ -70,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   deckSizeMap,
   reviewCount,
   fiszkiActive,
-  maturaActive,
+  examActive,
   testScoresMap,
   isTeacher,
   dashboardActive,
@@ -80,13 +82,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectUnit,
   onSelectDashboard,
   onSelectFiszki,
-  onSelectMatura,
+  onSelectExam,
   onSelectSchedule,
   onSelectHomework,
   isOpen,
   onClose,
 }) => {
   const { t } = useSettings();
+  const canOpen = useCanOpen();
+  const guest = isGuest(useUser().user);
 
   const row = (label: string, active: boolean, onSelect: () => void, hint?: string) => planRow({ label, active, hint }, onSelect);
   const planRow = (row: ScheduleRow, onSelect: () => void, nested = false) => (
@@ -114,7 +118,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {isOpen && <div className="fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={onClose} aria-hidden />}
 
       <aside
-        className={`fixed top-0 z-50 h-screen w-80 shrink-0 overflow-y-auto bg-side text-side-text transition-transform duration-300 ease-in-out lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:w-72 ${
+        className={`fixed top-0 z-50 h-dvh w-80 shrink-0 flex flex-col overflow-y-auto bg-side text-side-text transition-transform duration-300 ease-in-out lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:w-72 ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
         aria-label={t('side.menu')}
@@ -137,13 +141,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {row(t('side.teacherPanel'), dashboardActive, onSelectDashboard)}
               {scheduleRow && planRow(scheduleRow, onSelectSchedule, true)}
               {homeworkRow && planRow(homeworkRow, onSelectHomework, true)}
+              {row(t('exam.title'), examActive, onSelectExam)}
             </>
           ) : (
             <>
               {row(t('side.myProgress'), dashboardActive, onSelectDashboard)}
               {scheduleRow && planRow(scheduleRow, onSelectSchedule)}
               {row(t('side.flashcards'), fiszkiActive, onSelectFiszki, reviewCount > 0 ? t('side.toReview', { n: reviewCount }) : undefined)}
-              {row(t('matura.nav', { year: matura.year }), maturaActive, onSelectMatura)}
+              {row(t('exam.title'), examActive, onSelectExam)}
             </>
           )}
 
@@ -175,6 +180,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span className="block truncate text-sm font-normal text-side-muted">{parts.join(' · ')}</span>
                     )}
                   </span>
+                  {!canOpen(mod.id) && <LockKeyhole role="img" aria-label={t('closed.short')} className="h-4 w-4 shrink-0 text-side-muted" />}
                 </SideRow>
                 {open &&
                   units.map((unit) => {
@@ -198,6 +204,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           })}
         </nav>
+        {guest && (
+          <div className="sticky bottom-0 mt-auto border-t border-side-line bg-side-2 px-5 py-3.5">
+            <p className="text-sm leading-5 text-side-text">{t('offer.onlyHere')}</p>
+            <a href="#register" onClick={onClose} className="text-base leading-6 font-semibold text-white underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              {t('account.save')}
+            </a>
+          </div>
+        )}
       </aside>
     </>
   );

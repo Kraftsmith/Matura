@@ -16,6 +16,7 @@ import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
 import { splitByLevel } from '../levelFilter';
 import { FoldedLevel, LevelChip, LevelFilter } from './LevelFilter';
 import { useLevelFilter } from '../useLevelFilter';
+import { SaveOffer } from './SaveOffer';
 
 interface InteractiveTestViewProps {
   moduleId: string;
@@ -261,6 +262,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                 );
               })}
             </div>
+            <SaveOffer done={g.questions.every((q) => checkedIds[q.id] && answers[q.id]?.trim())} />
           </section>
         );
       });

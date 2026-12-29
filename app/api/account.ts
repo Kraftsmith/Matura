@@ -4,9 +4,12 @@ import { badRequest, clearSessionCookie, db, endOtherSessions, guarded, json, no
 import { sendMail } from './_lib/mail.js';
 import { hashPassword, passwordProblem, verifyPassword } from './_lib/password.js';
 import { addHit, clientIp, hitCount } from './_lib/rateLimit.js';
+import { publicTrial } from './_lib/trial/score.js';
+import { trialActions } from './_lib/trial/store.js';
 
 // POST /api/account?action=change-password|change-email|join|leave, GET /api/account (own data as a file), DELETE /api/account
 // Without a session (the public site's forms, Spec - Landing §10): POST /api/account?action=lead-subscribe|lead-confirm|lead-unsubscribe|contact
+// The short trial matura, also without a session: GET /api/account?resource=trial, POST ?action=trial-… (./_lib/trial/store.ts)
 // They share this file because the Hobby plan allows 12 functions and all 12 exist.
 
 const EMAIL_HOURS = 24;
@@ -146,6 +149,7 @@ const publicActions: Record<string, (req: Request) => Promise<Response>> = {
   'lead-confirm': leadConfirm,
   'lead-unsubscribe': leadUnsubscribe,
   contact,
+  ...trialActions,
 };
 
 const changePassword = async (req: Request, user: SessionUser) => {
@@ -202,21 +206,30 @@ const actions: Record<string, (req: Request, user: SessionUser) => Promise<Respo
 
 export const POST = guarded(async (req) => {
   const name = new URL(req.url).searchParams.get('action') ?? '';
-  const open = publicActions[name];
+  const open = Object.hasOwn(publicActions, name) ? publicActions[name] : undefined;
   if (open) return open(req);
   const user = await requireUser(req);
   if (!user) return unauthorized();
-  const action = actions[name];
+  const action = Object.hasOwn(actions, name) ? actions[name] : undefined;
   return action ? action(req, user) : notFound();
 });
 
 /** The learner's own data. Notes are the teacher's records and are not part of this file (§13, question 4 of the spec). */
 export const GET = guarded(async (req) => {
+  if (new URL(req.url).searchParams.get('resource') === 'trial') return json(publicTrial());
   const user = await requireUser(req);
   if (!user) return unauthorized();
   const sql = db();
   const progress = await sql`select module_id, data, updated_at from progress where user_id = ${user.id}`;
-  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress }, 200, {
+  const exams = await sql`
+    select paper_id, started_at, submitted_at, aborted_at, answers, body as text, topic_index, credited, self_check, teacher_points, teacher_comment, teacher_credits
+    from exam_attempts where user_id = ${user.id} order by started_at`;
+  const oralMarks = await sql`select at, points from oral_marks where student_id = ${user.id} order by at`;
+  // Also those made without signing in, under the address of the account: the address is confirmed.
+  const trials = await sql`
+    select t.created_at, t.answers, t.email, t.consent_at, t.consent_version from trial_results t join users u on u.id = ${user.id}
+    where t.user_id = u.id or (t.email = lower(u.email) and u.email_verified_at is not null) order by t.created_at`;
+  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, oralMarks, trials }, 200, {
     'content-disposition': 'attachment; filename="matura-english-dane.json"',
   });
 });
@@ -229,6 +242,8 @@ export const DELETE = guarded(async (req) => {
   const row = await passwordMatches(user.id, (await readBody(req)).password);
   if (!row) return wrongPassword();
 
+  // The trials made without signing in, under the confirmed address of the account.
+  await db()`delete from trial_results t using users u where u.id = ${user.id} and u.email_verified_at is not null and t.email = lower(u.email)`;
   // Sessions, tokens, progress, the class link, notes, cards, lesson seats and homework ticks go with the account: every table cascades.
   await db()`delete from users where id = ${user.id}`;
   // A future lesson left with nobody in it is not a lesson any more; past ones stay in the teacher's record.

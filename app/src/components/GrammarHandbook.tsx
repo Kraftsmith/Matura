@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, LockKeyhole, Search } from 'lucide-react';
 import { Drawer, TextField } from './ui';
+import { useCanOpen } from '../access';
 import { useSettings } from '../useSettings';
 import { toHash } from '../routing';
 import { taskAnchor } from '../grammarAnchors';
@@ -16,6 +17,7 @@ interface GrammarHandbookProps {
  */
 export const GrammarHandbook: React.FC<GrammarHandbookProps> = ({ onClose }) => {
   const { t } = useSettings();
+  const canOpen = useCanOpen();
   const [query, setQuery] = useState('');
   const found = searchHandbook(query);
 
@@ -48,10 +50,19 @@ export const GrammarHandbook: React.FC<GrammarHandbookProps> = ({ onClose }) => 
           <li key={`${module.id}/${rule.id}`} className="grid gap-3 py-5">
             <h3 className="text-base leading-6 font-semibold text-ink">{rule.title}</h3>
 
-            {rule.formula && <p className="rounded-lg bg-primary-tint/60 px-3 py-2 text-sm leading-5 font-semibold text-primary-hover">{rule.formula}</p>}
+            {rule.formula && canOpen(module.id) && <p className="rounded-lg bg-primary-tint/60 px-3 py-2 text-sm leading-5 font-semibold text-primary-hover">{rule.formula}</p>}
 
-            <ul className="grid gap-2">
-              {tasks.map((task, i) => {
+            {!canOpen(module.id) && (
+              <p className="flex items-center gap-1.5 text-sm leading-5 text-ink-2">
+                <LockKeyhole aria-hidden className="h-4 w-4 shrink-0" />
+                <a href={`#${toHash({ moduleId: module.id, section: 'gramatyka' })}`} onClick={onClose} className="font-semibold text-primary hover:underline">
+                  {t('closed.inModule', { title: module.titlePl })}
+                </a>
+              </p>
+            )}
+
+            <ul className="grid gap-2 empty:hidden">
+              {(canOpen(module.id) ? tasks : []).map((task, i) => {
                 const path = toHash({ moduleId: module.id, section: 'gramatyka', item: 'test', task: task.id });
                 return (
                   <li key={task.id}>

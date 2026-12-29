@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { badRequest, db, guarded, json, notFound, requireTeacher } from './_lib/http.js';
 import { dateOnly, initialsOf, normalizeEmail } from './_lib/account.js';
 import { sendMail } from './_lib/mail.js';
+import { classExams, marksOf } from './_lib/exam/marks.js';
 import { toProgressState } from './_lib/progress.js';
 
 // GET /api/class: the teacher's learners. GET /api/class?invite=1: the class link, created on first use.
@@ -28,6 +29,7 @@ export const GET = guarded(async (req) => {
     select p.user_id, p.module_id, p.data from progress p
     join teacher_students l on l.student_id = p.user_id
     where l.teacher_id = ${teacher.id}`;
+  const exams = await classExams(teacher.id);
 
   return json({
     students: students.map((s) => ({
@@ -39,7 +41,12 @@ export const GET = guarded(async (req) => {
       examDate: dateOnly(s.exam_date),
       level: s.level ?? undefined,
       goal: s.goal ?? undefined,
-      progress: toProgressState(rows.filter((r) => r.user_id === s.id), s.progress_meta),
+      progress: toProgressState(
+        rows.filter((r) => r.user_id === s.id),
+        s.progress_meta,
+        marksOf(exams.attempts.filter((a) => a.userId === s.id)),
+        exams.oral.filter((m) => m.studentId === s.id),
+      ),
     })),
   });
 });

@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, ExternalLink, GraduationCap } from 'lucide-re
 import { examFacts, matura, passRule, type ExamFactId } from '../data/exam';
 import { courseCoverage, daysTo, type CoveragePart } from '../maturaCoverage';
 import { ORAL_MOCK_ITEM } from '../routing';
-import { COMMUNICATION_MAX, mockScore } from '../speaking';
+import { useCanOpen } from '../access';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
 import { useUser } from '../useUser';
@@ -120,6 +120,7 @@ export const MaturaView: React.FC = () => {
   const { user } = useUser();
   const { state } = useProgress();
   const isTeacher = user.role === 'teacher';
+  const canOpen = useCanOpen();
   const own: Level = user.level === 'rozszerzona' ? 'R' : 'P';
   // The learner's own level until they switch, so a level set later (by the teacher, after a data load) shows without a reload.
   const [picked, setLevel] = useState<Level>();
@@ -128,7 +129,7 @@ export const MaturaView: React.FC = () => {
   const writtenDate = level === 'R' ? matura.extendedDate : matura.writtenDate;
   const days = daysTo(writtenDate);
   const declarationOpen = daysTo(matura.declarationDeadline) !== undefined;
-  const coverage = courseCoverage(level, isTeacher ? undefined : state);
+  const coverage = courseCoverage(level, isTeacher ? undefined : state, canOpen);
   const byPart = Object.fromEntries(coverage.map((c) => [c.part, c]));
   const speaking = byPart.speaking;
 
@@ -261,7 +262,7 @@ export const MaturaView: React.FC = () => {
         </ul>
         <p className="text-base leading-6 text-ink">{t('matura.oralPoints', { pts: fact('oralPoints'), p: fact('passThreshold'), k: pointsAt(fact('passThreshold'), fact('oralPoints')) })}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <a href={`#matura/${ORAL_MOCK_ITEM}`} className={buttonClass('secondary', 'sm')}>
+          <a href={`#egzamin/${ORAL_MOCK_ITEM}`} className={buttonClass('secondary', 'sm')}>
             {t('matura.oralMock')}
           </a>
           {!isTeacher && speaking.next && (
@@ -270,16 +271,6 @@ export const MaturaView: React.FC = () => {
             </a>
           )}
         </div>
-        {!isTeacher && !!state.oralMocks?.length && (
-          <div className="grid gap-1">
-            <p className="text-sm leading-5 font-semibold text-ink">{t('mock.history')}</p>
-            <ul className="grid gap-0.5 text-sm leading-5 text-ink-2">
-              {state.oralMocks.slice(-3).reverse().map((r) => (
-                <li key={r.at}>{t('mock.row', { date: longDate(r.at.slice(0, 10), false), n: mockScore(r), max: COMMUNICATION_MAX * r.tasks.length })}</li>
-              ))}
-            </ul>
-          </div>
-        )}
         <SourceLine ids={['oralTask1', 'oralTask2', 'oralTask3', 'oralPoints', 'passThreshold']} />
       </Block>
 

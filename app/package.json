@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "db:migrate": "node --env-file=.env.local scripts/db-migrate.mjs",
     "user:create": "node --env-file=.env.local scripts/user-create.mjs",
+    "trial:report": "node --env-file=.env.local scripts/trial-report.mjs",
     "test": "vitest run",
     "audio:build": "node --env-file-if-exists=.env.local scripts/build-audio.mjs"
   },
@@ -27,6 +28,7 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@fontsource-variable/figtree": "^5.3.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",

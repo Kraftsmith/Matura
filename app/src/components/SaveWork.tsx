@@ -3,6 +3,9 @@ import { AlertTriangle, Check, Save } from 'lucide-react';
 import { Button } from './ui';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
+import { useUser } from '../useUser';
+import { isGuest } from '../guest/guestUser';
+import { SaveStatus } from './SaveStatus';
 
 type Phase = 'idle' | 'saving' | 'saved' | 'failed';
 
@@ -18,7 +21,13 @@ interface SaveWorkProps {
  * "Zapisz" for one task. The work is saved on its own too; the button sends it to the server right now and says so,
  * so the learner knows the teacher can already see the answers.
  */
-export const SaveWork: React.FC<SaveWorkProps> = ({ active, onBeforeSave, className = '' }) => {
+export const SaveWork: React.FC<SaveWorkProps> = (props) => {
+  const { user } = useUser();
+  // Without an account there is no server to send it to: every change is already in this browser.
+  return isGuest(user) ? <SaveStatus active={props.active} className={props.className} /> : <SaveToAccount {...props} />;
+};
+
+const SaveToAccount: React.FC<SaveWorkProps> = ({ active, onBeforeSave, className = '' }) => {
   const { state, flush, saveFailed } = useProgress();
   const { t, uiLang } = useSettings();
   const [phase, setPhase] = useState<Phase>('idle');

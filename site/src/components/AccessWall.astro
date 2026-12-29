@@ -32,17 +32,17 @@ const open = moduleById(openModules[0]!);
       </>
     ) : (
       <>
-        <h2 id="dostep" class="text-xl font-bold">Ten temat jest w pełnym dostępie</h2>
-        <p class="mt-2 text-ink-2">Pełny dostęp otwiera wszystkie {allModules.length} tematów: teksty z lukami, ćwiczenia środków językowych, testy, zadania ustne i fiszki. Uczeń płaci {formatPrice(student.monthly)} miesięcznie; rodzic albo nauczyciel {formatPrice(parent.monthly)} z miejscem dla ucznia w cenie. Jest też jedna płatność do matury. Postęp zapisze się na koncie.</p>
+        <h2 id="dostep" class="text-xl font-bold">Ten moduł jest w pełnym dostępie</h2>
+        <p class="mt-2 text-ink-2">Pełny dostęp otwiera wszystkie {allModules.length} modułów: teksty z lukami, ćwiczenia środków językowych, testy, zadania ustne i fiszki. Uczeń płaci {formatPrice(student.monthly)} miesięcznie; rodzic albo nauczyciel {formatPrice(parent.monthly)} z miejscem dla ucznia w cenie. Jest też jedna płatność do matury. Postęp zapisze się na koncie.</p>
         <div class="mt-4 flex flex-wrap gap-3">
           <a href="/cennik" class="rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover" data-event="pricing_view" data-block="wall">Zobacz cennik</a>
-          <a href={loginLink(next)} class="rounded-lg border border-line px-5 py-2.5 font-bold text-ink hover:bg-hero">Mam konto: zaloguj się</a>
+          <a href={loginLink(next)} class="rounded-lg border border-line px-5 py-2.5 font-bold text-ink hover:bg-hero">Mam pełny dostęp: zaloguj się</a>
         </div>
       </>
     )}
     {open && (
       <p class="mt-4 text-sm text-ink-2">
-        Temat „{open.titlePl}” możesz przejść w całości bez logowania: <a href={`/tematy/${open.id}`} class="font-semibold text-primary hover:underline">otwórz „{open.titlePl}”</a>.
+        Moduł „{open.titlePl}” możesz przejść w całości bez logowania: <a href={`/tematy/${open.id}`} class="font-semibold text-primary hover:underline">otwórz „{open.titlePl}”</a>.
       </p>
     )}
   </aside>

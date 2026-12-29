@@ -4,10 +4,23 @@ import { Button, Callout, TextField } from '../ui';
 import { useSettings } from '../../useSettings';
 import type { AccountUser } from '../../users';
 import { RETURN_KEY } from './returnTo';
+import { WhatIsSaved } from './WhatIsSaved';
+import { readGuestProgress } from '../../guest/guestStorage';
+import { hasGuestWork } from '../../guest/guestWork';
+import { writeClaim } from '../../guest/transfer';
 import { safeNext, safeSource } from '../../userRoute';
 import { usePasswordError } from './usePasswordError';
 
 const RESEND_SECONDS = 60;
+
+/** The work in this browser is now this address's: it moves without a question once the address is confirmed. */
+const claimWork = (email: string) => {
+  try {
+    writeClaim(window.localStorage, { email, returnTo: window.sessionStorage.getItem(RETURN_KEY) ?? undefined });
+  } catch {
+    /* storage unavailable: there is no work kept here either */
+  }
+};
 
 type SignedIn = (user: AccountUser) => void;
 
@@ -103,7 +116,17 @@ const ResendButton: React.FC<{ email: string }> = ({ email }) => {
   );
 };
 
-export const LoginScreen: React.FC<{ expired: boolean; onSignedIn: SignedIn; query?: URLSearchParams }> = ({ expired, onSignedIn, query }) => {
+/** Practising needs no account, so no screen on the way to one is a dead end. */
+export const ContinueAsGuest: React.FC<{ onGuest: () => void }> = ({ onGuest }) => {
+  const { t } = useSettings();
+  return (
+    <button type="button" onClick={onGuest} className={`cursor-pointer justify-self-start text-left ${linkClass}`}>
+      {t('auth.asGuest')}
+    </button>
+  );
+};
+
+export const LoginScreen: React.FC<{ expired: boolean; onSignedIn: SignedIn; onGuest: () => void; query?: URLSearchParams }> = ({ expired, onSignedIn, onGuest, query }) => {
   const { t } = useSettings();
   useEffect(() => rememberNext(query), [query]);
   const [email, setEmail] = useState('');
@@ -155,11 +178,12 @@ export const LoginScreen: React.FC<{ expired: boolean; onSignedIn: SignedIn; que
           {t('auth.signUp')}
         </a>
       </p>
+      <ContinueAsGuest onGuest={onGuest} />
     </AuthShell>
   );
 };
 
-export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchParams }> = ({ inviteCode, query }) => {
+export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchParams; onGuest: () => void }> = ({ inviteCode, query, onGuest }) => {
   const { t, uiLang } = useSettings();
   useEffect(() => rememberNext(query), [query]);
   const [name, setName] = useState('');
@@ -180,11 +204,15 @@ export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchPa
     fetchInvite(inviteCode).then((found) => setTeacher(found.name)).catch(() => undefined);
   }, [inviteCode]);
 
+  const forLearner = !!teacher || role === 'student';
+
   if (sentTo) {
     return (
       <AuthShell title={t('auth.inboxTitle')}>
         <p className="text-base leading-6">{t('auth.inboxBody', { email: sentTo })}</p>
+        {forLearner && hasGuestWork(readGuestProgress()) && <p className="text-base leading-6">{t('move.otherDevice')}</p>}
         <p className="text-sm leading-5 text-ink-2">{t('auth.inboxSpam')}</p>
+        {forLearner && <Button onClick={onGuest}>{t('auth.practiceOn')}</Button>}
         <ResendButton email={sentTo} />
         <a href="#login" className={linkClass}>
           {t('auth.backToLogin')}
@@ -200,6 +228,7 @@ export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchPa
     setError(undefined);
     try {
       await register({ name, role: teacher ? 'student' : role, email, password, acceptedTerms: accepted, uiLang, inviteCode: teacher ? inviteCode : undefined, src: safeSource(query?.get('src') ?? null), website });
+      if (teacher || role === 'student') claimWork(email);
       setSentTo(email);
     } catch (err) {
       setError(passwordError(err));
@@ -238,6 +267,7 @@ export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchPa
             ))}
           </div>
         )}
+        {forLearner && <WhatIsSaved />}
         {role === 'teacher' && !teacher && <p className="text-sm leading-5 text-ink-2">{t('auth.roleTeacherHint')}</p>}
         <TextField label={t('auth.name')} autoComplete="name" autoFocus required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         <TextField label={t('auth.email')} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -254,6 +284,8 @@ export const RegisterScreen: React.FC<{ inviteCode?: string; query?: URLSearchPa
           {t('auth.signIn')}
         </a>
       </p>
+      {/* A teacher and an invited learner came for the account itself. */}
+      {role === 'student' && !inviteCode && <ContinueAsGuest onGuest={onGuest} />}
     </AuthShell>
   );
 };

@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { hasFullAccess } from './access.js';
 import { db, tokenHash } from './http.js';
 import { notify } from './notify.js';
 
@@ -57,6 +58,7 @@ export const toAccount = (r: Record<string, unknown>, teacherName?: string) => (
   notifyMailMessage: r.notify_mail_message !== false,
   notifyMailDigest: r.notify_mail_digest !== false,
   notifyMailDone: r.notify_mail_done !== false,
+  fullAccess: hasFullAccess(r.email),
 });
 
 export const loadAccount = async (userId: string) => {

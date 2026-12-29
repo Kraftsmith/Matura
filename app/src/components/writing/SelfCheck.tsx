@@ -17,6 +17,7 @@ import {
   type SelfCheckP,
   type SelfCheckR,
 } from '../../writing';
+import { SaveOffer } from '../SaveOffer';
 
 interface SelfCheckProps {
   prompt: WritingPrompt;
@@ -99,12 +100,15 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ prompt, topicIndex, words,
   if (!open) return <section className="card p-6">{header}</section>;
 
   const total = (score: number, max: number) => (
-    <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg bg-hero px-4 py-3">
-      <span className="text-2xl leading-8 font-semibold tabular-nums text-ink">
-        {score}/{max}
-      </span>
-      <span className="text-sm leading-5 text-ink-2">{t('write.selfNote')}</span>
-    </div>
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg bg-hero px-4 py-3">
+        <span className="text-2xl leading-8 font-semibold tabular-nums text-ink">
+          {score}/{max}
+        </span>
+        <span className="text-sm leading-5 text-ink-2">{t('write.selfNote')}</span>
+      </div>
+      <SaveOffer done={!!value} />
+    </>
   );
 
   const contentOnly = words > 0 && words < contentOnlyBelow[prompt.level];

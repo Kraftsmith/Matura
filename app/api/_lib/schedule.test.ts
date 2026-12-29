@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { papers } from './exam/papers.js';
 import { MAX_ITEMS, addDays, autoCounted, daysBetween, parseItems, parseTarget, planAssign, validClock, validDay, validDuration, validInstant } from './schedule.js';
 
 describe('target syntax on the server', () => {
@@ -6,12 +7,14 @@ describe('target syntax on the server', () => {
     expect(parseTarget('czlowiek/slownictwo/czl-txt-2')).toEqual({ moduleId: 'czlowiek', section: 'slownictwo', item: 'czl-txt-2' });
     expect(parseTarget('czlowiek/pisanie')).toEqual({ moduleId: 'czlowiek', section: 'pisanie', item: undefined });
     expect(parseTarget('fiszki/praca')).toEqual({ moduleId: 'praca', section: 'fiszki' });
+    expect(parseTarget('egzamin/p1')).toEqual({ moduleId: 'egzamin', section: 'egzamin', item: 'p1' });
     expect(parseTarget('czlowiek/gramatyka/test/test-4')).toEqual({ moduleId: 'czlowiek', section: 'gramatyka', item: 'test', task: 'test-4' });
     expect(parseTarget('czlowiek/opis-foto/pytanie-2')).toEqual({ moduleId: 'czlowiek', section: 'opis-foto', item: 'pytanie-2' });
     expect(parseTarget('czlowiek/fiszki/lekcja-2')).toEqual({ moduleId: 'czlowiek', section: 'fiszki', item: 'lekcja-2' });
   });
 
   it('rejects unknown modules, sections and odd items', () => {
+    for (const wrong of ['egzamin', 'egzamin/x1', 'egzamin/p1/2', 'egzamin/wynik/abc']) expect(parseTarget(wrong)).toBeNull();
     expect(parseTarget('nope/pisanie')).toBeNull();
     expect(parseTarget('czlowiek/dashboard')).toBeNull();
     expect(parseTarget('czlowiek/fiszki')).toBeNull();
@@ -55,6 +58,22 @@ describe('homework items from the body', () => {
     expect(parseItems([{ kind: 'link', target: 'nope/pisanie', text: '' }])).toBeNull();
     expect(parseItems([{ kind: 'link', target: 'czlowiek/pisanie', text: 'x'.repeat(201) }])).toBeNull();
     expect(parseItems([{ kind: 'audio', text: 'x' }])).toBeNull();
+    // A mock exam: the oral one always, a paper only once it is released.
+    expect(parseItems([{ kind: 'link', target: 'egzamin/ustny' }])).toHaveLength(1);
+    expect(parseItems([{ kind: 'link', target: 'egzamin/r9' }])).toBeNull();
+    const [paper] = papers;
+    const link = [{ kind: 'link', target: `egzamin/${paper.id}` }];
+    const { released } = paper;
+    try {
+      paper.released = true;
+      expect(parseItems(link)).toHaveLength(1);
+      paper.released = false;
+      expect(parseItems(link)).toBeNull();
+      // A homework that holds it already can still be changed.
+      expect(parseItems(link, [link[0].target])).toHaveLength(1);
+    } finally {
+      paper.released = released;
+    }
     expect(parseItems([{ id: 'not-a-uuid', kind: 'text', text: 'x' }])).toBeNull();
     expect(parseItems(Array.from({ length: 31 }, () => ({ kind: 'text', text: 'x' })))).toBeNull();
   });

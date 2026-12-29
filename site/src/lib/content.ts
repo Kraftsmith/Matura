@@ -3,6 +3,7 @@
  * This module only reads it and derives counts, slugs and teasers.
  */
 import { allModules } from '@app/data/modulesData';
+import { START_HASH } from '@app/data/courseUnits';
 import { vocabularyTextsByModule } from '@app/data/vocabularyTexts';
 import { languageUseExercisesByModule } from '@app/data/languageUseExercises';
 import { vocabularyExercisesByText } from '@app/data/vocabularyExercises';
@@ -55,6 +56,8 @@ export const appHash = (moduleId: string, section?: SiteSection, item?: string):
 
 export const appLink = (hash: string): string => `${APP_PATH}#${hash}`;
 export const registerLink = (src: string, next?: string) => appLink(`register?src=${encodeURIComponent(src)}${next ? `&next=${encodeURIComponent(next)}` : ''}`);
+/** Straight to a task, without a form: nobody is asked to sign in who did not choose to. */
+export const startLink = appLink(START_HASH);
 export const loginLink = (next?: string) => appLink(`login${next ? `?next=${encodeURIComponent(next)}` : ''}`);
 
 export const moduleById = (id: string): MaturaModule | undefined => allModules.find((m) => m.id === id);

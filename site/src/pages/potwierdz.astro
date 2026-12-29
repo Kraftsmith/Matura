@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { appLink } from '../lib/content';
+import { startLink } from '../lib/content';
 
 const crumbs = [{ name: 'Potwierdzenie zapisu', href: '/potwierdz' }];
 ---
@@ -10,7 +10,7 @@ const crumbs = [{ name: 'Potwierdzenie zapisu', href: '/potwierdz' }];
     <p data-working>Potwierdzamy adres…</p>
     <div data-ok hidden>
       <p class="text-xl font-bold text-ink">Gotowe. Napiszemy, kiedy wystartuje pełny dostęp.</p>
-      <a href={appLink('register?src=confirm')} class="mt-4 inline-block rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover">Zacznij za darmo już teraz</a>
+      <a href={startLink} class="mt-4 inline-block rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover">Zacznij za darmo już teraz</a>
     </div>
     <div data-bad hidden>
       <p class="text-xl font-bold text-ink">Ten link nie działa albo już został użyty.</p>

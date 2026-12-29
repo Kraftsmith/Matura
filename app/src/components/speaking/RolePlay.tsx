@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { ElementMark, RolePlayTask } from '../../types';
 import { useSettings } from '../../useSettings';
@@ -36,7 +36,8 @@ export const RolePlayCard: React.FC<{ task: RolePlayTask }> = ({ task }) => {
 };
 
 /** The examiner's side: lines one by one, each read aloud, after the candidate's opening. */
-const Conversation: React.FC<{ task: RolePlayTask }> = ({ task }) => {
+/** `over`: the time is up, the examiner asks nothing more. */
+export const Conversation: React.FC<{ task: RolePlayTask; over?: boolean }> = ({ task, over = false }) => {
   const { t } = useSettings();
   const [shown, setShown] = useState(0);
   const next = () => {
@@ -57,7 +58,7 @@ const Conversation: React.FC<{ task: RolePlayTask }> = ({ task }) => {
           <ListenButton text={l.text} />
         </p>
       ))}
-      {shown < task.examinerLines.length ? (
+      {over ? null : shown < task.examinerLines.length ? (
         <Button size="sm" className="justify-self-start" onClick={next}>
           {t('speak.next')}
           <ArrowRight className="h-4 w-4" />
@@ -73,32 +74,18 @@ interface RunnerProps {
   task: RolePlayTask;
   marks: ElementMark[] | undefined;
   onMarks: (marks: ElementMark[]) => void;
-  /** In the mock exam the clock starts at once, the self-check opens only when the task ends and there is no second try. */
-  inMock?: boolean;
-  /** The mock exam moves on when the time is up. */
-  onEnd?: () => void;
 }
 
 /** Task 1 as in the exam: 30 s to read, the conversation within 4 minutes, a recording, the self-check (§7.2). */
-export const RolePlayRunner: React.FC<RunnerProps> = ({ task, marks, onMarks, inMock, onEnd }) => {
+export const RolePlayRunner: React.FC<RunnerProps> = ({ task, marks, onMarks }) => {
   const clock = useTaskClock(ORAL_TIMES.rola);
-  const { start } = clock;
-  useEffect(() => {
-    if (inMock) start();
-  }, [inMock, start]);
-  const ended = clock.phase === 'done' || clock.phase === 'up';
-  useEffect(() => {
-    if (ended) onEnd?.();
-  }, [ended, onEnd]);
-  const talking = clock.phase === 'answer' || ended || (!inMock && clock.phase === 'idle');
-
   return (
     <div className="grid gap-4">
-      <TaskClockBar clock={clock} total={ORAL_TIMES.rola.total} inMock={inMock} />
+      <TaskClockBar clock={clock} total={ORAL_TIMES.rola.total} />
       <RolePlayCard task={task} />
-      {talking && <Conversation key={clock.phase === 'idle' ? 'practice' : 'timed'} task={task} />}
+      {clock.phase !== 'read' && <Conversation key={clock.phase === 'idle' ? 'practice' : 'timed'} task={task} />}
       <Recorder />
-      {(!inMock || ended) && <SelfCheck elements={task.elementsPl} marks={marks} onChange={onMarks} />}
+      <SelfCheck elements={task.elementsPl} marks={marks} onChange={onMarks} />
     </div>
   );
 };

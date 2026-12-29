@@ -23,7 +23,8 @@ import { routeOf } from './userRoute';
  * Also accepted: #<section> (default module), #<moduleId> (first tab), #design-system, #profile, #ustawienia (languages),
  * #dashboard/moduly (the teacher's panel, tab "Moduły"),
  * #dashboard/<studentId> (teacher looking at one learner, /fiszki opens their cards, /zadania their homework, /<moduleId> their progress on that module),
- * #powiadomienia (the notifications), #matura (the exam: dates, passing, the exam map, rules), #matura/proba-ustna (the mock oral exam),
+ * #powiadomienia (the notifications), #matura (dates, passing, the exam map, rules), #egzamin (the mock exams), #egzamin/p1 (before a paper starts),
+ * #egzamin/proba/<attempt> (the exam itself), #egzamin/wynik/<attempt> (its result), #egzamin/odpowiedzi/p1 (a paper with its answers, for the teacher), #egzamin/ustny (the mock oral exam),
  * #fiszki (all decks), #fiszki/powtorka (review of all decks), #fiszki/<moduleId>[/<cardId>] (one deck),
  * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework),
  * #zadania (the homework of the class), #zadania/<homeworkId>/<studentId> (one learner's work on it).
@@ -33,7 +34,7 @@ import { routeOf } from './userRoute';
 export const moduleSections: SectionType[] = ['opis-foto', 'rola', 'material', 'gramatyka', 'slownictwo', 'srodki', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'];
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
-export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura'];
+export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura', 'egzamin'];
 /** 'lekcja' is a page of a module but not a task of the course: it has no homework address and no page on the site. */
 const validSections: SectionType[] = [...moduleSections, 'lekcja', ...standaloneSections];
 export const DEFAULT_MODULE = allModules[0].id;
@@ -72,8 +73,15 @@ const OLD_SECTION: Record<UnitSection, SectionType> = {
   listening: 'sluchanie',
   writing: 'pisanie',
 };
-/** Second segment of #matura: the mock oral exam (Spec - Egzamin i luki §7.5). */
-export const ORAL_MOCK_ITEM = 'proba-ustna';
+/** Second segment of #egzamin: the mock oral exam. It used to be #matura/proba-ustna; the old address still opens. */
+export const ORAL_MOCK_ITEM = 'ustny';
+const OLD_ORAL_MOCK = 'proba-ustna';
+/** Second segment of #egzamin before an attempt's id: the exam itself, and its result. */
+const ATTEMPT_PAGES = ['proba', 'wynik'] as const;
+/** 'odpowiedzi', before the paper's id: the paper with its answers, for the teacher. */
+export type ExamPage = (typeof ATTEMPT_PAGES)[number] | 'odpowiedzi';
+const PAPER_ID = /^[pr][1-9]$/;
+export const isExamItem = (item: string): boolean => item === ORAL_MOCK_ITEM || PAPER_ID.test(item);
 /** The three sections of the Mówienie tab, in the order of the exam. */
 export const SPEAKING_SECTIONS: SectionType[] = ['rola', 'opis-foto', 'material'];
 export const isSpeakingSection = (s: SectionType) => SPEAKING_SECTIONS.includes(s);
@@ -100,6 +108,8 @@ export interface Route {
   lessonId?: string;
   /** Grammar only, with the item "test": the id of the exercise or the one question of the test the address points at. */
   task?: string;
+  /** Exam only: what the item is the id of; without it the item is a paper or the oral exam. */
+  examPage?: ExamPage;
   /** Lessons only: the open tab of the lesson. */
   unitSection?: UnitSection;
 }
@@ -159,7 +169,13 @@ export const parseHash = (hash: string, sees?: boolean): Route => {
     return { moduleId: DEFAULT_MODULE, section: 'zadania' };
   }
   if (a === 'zajecia') return { moduleId: DEFAULT_MODULE, section: 'zajecia' };
-  if (a === 'matura') return { moduleId: DEFAULT_MODULE, section: 'matura', item: b === ORAL_MOCK_ITEM ? b : undefined };
+  if (a === 'egzamin') {
+    if (b === 'odpowiedzi') return c && PAPER_ID.test(c) ? { moduleId: DEFAULT_MODULE, section: 'egzamin', examPage: b, item: c } : { moduleId: DEFAULT_MODULE, section: 'egzamin' };
+    const examPage = ATTEMPT_PAGES.find((p) => p === b);
+    if (examPage) return c && UUID.test(c) ? { moduleId: DEFAULT_MODULE, section: 'egzamin', examPage, item: c.toLowerCase() } : { moduleId: DEFAULT_MODULE, section: 'egzamin' };
+    return { moduleId: DEFAULT_MODULE, section: 'egzamin', item: b && isExamItem(b) ? b : undefined };
+  }
+  if (a === 'matura') return b === OLD_ORAL_MOCK ? { moduleId: DEFAULT_MODULE, section: 'egzamin', item: ORAL_MOCK_ITEM } : { moduleId: DEFAULT_MODULE, section: 'matura' };
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
   if (a === 'profile') return { moduleId: DEFAULT_MODULE, section: 'profile' };
   if (isModuleId(a)) {
@@ -186,7 +202,7 @@ export const toHash = (r: Route): string => {
   if (r.section === 'fiszki-hub') return r.item ? `fiszki/${r.item}` : 'fiszki';
   if (r.section === 'kalendarz') return r.lessonId ? `kalendarz/${LESSON_SEGMENT}/${r.lessonId}` : r.item ? `kalendarz/${r.item}` : 'kalendarz';
   if (r.section === 'zadania') return r.item && r.viewUserId ? `zadania/${r.item}/${r.viewUserId}` : 'zadania';
-  if (r.section === 'matura') return r.item ? `matura/${r.item}` : 'matura';
+  if (r.section === 'egzamin') return ['egzamin', r.examPage, r.item].filter(Boolean).join('/');
   if (r.fromHub) return r.item ? `fiszki/${r.moduleId}/${r.item}` : `fiszki/${r.moduleId}`;
   if (isStandalone(r.section)) return r.section;
   if (r.unitSection) return `${r.moduleId}/${r.section}/${r.item}/${UNIT_SECTION_SLUGS[r.unitSection]}`;

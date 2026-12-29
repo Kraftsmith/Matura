@@ -11,14 +11,14 @@ import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import type { I18nKey } from './i18n';
 import { pictureOf, questionItem } from './pictureAnchors';
 import { unitsByModule } from './data/courseUnits';
-import { UNIT_DECK_PREFIX, isModuleId, moduleSections, validItem } from './routing';
+import { ORAL_MOCK_ITEM, UNIT_DECK_PREFIX, isExamItem, isModuleId, moduleSections, validItem } from './routing';
 import { findTestExercise, orderedTasks, questionsAt, testExercises } from './testOrder';
 
 /**
  * A homework target is a page of the course written as its route: "czlowiek/slownictwo/czl-txt-2",
  * "czlowiek/gramatyka/test", "czlowiek/gramatyka/test/cw-gram-3-p" (one exercise of it),
  * "czlowiek/pisanie", "czlowiek/rola" and "czlowiek/material" (oral tasks 1 and 3), "czlowiek/opis-foto/czl-foto-2" (a picture of a lesson),
- * "fiszki/czlowiek" (a deck), "czlowiek/fiszki/lekcja-2" (the words of a lesson). The same string opens the page.
+ * "egzamin/p1" and "egzamin/ustny" (the mock exams, which belong to no module), "fiszki/czlowiek" (a deck), "czlowiek/fiszki/lekcja-2" (the words of a lesson). The same string opens the page.
  * Not offered any more, but homework given before keeps them: one question of the test ("czlowiek/gramatyka/test/test-4")
  * and one question of the examiner ("czlowiek/opis-foto/pytanie-2").
  */
@@ -31,12 +31,16 @@ export interface CourseTarget {
 }
 
 /** What the site can tell about the work: counted by itself, or only by hand. */
-export type TargetKind = 'gap' | 'exercise' | 'test' | 'task' | 'essay' | 'deck' | 'manual';
+export type TargetKind = 'gap' | 'exercise' | 'test' | 'task' | 'essay' | 'deck' | 'exam' | 'manual';
+
+/** In the place of the module's id. */
+const EXAM = 'egzamin';
 
 export const parseTarget = (target: string): CourseTarget | undefined => {
   const [a, b, c, d, e] = target.split('/');
   if (e !== undefined) return undefined;
   if (a === 'fiszki') return b && isModuleId(b) && c === undefined ? { moduleId: b, section: 'fiszki' } : undefined;
+  if (a === EXAM) return b && c === undefined && isExamItem(b) ? { moduleId: EXAM, section: 'egzamin', item: b } : undefined;
   if (!isModuleId(a) || !b || !moduleSections.includes(b as SectionType)) return undefined;
   // Of a module's own deck pages only the words of one lesson are a target; the whole deck is "fiszki/<module>".
   if (b === 'fiszki' && !c?.startsWith(UNIT_DECK_PREFIX)) return undefined;
@@ -65,6 +69,7 @@ export const homeworkHref = (target: string, level?: ExamLevel): string => {
 };
 
 export const targetKind = (t: CourseTarget): TargetKind => {
+  if (t.section === 'egzamin') return 'exam';
   if (t.section === 'slownictwo' && t.item) return vocabularyExercisesByText[t.item] ? 'gap' : 'manual';
   if ((t.section === 'srodki' || t.section === 'sluchanie' || t.section === 'czytanie') && t.item) return 'exercise';
   if (t.section === 'gramatyka' && t.item === 'test') return t.task ? 'task' : 'test';
@@ -90,6 +95,7 @@ export const sectionKey: Record<string, I18nKey> = {
 };
 
 export interface TargetLabel {
+  /** Empty for an exam. */
   topic: string;
   section: I18nKey;
   /** The text's title, the rule's title, "Test", or the exercise number with its language function. */
@@ -106,6 +112,10 @@ export interface TargetLabel {
 
 /** Pieces of a target's name; the component joins them with the UI dictionary. */
 export const describeTarget = (t: CourseTarget): TargetLabel | undefined => {
+  if (t.section === 'egzamin') {
+    if (t.item === ORAL_MOCK_ITEM) return { topic: '', section: 'exam.oral.section', item: { text: '', key: 'exam.oral.title' } };
+    return { topic: '', section: t.item?.[0] === 'r' ? 'exam.written.R' : 'exam.written.P', item: { text: '', key: 'exam.paper', n: Number(t.item?.slice(1)) } };
+  }
   const module = allModules.find((m) => m.id === t.moduleId);
   if (!module) return undefined;
   const label: TargetLabel = { topic: module.titlePl, section: sectionKey[t.section] };

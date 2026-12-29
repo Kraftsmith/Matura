@@ -1,3 +1,4 @@
+import { paperById } from './exam/papers.js';
 import { db } from './http.js';
 import { toHomework, toLesson, type Row } from './scheduleShapes.js';
 import { parseTarget } from './targets.js';
@@ -47,7 +48,8 @@ export interface ItemInput {
   text: string;
 }
 
-export const parseItems = (v: unknown): ItemInput[] | null => {
+/** `had`: links the homework holds already; they stay even if the paper has been taken back from release since. */
+export const parseItems = (v: unknown, had: readonly unknown[] = []): ItemInput[] | null => {
   if (!Array.isArray(v) || v.length > MAX_ITEMS) return null;
   const items: ItemInput[] = [];
   for (const raw of v) {
@@ -59,13 +61,19 @@ export const parseItems = (v: unknown): ItemInput[] | null => {
       if (!clean || clean.length > MAX_ITEM_TEXT) return null;
       items.push({ id, kind, target: null, text: clean });
     } else if (kind === 'link') {
-      if (!parseTarget(target) || clean.length > MAX_LINK_COMMENT) return null;
+      if (!(had.includes(target) || givable(target)) || clean.length > MAX_LINK_COMMENT) return null;
       items.push({ id, kind, target: target as string, text: clean });
     } else {
       return null;
     }
   }
   return items;
+};
+
+/** A paper nobody has sat against the clock yet, or one that does not exist, opens for no learner. */
+const givable = (target: unknown): boolean => {
+  const t = parseTarget(target);
+  return !!t && (t.section !== 'egzamin' || t.item === 'ustny' || paperById(t.item)?.released === true);
 };
 
 export const uuidArray = (ids: string[]) => `{${ids.join(',')}}`;

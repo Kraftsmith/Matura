@@ -36,7 +36,7 @@ export default function GuestBar({ registerHref, loginHref, appHref }: GuestBarP
   if (who === 'account') {
     return (
       <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-tint bg-primary-tint px-4 py-3 text-sm text-primary-hover">
-        <span>Masz konto. Otwórz ten temat w aplikacji, tam postęp zapisze się na koncie.</span>
+        <span>Masz konto. Otwórz ten moduł w aplikacji, tam praca zapisze się na koncie.</span>
         <a href={appHref} className="font-semibold text-primary underline-offset-2 hover:underline">
           Otwórz w aplikacji →
         </a>
@@ -46,10 +46,10 @@ export default function GuestBar({ registerHref, loginHref, appHref }: GuestBarP
 
   return (
     <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-hero px-4 py-3 text-sm text-ink-2">
-      <span>Przeglądasz bez konta. Postęp zapisuje się tylko w tej przeglądarce.</span>
+      <span>Zapisano tylko w tej przeglądarce. Jeśli wyczyścisz jej dane albo zmienisz urządzenie, Twoja praca zniknie.</span>
       <span className="flex flex-wrap items-center gap-3">
         <a href={registerHref} className="font-semibold text-primary underline-offset-2 hover:underline">
-          Załóż konto, a go przeniesiemy
+          Zapisz na koncie
         </a>
         <a href={loginHref} className="text-ink-2 underline-offset-2 hover:underline">
           Zaloguj się

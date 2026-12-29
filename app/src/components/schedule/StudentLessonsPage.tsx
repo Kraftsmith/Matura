@@ -9,7 +9,8 @@ import { useProgress } from '../../useProgress';
 import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
-import { homeworkHref } from '../../courseTargets';
+import { useCanOpen } from '../../access';
+import { homeworkHref, parseTarget } from '../../courseTargets';
 import { Button, Card, SectionTitle } from '../ui';
 import { MyHomeworkCard } from './HomeworkBlock';
 import { ItemLine, StatusChip } from './common';
@@ -20,6 +21,7 @@ import { useOpenHomework } from './useOpenHomework';
 const StudentLessonsPage: React.FC = () => {
   const { t } = useSettings();
   const { user } = useUser();
+  const canOpen = useCanOpen();
   const locale = useLocale();
   const group = useGroupLabel();
   const { myLessons, myHomework, status, refresh } = useSchedule();
@@ -104,14 +106,12 @@ const StudentLessonsPage: React.FC = () => {
                     {t('zaj.homeworkFromLesson')} · {t('hw.due', { date: formatMoment(h.dueAt, locale) })}
                   </p>
                   <ul className="divide-y divide-line-soft">
-                    {h.items.map((item) => (
-                      <ItemLine
-                        key={item.id}
-                        item={item}
-                        status={myItemStatus(h, item, state)}
-                        href={item.kind === 'link' && item.target ? homeworkHref(item.target, user.level) : undefined}
-                      />
-                    ))}
+                    {h.items.map((item) => {
+                      const status = myItemStatus(h, item, state);
+                      const target = item.kind === 'link' ? item.target : undefined;
+                      const page = target ? parseTarget(target) : undefined;
+                      return <ItemLine key={item.id} item={item} status={status} href={status.evidence.href ?? (target ? homeworkHref(target, user.level) : undefined)} closed={status.state !== 'done' && !!page && page.section !== 'egzamin' && !canOpen(page.moduleId)} />;
+                    })}
                   </ul>
                 </div>
               ))}

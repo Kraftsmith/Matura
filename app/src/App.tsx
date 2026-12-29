@@ -1,3 +1,5 @@
+import { sendAll } from './exam/outbox';
+import { mayLeave } from './leaveGuard';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
@@ -6,12 +8,14 @@ import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { listeningSetsByModule } from './data/listening';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { ClosedModule } from './components/ClosedModule';
 import { ModuleHeader } from './components/ModuleHeader';
 import { UnitHeader, UnitModuleHeader } from './components/unit/UnitHeader';
 import { ModuleWords, UnitsTab } from './components/unit/ModuleTabs';
 import { UnitSectionPage } from './components/unit/UnitSectionPage';
 import { learnersHaveUnits } from './data/courseUnits';
 import { hasUnits, placeOf, unitsOf } from './units';
+import { AccountNeeded } from './components/AccountNeeded';
 import { DashboardView } from './components/DashboardView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { DeckPage, DeckTabActions, FlashcardsHubView, ReviewSession } from './components/FlashcardsHubView';
@@ -20,7 +24,6 @@ import { PictureDescriptionView } from './components/PictureDescriptionView';
 import { SpeakingNav } from './components/speaking/SpeakingNav';
 import { RolePlayView } from './components/speaking/RolePlay';
 import { StimulusView } from './components/speaking/Stimulus';
-import { OralMockView } from './components/speaking/OralMockView';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { GrammarSectionView } from './components/GrammarSectionView';
 import { VocabularyView } from './components/VocabularyView';
@@ -40,7 +43,9 @@ import { HomeworkBanner } from './components/schedule/HomeworkBanner';
 import { ChevronRight } from 'lucide-react';
 import { useProgress } from './useProgress';
 import { EXERCISE_PASS_SCORE } from './progress-context';
+import { useCanOpen } from './access';
 import { useUser } from './useUser';
+import { isGuest } from './guest/guestUser';
 import { useSettings } from './useSettings';
 import { useSchedule } from './useSchedule';
 import { useTeacherCards } from './useTeacherCards';
@@ -48,6 +53,7 @@ import { deckCounts, deckOf } from './decks';
 import { myHomeworkProgress } from './homework';
 import { useNow } from './useNow';
 import { pictureOf, pictureTarget } from './pictureAnchors';
+import { routeOf } from './userRoute';
 import { DEFAULT_MODULE, ORAL_MOCK_ITEM, PANEL_MODULES_ITEM, REVIEW_ITEM, TEACHER_FILTER_ITEM, defaultSectionOf, isSpeakingSection, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
 
 // Loaded only for the role the server gave: a learner's browser never receives this code.
@@ -57,15 +63,26 @@ const CalendarPage = lazy(() => import('./components/schedule/CalendarPage'));
 const HomeworkListPage = lazy(() => import('./components/teacher/HomeworkListPage'));
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
 
+const ExamHomePage = lazy(() => import('./components/exam/ExamHomePage'));
+const ExamResultPage = lazy(() => import('./components/exam/ExamResultPage'));
+const ExamKeyPage = lazy(() => import('./components/exam/ExamKeyPage'));
+const OralExamPage = lazy(() => import('./components/exam/OralExamPage'));
+const ExamRunPage = lazy(() => import('./components/exam/ExamRunPage'));
+
+const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'zadania', 'kalendarz'];
+
 export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [handbookOpen, setHandbookOpen] = useState(false);
+  /** The oral exam is going on: it takes the whole screen, as the written one does. */
+  const [oralRunning, setOralRunning] = useState(false);
   const { user, students, classLoaded, markSignedOut } = useUser();
   const { t } = useSettings();
   const { state: progress, setCardStatus, saveTestResult, saveExerciseResult, touchModule } = useProgress();
   const schedule = useSchedule();
   const now = useNow();
   const isTeacher = user.role === 'teacher';
+  const guest = isGuest(user);
   // Learners get the lessons of a module once its content is complete (courseUnits.ts); the teacher and the dev server see them all.
   const unitsOn = isTeacher || import.meta.env.DEV ? true : undefined;
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash, unitsOn));
@@ -74,21 +91,29 @@ export function App() {
 
   const { moduleId: currentModuleId, section: activeSection } = route;
   const inFiszkiModule = activeSection === 'fiszki-hub' || !!route.fromHub;
-  const inModulePage = !isStandalone(activeSection) && !route.fromHub;
+  const canOpen = useCanOpen();
+  const openModules = useMemo(() => allModules.filter((m) => canOpen(m.id)), [canOpen]);
+  /** Any page of a module that takes a subscription, by whatever address: its contents and the price stand there instead. */
+  const closed = !isStandalone(activeSection) && !canOpen(currentModuleId);
+  const inModulePage = !isStandalone(activeSection) && !route.fromHub && !closed;
   // In a module with lessons a task opens on the page of its lesson; the old pages stay for what is wider than one lesson.
   const withUnits = (unitsOn ?? learnersHaveUnits(currentModuleId)) && inModulePage && hasUnits(currentModuleId);
   const place = withUnits ? placeOf(route) : undefined;
   const moduleTab = !withUnits || place ? undefined : activeSection === 'lekcja' ? 'units' : activeSection === 'fiszki' && !route.item ? 'words' : undefined;
   /** The old page to show, if any. */
-  const shownSection = place || moduleTab ? undefined : activeSection;
+  const shownSection = closed || place || moduleTab ? undefined : activeSection;
 
   useEffect(() => {
-    const onHashChange = (e: HashChangeEvent) => setRoute(parseHash(new URL(e.newURL).hash, unitsOn));
+    const onHashChange = (e: HashChangeEvent) => {
+      if (mayLeave()) setRoute(parseHash(new URL(e.newURL).hash, unitsOn));
+      else window.history.pushState(null, '', e.oldURL);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [unitsOn]);
 
   const navigate = useCallback((next: Route) => {
+    if (!mayLeave()) return;
     setRoute(next);
     window.location.hash = toHash(next);
   }, []);
@@ -98,17 +123,22 @@ export function App() {
     // Only the teacher can look at another learner's page; for a student the extra segment is dropped.
     const shown = isTeacher ? route : { ...route, viewUserId: undefined, item: route.section === 'dashboard' ? undefined : route.item };
     const canonical = `#${toHash(shown)}`;
-    if (window.location.hash !== canonical) window.history.replaceState(null, '', canonical);
-  }, [route, isTeacher]);
+    // A closed page keeps the address it was opened by: the homework on it is found by that.
+    if (!closed && window.location.hash !== canonical) window.history.replaceState(null, '', canonical);
+  }, [route, isTeacher, closed]);
+
+  // Pages that are about an account: a guest has none and reads why it is needed.
+  const forAccount = guest && ACCOUNT_PAGES.includes(activeSection);
 
   // The calendar is the teacher's, the lessons page the learner's: the other role lands on its dashboard.
   useEffect(() => {
+    if (guest) return;
     // oxlint-disable-next-line react/set-state-in-effect
     if ((activeSection === 'kalendarz' && !isTeacher) || (activeSection === 'zajecia' && isTeacher)) navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
     // A learner's own homework is on the lessons page.
     // oxlint-disable-next-line react/set-state-in-effect
     if (activeSection === 'zadania' && !isTeacher) navigate({ moduleId: DEFAULT_MODULE, section: 'zajecia' });
-  }, [activeSection, isTeacher, navigate]);
+  }, [activeSection, isTeacher, guest, navigate]);
 
   // Remember the module the learner worked in last, so the dashboard can offer "Kontynuuj".
   useEffect(() => {
@@ -126,7 +156,7 @@ export function App() {
   const handleOpenDeck = (moduleId: string) => navigate({ moduleId, section: 'fiszki', fromHub: true });
   const handleOpenReview = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub', item: REVIEW_ITEM });
   const handleOpenHub = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub' });
-  const handleOpenMatura = () => navigate({ moduleId: DEFAULT_MODULE, section: 'matura' });
+  const handleOpenExam = () => navigate({ moduleId: DEFAULT_MODULE, section: 'egzamin' });
   const handleBackToClass = () => navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
   const handleOpenLesson = useCallback((id: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', lessonId: id }), [navigate]);
   const handleCalendar = useCallback((day: string | undefined, lessonId?: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', item: day, lessonId }), [navigate]);
@@ -151,10 +181,10 @@ export function App() {
       const counts = deckCounts(decks[m.id], progress.modules[m.id]);
       mastered[m.id] = counts.mastered;
       sizes[m.id] = decks[m.id].length;
-      review += counts.review;
+      if (canOpen(m.id)) review += counts.review;
     }
     return { masteredCardsMap: mastered, deckSizeMap: sizes, reviewCount: review };
-  }, [decks, progress]);
+  }, [decks, progress, canOpen]);
 
   const testScoresMap = useMemo(() => {
     const map: Record<string, number> = {};
@@ -236,19 +266,40 @@ export function App() {
     />
   );
 
-  const banner = !isTeacher && (inModulePage || route.fromHub) ? <HomeworkBanner targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : pageTargets(route)} /> : null;
+  // A closed page has one content for every address, but homework is found by the exact one.
+  const banner = !isTeacher && (inModulePage || route.fromHub || closed) ? <HomeworkBanner closed={closed} targets={place ? [...new Set([...pageTargets(route), ...place.unit.sections[place.section]])] : closed ? [...pageTargets(route), routeOf(window.location.hash)] : pageTargets(route)} /> : null;
+
+  // Exam work that waited for a connection goes out on any page: the server takes it for 24 hours only.
+  useEffect(() => {
+    if (guest) return;
+    const go = () => void sendAll(user.id);
+    go();
+    window.addEventListener('online', go);
+    return () => window.removeEventListener('online', go);
+  }, [guest, user.id]);
+
+  // The exam has a screen of its own: no menu, no dictionary, no cards.
+  if (activeSection === 'egzamin' && route.examPage === 'proba' && route.item && !guest)
+    return (
+      <Suspense fallback={null}>
+        <ExamRunPage key={route.item} attemptId={route.item} />
+      </Suspense>
+    );
 
   return (
     <FlashcardDialogProvider teacherSignedIn={isTeacher ? true : undefined} signIn={null} onSignedOut={markSignedOut}>
     <div className="flex min-h-screen flex-col bg-page font-sans text-ink antialiased">
+      {!oralRunning && (
       <Navbar
         activeSection={activeSection}
         onOpenHandbook={() => setHandbookOpen(true)}
         onOpenSidebar={() => setSidebarOpen(true)}
         onSectionChange={handleSectionChange}
       />
+      )}
 
       <div className="flex w-full flex-1">
+        {!oralRunning && (
         <Sidebar
           modules={allModules}
           currentModuleId={isStandalone(activeSection) || inFiszkiModule ? null : currentModuleId}
@@ -256,7 +307,7 @@ export function App() {
           deckSizeMap={deckSizeMap}
           reviewCount={reviewCount}
           fiszkiActive={inFiszkiModule}
-          maturaActive={activeSection === 'matura'}
+          examActive={activeSection === 'egzamin' || activeSection === 'matura'}
           testScoresMap={testScoresMap}
           isTeacher={isTeacher}
           dashboardActive={activeSection === 'dashboard'}
@@ -268,14 +319,15 @@ export function App() {
           onSelectModule={handleModuleChange}
           onSelectDashboard={handleBackToClass}
           onSelectFiszki={handleOpenHub}
-          onSelectMatura={handleOpenMatura}
+          onSelectExam={handleOpenExam}
           onSelectSchedule={handleOpenSchedule}
           onSelectHomework={handleOpenHomework}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
+        )}
 
-        <main className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <main className={`w-full min-w-0 flex-1 ${oralRunning ? '' : 'p-4 sm:p-6 lg:p-8'}`}>
           {activeSection === 'design-system' && (
             <nav className="mb-6 flex items-center gap-1.5 text-sm text-ink-2" aria-label={t('misc.path')}>
               <a href="#dashboard" className="hover:text-primary hover:underline">
@@ -310,7 +362,11 @@ export function App() {
 
           {banner}
 
+          {closed && <ClosedModule module={currentModule} />}
+
           {dashboard}
+
+          {forAccount && <AccountNeeded about={activeSection === 'zajecia' || activeSection === 'zadania' ? 'teacher' : 'account'} />}
 
           {place && <UnitSectionPage key={`${place.unit.id}-${place.section}`} module={currentModule} place={place} deck={currentDeck} onScoreSave={handleScoreSave} />}
           {moduleTab === 'units' && <UnitsTab module={currentModule} />}
@@ -328,13 +384,13 @@ export function App() {
             </Suspense>
           )}
 
-          {activeSection === 'zajecia' && !isTeacher && (
+          {activeSection === 'zajecia' && !isTeacher && !guest && (
             <Suspense fallback={null}>
               <StudentLessonsPage />
             </Suspense>
           )}
 
-          {activeSection === 'fiszki-hub' && (route.item === REVIEW_ITEM ? <ReviewSession modules={allModules} /> : <FlashcardsHubView modules={allModules} />)}
+          {activeSection === 'fiszki-hub' && (route.item === REVIEW_ITEM ? <ReviewSession modules={openModules} /> : <FlashcardsHubView modules={openModules} closed={allModules.length - openModules.length} />)}
 
           {shownSection === 'fiszki' &&
             (route.fromHub ? (
@@ -411,13 +467,23 @@ export function App() {
 
           {activeSection === 'design-system' && <DesignSystemShowcase />}
 
-          {activeSection === 'matura' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : <MaturaView />)}
+          {activeSection === 'matura' && <MaturaView />}
 
-          {activeSection === 'profile' && <ProfilePage />}
+          {activeSection === 'egzamin' && (route.item === ORAL_MOCK_ITEM ? (
+            <Suspense fallback={null}>
+              <OralExamPage onRunning={setOralRunning} />
+            </Suspense>
+          ) : (
+            <Suspense fallback={null}>
+              {route.examPage === 'wynik' && route.item && !guest ? <ExamResultPage key={route.item} attemptId={route.item} /> : route.examPage === 'odpowiedzi' && route.item && isTeacher ? <ExamKeyPage key={route.item} paperId={route.item} /> : <ExamHomePage paperId={route.examPage ? undefined : route.item} />}
+            </Suspense>
+          ))}
+
+          {activeSection === 'profile' && !guest && <ProfilePage />}
 
           {activeSection === 'ustawienia' && <SettingsPage />}
 
-          {activeSection === 'powiadomienia' && <NotificationsPage />}
+          {activeSection === 'powiadomienia' && !guest && <NotificationsPage />}
         </main>
       </div>
 

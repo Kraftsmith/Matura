@@ -2,7 +2,8 @@
 //
 //   npm run audio:build -- --dry-run            what would be made, no key needed
 //   npm run audio:build -- --module czlowiek    one topic only (the owner listens to Człowiek first)
-//   npm run audio:build                          every topic
+//   npm run audio:build -- --module egzamin     the mock exam papers and the short trial only
+//   npm run audio:build                          every topic and every paper
 //
 // One file per line of a recording: app/public/audio/<topic>/<recording id>-<line>.mp3, listed in
 // app/src/data/audioManifest.json with a hash of the voice, model and text. A line is made again only when its hash
@@ -13,13 +14,14 @@
 // in the data ('gb-f-1', 'us-m-1'…) in scripts/audio-voices.json: { "id", "model", "stability" }, chosen by listening:
 // with eleven_v3 a stability of 1 keeps the reading calm, without sighs and acting.
 // ffmpeg on PATH brings every voice to the same loudness (-16 LUFS) and writes the final file.
-// Node 24 runs the TypeScript data file directly.
+// Node 24 runs the TypeScript data file directly; the papers belong to the server code, so Vite loads them.
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runnerImport } from 'vite';
 import { listeningSetsByModule } from '../src/data/listening.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +31,7 @@ const publicDir = join(root, 'public');
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
+const EXAM = 'egzamin';
 const onlyModule = args.includes('--module') ? args[args.indexOf('--module') + 1] : undefined;
 
 const OUTPUT_FORMAT = 'mp3_44100_128';
@@ -90,13 +93,31 @@ const speak = async (l) => {
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 const voices = existsSync(voicesPath) ? JSON.parse(readFileSync(voicesPath, 'utf8')) : {};
 
+/** Every line of the mock exam papers and of the short trial, under the names the exam asks for. */
+const examLines = async () => {
+  const load = async (path) => (await runnerImport(join(root, path), { root, configFile: false, logLevel: 'error' })).module;
+  const { papers } = await load('api/_lib/exam/papers.ts');
+  const { clipKey } = await load('api/_lib/exam/paper.ts');
+  const { trial, TRIAL_ID } = await load('api/_lib/trial/content.ts');
+  return [...papers, { id: TRIAL_ID, recordings: trial.recordings }].flatMap((p) =>
+    p.recordings.flatMap(({ task, texts }) =>
+      texts.flatMap(({ lines: own }, t) =>
+        own.map((line, i) => {
+          const name = clipKey(p.id, task, t, i);
+          return { moduleId: EXAM, key: name, file: `audio/${EXAM}/${name.replace('/', '-')}.mp3`, voiceName: line.voice, text: line.text };
+        }),
+      ),
+    ),
+  );
+};
+
 /** Every line of every recording, with where its file goes. */
-const lines = Object.entries(listeningSetsByModule)
-  .filter(([moduleId]) => !onlyModule || moduleId === onlyModule)
+const everyLine = Object.entries(listeningSetsByModule)
   .flatMap(([moduleId, sets]) =>
     sets.flatMap((set) =>
       set.recordings.flatMap((rec) =>
         rec.lines.map((line, i) => ({
+          moduleId,
           key: `${rec.id}/${i}`,
           file: `audio/${moduleId}/${rec.id}-${i}.mp3`,
           voiceName: line.voice,
@@ -104,14 +125,16 @@ const lines = Object.entries(listeningSetsByModule)
         })),
       ),
     ),
-  );
+  )
+  .concat(await examLines());
+const lines = everyLine.filter((l) => !onlyModule || l.moduleId === onlyModule);
 
 const missingVoices = [...new Set(lines.map((l) => l.voiceName))].filter((v) => !voices[v]?.id);
 const hashOf = (l) => createHash('sha256').update(`${voices[l.voiceName]?.id ?? l.voiceName}\n${voices[l.voiceName]?.model} ${voices[l.voiceName]?.stability}\n${spokenText(l.text)}`).digest('hex').slice(0, 16);
 const todo = lines.filter((l) => manifest[l.key]?.hash !== hashOf(l) || !existsSync(join(publicDir, manifest[l.key].file)));
 
 // Lines that are gone from the data; with --module, only that topic's.
-const known = new Set(Object.values(listeningSetsByModule).flatMap((sets) => sets.flatMap((s) => s.recordings.flatMap((r) => r.lines.map((_, i) => `${r.id}/${i}`)))));
+const known = new Set(everyLine.map((l) => l.key));
 const stale = Object.keys(manifest).filter((k) => !known.has(k) && (!onlyModule || manifest[k].file.startsWith(`audio/${onlyModule}/`)));
 
 console.log(`${lines.length} lines, ${todo.length} to make, ${stale.length} to delete.`);
