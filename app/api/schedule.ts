@@ -333,7 +333,8 @@ const patchHomework: Handler = async (req, teacher, params) => {
   if (!row) return notFound();
   const body = await readBody(req);
   const klass = await classStudentIds(teacher.id);
-  const parsed = 'items' in body ? parseItems(body.items) : undefined;
+  const had = (await db()`select target from homework_items where homework_id = ${row.id as string} and kind = 'link'`).map((r) => r.target);
+  const parsed = 'items' in body ? parseItems(body.items, had) : undefined;
   if ('dueAt' in body && !validInstant(body.dueAt)) return badRequest();
   if ('studentIds' in body && !inClass(body.studentIds, klass)) return badRequest();
   if ('items' in body && !parsed) return badRequest();

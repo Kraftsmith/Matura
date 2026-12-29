@@ -4,8 +4,8 @@ import { EXAM_MINUTES, type ExamPaper } from './paper.js';
 
 /** Answers typed without a connection before the end still arrive this long after it (contract D9). */
 export const LATE_HOURS = 24;
-/** The clock stands while the recording does not play, up to this long in all. */
-export const MAX_PAUSE_SECONDS = 2 * 60 * 60;
+/** The clock stands until the recording plays again. A week is no rule of the exam, only a bound for what the browser may send. */
+export const MAX_PAUSE_SECONDS = 7 * 24 * 60 * 60;
 export const MAX_ANSWER = 200;
 export const MAX_TEXT = 10_000;
 /** Lines of the recording, both plays; far above any paper. */
@@ -116,13 +116,13 @@ export const parsePatch = (v: unknown, paper: ExamPaper): AttemptPatch | null =>
   if (text !== undefined && (typeof text !== 'string' || text.length > MAX_TEXT)) return null;
   if (topicIndex !== undefined && topicIndex !== 0 && topicIndex !== 1) return null;
   const count = (x: unknown, max: number) => x === undefined || (typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= max);
-  if (!count(heard, MAX_HEARD) || !count(place, 3) || !count(paused, 24 * 60 * 60)) return null;
+  if (!count(heard, MAX_HEARD) || !count(place, 3) || !count(paused, MAX_PAUSE_SECONDS)) return null;
   return { answers: answers as Record<string, string>, text, topicIndex, heard, place, paused } as AttemptPatch;
 };
 
 /** False when the work is already handed in, broken off or too late. The end of an attempt the clock has closed does not move any more. */
 export const saveAttempt = async (id: string, p: AttemptPatch, submit = false): Promise<boolean> => {
-  const paused = Math.min(p.paused ?? 0, MAX_PAUSE_SECONDS);
+  const paused = p.paused ?? 0;
   const rows = await db()`
     update exam_attempts set
       answers = answers || ${JSON.stringify(p.answers ?? {})}::jsonb,

@@ -4,13 +4,14 @@ import { useNow } from '../useNow';
 import { abortExam } from './api';
 import { addUnsent, dropUnsent, send, unsent, type Unsent } from './outbox';
 import { ExamPlayer, recordingSteps, type RecordingStatus } from './recording';
+import { dropSpot, keepSpot, readSpot } from './spot';
 import type { AttemptPatch, ExamRun } from './types';
 
 const SAVE_AFTER_MS = 800;
 const RETRY_MS = 10_000;
 const BACK_ONLINE_MS = 6_000;
-/** The server lets the clock stand for two hours in all. */
-const MAX_PAUSE = 2 * 60 * 60;
+/** The most the server takes (MAX_PAUSE_SECONDS): a week. */
+const MAX_PAUSE = 7 * 24 * 60 * 60;
 const TEN_MINUTES = 600;
 
 export type Connection = 'ok' | 'offline' | 'server' | 'back' | 'signedOut';
@@ -46,11 +47,14 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
   /* ---------- Saving ---------- */
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const alive = useRef(true);
+  /** The work has been handed in here, though perhaps not yet sent. */
+  const handedIn = useRef(ending !== null);
   const flush = useCallback(async () => {
     clearTimeout(timer.current);
     const result = await send(userId, id);
     if (!alive.current) return;
-    if (result === 'closed') onClosed();
+    // Sent, with nothing left: another tab was first with the hand-in.
+    if (result === 'closed' || (result === 'sent' && handedIn.current && !unsent(userId, id))) onClosed();
     // Nothing to send says nothing about the connection.
     else if (result === 'sent') setConnection((c) => (c === 'ok' || c === 'back' || (c === 'offline' && !navigator.onLine) ? c : 'back'));
     else setConnection(result);
@@ -105,6 +109,7 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
     const heard = Math.max(first.heard, unsent(userId, id)?.heard ?? 0);
     const p = new ExamPlayer(steps, heard, {
       heard: (n) => change({ heard: n }),
+      spot: (s) => keepSpot(userId, id, s),
       status: (status, at) => {
         setRecording({ status, at });
         if (status === 'failed' && stopped.current === null) {
@@ -119,7 +124,7 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
       },
     });
     player.current = p;
-    p.start();
+    p.start(readSpot(userId, id));
     return () => p.stop();
   }, [steps, first, over, change, userId, id]);
   // While the clock stands the server learns it from time to time: the page may be closed before the sound is back.
@@ -138,6 +143,8 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
   const finish = useCallback(
     (why: 'time' | 'learner') => {
       setEnding(why);
+      handedIn.current = true;
+      dropSpot(userId, id);
       addUnsent(userId, id, { finish: true });
       void flush();
     },
@@ -195,6 +202,7 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
         return false;
       }
       dropUnsent(userId, id);
+      dropSpot(userId, id);
       return true;
     },
   };

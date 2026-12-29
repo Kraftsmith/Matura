@@ -271,7 +271,11 @@ export function App() {
 
   // Exam work that waited for a connection goes out on any page: the server takes it for 24 hours only.
   useEffect(() => {
-    if (!guest) void sendAll(user.id);
+    if (guest) return;
+    const go = () => void sendAll(user.id);
+    go();
+    window.addEventListener('online', go);
+    return () => window.removeEventListener('online', go);
   }, [guest, user.id]);
 
   // The exam has a screen of its own: no menu, no dictionary, no cards.

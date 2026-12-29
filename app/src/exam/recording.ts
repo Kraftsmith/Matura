@@ -52,6 +52,13 @@ export const unlockSound = () => {
 /** 'blocked': the browser waits for a click before it plays sound. 'failed': the file did not load. */
 export type RecordingStatus = 'reading' | 'playing' | 'failed' | 'blocked' | 'done';
 
+/** Where the recording is within one step: what is left of the silence before it, and how much of its sound has been heard. */
+export interface Spot {
+  at: number;
+  rest: number;
+  from: number;
+}
+
 /** Plays the steps in order. There is no pause, no way back and no third time. */
 export class ExamPlayer {
   private audio?: HTMLAudioElement;
@@ -61,8 +68,10 @@ export class ExamPlayer {
   /** When the silence before the current line ends, and what was left of it when the file failed. */
   private due = 0;
   private rest = 0;
+  /** Second of the current line the sound starts from: more than 0 after a line cut off in the middle. */
+  private from = 0;
   private readonly steps: readonly RecordingStep[];
-  private readonly on: { status: (s: RecordingStatus, at: number) => void; heard: (count: number) => void };
+  private readonly on: { status: (s: RecordingStatus, at: number) => void; heard: (count: number) => void; spot?: (s: Spot) => void };
   at: number;
 
   constructor(steps: readonly RecordingStep[], heard: number, on: ExamPlayer['on']) {
@@ -71,10 +80,11 @@ export class ExamPlayer {
     this.on = on;
   }
 
-  /** From the first line not heard yet, with the time to read the questions if that was cut short. */
-  start() {
+  /** From `spot`, the second it was cut off at. Without one (another browser): from the first line not heard yet, with its silence. */
+  start(spot?: Spot) {
     const step = this.steps[this.at];
-    this.run(this.at, this.at && step ? Math.max(RESUME_SECONDS, step.before) : undefined);
+    if (step && spot?.at === this.at) this.run(this.at, Math.max(RESUME_SECONDS, spot.rest), spot.from);
+    else this.run(this.at, this.at && step ? Math.max(RESUME_SECONDS, step.before) : undefined);
   }
 
   /** After a click: a file that did not load, or a browser that wanted the click. Nothing is reported until the sound really plays, because the clock of the exam stands on it. */
@@ -83,7 +93,7 @@ export class ExamPlayer {
     const my = this.token;
     const step = this.steps[this.at];
     const url = step && fileOf(step.clip.key);
-    if (!url) return this.run(this.at, this.rest);
+    if (!url) return this.run(this.at, this.rest, this.from);
     const audio = examAudio();
     this.audio = audio;
     audio.src = url;
@@ -94,7 +104,7 @@ export class ExamPlayer {
         audio.pause();
         audio.currentTime = 0;
         audio.muted = false;
-        this.run(this.at, this.rest);
+        this.run(this.at, this.rest, this.from);
       },
       (e: unknown) => {
         if (my !== this.token) return;
@@ -109,7 +119,7 @@ export class ExamPlayer {
     clearTimeout(this.timer);
     clearInterval(this.watch);
     if (this.audio) {
-      this.audio.onended = this.audio.onerror = this.audio.onpause = null;
+      this.audio.onended = this.audio.onerror = this.audio.onpause = this.audio.onloadedmetadata = null;
       this.audio.pause();
       this.audio = undefined;
     }
@@ -124,10 +134,11 @@ export class ExamPlayer {
     return (step.line + part) / step.lines;
   }
 
-  private run(index: number, lead?: number) {
+  private run(index: number, lead?: number, from = 0) {
     this.stop();
     const my = this.token;
     this.at = index;
+    this.from = from;
     const step = this.steps[index];
     if (!step) {
       this.on.status('done', index);
@@ -135,6 +146,8 @@ export class ExamPlayer {
     }
     const wait = lead ?? step.before;
     this.due = Date.now() + wait * 1000;
+    const tell = () => this.on.spot?.({ at: index, rest: Math.max(0, (this.due - Date.now()) / 1000), from: this.from });
+    this.watch = setInterval(tell, 1000);
     this.on.status(step.reading && wait > RESUME_SECONDS ? 'reading' : 'playing', index);
     const next = () => {
       if (my !== this.token) return;
@@ -169,12 +182,17 @@ export class ExamPlayer {
     audio.muted = false;
     audio.preload = 'auto';
     if (audio.error || !audio.src.endsWith(url)) audio.src = url;
-    else audio.currentTime = 0;
+    audio.currentTime = from;
+    // Again: a phone forgets a place set before the file is there.
+    audio.onloadedmetadata = () => {
+      if (audio.currentTime < from) audio.currentTime = from;
+    };
     audio.onerror = () => fail('failed');
     this.audio = audio;
     const play = () => audio.play().catch((e: unknown) => fail(e instanceof DOMException && e.name === 'NotAllowedError' ? 'blocked' : 'failed'));
     this.timer = setTimeout(() => {
       this.on.status('playing', index);
+      clearInterval(this.watch);
       audio.onended = next;
       // Paused by a media key or a headset: the exam recording cannot be stopped.
       audio.onpause = () => {
@@ -186,6 +204,8 @@ export class ExamPlayer {
       this.watch = setInterval(() => {
         still = audio.currentTime === last ? still + 1 : 0;
         last = audio.currentTime;
+        if (last > this.from) this.from = last;
+        tell();
         if (still >= STALL_SECONDS && !audio.ended) fail('failed');
       }, 1000);
     }, wait * 1000);

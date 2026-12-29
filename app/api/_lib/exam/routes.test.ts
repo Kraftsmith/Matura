@@ -101,6 +101,17 @@ describe('before the end', () => {
     for (const a of answers) expect(a.raw.replaceAll('SECRETevidence', '')).not.toMatch(/SECRET|red car|"keys"|"answer":/);
     expect(answers.slice(4).map((a) => a.status)).toEqual([409, 409]);
   });
+  it('keeps the transcript from a learner even when the paper is taken back in the middle', async () => {
+    const { attempt } = await start();
+    const teachers = await start('ewa');
+    p1.released = false;
+    try {
+      expect((await call('ola', `resource=exam&attempt=${attempt.id}`)).raw).not.toContain('"say"');
+      expect((await call('ewa', `resource=exam&attempt=${teachers.attempt.id}`)).raw).toContain('"say"');
+    } finally {
+      p1.released = true;
+    }
+  });
   it('gives the running attempt back instead of a second one', async () => {
     const [a, b] = await Promise.all([start(), start()]);
     expect(a.attempt.id).toBe(b.attempt.id);
@@ -118,14 +129,14 @@ describe('before the end', () => {
     for (const patch of [null, [], { answers: { '99.1': 'A' } }, { answers: { '1.1': 5 } }, { answers: { '1.1': 'x'.repeat(201) } }, { text: 'x'.repeat(10_001) }, { heard: -1 }, { place: 4 }, { topicIndex: 2 }, { paused: 1.5 }])
       expect((await save(attempt.id, patch)).status).toBe(400);
   });
-  it('lets the clock stand while the recording does not play, up to two hours', async () => {
+  it('lets the clock stand while the recording does not play, however long that takes', async () => {
     const { attempt } = await start();
     await save(attempt.id, { paused: 600 });
     await age(attempt.id, 125);
     expect((await call('ola', `resource=exam&attempt=${attempt.id}`)).status).toBe(200);
-    await save(attempt.id, { paused: 80_000 });
-    // 239 of the 240 minutes: the two hours are given in full, and not a minute more.
-    await age(attempt.id, 114);
+    // Five hours without sound: the 120 minutes are still all there.
+    await save(attempt.id, { paused: 5 * 3600 });
+    await age(attempt.id, 5 * 60 - 6);
     expect((await call('ola', `resource=exam&attempt=${attempt.id}`)).status).toBe(200);
     await age(attempt.id, 2);
     expect((await call('ola', `resource=exam&attempt=${attempt.id}`)).status).toBe(409);

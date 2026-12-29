@@ -60,6 +60,43 @@ describe('answers waiting for the server', () => {
     expect(await Promise.all([first, second])).toEqual(['sent', 'sent']);
     expect(save.mock.calls[1]).toEqual(['a3', { answers: { '1.1': 'B' } }]);
   });
+  it('wait for a request another tab has under way', async () => {
+    let release = () => {};
+    const other = new Promise<void>((r) => (release = r));
+    vi.stubGlobal('navigator', { locks: { request: async (_: string, work: () => Promise<unknown>) => (await other, work()) } });
+    addUnsent('ola', 'a9', { answers: { '1.1': 'A' } });
+    const going = send('ola', 'a9');
+    addUnsent('ola', 'a9', { answers: { '1.1': 'B' } });
+    expect(save).not.toHaveBeenCalled();
+    release();
+    expect(await going).toBe('sent');
+    vi.stubGlobal('navigator', undefined);
+    expect(save).toHaveBeenCalledExactlyOnceWith('a9', { answers: { '1.1': 'B' } });
+  });
+  it('added while the lock is being given back get a request of their own', async () => {
+    let release = () => {};
+    const slow = new Promise<void>((r) => (release = r));
+    vi.stubGlobal('navigator', { locks: { request: async (_: string, work: () => Promise<unknown>) => { const r = await work(); await slow; return r; } } });
+    addUnsent('ola', 'b1', { answers: { '1.1': 'A' } });
+    const first = send('ola', 'b1');
+    await vi.waitFor(() => expect(unsent('ola', 'b1')).toBeUndefined());
+    await Promise.resolve();
+    addUnsent('ola', 'b1', { finish: true });
+    const second = send('ola', 'b1');
+    release();
+    expect(await Promise.all([first, second])).toEqual(['sent', 'closed']);
+    vi.stubGlobal('navigator', undefined);
+    expect(finish).toHaveBeenCalledOnce();
+  });
+  it('go out without a lock where the browser refuses it', async () => {
+    vi.stubGlobal('navigator', { locks: { request: () => Promise.reject(new DOMException('', 'SecurityError')) } });
+    addUnsent('ola', 'b2', { text: 'Hi' });
+    expect(await send('ola', 'b2')).toBe('sent');
+    addUnsent('ola', 'b2', { text: 'Hello' });
+    expect(await send('ola', 'b2')).toBe('sent');
+    vi.stubGlobal('navigator', undefined);
+    expect(save).toHaveBeenLastCalledWith('b2', { text: 'Hello' });
+  });
   it('hand the work in once the connection is back', async () => {
     addUnsent('ola', 'a4', { text: 'Hi' });
     addUnsent('ola', 'a4', { finish: true });

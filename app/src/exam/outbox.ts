@@ -85,13 +85,36 @@ const sendNow = async (userId: string, attempt: string): Promise<SendResult> => 
   }
 };
 
+/** Another tab sends from the same store: the lock keeps its older answer from arriving after a newer one. */
+const alone = async (key: string, work: () => Promise<SendResult>): Promise<SendResult> => {
+  if (typeof navigator === 'undefined' || !navigator.locks) return work();
+  let begun = false;
+  try {
+    return await navigator.locks.request(`send ${key}`, () => {
+      begun = true;
+      return work();
+    });
+  } catch (e) {
+    // A browser that keeps no storage for the page refuses the lock too.
+    if (begun) throw e;
+    return work();
+  }
+};
+
 /** One request at a time for an attempt, so an older answer cannot arrive after a newer one. */
 export const send = (userId: string, attempt: string): Promise<SendResult> => {
   const key = keyOf(userId, attempt);
   const going = running.get(key);
   // What was added after the running request read the store is sent by its next round.
   if (going) return going;
-  const p = sendNow(userId, attempt).finally(() => running.delete(key));
+  const p = alone(key, async () => {
+    try {
+      return await sendNow(userId, attempt);
+    } finally {
+      // At once, not when the lock is given back: what is added from here on needs a request of its own.
+      running.delete(key);
+    }
+  });
   running.set(key, p);
   return p;
 };

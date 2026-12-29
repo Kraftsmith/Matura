@@ -292,7 +292,7 @@ await sql`
     -- Handed in by the clock when a new attempt began, the result not opened yet: answers typed offline may still arrive.
     closed_by_clock boolean not null default false,
     aborted_at timestamptz,
-    paused_seconds int not null default 0 check (paused_seconds between 0 and 7200),
+    paused_seconds int not null default 0 check (paused_seconds between 0 and 604800),
     answers jsonb not null default '{}',
     body text not null default '' check (char_length(body) <= 10000),
     topic_index smallint check (topic_index in (0, 1)),

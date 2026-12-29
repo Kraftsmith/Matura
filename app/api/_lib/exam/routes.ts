@@ -74,10 +74,10 @@ const home = async (user: SessionUser | null): Promise<Response> => {
   return json(body);
 };
 
-const runOf = (a: Attempt, paper: ExamPaper): ExamRun => ({
+const runOf = (a: Attempt, paper: ExamPaper, user: SessionUser): ExamRun => ({
   attempt: { ...metaOf(a, []), repeat: false },
   now: a.now.toISOString(),
-  paper: publicPaper(paper),
+  paper: publicPaper(paper, user.role === 'teacher'),
   answers: a.answers,
   text: a.text,
   topicIndex: a.topicIndex,
@@ -140,7 +140,7 @@ export const examGet = async (req: Request, params: URLSearchParams): Promise<Re
   const found = work ?? (await own(user, id));
   if (!found) return notFound();
   const state = stateOf(found.a);
-  if (resource === 'exam') return state === 'open' ? json(runOf(found.a, found.paper)) : wrongState(state);
+  if (resource === 'exam') return state === 'open' ? json(runOf(found.a, found.paper, user)) : wrongState(state);
   if (resource !== 'exam-review') return notFound();
   if (state !== 'done') return wrongState(work && state === 'open' ? 'waiting' : state);
   // From the moment the key is shown the answers cannot change, so time that ran out becomes a submission first.
@@ -180,7 +180,7 @@ export const examPost = async (req: Request, params: URLSearchParams): Promise<R
     const limit = `exam-start:${user.id}`;
     if ((await hitCount(limit, 24 * 60)) >= MAX_STARTS_PER_DAY) return json({ error: 'too_many' }, 429);
     await addHit(limit);
-    return json(runOf(await startAttempt(user.id, paper), paper));
+    return json(runOf(await startAttempt(user.id, paper), paper, user));
   }
 
   if (resource === 'oral-mark') return oralMark(user, body);

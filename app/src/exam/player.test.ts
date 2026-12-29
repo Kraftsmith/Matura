@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ExamPlayer as Player, RecordingStatus } from './recording';
+import type { ExamPlayer as Player, RecordingStatus, Spot } from './recording';
 
 vi.mock('../listeningAudio', () => ({ browserVoice: () => ({}), canSpeak: () => false, fileOf: (key: string) => (key === 'none' ? undefined : `/audio/${key}.mp3`) }));
 
@@ -19,6 +19,7 @@ class FakeAudio {
   onended?: (() => void) | null;
   onerror?: (() => void) | null;
   onpause?: (() => void) | null;
+  onloadedmetadata?: (() => void) | null;
   heard: string[] = [];
   constructor() {
     FakeAudio.last = this;
@@ -48,7 +49,8 @@ const clip = (key: string) => ({ key });
 let player: Player;
 let log: [RecordingStatus, number][];
 let heard: number[];
-const make = async (at = 0, first = 'a') => {
+let spots: Spot[];
+const make = async (at = 0, first = 'a', spot?: Spot) => {
   vi.resetModules();
   const { ExamPlayer, recordingSteps } = await import('./recording');
   const steps = recordingSteps([
@@ -57,8 +59,9 @@ const make = async (at = 0, first = 'a') => {
   ]);
   log = [];
   heard = [];
-  player = new ExamPlayer(steps, at, { status: (s, i) => log.push([s, i]), heard: (n) => heard.push(n) });
-  player.start();
+  spots = [];
+  player = new ExamPlayer(steps, at, { status: (s, i) => log.push([s, i]), heard: (n) => heard.push(n), spot: (s) => spots.push(s) });
+  player.start(spot);
 };
 const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
 
@@ -131,6 +134,49 @@ describe('the player of the exam recording', () => {
     expect(FakeAudio.last.heard).toEqual([]);
     await wait(2);
     expect(FakeAudio.last.heard).toEqual(['/audio/b.mp3']);
+  });
+  it('goes on from the second it was cut off, without the time to read again', async () => {
+    await make();
+    await wait(20);
+    expect(spots.at(-1)).toEqual({ at: 0, rest: 25, from: 0 });
+    await wait(26);
+    FakeAudio.last.currentTime = 3;
+    await wait(1);
+    const cut = spots.at(-1);
+    expect(cut).toEqual({ at: 0, rest: 0, from: 3 });
+    player.stop();
+    await make(0, 'a', cut);
+    expect(log.at(-1)).toEqual(['playing', 0]);
+    await wait(4);
+    expect(FakeAudio.last.heard).toEqual(['/audio/a.mp3']);
+    expect(FakeAudio.last.currentTime).toBe(3);
+    // The next line starts from its beginning.
+    FakeAudio.last.finish();
+    expect(FakeAudio.last.currentTime).toBe(0);
+  });
+  it('finds the place again when the file comes late', async () => {
+    await make(0, 'a', { at: 0, rest: 0, from: 3 });
+    await wait(4);
+    // A phone has dropped the place set before the file was there.
+    FakeAudio.last.currentTime = 0;
+    FakeAudio.last.onloadedmetadata?.();
+    expect(FakeAudio.last.currentTime).toBe(3);
+  });
+  it('goes on from the second at which the sound was lost', async () => {
+    await make();
+    await wait(46);
+    FakeAudio.last.currentTime = 2;
+    await wait(1);
+    FakeAudio.last.onerror?.();
+    player.retry();
+    await wait(1);
+    expect(FakeAudio.last.heard).toEqual(['/audio/a.mp3', '/audio/a.mp3']);
+    expect(FakeAudio.last.currentTime).toBe(2);
+  });
+  it('does not take the place of another line', async () => {
+    await make(2, 'a', { at: 0, rest: 0, from: 3 });
+    expect(log.at(-1)).toEqual(['reading', 2]);
+    expect(FakeAudio.last.currentTime).toBe(0);
   });
   it('reports a recording that was never made', async () => {
     await make(0, 'none');

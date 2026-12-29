@@ -48,8 +48,8 @@ export const THRESHOLD: Record<ExamLevel, number | null> = { P: 18, R: null };
 /** The name of a line in audioManifest.json, for the player and for scripts/build-audio.mjs. */
 export const clipKey = (paperId: string, task: number, text: number, line: number): string => `exam-${paperId}-${task}-${text + 1}/${line}`;
 
-/** Field by field, so a new field of the data cannot slip out by itself. */
-export const publicPaper = (p: ExamPaper): PublicPaper => ({
+/** Field by field, so a new field of the data cannot slip out by itself. `say`: with the lines to be read by the browser's voice while there are no files, for a teacher only. */
+export const publicPaper = (p: ExamPaper, say = false): PublicPaper => ({
   id: p.id,
   level: p.level,
   number: p.number,
@@ -70,7 +70,7 @@ export const publicPaper = (p: ExamPaper): PublicPaper => ({
     texts: texts.map(({ label, gapSeconds, lines }, i) => ({
       label,
       gapSeconds,
-      clips: lines.map(({ voice, text }, j) => ({ key: clipKey(p.id, task, i, j), ...(p.released ? {} : { say: { voice, text } }) })),
+      clips: lines.map(({ voice, text }, j) => ({ key: clipKey(p.id, task, i, j), ...(say && !p.released ? { say: { voice, text } } : {}) })),
     })),
   })),
   writing:
