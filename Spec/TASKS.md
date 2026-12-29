@@ -191,8 +191,9 @@
 
 ## 10c. Короткая пробная матура
 
-Спека: вкладка [Пробный Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#d4f042bc-617b), стори в [stories/probna-matura](stories/probna-matura/). Сначала стори 01–05 и 08. Ниже то, что отложено 29.12.2026.
+Спека: вкладка [Пробный Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#d4f042bc-617b), стори в [stories/probna-matura](stories/probna-matura/). Стори 01–05 и 08 сделаны 29.12.2026. Ниже то, что осталось.
 
+- [ ] 10c.0. Записать речь для słuchania: в `app/.env.local` нужен `ELEVENLABS_API_KEY`, затем `npm run audio:build -- --module egzamin` (3 файла). До этого вместо записи видно «Nagranie się nie wczytało». До выпуска.
 - [ ] 10c.1. Результат в аккаунте ([стори 06](stories/probna-matura/06-wynik-na-koncie.md)): сначала нарисовать, где он стоит в профиле и где кнопка создания аккаунта.
 - [ ] 10c.2. Письма с планом повторения ([стори 07](stories/probna-matura/07-plan-powtorek-na-email.md)): решить, сколько писем, когда и с каким текстом. Писать только тем, кто поставил галочку и подтвердил адрес.
 - [ ] 10c.3. С юристом: сколько хранить результат и ссылку без аккаунта; тексты согласия и Polityka prywatności. До запуска рекламы.
