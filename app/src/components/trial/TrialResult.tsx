@@ -26,7 +26,7 @@ interface ResultProps {
   fullAccess: boolean;
   onView: (view: TrialView) => void;
   /** Before a section of the service opens. */
-  onLeave: () => void;
+  onLeave: (byEmail: boolean) => void;
   onAgain: () => void;
 }
 
@@ -111,7 +111,7 @@ export const TrialResultPage: React.FC<ResultProps> = ({ view, secret, signedIn,
                     </span>
                   </span>
                   {a.free || fullAccess ? (
-                    <a href={`#${a.target}`} onClick={onLeave} className={`${buttonClass()} w-full shrink-0 sm:w-auto`}>
+                    <a href={`#${a.target}`} onClick={() => onLeave(view.email !== null)} className={`${buttonClass()} w-full shrink-0 sm:w-auto`}>
                       {t('trial.revise')}
                     </a>
                   ) : (

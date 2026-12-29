@@ -20,7 +20,8 @@ interface TrialAppProps {
   signedIn: boolean | undefined;
   fullAccess: boolean;
   /** Before a section of the service opens: it needs no account. */
-  onLeave: () => void;
+  /** `byEmail`: the result was handed in without an account. */
+  onLeave: (byEmail: boolean) => void;
 }
 
 /** #probna-matura: the short trial matura, from the start to the result, and the page the link of the mail opens. */
@@ -201,15 +202,25 @@ const Opened: React.FC<OpenedProps> = ({ by, link, view, onView, onGone, childre
   useEffect(() => {
     tell.current = { onView, onGone };
   });
+  // Another link opened in this tab: the answer about the first one no longer matters.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   const load = useCallback(() => {
     setBusy(true);
     openTrial(link ? { token: by } : { secret: by })
       .then(
         (v) => {
+          if (!here.current) return;
           setFailure(undefined);
           tell.current.onView(v);
         },
         (e: unknown) => {
+          if (!here.current) return;
           if (e instanceof ApiError && e.status === 404) tell.current.onGone();
           else setFailure(failureOf(e));
         },

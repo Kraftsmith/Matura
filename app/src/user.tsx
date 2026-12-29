@@ -250,8 +250,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // Without a connection nobody knows whether the session is good: the server says so when the exam is handed in.
           signedIn={status === 'loading' ? undefined : status === 'ready' || status === 'offline'}
           fullAccess={user?.fullAccess === true}
-          onLeave={() => {
-            if (status === 'anon') continueAsGuest();
+          // Handed in by email while the account could not be checked: the free section opens all the same.
+          onLeave={(byEmail) => {
+            if (status === 'anon' || (status === 'offline' && byEmail)) continueAsGuest();
           }}
         />
       </Suspense>
