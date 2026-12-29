@@ -3,7 +3,6 @@ import { ArrowRight, CalendarDays, ExternalLink, GraduationCap } from 'lucide-re
 import { examFacts, matura, passRule, type ExamFactId } from '../data/exam';
 import { courseCoverage, daysTo, type CoveragePart } from '../maturaCoverage';
 import { ORAL_MOCK_ITEM } from '../routing';
-import { COMMUNICATION_MAX, mockScore } from '../speaking';
 import { useCanOpen } from '../access';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
@@ -272,16 +271,6 @@ export const MaturaView: React.FC = () => {
             </a>
           )}
         </div>
-        {!isTeacher && !!state.oralMocks?.length && (
-          <div className="grid gap-1">
-            <p className="text-sm leading-5 font-semibold text-ink">{t('mock.history')}</p>
-            <ul className="grid gap-0.5 text-sm leading-5 text-ink-2">
-              {state.oralMocks.slice(-3).reverse().map((r) => (
-                <li key={r.at}>{t('mock.row', { date: longDate(r.at.slice(0, 10), false), n: mockScore(r), max: COMMUNICATION_MAX * r.tasks.length })}</li>
-              ))}
-            </ul>
-          </div>
-        )}
         <SourceLine ids={['oralTask1', 'oralTask2', 'oralTask3', 'oralPoints', 'passThreshold']} />
       </Block>
 

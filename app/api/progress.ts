@@ -1,6 +1,6 @@
 import { examGet, examPost } from './_lib/exam/routes.js';
 import { badRequest, db, guarded, json, requireUser, unauthorized } from './_lib/http.js';
-import { toProgressState, validModuleData, validModuleKey, validOralMocks } from './_lib/progress.js';
+import { ownOralMocks, toProgressState, validModuleData, validModuleKey, validOralMocks } from './_lib/progress.js';
 
 // The learner's own work only: no route here takes a user id, so there is no one else's id to put in.
 // GET /api/progress, PUT /api/progress?moduleId=<id> (or no moduleId: lastModuleId, lastDeckId and the mock oral exams)
@@ -31,7 +31,7 @@ export const PUT = guarded(async (req) => {
     const pointers = { lastModuleId, lastDeckId, updatedAt };
     if (Object.values(pointers).some((v) => v !== undefined && (typeof v !== 'string' || v.length > 80))) return badRequest();
     if (!validOralMocks(oralMocks)) return badRequest();
-    const meta = { ...pointers, oralMocks };
+    const meta = { ...pointers, oralMocks: ownOralMocks(oralMocks) };
     await sql`update users set progress_meta = ${JSON.stringify(meta)}::jsonb where id = ${user.id}`;
     return json({ ok: true });
   }

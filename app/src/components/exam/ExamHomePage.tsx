@@ -10,6 +10,8 @@ import type { ExamHome, ExamLevel, ExamStanding, PaperCard } from '../../exam/ty
 import { isGuest } from '../../guest/guestUser';
 import { ORAL_MOCK_ITEM } from '../../routing';
 import { useNow } from '../../useNow';
+import { oralScore } from '../../speaking';
+import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { Button, Chip, buttonClass } from '../ui';
@@ -140,17 +142,29 @@ const PaperItem: React.FC<{ paper: PaperCard; attempts: ExamStanding[]; late: nu
 };
 
 const OralItem: React.FC = () => {
-  const { t } = useSettings();
+  const { t, uiLang } = useSettings();
   const full = useUser().user.fullAccess === true;
+  const last = useProgress().state.oralMocks?.at(-1);
+  const score = last && oralScore(last);
   const free = allModules.find((m) => m.id === freeAccountModules[0]);
   return (
     <Card
       title={t('exam.oral.title')}
       note={t('exam.oral.size', { n: ORAL_POINTS })}
       chip={full ? undefined : <Chip tone="primary">{t('exam.free')}</Chip>}
-      actions={<a href={`#egzamin/${ORAL_MOCK_ITEM}`} className={link('secondary')}>{t('exam.start')}</a>}
+      actions={<a href={`#egzamin/${ORAL_MOCK_ITEM}`} className={link('secondary')}>{t(last ? 'exam.repeat' : 'exam.start')}</a>}
     >
+      {last && score ? (
+        <div className="grid gap-2">
+          <p>
+            <b className="text-4xl leading-10 font-semibold tabular-nums">{score.points}</b> <span className="text-ink-2">{t('exam.ofPoints', { n: score.max })}</span>
+          </p>
+          <ScoreBar value={score.points} max={score.max} threshold={score.max === ORAL_POINTS ? ORAL_THRESHOLD : null} />
+          <p className="text-sm leading-5 text-ink-2">{t(last.teacher ? 'oral.lastTeacher' : 'oral.last', { date: dayMonth(last.at, uiLang) })}</p>
+        </div>
+      ) : (
       <p className="text-base leading-6">{full ? t('exam.oral.text') : t('exam.oral.textFree', { title: free?.titlePl ?? '' })}</p>
+      )}
     </Card>
   );
 };

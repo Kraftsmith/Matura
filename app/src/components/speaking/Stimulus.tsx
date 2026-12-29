@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ArrowRight, ImageOff } from 'lucide-react';
 import type { ElementMark, StimulusOption, StimulusTask } from '../../types';
 import { useSettings } from '../../useSettings';
@@ -67,31 +67,22 @@ interface RunnerProps {
   task: StimulusTask;
   marks: ElementMark[] | undefined;
   onMarks: (marks: ElementMark[]) => void;
-  inMock?: boolean;
-  onEnd?: () => void;
 }
 
 /** Task 3 as in the exam: a minute to read, the choice and two of the four questions within 5 minutes (§7.4). */
-export const StimulusRunner: React.FC<RunnerProps> = ({ task, marks, onMarks, inMock, onEnd }) => {
+export const StimulusRunner: React.FC<RunnerProps> = ({ task, marks, onMarks }) => {
   const { t } = useSettings();
   const clock = useTaskClock(ORAL_TIMES.material);
-  const { start, phase } = clock;
+  const { phase } = clock;
   const [asked, setAsked] = useState(false);
   // A new pair after "Od nowa", as a different examiner might ask.
   const [pair, setPair] = useState(() => pickTwoQuestions());
-  useEffect(() => {
-    if (inMock) start();
-  }, [inMock, start]);
   const reset = clock.reset;
   const again = useCallback(() => {
     reset();
     setAsked(false);
     setPair(pickTwoQuestions());
   }, [reset]);
-  const ended = phase === 'done' || phase === 'up';
-  useEffect(() => {
-    if (ended) onEnd?.();
-  }, [ended, onEnd]);
 
   const questions = pair.map((i) => task.questions[i]);
   const ask = () => {
@@ -99,11 +90,11 @@ export const StimulusRunner: React.FC<RunnerProps> = ({ task, marks, onMarks, in
     speak(questions[0]);
   };
   const elements = [t('speak.choice'), t('speak.rejection'), `${t('speak.question', { n: 1 })}: ${questions[0]}`, `${t('speak.question', { n: 2 })}: ${questions[1]}`];
-  const speaking = phase === 'answer' || ended || (!inMock && phase === 'idle');
+  const speaking = phase !== 'read';
 
   return (
     <div className="grid gap-4">
-      <TaskClockBar clock={{ ...clock, reset: again }} total={ORAL_TIMES.material.total} inMock={inMock} />
+      <TaskClockBar clock={{ ...clock, reset: again }} total={ORAL_TIMES.material.total} />
       <StimulusCard task={task} />
       {speaking &&
         (asked ? (
@@ -127,7 +118,7 @@ export const StimulusRunner: React.FC<RunnerProps> = ({ task, marks, onMarks, in
           </Button>
         ))}
       <Recorder />
-      {(!inMock || ended) && <SelfCheck elements={elements} marks={marks} onChange={onMarks} inMock={inMock} />}
+      <SelfCheck elements={elements} marks={marks} onChange={onMarks} />
     </div>
   );
 };

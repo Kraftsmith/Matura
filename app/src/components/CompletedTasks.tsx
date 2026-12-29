@@ -4,7 +4,7 @@ import { SectionTitle } from './ui';
 import { useSettings } from '../useSettings';
 import { EXERCISE_PASS_SCORE } from '../progress-context';
 import { formatRelative, type ModuleSummary, type ModuleWork, type WorkAnswer } from '../progressSummary';
-import { COMMUNICATION_MAX, communicationScore, mockScore, type OralMockResult } from '../speaking';
+import { COMMUNICATION_MAX, oralScore, oralTaskPoints, type OralMockResult } from '../speaking';
 
 const ORAL_LABEL = { rola: 'speak.task1', opis: 'speak.task2', material: 'speak.task3' } as const;
 
@@ -15,14 +15,14 @@ export const OralMocks: React.FC<{ mocks: OralMockResult[]; titleOf: (moduleId: 
   const locale = uiLang === 'pl' ? 'pl-PL' : 'en-GB';
   return (
     <section className="grid gap-3">
-      <SectionTitle title={t('mock.history')} />
+      <SectionTitle title={t('oral.history')} />
       <ul className="card grid gap-2 p-5">
         {mocks.map((r) => (
           <li key={r.at} className="grid gap-0.5 border-b border-line-soft pb-2 text-sm leading-5 last:border-b-0 last:pb-0">
             <span className="font-semibold text-ink">
-              {t('mock.row', { date: new Date(r.at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), n: mockScore(r), max: COMMUNICATION_MAX * r.tasks.length })}
+              {t(r.points || r.teacher ? 'oral.row' : 'oral.rowOld', { date: new Date(r.at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), n: oralScore(r).points, max: oralScore(r).max })}
             </span>
-            <span className="text-ink-2">{r.tasks.map((x) => `${t(ORAL_LABEL[x.task])} (${titleOf(x.moduleId)}): ${communicationScore(x.marks)}/${COMMUNICATION_MAX}`).join(' · ')}</span>
+            <span className="text-ink-2">{r.tasks.map((x, i) => `${t(ORAL_LABEL[x.task])} (${titleOf(x.moduleId)}): ${oralTaskPoints(r)[i]}/${COMMUNICATION_MAX}`).join(' · ')}</span>
           </li>
         ))}
       </ul>

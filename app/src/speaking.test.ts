@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { ElementMark } from './types';
 import { allModules } from './data/modulesData';
 import { rolePlayByModule, stimulusByModule, validateSpeaking, warmUpQuestions } from './data/speaking';
-import { communicationScore, drawOralSet, marksComplete, mockScore, oralTasksOf, oralWorkAnswers, pickTwoQuestions, pickWarmUp } from './speaking';
+import { communicationScore, drawOralSet, marksComplete, oralScore, oralTaskPoints, oralTasksOf, oralWorkAnswers, pickTwoQuestions, pickWarmUp } from './speaking';
 import { parseHash, siteUrl, toHash, pageTargets } from './routing';
 import { describeTarget, moduleTargets, parseTarget, targetKind } from './courseTargets';
 import { emptyModuleProgress, emptyProgressState } from './progress-context';
 import { mergeGuestProgress, opSaveOralMock, withSpeaking, MAX_ORAL_MOCKS } from './progressOps';
 import { countGuestWork } from './guest/guestWork';
-import { validOralMocks } from '../api/_lib/progress';
+import { ownOralMocks, validOralMocks } from '../api/_lib/progress';
 
 const marks = (d: number, a: number): ElementMark[] => [...Array(d).fill('developed'), ...Array(a).fill('addressed'), ...Array(4 - d - a).fill('none')];
 
@@ -99,7 +99,16 @@ describe('the draw of the mock exam (§7.5)', () => {
   });
 
   it('adds the three tasks of a mock up to the communication score', () => {
-    expect(mockScore({ at: 'x', tasks: [{ task: 'rola', moduleId: 'czlowiek', marks: marks(4, 0) }, { task: 'opis', moduleId: 'czlowiek', marks: marks(0, 4) }, { task: 'material', moduleId: 'czlowiek', marks: marks(2, 1) }] })).toBe(11);
+    expect(oralScore({ at: 'x', tasks: [{ task: 'rola', moduleId: 'czlowiek', marks: marks(4, 0) }, { task: 'opis', moduleId: 'czlowiek', marks: marks(0, 4) }, { task: 'material', moduleId: 'czlowiek', marks: marks(2, 1) }] })).toEqual({ points: 11, max: 18 });
+  });
+
+  it('counts all 30 points, and the teacher’s instead of the learner’s', () => {
+    const tasks = [{ task: 'rola' as const, moduleId: 'czlowiek' }, { task: 'opis' as const, moduleId: 'praca' }, { task: 'material' as const, moduleId: 'sport' }];
+    const points = { tasks: [4, 5, 4], range: 3, accuracy: 2, pronunciation: 2, fluency: 1 };
+    expect(oralScore({ at: 'x', tasks, points })).toEqual({ points: 21, max: 30 });
+    const teacher = { tasks: [2, 2, 2], range: 1, accuracy: 1, pronunciation: 0, fluency: 0 };
+    expect(oralScore({ at: 'x', tasks, points, teacher })).toEqual({ points: 8, max: 30 });
+    expect(oralTaskPoints({ at: 'x', tasks, points, teacher })).toEqual([2, 2, 2]);
   });
 });
 
@@ -148,6 +157,11 @@ describe('saving the oral work', () => {
     expect(merged.oralMocks?.map((r) => r.at)).toEqual([s.oralMocks![0].at, '2027-01-01T00:00:00Z']);
   });
 
+  it('replaces the result of an exam that was marked again', () => {
+    const once = opSaveOralMock(emptyProgressState(), { at: 'a', tasks: [] });
+    expect(opSaveOralMock(once, { at: 'a', tasks: [], points: { tasks: [1, 1, 1], range: 1, accuracy: 1, pronunciation: 1, fluency: 1 } }).oralMocks).toHaveLength(1);
+  });
+
   it('keeps the later self-check of a task when a guest moves into an account', () => {
     const older = withSpeaking(emptyModuleProgress(), 'rola', marks(1, 0), '2026-12-01');
     const newer = withSpeaking(emptyModuleProgress(), 'rola', marks(4, 0), '2026-12-20');
@@ -163,5 +177,12 @@ describe('saving the oral work', () => {
     expect(validOralMocks([{ at: 'x', tasks: [{ task: 'rola', moduleId: 'nie-ma', marks: marks(2, 2) }] }])).toBe(false);
     expect(validOralMocks([{ at: 'x', tasks: [{ task: 'rola', moduleId: 'czlowiek', marks: ['great', 'none', 'none', 'none'] }] }])).toBe(false);
     expect(validOralMocks(Array(51).fill(ok[0]))).toBe(false);
+    const tasks = (['rola', 'opis', 'material'] as const).map((task) => ({ task, moduleId: 'czlowiek' }));
+    const points = { tasks: [6, 6, 6], range: 4, accuracy: 4, pronunciation: 2, fluency: 2 };
+    expect(validOralMocks([{ at: 'x', tasks, points }])).toBe(true);
+    expect(validOralMocks([{ at: 'x', tasks }])).toBe(false);
+    for (const bad of [{ range: 5 }, { fluency: 3 }, { accuracy: 1.5 }, { tasks: [7, 0, 0] }, { tasks: [1, 1] }]) expect(validOralMocks([{ at: 'x', tasks, points: { ...points, ...bad } }])).toBe(false);
+    // The learner cannot write the teacher's points.
+    expect(ownOralMocks([{ at: 'x', tasks, points, teacher: points } as never])).toEqual([{ at: 'x', tasks, points }]);
   });
 });

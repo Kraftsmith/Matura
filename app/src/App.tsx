@@ -23,7 +23,6 @@ import { PictureDescriptionView } from './components/PictureDescriptionView';
 import { SpeakingNav } from './components/speaking/SpeakingNav';
 import { RolePlayView } from './components/speaking/RolePlay';
 import { StimulusView } from './components/speaking/Stimulus';
-import { OralMockView } from './components/speaking/OralMockView';
 import { rolePlayByModule, stimulusByModule } from './data/speaking';
 import { GrammarSectionView } from './components/GrammarSectionView';
 import { VocabularyView } from './components/VocabularyView';
@@ -65,6 +64,7 @@ const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLesso
 
 const ExamHomePage = lazy(() => import('./components/exam/ExamHomePage'));
 const ExamResultPage = lazy(() => import('./components/exam/ExamResultPage'));
+const OralExamPage = lazy(() => import('./components/exam/OralExamPage'));
 const ExamRunPage = lazy(() => import('./components/exam/ExamRunPage'));
 
 const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'zadania', 'kalendarz'];
@@ -72,6 +72,8 @@ const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'za
 export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [handbookOpen, setHandbookOpen] = useState(false);
+  /** The oral exam is going on: it takes the whole screen, as the written one does. */
+  const [oralRunning, setOralRunning] = useState(false);
   const { user, students, classLoaded, markSignedOut } = useUser();
   const { t } = useSettings();
   const { state: progress, setCardStatus, saveTestResult, saveExerciseResult, touchModule } = useProgress();
@@ -277,14 +279,17 @@ export function App() {
   return (
     <FlashcardDialogProvider teacherSignedIn={isTeacher ? true : undefined} signIn={null} onSignedOut={markSignedOut}>
     <div className="flex min-h-screen flex-col bg-page font-sans text-ink antialiased">
+      {!oralRunning && (
       <Navbar
         activeSection={activeSection}
         onOpenHandbook={() => setHandbookOpen(true)}
         onOpenSidebar={() => setSidebarOpen(true)}
         onSectionChange={handleSectionChange}
       />
+      )}
 
       <div className="flex w-full flex-1">
+        {!oralRunning && (
         <Sidebar
           modules={allModules}
           currentModuleId={isStandalone(activeSection) || inFiszkiModule ? null : currentModuleId}
@@ -310,8 +315,9 @@ export function App() {
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
+        )}
 
-        <main className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <main className={`w-full min-w-0 flex-1 ${oralRunning ? '' : 'p-4 sm:p-6 lg:p-8'}`}>
           {activeSection === 'design-system' && (
             <nav className="mb-6 flex items-center gap-1.5 text-sm text-ink-2" aria-label={t('misc.path')}>
               <a href="#dashboard" className="hover:text-primary hover:underline">
@@ -453,7 +459,11 @@ export function App() {
 
           {activeSection === 'matura' && <MaturaView />}
 
-          {activeSection === 'egzamin' && (route.item === ORAL_MOCK_ITEM ? <OralMockView /> : (
+          {activeSection === 'egzamin' && (route.item === ORAL_MOCK_ITEM ? (
+            <Suspense fallback={null}>
+              <OralExamPage onRunning={setOralRunning} />
+            </Suspense>
+          ) : (
             <Suspense fallback={null}>
               {route.examPage === 'wynik' && route.item && !guest ? <ExamResultPage key={route.item} attemptId={route.item} /> : <ExamHomePage paperId={route.examPage ? undefined : route.item} />}
             </Suspense>

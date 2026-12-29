@@ -16,15 +16,13 @@ interface SelfCheckProps {
   title?: string;
   /** Inside a card of the lesson: no frame and no notes, the score beside the heading. */
   plain?: boolean;
-  /** One of the three tasks of a mock exam, which goes on after it: no offer of an account here. */
-  inMock?: boolean;
 }
 
 /**
  * "Sprawdź się jak egzaminator" for an oral task (Spec - Egzamin i luki §7.2, step 4): one mark per part, and the
  * points of TABELA A (Informator 2024/2025, s. 11) as a pointer, not a grade. The score shows once every part is marked.
  */
-export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange, title, plain, inMock }) => {
+export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange, title, plain }) => {
   const { t } = useSettings();
   const current = marks ?? [];
   const complete = elements.every((_, i) => !!current[i]);
@@ -97,7 +95,7 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ elements, marks, onChange,
       {!plain && <p className="text-sm leading-5 text-ink-2">
         {t('speak.self.note')} <span className="text-ink-3">{t('speak.self.source')}.</span>
       </p>}
-      {!inMock && <SaveOffer done={complete} />}
+      <SaveOffer done={complete} />
     </section>
   );
 };

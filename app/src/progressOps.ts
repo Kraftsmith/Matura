@@ -137,7 +137,8 @@ export const MAX_ORAL_MOCKS = 50;
 /** A finished mock oral exam joins the learner's list (Spec - Egzamin i luki §7.5). */
 export const opSaveOralMock = (s: ProgressState, result: OralMockResult): ProgressState => ({
   ...s,
-  oralMocks: [...(s.oralMocks ?? []), result].slice(-MAX_ORAL_MOCKS),
+  // Saved again after a second look at the points: the same exam, not another one.
+  oralMocks: [...(s.oralMocks ?? []).filter((r) => r.at !== result.at), result].slice(-MAX_ORAL_MOCKS),
   updatedAt: new Date().toISOString(),
 });
 
