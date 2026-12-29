@@ -338,6 +338,8 @@ await sql`
     -- The mail with the link; null for a signed-in learner, who gets none.
     mail_status text check (mail_status in ('sending', 'sent', 'failed')),
     mail_at timestamptz,
+    -- Which send that is: an older one that ends later must not speak for it.
+    mail_try uuid,
     created_at timestamptz not null default now(),
     check ((user_id is null) <> (email is null)),
     check ((consent_at is null) = (consent_version is null))
@@ -348,6 +350,8 @@ await sql`
   create table if not exists trial_links (
     token_hash text primary key,
     result_id uuid not null references trial_results (id) on delete cascade,
+    -- Where it went: it opens the result only while that is still its address.
+    email text not null,
     created_at timestamptz not null default now()
   )`;
 await sql`create index if not exists trial_links_result on trial_links (result_id)`;

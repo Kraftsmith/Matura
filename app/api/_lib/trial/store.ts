@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import type { TrialView } from '../../../src/trial/types.js';
 import { normalizeEmail } from '../account.js';
@@ -84,25 +84,32 @@ export const rowBySecret = async (secret: string): Promise<ResultRow | undefined
   return row as ResultRow | undefined;
 };
 
-/** Null when the address has changed meanwhile: a link must not go to the old one. */
-export const newLink = async (resultId: string, email: string): Promise<string | null> => {
+export const newLink = async (resultId: string, email: string): Promise<string> => {
   const token = randomBytes(32).toString('base64url');
-  const made = await db()`insert into trial_links (token_hash, result_id) select ${tokenHash(token)}, id from trial_results where id = ${resultId} and email = ${email} returning result_id`;
-  return made.length ? token : null;
+  await db()`insert into trial_links (token_hash, result_id, email) values (${tokenHash(token)}, ${resultId}, ${email})`;
+  return token;
 };
+
+interface Send {
+  id: string;
+  email: string;
+  lang: string;
+  /** Written in the row before this starts. */
+  attempt: string;
+}
 
 /**
  * Sends the link after the response, a second time if the first fails, and writes down how it went: the page asks.
- * Over the limit for the address counts as not sent, because nothing went out.
+ * Over the limit for the address counts as not sent, because nothing went out. The limit is the trial's own: were it
+ * shared with the mails of accounts, its state would tell whether an address has one.
  */
-const mailLink = (row: { id: string; email: string; lang: string }) => {
+const mailLink = ({ id, email, lang, attempt }: Send) => {
   const run = async () => {
-    const limitKey = `mail:${row.email}`;
+    const limitKey = `mail:trial:${email}`;
     if ((await hitCount(limitKey, 60)) >= MAX_PER_HOUR) return false;
     await addHit(limitKey);
-    const token = await newLink(row.id, row.email);
-    if (!token) return false;
-    const send = () => deliver('trialResult', row.email, row.lang, `probna-matura/wynik/${token}`);
+    const token = await newLink(id, email);
+    const send = () => deliver('trialResult', email, lang, `probna-matura/wynik/${token}`);
     await send().catch(send);
     return true;
   };
@@ -112,8 +119,7 @@ const mailLink = (row: { id: string; email: string; lang: string }) => {
         console.error('mail_error', e.code ?? 'unknown');
         return false;
       })
-      // Of an address that has been changed meanwhile nothing is written: the new one has its own send.
-      .then((ok) => db()`update trial_results set mail_status = ${ok ? 'sent' : 'failed'} where id = ${row.id} and email = ${row.email}`)
+      .then((ok) => db()`update trial_results set mail_status = ${ok ? 'sent' : 'failed'} where id = ${id} and mail_try = ${attempt}`)
       .catch(() => console.error('trial_mail_status')),
   );
 };
@@ -137,16 +143,17 @@ const submit = async (req: Request) => {
   if (RESULT_DAYS !== null) await sql`delete from trial_results where user_id is null and created_at < now() - make_interval(days => ${RESULT_DAYS})`;
   const consent = !user && body.consent === true;
   const answers = cleanAnswers(body.answers);
+  const attempt = randomUUID();
   const [made] = await sql`
-    insert into trial_results (secret_hash, user_id, email, answers, consent_at, consent_version, lang, mail_status, mail_at)
-    values (${tokenHash(secret)}, ${user?.id ?? null}, ${email ?? null}, ${JSON.stringify(answers)}::jsonb, case when ${consent}::boolean then now() end, ${consent ? CONSENT_VERSION : null}, ${body.lang === 'en' ? 'en' : 'pl'}, ${email ? 'sending' : null}, now())
+    insert into trial_results (secret_hash, user_id, email, answers, consent_at, consent_version, lang, mail_status, mail_at, mail_try)
+    values (${tokenHash(secret)}, ${user?.id ?? null}, ${email ?? null}, ${JSON.stringify(answers)}::jsonb, case when ${consent}::boolean then now() end, ${consent ? CONSENT_VERSION : null}, ${body.lang === 'en' ? 'en' : 'pl'}, ${email ? 'sending' : null}, now(), ${attempt})
     on conflict (secret_hash) do nothing returning id, email, answers, lang, mail_status as mail`;
   // Two requests at the same moment: the other one was first.
   if (!made) {
     const other = await rowBySecret(secret);
     return other ? json(viewOf(other)) : badRequest();
   }
-  if (email) mailLink({ ...(made as ResultRow), email });
+  if (email) mailLink({ id: made.id as string, email, lang: made.lang as string, attempt });
   await count(run, utm, ['started', 'finished', ...(email ? (['email'] as const) : []), ...(consent ? (['consent'] as const) : [])]);
   return json(viewOf(made as ResultRow));
 };
@@ -162,15 +169,16 @@ const open = async (req: Request) => {
   if (!isSecret(token)) return badRequest();
   const ipKey = `trial-open:${clientIp(req)}`;
   if ((await hitCount(ipKey, TOKEN_WINDOW_MINUTES)) >= MAX_TOKEN_FAILURES) return tooMany();
-  const [row] = (await db()`
+  const [found] = await db()`
     update trial_results r set email_confirmed_at = coalesce(r.email_confirmed_at, now())
-    from trial_links l where l.token_hash = ${tokenHash(token)} and r.id = l.result_id and (r.user_id is not null or r.created_at > now() - make_interval(days => ${alive()}))
-    returning r.id, r.email, r.answers, r.lang, r.mail_status as mail`) as ResultRow[];
-  if (!row) {
+    from trial_links l where l.token_hash = ${tokenHash(token)} and r.id = l.result_id and (r.user_id is not null or r.email = l.email) and (r.user_id is not null or r.created_at > now() - make_interval(days => ${alive()}))
+    returning r.id`;
+  if (!found) {
     await addHit(ipKey);
     return notThere();
   }
-  return json(viewOf(row));
+  const [row] = await db().query(`select ${SHOWN} from trial_results where id = $1`, [found.id]);
+  return json(viewOf(row as ResultRow));
 };
 
 /** "Wyślij ponownie", or "Zmień adres" when another address comes along. Only the browser that made the result may ask. */
@@ -186,15 +194,15 @@ const mail = async (req: Request) => {
   const key = `trial-mail:${row.id}`;
   if ((await hitCount(key, 60)) >= MAILS_PER_RESULT) return tooMany();
   await addHit(key);
-  const sql = db();
-  if (email === row.email) await sql`update trial_results set mail_status = 'sending', mail_at = now() where id = ${row.id}`;
-  else {
-    // The old address may be a stranger's: its link stops working.
-    await sql`
-      with gone as (delete from trial_links where result_id = ${row.id})
-      update trial_results set email = ${email}, email_confirmed_at = null, mail_status = 'sending', mail_at = now() where id = ${row.id}`;
-  }
-  mailLink({ id: row.id, email, lang: row.lang });
+  const attempt = randomUUID();
+  // The old address may be a stranger's: its links stop working. Two clicks at the same moment give one mail.
+  const [mine] = await db()`
+    with gone as (delete from trial_links where result_id = ${row.id} and email <> ${email})
+    update trial_results
+    set email = ${email}, email_confirmed_at = case when email = ${email} then email_confirmed_at end, mail_status = 'sending', mail_at = now(), mail_try = ${attempt}
+    where id = ${row.id} and (email <> ${email} or mail_status <> 'sending' or mail_at < now() - make_interval(secs => ${SENDING_SECONDS}))
+    returning id`;
+  if (mine) mailLink({ id: row.id, email, lang: row.lang, attempt });
   return json(viewOf({ ...row, email, mail: 'sending' }));
 };
 

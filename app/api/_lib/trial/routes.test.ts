@@ -185,6 +185,7 @@ describe('the steps', () => {
     expect(await steps()).toHaveLength(4);
   });
   it('hold nothing that leads to a person', async () => {
+    await submit({ utm });
     expect((await rows(`select column_name from information_schema.columns where table_name = 'trial_steps' order by 1`)).map((r) => r.column_name)).toEqual(['campaign', 'day', 'run_id', 'step']);
     expect(JSON.stringify(await rows('select * from trial_results'))).not.toContain(RUN);
   });
@@ -262,6 +263,45 @@ describe('the mail with the link', () => {
     await settled();
     for (const { text } of sent()) expect((await act('trial-open', { token: tokenOf(text) })).status).toBe(200);
   });
+  it('does not tell by its state whether the address has an account', async () => {
+    // Three mails of an account to this address in the last hour.
+    await pg.db.query(`insert into rate_limits (key) select 'mail:nowa@x.pl' from generate_series(1, 3)`);
+    await submit();
+    await settled();
+    expect(await state()).toBe('sent');
+  });
+  it('sends one mail for two clicks at the same moment', async () => {
+    let end = () => {};
+    resend.mockReturnValueOnce(new Promise<Response>((done) => (end = () => done(new Response('{}', { status: 200 })))));
+    await submit();
+    // Still on its way: the click asks for nothing new.
+    await act('trial-mail', { secret: secret('a') });
+    end();
+    await settled();
+    expect(sent()).toHaveLength(1);
+    await Promise.all([1, 2].map(() => act('trial-mail', { secret: secret('a') })));
+    await settled();
+    expect(sent()).toHaveLength(2);
+  });
+  it('lets an older send say nothing about a newer one', async () => {
+    let end = () => {};
+    resend.mockReturnValueOnce(new Promise<Response>((done) => (end = () => done(new Response('{}', { status: 200 })))));
+    await submit();
+    await act('trial-mail', { secret: secret('a'), email: 'inna@x.pl' });
+    await act('trial-mail', { secret: secret('a'), email: 'nowa@x.pl' });
+    resend.mockResolvedValue(new Response('', { status: 500 }));
+    end();
+    await settled();
+    resend.mockImplementation(async () => new Response('{}', { status: 200 }));
+    expect(await state()).toBe('failed');
+  });
+  it('stops after ten requests an hour for one result', async () => {
+    await submit();
+    const answers = [];
+    for (let i = 0; i < 11; i++) answers.push((await act('trial-mail', { secret: secret('a'), email: `a${i}@x.pl` })).status);
+    await settled();
+    expect(answers).toEqual([...Array<number>(10).fill(200), 429]);
+  });
   it('listens only to the browser that made the result', async () => {
     await submit();
     await settled();
@@ -273,6 +313,10 @@ describe('the mail with the link', () => {
     await settled();
     await pg.db.query(`update trial_results set mail_status = 'sending', mail_at = now() - interval '2 minutes'`);
     expect(await state()).toBe('failed');
+    expect((await act('trial-open', { token: tokenOf(sent()[0].text) })).body.mail).toBe('failed');
+    expect((await act('trial-mail', { secret: secret('a') })).body.mail).toBe('sending');
+    await settled();
+    expect(await state()).toBe('sent');
   });
 });
 
