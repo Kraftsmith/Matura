@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { canOpenModule } from './access';
 import { ClosedModule } from './components/ClosedModule';
 import { moduleContents } from './moduleContents';
+import { START_HASH, learnersHaveUnits } from './data/courseUnits';
+import { languageUseExercisesByModule } from './data/languageUseExercises';
+import { parseHash, toHash } from './routing';
 import { formatPrice, planById } from './data/access';
 import { allModules } from './data/modulesData';
 import { GuestProviders } from './guest/GuestProviders';
@@ -48,6 +51,14 @@ describe('the paywall', () => {
     expect(html).not.toMatch(/#register|kont[oa]|rejestr/i);
     expect(html).not.toContain(`#${module.id}/`);
     for (const q of module.testQuestions) if (q.sentencePrefix && q.sentencePrefix.length > 12) expect(html).not.toContain(q.sentencePrefix);
+  });
+
+  it('the button of the public site leads a guest straight to a task', () => {
+    const route = parseHash(`#${START_HASH}`);
+    expect(toHash(route)).toBe(START_HASH);
+    expect(canOpenModule(GUEST_USER, route.moduleId)).toBe(true);
+    expect(learnersHaveUnits(route.moduleId)).toBe(true);
+    expect(languageUseExercisesByModule[route.moduleId]?.length).toBeGreaterThan(0);
   });
 
   it('says that the work done before is kept, only when there is some', () => {

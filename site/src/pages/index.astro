@@ -20,7 +20,7 @@ import shotWriting from '../assets/landing/pisanie.webp';
 import shotSpeaking from '../assets/landing/mowienie.webp';
 import { examFacts, matura, openModules, type ExamFactId } from '../../site.config';
 import { SEASON_END, formatPrice, plans, type PlanId } from '@app/data/access';
-import { allModules, exercisesOf, listeningSetsByModule, moduleById, plural, readingSetsByModule, registerLink, topicPath } from '../lib/content';
+import { allModules, exercisesOf, listeningSetsByModule, moduleById, plural, readingSetsByModule, startLink, topicPath } from '../lib/content';
 import { nb } from '../lib/text';
 import { faqPage, softwareApplication } from '../lib/seo';
 
@@ -138,7 +138,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
         <p class="mt-5 text-lg leading-7 sm:text-xl">Wszystkie ćwiczenia w&nbsp;serwisie powstały na podstawie wyników poprzednich matur i&nbsp;są zgodne z&nbsp;wymaganiami CKE.</p>
         <div class="mt-7 flex flex-wrap gap-3">
           <a href={test.href} class:list={[button, 'bg-surface text-ink hover:bg-primary-tint']} data-event="cta_test" data-block="hero">{test.label}</a>
-          <a href={registerLink('hero')} class:list={[button, 'border border-white text-white hover:bg-primary-hover']} data-event="cta_register" data-block="hero">Zacznij naukę</a>
+          <a href={startLink} class:list={[button, 'border border-white text-white hover:bg-primary-hover']} data-event="cta_start" data-block="hero">Zacznij naukę</a>
         </div>
       </div>
       <div class="exam-stack">

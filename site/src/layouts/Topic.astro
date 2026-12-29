@@ -94,7 +94,7 @@ const ld = [breadcrumbList(crumbs), learningResource({ title, description, url: 
         </div>
       ) : (
         <p class="mt-4 rounded-2xl bg-warning-tint px-5 py-3 text-sm text-warning">
-          {access === 'free-account' ? 'Ten temat otwiera darmowe konto.' : 'Ten temat jest w pełnym dostępie.'}
+          {access === 'free-account' ? 'Ten temat otwiera darmowe konto.' : 'Ten moduł jest w pełnym dostępie.'}
           {' '}Poniżej widzisz jego początek. <a href="#dostep" class="font-bold underline">Jak go otworzyć</a>
         </p>
       )}
@@ -120,11 +120,11 @@ const ld = [breadcrumbList(crumbs), learningResource({ title, description, url: 
 
       <section class="card mt-6 flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
-          <p class="font-bold">Ten temat w aplikacji</p>
-          <p class="text-sm text-ink-2">{plural(c.cards, 'fiszka', 'fiszki', 'fiszek')}, {plural(c.texts, 'tekst', 'teksty', 'tekstów')} z lukami, {plural(c.exercises, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}, test gramatyczny. Postęp zapisany na koncie.</p>
+          <p class="font-bold">Ten moduł w aplikacji</p>
+          <p class="text-sm text-ink-2">{plural(c.cards, 'fiszka', 'fiszki', 'fiszek')}, {plural(c.texts, 'tekst', 'teksty', 'tekstów')} z lukami, {plural(c.exercises, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}, test gramatyczny.{open && ' Bez logowania.'}</p>
         </div>
-        <a href={open ? registerLink('topic-footer', next) : appLink(next)} class="rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover" data-event="cta_register" data-block="topic-footer">
-          {open ? 'Załóż darmowe konto' : 'Otwórz w aplikacji'}
+        <a href={appLink(next)} class="rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary-hover" data-event="cta_start" data-block="topic-footer">
+          Otwórz w aplikacji
         </a>
       </section>
     </div>

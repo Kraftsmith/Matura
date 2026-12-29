@@ -1,6 +1,6 @@
 ---
 import { SITE_NAME } from '../../site.config';
-import { appLink } from '../lib/content';
+import { appLink, startLink } from '../lib/content';
 import Countdown from './Countdown.astro';
 import Logo from './Logo.astro';
 
@@ -49,7 +49,7 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
     <div class="flex items-center gap-2">
       {landing && <div class="hidden lg:block"><Countdown plain /></div>}
       <a href={appLink('login')} class:list={['hidden rounded-lg px-3 py-2 font-semibold hover:bg-hero sm:inline-block', landing ? 'text-base text-ink' : 'text-sm text-ink-2']} data-event="cta_login">Zaloguj się</a>
-      {!landing && <a href={appLink('register?src=header')} class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover" data-event="cta_register" data-block="header">Zacznij za darmo</a>}
+      {!landing && <a href={startLink} class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover" data-event="cta_start" data-block="header">Zacznij za darmo</a>}
       <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 hover:bg-hero md:hidden" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle aria-label="Menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
