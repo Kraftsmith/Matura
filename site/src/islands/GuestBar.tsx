@@ -36,7 +36,7 @@ export default function GuestBar({ registerHref, loginHref, appHref }: GuestBarP
   if (who === 'account') {
     return (
       <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-tint bg-primary-tint px-4 py-3 text-sm text-primary-hover">
-        <span>Masz konto. Otwórz ten temat w aplikacji, tam postęp zapisze się na koncie.</span>
+        <span>Masz konto. Otwórz ten moduł w aplikacji, tam postęp zapisze się na koncie.</span>
         <a href={appHref} className="font-semibold text-primary underline-offset-2 hover:underline">
           Otwórz w aplikacji →
         </a>

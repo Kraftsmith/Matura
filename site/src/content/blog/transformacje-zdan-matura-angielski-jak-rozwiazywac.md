@@ -4,7 +4,7 @@ description: "Parafraza ze słowem kluczem to najbardziej „gramatyczne” zada
 date: 2026-11-09
 tags: ["rozbior-zadania", "srodki-jezykowe"]
 atomId: "task-transformation-01"
-practice: { label: "Test z transformacjami w temacie „Człowiek”", href: "/tematy/czlowiek/gramatyka/test" }
+practice: { label: "Test z transformacjami w module „Człowiek”", href: "/tematy/czlowiek/gramatyka/test" }
 ---
 
 Zadanie: dwa zdania, drugie z luką, i słowo klucz, którego trzeba użyć bez zmiany formy. Oba zdania mają znaczyć to samo. Na przykład:

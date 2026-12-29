@@ -50,19 +50,19 @@ if (kind === 'text') {
   text = textsOf(moduleId).find((t) => t.id === item)!;
   itemName = text.title;
   title = `${text.title}: tekst po angielsku z ćwiczeniem (${m.titlePl})`;
-  description = `Tekst „${text.title}” z tematu „${m.titlePl}” (${text.subtopic}): ${text.glossary.length} kluczowych słów z definicjami i ćwiczenie na luki. Słownictwo maturalne w kontekście.`;
+  description = `Tekst „${text.title}” z modułu „${m.titlePl}” (${text.subtopic}): ${text.glossary.length} kluczowych słów z definicjami i ćwiczenie na luki. Słownictwo maturalne w kontekście.`;
 } else if (kind === 'exercise') {
   const list = exercisesOf(moduleId);
   exerciseIndex = list.findIndex((e) => e.id === item);
   exercise = list[exerciseIndex]!;
   itemName = `Ćwiczenie ${exerciseIndex + 1}`;
   title = `${EXERCISE_TYPE_LABEL[exercise.type]}: ${exercise.functionLabel} (${m.titlePl}, środki językowe)`;
-  description = `${exercise.instruction} Ćwiczenie ${exerciseIndex + 1} z tematu „${m.titlePl}”: ${exerciseItemCount(exercise)} punktów, ${exercise.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'}, wyjaśnienia po sprawdzeniu.`;
+  description = `${exercise.instruction} Ćwiczenie ${exerciseIndex + 1} z modułu „${m.titlePl}”: ${exerciseItemCount(exercise)} punktów, ${exercise.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'}, wyjaśnienia po sprawdzeniu.`;
 } else if (kind === 'rule') {
   rule = m.grammarRules.find((r) => r.id === item)!;
   itemName = rule.title;
   title = `${rule.title}: reguła z przykładami na maturę z angielskiego`;
-  description = `${rule.ruleSummary.slice(0, 120)} Przykłady z tłumaczeniem i pułapka maturalna. Gramatyka tematu „${m.titlePl}”.`;
+  description = `${rule.ruleSummary.slice(0, 120)} Przykłady z tłumaczeniem i pułapka maturalna. Gramatyka modułu „${m.titlePl}”.`;
 } else if (kind === 'reading' || kind === 'listening') {
   const list: (ReadingSet | ListeningSet)[] = (kind === 'reading' ? readingSetsByModule : listeningSetsByModule)[moduleId] ?? [];
   setIndex = list.findIndex((x) => x.id === item);
@@ -70,11 +70,11 @@ if (kind === 'text') {
   itemName = `Zadanie ${setIndex + 1}`;
   const part = kind === 'reading' ? 'rozumienie tekstów pisanych' : 'rozumienie ze słuchu';
   title = `${set.title}: ${part} na maturę z angielskiego (${m.titlePl})`;
-  description = `Zadanie ${setIndex + 1} z tematu „${m.titlePl}” w formacie arkusza CKE, ${levelLabel(set.level)}: ${set.items.length} pytań, sprawdzenie i miejsce odpowiedzi w ${kind === 'reading' ? 'tekście' : 'transkrypcji'}.`;
+  description = `Zadanie ${setIndex + 1} z modułu „${m.titlePl}” w formacie arkusza CKE, ${levelLabel(set.level)}: ${set.items.length} pytań, sprawdzenie i miejsce odpowiedzi w ${kind === 'reading' ? 'tekście' : 'transkrypcji'}.`;
 } else {
   itemName = 'Test';
   title = `${m.titlePl}: test gramatyczny, ${m.testQuestions.length} zadań jak w arkuszu`;
-  description = `${m.testQuestions.length} zadań z tematu „${m.titlePl}”: ${m.grammarSummary} Wynik od razu, wyjaśnienie każdego zadania.`;
+  description = `${m.testQuestions.length} zadań z modułu „${m.titlePl}”: ${m.grammarSummary} Wynik od razu, wyjaśnienie każdego zadania.`;
 }
 
 const gap = text ? vocabularyExercisesByText[text.id] : undefined;
@@ -140,7 +140,7 @@ const gap = text ? vocabularyExercisesByText[text.id] : undefined;
         </aside>
       )}
       {!open && <p class="mt-3 text-sm text-ink-3">…{rule.examples.length - 1} {rule.examples.length - 1 === 1 ? 'kolejny przykład' : 'kolejnych przykładów'}, wzór i pułapka maturalna w pełnym dostępie.</p>}
-      <p class="mt-5"><a href={topicPath(moduleId, 'gramatyka', 'test')} class="font-semibold text-primary hover:underline">Sprawdź się w teście tematu →</a></p>
+      <p class="mt-5"><a href={topicPath(moduleId, 'gramatyka', 'test')} class="font-semibold text-primary hover:underline">Sprawdź się w teście modułu →</a></p>
     </div>
   )}
 

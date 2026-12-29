@@ -15,16 +15,16 @@ const student = planById('student')!;
 const parent = planById('parent')!;
 const seasonUntil = `do ${SEASON_END.label} ${matura.year}`;
 
-const lead = `Temat „${open.titlePl}” za darmo, bez logowania. Pełny dostęp do wszystkich ${allModules.length} tematów od ${formatPrice(student.monthly)} miesięcznie albo jedną płatnością do matury. Ceny zawierają VAT, rezygnacja w każdej chwili.`;
-const description = `${plans.map((p) => `${p.name} ${formatPrice(p.monthly)}`).join(', ')} miesięcznie albo jednorazowo do matury. Temat „${open.titlePl}” za darmo. Ceny z VAT, rezygnacja w każdej chwili.`;
+const lead = `Moduł „${open.titlePl}” za darmo, bez logowania. Pełny dostęp do wszystkich ${allModules.length} modułów od ${formatPrice(student.monthly)} miesięcznie albo jedną płatnością do matury. Ceny zawierają VAT, rezygnacja w każdej chwili.`;
+const description = `${plans.map((p) => `${p.name} ${formatPrice(p.monthly)}`).join(', ')} miesięcznie albo jednorazowo do matury. Moduł „${open.titlePl}” za darmo. Ceny z VAT, rezygnacja w każdej chwili.`;
 
 const faq = [
   { q: 'Czy mogę zrezygnować?', a: 'Tak, w każdej chwili, w aplikacji, bez pytań. Dostęp działa do końca opłaconego miesiąca. Pakiet „Do matury” to jedna płatność: nic się nie odnawia, więc nie ma z czego rezygnować.' },
-  { q: 'Co się stanie po maturze?', a: `Pakiet „Do matury” kończy się ${SEASON_END.label}; 14 dni wcześniej przypomnimy o tym e-mailem. Subskrypcję miesięczną anulujesz jednym kliknięciem. Postęp i fiszki zostają na koncie, a temat „${open.titlePl}” nadal jest za darmo.` },
+  { q: 'Co się stanie po maturze?', a: `Pakiet „Do matury” kończy się ${SEASON_END.label}; 14 dni wcześniej przypomnimy o tym e-mailem. Subskrypcję miesięczną anulujesz jednym kliknięciem. Postęp i fiszki zostają na koncie, a moduł „${open.titlePl}” nadal jest za darmo.` },
   { q: 'Czy dziecko musi mieć konto?', a: `Tak. Rodzic kupuje plan Rodzic i wysyła dziecku link do miejsca; dziecko zakłada konto (od 16 lat) albo loguje się na swoje i przyjmuje miejsce. Od tej chwili ma pełny dostęp, a rodzic widzi jego postępy. Dziecko wie o tym: zgadza się na to, przyjmując miejsce. Drugie dziecko to +${formatPrice(parent.extraSeat!.price)} miesięcznie.` },
   { q: 'Jak zapłacę?', a: `${PAYMENT_METHODS} BLIK i Przelewy24 nie potrafią odnawiać płatności, dlatego działają tylko w pakiecie jednorazowym.` },
   { q: 'Faktura na firmę?', a: 'Tak. Przy zakupie podaj NIP, a faktura z danymi firmy przyjdzie e-mailem razem z potwierdzeniem płatności; wszystkie dokumenty znajdziesz też w aplikacji, w „Dostęp i płatności”.' },
-  { q: 'Czy darmowe konto wygasa?', a: `Nie. Temat „${open.titlePl}”, zapis postępu i narzędzia nauczyciela zostają za darmo. Pozostałe tematy pokazują początek i czekają na pełny dostęp; zapisany w nich postęp nie znika.` },
+  { q: 'Czy darmowe konto wygasa?', a: `Nie. Moduł „${open.titlePl}”, zapis postępu i narzędzia nauczyciela zostają za darmo. Pozostałe moduły pokazują początek i czekają na pełny dostęp; zapisany w nich postęp nie znika.` },
 ];
 ---
 

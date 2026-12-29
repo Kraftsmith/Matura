@@ -29,7 +29,7 @@ const learnablePoints = parseInt(examFacts.ppLanguage.value, 10) + parseInt(exam
 
   <h2>Jak sprawdzić, czy dziecko jest gotowe</h2>
   <ol>
-    <li><strong>Czy przerobiło tematy?</strong> Egzamin obraca się wokół {allModules.length} zakresów tematycznych. W aplikacji każdy temat ma pasek postępu: zielone tematy są zrobione, puste czekają.</li>
+    <li><strong>Czy przerobiło moduły?</strong> Egzamin obraca się wokół {allModules.length} zakresów tematycznych. W aplikacji każdy moduł ma pasek postępu: zielone moduły są zrobione, puste czekają.</li>
     <li><strong>Czy wraca do tego, czego nie umie?</strong> Słowa oznaczone „do powtórki” i wyniki testów poniżej 80% to lista rzeczy do nadrobienia. Jeśli lista maleje z tygodnia na tydzień, nauka działa.</li>
     <li><strong>Czy ćwiczy regularnie?</strong> Data ostatniej aktywności mówi więcej niż deklaracje. Trzy krótkie sesje w tygodniu dają więcej niż jedna długa.</li>
   </ol>
@@ -39,19 +39,19 @@ const learnablePoints = parseInt(examFacts.ppLanguage.value, 10) + parseInt(exam
     <thead><tr><th></th><th>Korepetytor</th><th>Tu</th><th>Razem</th></tr></thead>
     <tbody>
       <tr><td>Co dziecko robi</td><td>Godzina rozmowy i wyjaśnień w tygodniu</td><td>Ćwiczenia między spotkaniami, kiedy ma czas</td><td>Korepetytor tłumaczy, platforma utrwala</td></tr>
-      <tr><td>Co widzi rodzic</td><td>„Idzie dobrze”</td><td>Zrobione tematy, wyniki, data ostatniej aktywności</td><td>Rozmowa z korepetytorem o konkretach</td></tr>
+      <tr><td>Co widzi rodzic</td><td>„Idzie dobrze”</td><td>Zrobione moduły, wyniki, data ostatniej aktywności</td><td>Rozmowa z korepetytorem o konkretach</td></tr>
       <tr><td>Część ustna</td><td>Najlepsze miejsce na rozmowę</td><td>Schemat opisu ilustracji i pytania do ćwiczenia na głos</td><td>Dziecko przychodzi przygotowane</td></tr>
-      <tr><td>Koszt</td><td>Kilkadziesiąt złotych za godzinę</td><td>Temat „{open.titlePl}” za darmo; pełny dostęp od {formatPrice(student.monthly)} miesięcznie</td><td>Mniej godzin, lepiej wykorzystanych</td></tr>
+      <tr><td>Koszt</td><td>Kilkadziesiąt złotych za godzinę</td><td>Moduł „{open.titlePl}” za darmo; pełny dostęp od {formatPrice(student.monthly)} miesięcznie</td><td>Mniej godzin, lepiej wykorzystanych</td></tr>
     </tbody>
   </table>
   <p>Nie namawiamy do rezygnacji z korepetytora. Namawiamy, żeby godzina z nim nie była jedyną godziną angielskiego w tygodniu, a Ty nie musiał(a) wierzyć na słowo.</p>
 
   <h2>Co widać dziś, a co będzie</h2>
-  <p><strong>Dziś:</strong> przez konto dziecka widać postęp w każdym temacie, wyniki testów i ćwiczeń, fiszki do powtórki, datę matury i cel wpisane w profilu. Jeśli dziecko ma nauczyciela, nauczyciel widzi to samo i może zadawać prace domowe z linkami do konkretnych ćwiczeń.</p>
+  <p><strong>Dziś:</strong> przez konto dziecka widać postęp w każdym module, wyniki testów i ćwiczeń, fiszki do powtórki, datę matury i cel wpisane w profilu. Jeśli dziecko ma nauczyciela, nauczyciel widzi to samo i może zadawać prace domowe z linkami do konkretnych ćwiczeń.</p>
   <p><strong>Wkrótce:</strong> plan Rodzic za {formatPrice(parent.monthly)} miesięcznie: pełny dostęp dla dziecka, własny panel rodzica i e-mail raz w tygodniu, bez logowania: co zrobione, co zaległe, ile dni do egzaminu.</p>
 
   <h2>Od czego zacząć</h2>
-  <p>Pokaż dziecku temat <a href={topicPath(open.id)}>„{open.titlePl}”</a>: jest otwarty w całości bez logowania. Jeśli przerobi go do końca, <a href={appLink('register?src=parents')}>darmowe konto</a> zapisze postęp, a pełny dostęp otworzy pozostałe tematy. <a href="/cennik">Co jest za darmo, a co w pełnym dostępie →</a></p>
+  <p>Pokaż dziecku moduł <a href={topicPath(open.id)}>„{open.titlePl}”</a>: jest otwarty w całości bez logowania. Jeśli przerobi go do końca, <a href={appLink('register?src=parents')}>darmowe konto</a> zapisze postęp, a pełny dostęp otworzy pozostałe moduły. <a href="/cennik">Co jest za darmo, a co w pełnym dostępie →</a></p>
 
   <h2>Raport dla rodzica</h2>
   <LeadForm client:visible source="parents" defaultRole="parent" title="Powiadom mnie o raporcie dla rodzica" text="Jeden e-mail, gdy raport wystartuje. Żadnych innych wiadomości bez zgody." />
