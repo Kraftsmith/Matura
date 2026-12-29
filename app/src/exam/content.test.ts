@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { publicPaper } from '../../api/_lib/exam/paper';
 import { papers } from '../../api/_lib/exam/papers';
 import { validatePapers } from '../../api/_lib/exam/validate';
 import voices from '../../scripts/audio-voices.json';
 import { describeTarget, parseTarget, targetLevel } from '../courseTargets';
-import audioManifest from '../data/audioManifest.json';
 import * as languageUse from '../data/languageUseExercises';
 import * as speaking from '../data/speaking';
 import * as vocabularyTexts from '../data/vocabularyTexts';
@@ -30,13 +28,6 @@ describe('the papers', () => {
     for (const p of papers.filter((x) => x.level === 'P')) {
       const sizes = (part: string) => p.tasks.filter((t) => t.part === part).map((t) => t.items.length);
       expect([p.id, sizes('listening'), sizes('reading'), sizes('language')]).toEqual([p.id, [5, 6, 4], [4, 7, 5, 4], [3, 4, 3, 3]]);
-    }
-  });
-  it('has every recording made before a paper is released', () => {
-    // The transcript of a released paper is not sent before the end, so no browser voice can stand in for a file.
-    for (const p of papers.filter((x) => x.released)) {
-      const keys = publicPaper(p).recording.flatMap(({ texts }) => texts.flatMap(({ clips }) => clips.map((x) => x.key)));
-      expect([p.id, keys.filter((k) => !(k in audioManifest))]).toEqual([p.id, []]);
     }
   });
   it('repeat no text of the modules', () => {

@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { WritingCheck } from '../../../src/exam/types.js';
 import { fixtureAnswers, fixturePaper } from './fixture.js';
 import { publicPaper } from './paper.js';
+import { papers } from './papers.js';
 import { examReport } from './report.js';
 import { scorePaper, verdictOf } from './score.js';
 import { validatePapers } from './validate.js';
@@ -175,5 +177,16 @@ describe('the text', () => {
     for (const bad of [{ ...c, poprawnosc: 3 }, { ...c, bullets: [2, 2, 2] }, { ...c, zakres: 1.5 }, { ...c, level: 'R' }, null]) expect(validCheck(bad, 'P')).toBe(false);
     expect(validPoints({ tresc: 5, spojnosc: 2, zakres: 3, poprawnosc: 3 }, 'P')).toBe(false);
     expect(validPoints({ tresc: 5, spojnosc: 2, zakres: 3, poprawnosc: 3 }, 'R')).toBe(true);
+  });
+});
+
+describe('the recordings', () => {
+  it('are all made before a paper is released', () => {
+    // The transcript of a released paper is not sent before the end, so no browser voice can stand in for a file.
+    const manifest = JSON.parse(readFileSync('src/data/audioManifest.json', 'utf8')) as Record<string, { file: string } | undefined>;
+    for (const p of papers.filter((x) => x.released)) {
+      const keys = publicPaper(p).recording.flatMap(({ texts }) => texts.flatMap(({ clips }) => clips.map((x) => x.key)));
+      expect([p.id, keys.filter((k) => !existsSync(`public/${manifest[k]?.file ?? 'missing'}`))]).toEqual([p.id, []]);
+    }
   });
 });
