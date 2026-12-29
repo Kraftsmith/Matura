@@ -1,7 +1,8 @@
 import React from 'react';
 import type { MaturaModule } from '../types';
-import { X } from 'lucide-react';
+import { LockKeyhole, X } from 'lucide-react';
 import { matura } from '../data/exam';
+import { useCanOpen } from '../access';
 import { useSettings } from '../useSettings';
 
 /** The "Kalendarz" and "Zadania domowe" rows of the teacher, or the "Zajęcia" row of a learner with lessons or homework. */
@@ -87,6 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onClose,
 }) => {
   const { t } = useSettings();
+  const canOpen = useCanOpen();
 
   const row = (label: string, active: boolean, onSelect: () => void, hint?: string) => planRow({ label, active, hint }, onSelect);
   const planRow = (row: ScheduleRow, onSelect: () => void, nested = false) => (
@@ -175,6 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span className="block truncate text-sm font-normal text-side-muted">{parts.join(' · ')}</span>
                     )}
                   </span>
+                  {!canOpen(mod.id) && <LockKeyhole role="img" aria-label={t('closed.short')} className="h-4 w-4 shrink-0 text-side-muted" />}
                 </SideRow>
                 {open &&
                   units.map((unit) => {

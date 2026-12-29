@@ -6,6 +6,7 @@ import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { listeningSetsByModule } from './data/listening';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { ClosedModule } from './components/ClosedModule';
 import { ModuleHeader } from './components/ModuleHeader';
 import { UnitHeader, UnitModuleHeader } from './components/unit/UnitHeader';
 import { ModuleWords, UnitsTab } from './components/unit/ModuleTabs';
@@ -40,6 +41,7 @@ import { HomeworkBanner } from './components/schedule/HomeworkBanner';
 import { ChevronRight } from 'lucide-react';
 import { useProgress } from './useProgress';
 import { EXERCISE_PASS_SCORE } from './progress-context';
+import { useCanOpen } from './access';
 import { useUser } from './useUser';
 import { isGuest } from './guest/guestUser';
 import { useSettings } from './useSettings';
@@ -78,13 +80,16 @@ export function App() {
 
   const { moduleId: currentModuleId, section: activeSection } = route;
   const inFiszkiModule = activeSection === 'fiszki-hub' || !!route.fromHub;
-  const inModulePage = !isStandalone(activeSection) && !route.fromHub;
+  const canOpen = useCanOpen();
+  /** Any page of a module that takes a subscription, by whatever address: its contents and the price stand there instead. */
+  const closed = !isStandalone(activeSection) && !canOpen(currentModuleId);
+  const inModulePage = !isStandalone(activeSection) && !route.fromHub && !closed;
   // In a module with lessons a task opens on the page of its lesson; the old pages stay for what is wider than one lesson.
   const withUnits = (unitsOn ?? learnersHaveUnits(currentModuleId)) && inModulePage && hasUnits(currentModuleId);
   const place = withUnits ? placeOf(route) : undefined;
   const moduleTab = !withUnits || place ? undefined : activeSection === 'lekcja' ? 'units' : activeSection === 'fiszki' && !route.item ? 'words' : undefined;
   /** The old page to show, if any. */
-  const shownSection = place || moduleTab ? undefined : activeSection;
+  const shownSection = closed || place || moduleTab ? undefined : activeSection;
 
   useEffect(() => {
     const onHashChange = (e: HashChangeEvent) => setRoute(parseHash(new URL(e.newURL).hash, unitsOn));
@@ -319,6 +324,8 @@ export function App() {
               readingTotal={currentReading.length}
             />
           )}
+
+          {closed && <ClosedModule module={currentModule} />}
 
           {banner}
 

@@ -31,6 +31,8 @@ export interface AccountUser extends UserProfile, ExamPlan {
   notifyMailDigest: boolean;
   /** Mail at once when a learner finishes a homework (a teacher's setting). */
   notifyMailDone: boolean;
+  /** Opens every module; without it only the free one. The server decides (api/_lib/access.ts); absent means no. */
+  fullAccess?: boolean;
 }
 
 /** A learner who joined the teacher's class. */
