@@ -20,12 +20,14 @@ export interface Cache {
   /** Modules changed here and not yet accepted by the server. */
   dirty: string[];
   stamps: Stamps;
+  /** The last transfer of a guest's work that is in `state` (guest/transfer.ts). */
+  moved?: string;
 }
 
 export const parseCache = (raw: string | null): Cache | undefined => {
   try {
     const parsed = JSON.parse(raw ?? 'null') as Partial<Cache> | null;
-    return parsed && isProgressState(parsed.state) ? { state: parsed.state, dirty: parsed.dirty ?? [], stamps: parsed.stamps ?? {} } : undefined;
+    return parsed && isProgressState(parsed.state) ? { state: parsed.state, dirty: parsed.dirty ?? [], stamps: parsed.stamps ?? {}, ...(parsed.moved ? { moved: parsed.moved } : {}) } : undefined;
   } catch {
     return undefined;
   }
@@ -72,8 +74,10 @@ export const newerIds = (theirs: Stamps, mine: Stamps): string[] => Object.keys(
 /** What to write to the shared copy: this tab's work, except the modules another tab changed later. */
 export const cacheToWrite = (mine: Cache, shared: Cache | undefined): Cache => {
   const newer = shared ? newerIds(shared.stamps, mine.stamps) : [];
-  if (!shared || newer.length === 0) return mine;
+  const moved = mine.moved ?? shared?.moved;
+  if (!shared || newer.length === 0) return { ...mine, ...(moved ? { moved } : {}) };
   return {
+    ...(moved ? { moved } : {}),
     state: withModules(mine.state, shared.state, newer),
     dirty: [...mine.dirty.filter((id) => !newer.includes(id)), ...shared.dirty.filter((id) => newer.includes(id))],
     stamps: { ...mine.stamps, ...Object.fromEntries(newer.map((id) => [id, shared.stamps[id]])) },

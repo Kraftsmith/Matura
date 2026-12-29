@@ -4,6 +4,7 @@ import { AuthGate, type GateStatus } from './components/auth/AuthGate';
 import { RETURN_KEY } from './components/auth/returnTo';
 import { ACCOUNT_KEY, goesOnSignOut, readBrowserMode, statusWithoutUser, writeBrowserMode } from './guest/browserAccount';
 import { readGuestUser, writeGuestLevel } from './guest/guestUser';
+import { claimedBy } from './guest/transfer';
 import { UserContext, type UserValue } from './user-context';
 import { publicPage } from './userRoute';
 import { useSettings } from './useSettings';
@@ -28,6 +29,15 @@ const clearLocalData = () => {
     }
   } catch {
     /* storage unavailable: nothing was saved there either */
+  }
+};
+
+/** Whoever registered here practised here first: their languages, level and place come along. */
+const claimOf = (email: string) => {
+  try {
+    return claimedBy(window.localStorage, email);
+  } catch {
+    return undefined;
   }
 };
 
@@ -132,11 +142,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signedIn = useCallback((me: AccountUser) => {
     generation.current++;
     writeBrowserMode('account');
-    setUser(me);
+    const claim = claimOf(me.email);
+    const level = me.level ?? readGuestUser().level;
+    const fresh = claim && !me.onboarded && me.role === 'student' ? { translationLang, ...(level ? { level } : {}) } : undefined;
+    if (fresh) patchMe(fresh).catch(() => undefined);
+    setUser({ ...me, ...fresh });
     setExpired(false);
     setStatus('ready');
-    window.location.hash = takeReturnTo() ?? 'dashboard';
-  }, []);
+    window.location.hash = takeReturnTo() ?? claim?.returnTo ?? 'dashboard';
+  }, [translationLang]);
 
   const signOut = useCallback(async () => {
     generation.current++;

@@ -29,9 +29,9 @@ export const TermsStep: React.FC<{ onAccount: OnAccount }> = ({ onAccount }) => 
   );
 };
 
-export const OnboardingStep: React.FC<{ onAccount: OnAccount }> = ({ onAccount }) => {
+export const OnboardingStep: React.FC<{ user: AccountUser; onAccount: OnAccount }> = ({ user, onAccount }) => {
   const { t } = useSettings();
-  const [plan, setPlan] = useState<ExamPlan>({});
+  const [plan, setPlan] = useState<ExamPlan>({ level: user.level });
   const [busy, setBusy] = useState(false);
 
   const finish = (patch: Record<string, unknown>) => {

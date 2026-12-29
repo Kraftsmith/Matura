@@ -38,23 +38,27 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
   /** The state that came from the storage and not from the learner: writing it back could only undo another tab's work. */
   const fromStorage = useRef(initial);
   const latest = useRef(state);
+  /** The browser has this page's work: if the copy is gone or empty now, another tab cleared it or moved it to an account. */
+  const stored = useRef(!!initial.updatedAt);
 
   useEffect(() => {
     const take = (next: ProgressState) => {
       fromStorage.current = next;
+      stored.current = true;
       setState(next);
     };
-    const stored = eager ? undefined : readGuestProgress();
-    if (stored) take(stored);
+    const found = eager ? undefined : readGuestProgress();
+    if (found) take(found);
     const onStorage = (e: StorageEvent) => {
       // No key: the whole storage was cleared. An empty key: the work has moved to an account in another tab.
       if (e.key === GUEST_KEY || e.key === null) take(readGuestProgress() ?? emptyProgressState());
     };
     // A page the phone had frozen gets no storage events: what was done meanwhile in another tab is taken on coming back.
     const onVisible = () => {
-      const next = document.visibilityState === 'visible' ? readGuestProgress() : undefined;
-      // Only what is newer: with a full storage the later work is the one on this page.
-      if (next && (next.updatedAt ?? '') > (latest.current.updatedAt ?? '')) take(next);
+      if (document.visibilityState !== 'visible') return;
+      const next = readGuestProgress() ?? emptyProgressState();
+      // Only what is newer or cleared: with a full storage the later work is the one on this page.
+      if (next.updatedAt ? next.updatedAt > (latest.current.updatedAt ?? '') : stored.current) take(next);
     };
     window.addEventListener('storage', onStorage);
     window.addEventListener('pageshow', onVisible);
@@ -70,8 +74,9 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
     latest.current = state;
     // The first render's state is never the learner's work either: the stored one is on its way.
     if (state === fromStorage.current || state === initial) return;
+    stored.current = writeGuestProgress(state);
     // oxlint-disable-next-line react/set-state-in-effect
-    setSaveFailed(!writeGuestProgress(state));
+    setSaveFailed(!stored.current);
   }, [state, initial]);
 
   const allowed = useCallback((moduleId: string) => allowedModules.includes(moduleId), [allowedModules]);

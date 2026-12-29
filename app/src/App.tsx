@@ -13,6 +13,7 @@ import { ModuleWords, UnitsTab } from './components/unit/ModuleTabs';
 import { UnitSectionPage } from './components/unit/UnitSectionPage';
 import { learnersHaveUnits } from './data/courseUnits';
 import { hasUnits, placeOf, unitsOf } from './units';
+import { AccountNeeded } from './components/AccountNeeded';
 import { DashboardView } from './components/DashboardView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { DeckPage, DeckTabActions, FlashcardsHubView, ReviewSession } from './components/FlashcardsHubView';
@@ -112,12 +113,8 @@ export function App() {
     if (window.location.hash !== canonical) window.history.replaceState(null, '', canonical);
   }, [route, isTeacher]);
 
-  // Pages that are about an account: a guest has none.
+  // Pages that are about an account: a guest has none and reads why it is needed.
   const forAccount = guest && ACCOUNT_PAGES.includes(activeSection);
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect
-    if (forAccount) navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
-  }, [forAccount, navigate]);
 
   // The calendar is the teacher's, the lessons page the learner's: the other role lands on its dashboard.
   useEffect(() => {
@@ -333,6 +330,8 @@ export function App() {
           {closed && <ClosedModule module={currentModule} />}
 
           {dashboard}
+
+          {forAccount && <AccountNeeded about={activeSection === 'zajecia' || activeSection === 'zadania' ? 'teacher' : 'account'} />}
 
           {place && <UnitSectionPage key={`${place.unit.id}-${place.section}`} module={currentModule} place={place} deck={currentDeck} onScoreSave={handleScoreSave} />}
           {moduleTab === 'units' && <UnitsTab module={currentModule} />}

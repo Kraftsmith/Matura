@@ -5,6 +5,7 @@ import { publicPage, publicQuery } from '../../userRoute';
 import type { AccountUser } from '../../users';
 import { AuthShell, ContinueAsGuest, ForgotScreen, JoinScreen, LoginScreen, RegisterScreen, ResetScreen, VerifyScreen } from './AuthScreens';
 import { OnboardingStep, TermsStep } from './FirstRun';
+import { readClaim, writeClaim } from '../../guest/transfer';
 import { RETURN_KEY } from './returnTo';
 
 /** 'anon': this browser belongs to an account and its session is over; 'guest': nobody has signed in here, and nobody has to. */
@@ -12,7 +13,12 @@ export type GateStatus = 'loading' | 'anon' | 'guest' | 'offline' | 'ready';
 
 const rememberAddress = (hash: string) => {
   try {
-    if (hash && hash !== '#') window.sessionStorage.setItem(RETURN_KEY, hash.replace(/^#/, ''));
+    if (!hash || hash === '#') return;
+    const returnTo = hash.replace(/^#/, '');
+    window.sessionStorage.setItem(RETURN_KEY, returnTo);
+    // Registered and still practising until the mail comes: the link in it opens where the work has got to.
+    const claim = readClaim(window.localStorage);
+    if (claim) writeClaim(window.localStorage, { ...claim, returnTo });
   } catch {
     /* storage unavailable: after signing in the dashboard opens instead */
   }
@@ -79,7 +85,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ status, expired, user, onSig
 
   if (route?.page === 'join') return <JoinScreen code={route.param ?? ''} user={user} onAccount={onAccount} />;
   if (!user.termsAccepted) return <TermsStep onAccount={onAccount} />;
-  if (!user.onboarded && user.role === 'student') return <OnboardingStep onAccount={onAccount} />;
+  if (!user.onboarded && user.role === 'student') return <OnboardingStep user={user} onAccount={onAccount} />;
 
   return children;
 };
