@@ -87,7 +87,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const continueAsGuest = useCallback(() => {
     generation.current++;
     // Without a connection the session may still be good: then this is for now only, and the next opening asks again.
-    if (status !== 'offline') writeBrowserMode('guest');
+    // From a guest's own sign-in page there is nothing to change either: only a session that is over makes the browser a guest's.
+    if (status === 'anon') writeBrowserMode('guest');
     setExpired(false);
     setStatus('guest');
     const back = takeReturnTo();
@@ -105,8 +106,27 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const onStorage = (e: StorageEvent) => {
       if (e.key === ACCOUNT_KEY && e.newValue === 'account') load();
     };
+    // A frozen tab hears no storage events, and one opened without a connection has the account's mode already.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || readBrowserMode() !== 'account') return;
+      const mine = generation.current;
+      fetchMe()
+        .then((me) => {
+          if (mine !== generation.current) return;
+          generation.current++;
+          setUser(me);
+          setStatus('ready');
+        })
+        .catch(() => undefined);
+    };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [status, load]);
 
   const signedIn = useCallback((me: AccountUser) => {
