@@ -82,10 +82,10 @@ export const closeExpired = async (userId: string, paperId: string, opened: bool
 
 /** A second click or a second device gets the attempt already running: one open attempt for a paper. */
 export const startAttempt = async (userId: string, paper: ExamPaper): Promise<Attempt> => {
-  await closeExpired(userId, paper.id, false);
   const sql = db();
-  // The running attempt may be handed in between the two statements; then the second round inserts a new one.
+  // The running attempt may be handed in between the statements; then the next round inserts a new one.
   for (let round = 0; round < 3; round++) {
+    await closeExpired(userId, paper.id, false);
     const [added] = await sql`
       insert into exam_attempts (user_id, paper_id, minutes) values (${userId}, ${paper.id}, ${EXAM_MINUTES[paper.level]})
       on conflict (user_id, paper_id) where submitted_at is null and aborted_at is null do nothing returning id`;
@@ -93,7 +93,7 @@ export const startAttempt = async (userId: string, paper: ExamPaper): Promise<At
       ? [added]
       : await sql`select id from exam_attempts where user_id = ${userId} and paper_id = ${paper.id} and submitted_at is null and aborted_at is null`;
     const attempt = row && (await loadAttempt(row.id as string));
-    if (attempt) return attempt;
+    if (attempt && stateOf(attempt) === 'open') return attempt;
   }
   throw new Error('exam-start: no open attempt after three rounds');
 };
@@ -112,7 +112,7 @@ export const parsePatch = (v: unknown, paper: ExamPaper): AttemptPatch | null =>
   return { answers: answers as Record<string, string>, text, topicIndex, heard, place, paused } as AttemptPatch;
 };
 
-/** False when the work is already handed in, broken off or too late. */
+/** False when the work is already handed in, broken off or too late. The end of an attempt the clock has closed does not move any more. */
 export const saveAttempt = async (id: string, p: AttemptPatch, submit = false): Promise<boolean> => {
   const paused = Math.min(p.paused ?? 0, MAX_PAUSE_SECONDS);
   const rows = await db()`
@@ -122,12 +122,12 @@ export const saveAttempt = async (id: string, p: AttemptPatch, submit = false): 
       topic_index = coalesce(${p.topicIndex ?? null}::smallint, topic_index),
       heard = greatest(heard, ${p.heard ?? 0}::int),
       place = coalesce(${p.place ?? null}::smallint, place),
-      paused_seconds = greatest(paused_seconds, ${paused}::int),
+      paused_seconds = case when closed_by_clock then paused_seconds else greatest(paused_seconds, ${paused}::int) end,
       submitted_at = case when ${submit}::boolean
-        then least(now(), started_at + make_interval(mins => minutes, secs => greatest(paused_seconds, ${paused}::int))) else submitted_at end,
+        then least(now(), started_at + make_interval(mins => minutes, secs => case when closed_by_clock then paused_seconds else greatest(paused_seconds, ${paused}::int) end)) else submitted_at end,
       closed_by_clock = closed_by_clock and not ${submit}::boolean
     where id = ${id} and (submitted_at is null or closed_by_clock) and aborted_at is null
-      and now() <= started_at + make_interval(mins => minutes, secs => greatest(paused_seconds, ${paused}::int), hours => ${LATE_HOURS}::int)
+      and now() <= started_at + make_interval(mins => minutes, secs => case when closed_by_clock then paused_seconds else greatest(paused_seconds, ${paused}::int) end, hours => ${LATE_HOURS}::int)
     returning id`;
   return rows.length > 0;
 };

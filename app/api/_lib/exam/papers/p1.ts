@@ -16,8 +16,6 @@ const STORY = link('czlowiek', 'czytanie/czl-czyt-2', 'Człowiek: czytanie, wyb�
 const REMOVED = link('podroze', 'czytanie/pod-czyt-1', 'Podróżowanie: wstawianie zdań w tekst');
 const DIALOGUES = link('czlowiek', 'srodki/czl-sj-3', 'Człowiek: minidialogi');
 const USED_TO = link('czlowiek', 'gramatyka/gram-2', 'Człowiek: used to');
-const COMPARISON = link('sport', 'gramatyka/sp-g1', 'Sport: stopniowanie');
-const PASSIVE = link('kultura', 'gramatyka/kul-g1', 'Kultura: strona bierna');
 const PERFECT = link('miejsce-zamieszkania', 'gramatyka/dom-g2', 'Miejsce zamieszkania: Present Perfect');
 const HAVE_TO = link('edukacja', 'gramatyka/edu-g2', 'Edukacja: must, have to, don’t have to');
 
@@ -63,7 +61,7 @@ const { tasks, keys } = assemble([
       { prompt: 'The coach will be waiting ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['behind the sports hall', 'behind the school sports hall', 'behind the sport hall', 'behind the gym', 'behind the school gym', 'behind sports hall', 'behind a sports hall'], evidence: 'the coach will be waiting for us behind the sports hall', why: 'Główne wejście jest w remoncie, dlatego autokar stanie za halą sportową.', review: NOTES },
       { prompt: 'The food is paid for by ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['the parents’ association', 'parents’ association', 'the parents association', 'parents association', 'the parents’ organisation'], evidence: 'paid for by the parents’ association', why: 'Zupę i kanapki opłaca rada rodziców.', review: NOTES },
       { prompt: 'Every student should take ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['a warm blanket', 'a blanket', 'warm blanket', 'blanket', 'warm blankets'], evidence: 'What you do need is a warm blanket.', why: 'Na dachu bywa zimno. Jedzenia ani teleskopu nie trzeba zabierać.', review: NOTES },
-      { prompt: 'If the sky is cloudy, they will ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['watch a film about Mars', 'watch a film', 'see a film about Mars', 'see a film', 'watch a movie about Mars', 'watch a movie', 'watch a Mars film', 'see a Mars film', 'watch a film inside', 'stay inside', 'stay indoors'], evidence: 'We’ll stay inside and watch a film about Mars instead.', why: 'Wycieczka się odbędzie, ale zamiast obserwować niebo uczniowie obejrzą film.', review: NOTES },
+      { prompt: 'If the sky is cloudy, they will ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['watch a film about Mars', 'watch a film', 'see a film about Mars', 'see a film', 'watch a movie about Mars', 'watch a movie', 'see a movie about Mars', 'see a movie', 'watch a Mars film', 'see a Mars film', 'watch a film inside', 'stay inside', 'stay indoors'], evidence: 'We’ll stay inside and watch a film about Mars instead.', why: 'Wycieczka się odbędzie, ale zamiast obserwować niebo uczniowie obejrzą film.', review: NOTES },
     ],
   },
   {
@@ -108,7 +106,7 @@ In September the honey is ready. There is never very much of it, so it doesn’t
       { prompt: 'Other people may see what the participants have made.', answer: 'C', evidence: 'the best pictures will be shown in the city library', why: 'Najlepsze zdjęcia uczestników trafią na wystawę w bibliotece.', review: SHORT_TEXTS },
       { prompt: 'You should be ready for a cold night.', answer: 'A', evidence: 'the carriages are not heated', why: 'Wagony nie są ogrzewane, dlatego trzeba mieć ciepły śpiwór.', review: SHORT_TEXTS },
       { prompt: 'Hi Zosia! I’ve found something for our weekend. We could sleep in ___ at the Railway Museum!', open: { maxWords: 5, lang: 'en' }, answer: ['an old train carriage', 'a real train carriage', 'a train carriage', 'an old carriage', 'a carriage', 'a 1930s train carriage', 'a real 1930s train carriage', 'an old railway carriage', 'a real railway carriage', 'a railway carriage', 'a real carriage', 'a 1930s carriage', 'a train', 'an old train', 'a real train'], evidence: 'sleep in a real train carriage from the 1930s', why: 'Uczestnicy śpią w prawdziwym wagonie z lat trzydziestych.', review: GAPS },
-      { prompt: 'We don’t need to take any food for the morning, because ___ in the price.', open: { maxWords: 5, lang: 'en' }, answer: ['breakfast is included', 'the breakfast is included', 'breakfast is already included', 'breakfast’s included', 'breakfast is', 'there is breakfast', 'there’s breakfast'], evidence: 'The ticket includes a tour by torchlight, breakfast in the old restaurant car', why: 'Bilet obejmuje śniadanie. W tekście jest strona czynna (includes), w luce potrzebna bierna (is included).', review: GAPS },
+      { prompt: 'We don’t need to take any food for the morning, because ___ in the price.', open: { maxWords: 5, lang: 'en' }, answer: ['breakfast is included', 'the breakfast is included', 'breakfast is already included', 'breakfast’s included', 'breakfast is', 'there is breakfast', 'there’s breakfast', 'it is included', 'it’s included'], evidence: 'The ticket includes a tour by torchlight, breakfast in the old restaurant car', why: 'Bilet obejmuje śniadanie. W tekście jest strona czynna (includes), w luce potrzebna bierna (is included).', review: GAPS },
       { prompt: 'Your brother is only ten, so he can’t go without ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['an adult', 'an adult person', 'a grown-up', 'adult'], evidence: 'Children under twelve must come with an adult.', why: 'Dzieci poniżej dwunastu lat przychodzą z osobą dorosłą.', review: GAPS },
       { prompt: 'I like the river idea too, but it isn’t for me, because I ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['can’t swim', 'cannot swim', 'can not swim', 'am not able to swim', 'don’t know how to swim', 'am unable to swim', 'have never learned to swim', 'have never learnt to swim', 'never learned to swim', 'never learnt to swim', 'haven’t learned to swim', 'haven’t learnt to swim'], evidence: 'you must be able to swim', why: 'Jedyny warunek udziału w spływie to umiejętność pływania.', review: GAPS },
     ],
@@ -195,8 +193,8 @@ Today the shop is open four days a week and has over nine hundred members. Every
     box: ['build', 'easy', 'happy', 'knife', 'write'],
     items: [
       { prompt: 'Be careful with those ___ . They are really sharp.', open: { maxWords: 2, lang: 'en' }, answer: ['knives'], why: 'Knife ma nieregularną liczbę mnogą: -fe zmienia się w -ves.' },
-      { prompt: 'This exercise is much ___ than the previous one.', open: { maxWords: 2, lang: 'en' }, answer: ['easier'], why: 'Przymiotnik zakończony na -y dostaje w stopniu wyższym końcówkę -ier.', review: COMPARISON },
-      { prompt: 'The stone bridge ___ in 1910, so it is over a hundred years old.', open: { maxWords: 2, lang: 'en' }, answer: ['was built'], why: 'Most nie zbudował się sam, więc potrzebna jest strona bierna: was + trzecia forma czasownika.', review: PASSIVE },
+      { prompt: 'This exercise is much ___ than the previous one.', open: { maxWords: 2, lang: 'en' }, answer: ['easier'], why: 'Przymiotnik zakończony na -y dostaje w stopniu wyższym końcówkę -ier.' },
+      { prompt: 'The stone bridge ___ in 1910, so it is over a hundred years old.', open: { maxWords: 2, lang: 'en' }, answer: ['was built'], why: 'Most nie zbudował się sam, więc potrzebna jest strona bierna: was + trzecia forma czasownika.' },
     ],
   },
   {
@@ -229,6 +227,7 @@ export const p1: ExamPaper = {
       texts: [
         {
           label: 'Wypowiedzi 1–5',
+          gapSeconds: 4,
           lines: [
             line('gb-f-1', 'Speaker 1', 'We’d lived in the same building for six years, and I’d never said more than “good morning” to the woman upstairs. When the lights went out, she knocked on my door with two candles and a chocolate cake. We sat in my kitchen till midnight. It turned out that she used to sing in an opera house, and that her son goes to my school. Now I take her dog out every Thursday. I don’t miss that evening, because my flat was freezing, but I’m glad she knocked.'),
             line('gb-m-1', 'Speaker 2', 'I was on my way to a job interview on the ninth floor when the lift stopped between the fifth and the sixth floor. I was alone, and my phone had no signal. For the first ten minutes I pressed every button I could see. Then I sat down on the floor and ate my sandwich. A firefighter opened the doors an hour and a half later. The funny thing is that nobody at the company was angry. They’d been sitting in the dark too, so they simply asked me to come back the next day.'),

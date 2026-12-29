@@ -54,9 +54,8 @@ export const scorePaper = (paper: ExamPaper, work: ExamWork, creditedIds: readon
       const verdict = verdictOf(paper, task, item, work.answers[item.id]);
       verdicts[item.id] = verdict;
       const open = canCredit(task, item, key.strict, verdict);
-      if (open) creditable.push(item.id);
       const byLearner = open && creditedIds.includes(item.id);
-      if (byLearner) credited.push(item.id);
+      if (open) (byLearner ? credited : creditable).push(item.id);
       if (verdict === 'right' || byLearner) points[task.part] += 1;
       else lost.push(item.id);
     }
@@ -73,7 +72,7 @@ export const scorePaper = (paper: ExamPaper, work: ExamWork, creditedIds: readon
   const total = parts.reduce((n, p) => n + (p.points ?? 0), 0);
   const threshold = THRESHOLD[paper.level];
   // While the text waits, so may the answers the learner has yet to count.
-  const reachable = total + (text === null ? reachableFor(paper.level, words) + creditable.length - credited.length : 0);
+  const reachable = total + (text === null ? reachableFor(paper.level, words) + creditable.length : 0);
   return {
     points: total,
     max: text === null ? EXAM_POINTS - max.writing : EXAM_POINTS,

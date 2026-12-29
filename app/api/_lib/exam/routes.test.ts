@@ -171,6 +171,30 @@ describe('the end', () => {
     // The new one still runs.
     expect((await call('ola', `resource=exam&attempt=${second.attempt.id}`)).status).toBe(200);
   });
+  it('locks the first attempt once the key was seen on the second, whatever pause arrives late', async () => {
+    const first = await start();
+    await age(first.attempt.id, 130);
+    const second = await start();
+    await save(first.attempt.id, { answers: { '1.1': 'A' }, paused: 7200 });
+    await finish(second.attempt.id);
+    expect((await review(second.attempt.id)).status).toBe(200);
+    expect((await finish(first.attempt.id, { answers: { '1.1': 'B' } })).status).toBe(409);
+    expect((await review(first.attempt.id)).body.result.points).toBe(0);
+  });
+  it('does not let the learner break off what the clock has ended', async () => {
+    const { attempt } = await start();
+    await age(attempt.id, 121);
+    expect((await call('ola', 'resource=exam-abort', { attempt: attempt.id })).body).toEqual({ error: 'wrong_state', state: 'done' });
+    expect((await call<ExamHome>('ola', 'resource=exams')).body.attempts).toHaveLength(1);
+  });
+  it('is in the file with the learner’s own data, without the key', async () => {
+    const { attempt } = await start();
+    await finish(attempt.id, { answers: { '1.1': 'A' }, text: 'My e-mail' });
+    const { GET: exportData } = await import('../../account.js');
+    const raw = await (await exportData(new Request('http://localhost/api/account', { headers: { cookie: 'matura_session=ola' } }))).text();
+    expect(JSON.parse(raw).exams).toMatchObject([{ paper_id: 'p1', answers: { '1.1': 'A' }, text: 'My e-mail' }]);
+    expect(raw).not.toMatch(/SECRET|red car/);
+  });
   it('closes a broken-off attempt without a result', async () => {
     const { attempt } = await start();
     expect((await call('ola', 'resource=exam-abort', { attempt: attempt.id })).status).toBe(200);

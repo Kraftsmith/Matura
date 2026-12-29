@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { papers } from '../../api/_lib/exam/papers';
 import { validatePapers } from '../../api/_lib/exam/validate';
 import voices from '../../scripts/audio-voices.json';
-import { describeTarget, parseTarget } from '../courseTargets';
+import { describeTarget, parseTarget, targetLevel } from '../courseTargets';
 import * as languageUse from '../data/languageUseExercises';
+import * as speaking from '../data/speaking';
+import * as vocabularyTexts from '../data/vocabularyTexts';
 import { listeningSetsByModule } from '../data/listening';
 import { allModules } from '../data/modulesData';
 import { readingSetsByModule } from '../data/reading';
@@ -29,9 +31,9 @@ describe('the papers', () => {
     }
   });
   it('repeat no text of the modules', () => {
-    const course = new Set(strings([allModules, listeningSetsByModule, readingSetsByModule, writingPromptsByModule, Object.values(languageUse).filter((x) => typeof x !== 'function')]).flatMap(runs));
+    const course = new Set(strings([allModules, listeningSetsByModule, readingSetsByModule, writingPromptsByModule, ...[languageUse, speaking, vocabularyTexts].map((data) => Object.values(data).filter((x) => typeof x !== 'function'))]).flatMap(runs));
     for (const p of papers) {
-      const own = strings([p.tasks.map(({ texts, options, items }) => ({ texts, options, items })), p.recordings, p.models]).flatMap(runs);
+      const own = strings([p.tasks.map(({ texts, options, items }) => ({ texts, options, items })), p.recordings, p.models, p.writing.level === 'P' ? p.writing.bullets : p.writing.topics]).flatMap(runs);
       expect([p.id, [...new Set(own.filter((r) => course.has(r)))]]).toEqual([p.id, []]);
     }
   });
@@ -41,10 +43,12 @@ describe('the papers', () => {
       if (!review) continue;
       const target = parseTarget(review.target);
       expect([p.id, id, !!target && !!describeTarget(target), review.moduleId]).toEqual([p.id, id, true, target?.moduleId]);
+      // A learner of the basic level is not sent to grammar of the extended one.
+      const module = allModules.find((m) => m.id === review.moduleId);
+      if (p.level === 'P' && target && module) expect([id, targetLevel(module, target)]).not.toEqual([id, 'R']);
     }
   });
   it('are read by voices that exist', () => {
-    const known = JSON.stringify(voices);
-    for (const line of papers.flatMap((p) => p.recordings.flatMap((r) => r.texts.flatMap((t) => t.lines)))) expect(known).toContain(`"${line.voice}"`);
+    for (const line of papers.flatMap((p) => p.recordings.flatMap((r) => r.texts.flatMap((t) => t.lines)))) expect(Object.keys(voices)).toContain(line.voice);
   });
 });
