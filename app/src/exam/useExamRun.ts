@@ -51,7 +51,8 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
     const result = await send(userId, id);
     if (!alive.current) return;
     if (result === 'closed') onClosed();
-    else if (result === 'sent') setConnection((c) => (c === 'ok' || c === 'back' ? c : 'back'));
+    // Nothing to send says nothing about the connection.
+    else if (result === 'sent') setConnection((c) => (c === 'ok' || c === 'back' || (c === 'offline' && !navigator.onLine) ? c : 'back'));
     else setConnection(result);
   }, [userId, id, onClosed]);
   const change = useCallback(
@@ -123,10 +124,10 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
   }, [steps, first, over, change, userId, id]);
   // While the clock stands the server learns it from time to time: the page may be closed before the sound is back.
   useEffect(() => {
-    if (stoppedAt === null) return;
+    if (stoppedAt === null || over) return;
     const tell = setInterval(() => change({ paused: Math.min(MAX_PAUSE, paused.current + Math.round((Date.now() - stoppedAt) / 1000)) }), RETRY_MS);
     return () => clearInterval(tell);
-  }, [stoppedAt, change]);
+  }, [stoppedAt, over, change]);
 
   /* ---------- The clock ---------- */
   const now = useNow(1000);
@@ -183,12 +184,15 @@ export const useExamRun = (run: ExamRun, loadedAt: number, userId: string, onClo
     },
     retrySound: () => player.current?.retry(),
     finish: () => finish('learner'),
-    /** False: no connection. */
+    /** False: it did not work and can be tried again. An exam that is over already goes to its result. */
     abort: async (): Promise<boolean> => {
       try {
         await abortExam(id);
       } catch (e) {
-        if (!(e instanceof ApiError) || e.status >= 500 || e.status === 401) return false;
+        if (!(e instanceof ApiError) || e.status !== 409) return false;
+        await send(userId, id);
+        onClosed();
+        return false;
       }
       dropUnsent(userId, id);
       return true;

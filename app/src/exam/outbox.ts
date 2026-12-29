@@ -22,22 +22,21 @@ export const unsent = (userId: string, attempt: string): Unsent | undefined => {
   const key = keyOf(userId, attempt);
   try {
     const raw = localStorage.getItem(key);
-    if (raw) return JSON.parse(raw) as Unsent;
+    // Empty: another tab may have sent it. The copy in memory is there only when the storage took nothing.
+    return memory.get(key) ?? (raw ? (JSON.parse(raw) as Unsent) : undefined);
   } catch {
-    /* no storage */
+    return memory.get(key);
   }
-  return memory.get(key);
 };
 
 const put = (userId: string, attempt: string, value: Unsent | undefined) => {
   const key = keyOf(userId, attempt);
-  if (value) memory.set(key, value);
-  else memory.delete(key);
+  memory.delete(key);
   try {
     if (value) localStorage.setItem(key, JSON.stringify(value));
     else localStorage.removeItem(key);
   } catch {
-    /* no storage */
+    if (value) memory.set(key, value);
   }
 };
 

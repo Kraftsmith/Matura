@@ -28,7 +28,7 @@ export const Marked: React.FC<{ text: string }> = ({ text }) => (
 /** A text of the reading part: paragraphs; one that begins with its number is numbered, not a gap. */
 export const TextBlock: React.FC<{ text: ExamText; title?: string }> = ({ text, title = text.title }) => (
   <article lang="en" className="grid gap-3 text-base leading-6">
-    {title && (
+    {(title || text.label) && (
       <h3 className={text.label ? 'font-semibold' : 'text-xl leading-7 font-semibold'}>
         {text.label && <span className="mr-2">{text.label}</span>}
         {title}

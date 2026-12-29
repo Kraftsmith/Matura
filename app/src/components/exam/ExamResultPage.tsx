@@ -4,7 +4,7 @@ import { useCanOpen } from '../../access';
 import { ApiError } from '../../accountApi';
 import { creditAnswer, fetchExams, fetchReview, saveCheck } from '../../exam/api';
 import { PARTS, WRITING_WORDS, dayMonth, hourMinute } from '../../exam/facts';
-import { sendAll } from '../../exam/outbox';
+import { sendAll, unsent } from '../../exam/outbox';
 import type { ExamResult, ExamReview, ExamStanding, WritingCheck } from '../../exam/types';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
@@ -46,6 +46,11 @@ export const ScoreCard: React.FC<{ review: ExamReview; children?: React.ReactNod
             <Check aria-hidden className="h-5 w-5" />
             {t('exam.thresholdMet')}
           </p>
+        ) : result.passed === false && percent === null ? (
+          <p className="flex items-center gap-2 text-base leading-6 font-semibold text-warning">
+            <AlertTriangle aria-hidden className="h-5 w-5 shrink-0" />
+            {t('exam.outOfReach')}
+          </p>
         ) : result.passed === false ? (
           <p className="flex items-center gap-2 text-base leading-6 font-semibold text-warning">
             <AlertTriangle aria-hidden className="h-5 w-5" />
@@ -80,7 +85,7 @@ export const ScoreCard: React.FC<{ review: ExamReview; children?: React.ReactNod
 };
 
 /** Every task with the answers, part by part. */
-export const AnswersByPart: React.FC<{ review: ExamReview; onCredit?: (item: string, on: boolean) => void; busy: boolean }> = (props) => {
+export const AnswersByPart: React.FC<{ review: ExamReview; onCredit?: (item: string, on: boolean) => void; busy: boolean; failed?: string | null }> = (props) => {
   const { t } = useSettings();
   const { paper, result } = props.review;
   return (
@@ -230,18 +235,22 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
   const canOpen = useCanOpen();
   const [review, setReview] = useState(first);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { markSignedOut } = useUser();
+  /** The answer whose point was not saved. */
+  const [failed, setFailed] = useState<string | null>(null);
+  const signedOut = (e: unknown) => e instanceof ApiError && e.status === 401 && markSignedOut();
   const [marking, setMarking] = useState(false);
   const { result, attempt, paper } = review;
   const set = (patch: Partial<ExamReview> & { result: ExamResult }) => setReview((r) => ({ ...r, ...patch }));
 
   const credit = async (item: string, on: boolean) => {
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       set(await creditAnswer(attempt.id, item, on));
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      signedOut(e);
+      setFailed(item);
     }
     setBusy(false);
   };
@@ -250,7 +259,8 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
       set({ check, ...(await saveCheck(attempt.id, check)) });
       setMarking(false);
       return true;
-    } catch {
+    } catch (e) {
+      signedOut(e);
       return false;
     }
   };
@@ -296,10 +306,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
         </section>
       )}
 
-      <AnswersByPart review={review} onCredit={credit} busy={busy} />
-      <p role="alert" className="text-base leading-6 text-warning empty:hidden">
-        {failed ? t('exam.markFailed') : ''}
-      </p>
+      <AnswersByPart review={review} onCredit={credit} busy={busy} failed={failed} />
 
       <WritingCard review={review}>
         {review.words === 0 ? (
@@ -330,7 +337,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamStanding[] }> = ({ fir
 /** #egzamin/wynik/<id>: the result and every answer explained. */
 const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
   const { t } = useSettings();
-  const { user } = useUser();
+  const { user, markSignedOut } = useUser();
   const [state, setState] = useState<{ review: ExamReview; attempts: ExamStanding[] } | 'failed' | 'missing' | null>(null);
   const asked = useRef(0);
   const load = useCallback(async () => {
@@ -338,15 +345,18 @@ const ExamResultPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
     setState(null);
     try {
       await sendAll(user.id);
+      // Reading the result closes an exam whose time is over: the answers of this browser have to be there first.
+      if (unsent(user.id, attemptId)) return my === asked.current ? setState('failed') : undefined;
       const review = await fetchReview(attemptId);
       const { attempts } = await fetchExams();
       if (my === asked.current) setState({ review, attempts });
     } catch (e) {
       if (my !== asked.current) return;
       if (e instanceof ApiError && e.state === 'open') window.location.replace(`#egzamin/proba/${attemptId}`);
-      else setState(e instanceof ApiError && e.status < 500 ? 'missing' : 'failed');
+      else if (e instanceof ApiError && e.status === 401) markSignedOut();
+      else setState(e instanceof ApiError && (e.status === 404 || e.status === 409) ? 'missing' : 'failed');
     }
-  }, [attemptId, user.id]);
+  }, [attemptId, user.id, markSignedOut]);
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     void load();

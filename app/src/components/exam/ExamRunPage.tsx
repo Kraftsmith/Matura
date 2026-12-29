@@ -229,8 +229,10 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
               <label htmlFor={TEXT_ID} className="block text-xl leading-7 font-semibold">
                 {writing.level === 'P' ? t('exam.yourText', { type: writing.type.toLowerCase() }) : t('exam.yourWork')}
               </label>
+              {writing.level === 'R' && exam.topicIndex === undefined && <p className="mt-2 text-base leading-6">{t('exam.topicFirst')}</p>}
               <textarea
                 id={TEXT_ID}
+                disabled={writing.level === 'R' && exam.topicIndex === undefined}
                 lang="en"
                 value={text}
                 onChange={(e) => exam.setText(e.target.value)}
@@ -340,7 +342,7 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
 /** #egzamin/proba/<id>: the exam itself, without the menu of the service. */
 const ExamRunPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
   const { t } = useSettings();
-  const { user } = useUser();
+  const { user, markSignedOut } = useUser();
   const [state, setState] = useState<{ run: ExamRun; loadedAt: number } | 'failed' | 'missing' | null>(null);
   const load = useCallback(async () => {
     setState(null);
@@ -352,10 +354,10 @@ const ExamRunPage: React.FC<{ attemptId: string }> = ({ attemptId }) => {
     } catch (e) {
       if (!(e instanceof ApiError) || e.status >= 500) setState('failed');
       else if (e.status === 409) go(`egzamin/wynik/${attemptId}`);
-      else if (e.status === 401) go('egzamin');
+      else if (e.status === 401) markSignedOut();
       else setState('missing');
     }
-  }, [attemptId, user.id]);
+  }, [attemptId, user.id, markSignedOut]);
   const [elsewhere, setElsewhere] = useState(false);
   useEffect(() => {
     // One tab at a time: two would play the recording twice and answer past each other. The next one waits for its turn.

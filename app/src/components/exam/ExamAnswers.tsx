@@ -22,9 +22,11 @@ interface AnswersProps {
   /** Counts an answer the key does not have, or takes that back. Without it the page is read by somebody else. */
   onCredit?: (item: string, on: boolean) => void;
   busy: boolean;
+  /** The answer whose point was not saved just now. */
+  failed?: string | null;
 }
 
-const Item: React.FC<AnswersProps & { task: ExamTask; item: ExamItem }> = ({ review, onCredit, busy, task, item }) => {
+const Item: React.FC<AnswersProps & { task: ExamTask; item: ExamItem }> = ({ review, onCredit, busy, failed, task, item }) => {
   const { t } = useSettings();
   const { keys, answers, result } = review;
   const key = keys[item.id];
@@ -80,6 +82,11 @@ const Item: React.FC<AnswersProps & { task: ExamTask; item: ExamItem }> = ({ rev
               </Button>
             </p>
           )}
+          {failed === item.id && (
+            <p role="alert" className="text-warning">
+              {t('exam.markFailed')}
+            </p>
+          )}
           {!onCredit && credited && <p>{t('exam.creditedByLearner')}</p>}
         </div>
       </div>
@@ -124,6 +131,11 @@ export const TaskAnswers: React.FC<AnswersProps & { task: ExamTask }> = ({ task,
           <Item key={item.id} task={task} item={item} {...props} />
         ))}
       </ul>
+      {task.options && (
+        <Fold title={t('exam.taskOptions')}>
+          <OptionList options={task.options} />
+        </Fold>
+      )}
       {recording && (
         <Fold title={t('exam.transcript')}>
           {recording.texts.map((text, i) => (
@@ -148,7 +160,6 @@ export const TaskAnswers: React.FC<AnswersProps & { task: ExamTask }> = ({ task,
           {task.texts.map((text, i) => (
             <TextBlock key={i} text={text} title={text.title} />
           ))}
-          {task.options && <OptionList options={task.options} />}
         </Fold>
       )}
     </details>

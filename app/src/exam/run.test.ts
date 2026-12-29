@@ -82,6 +82,11 @@ describe('answers waiting for the server', () => {
     expect(save).toHaveBeenCalledExactlyOnceWith('a7', { text: 'Hello' });
     expect(unsent('ola', 'a6')).toEqual({ text: 'Hi' });
   });
+  it('sent by another tab do not come back from this one', () => {
+    addUnsent('u', 'a', { answers: { '1.1': 'A' } });
+    store.clear();
+    expect(unsent('u', 'a')).toBeUndefined();
+  });
   it('go from the browser with everything else of the learner when they sign out', () => {
     addUnsent('ola', 'a8', { text: 'Hi' });
     expect([...store.keys()].every(goesOnSignOut)).toBe(true);
