@@ -116,6 +116,26 @@ export interface WritingPoints {
   poprawnosc: number;
 }
 
+export type WritingCriterion = keyof WritingPoints;
+
+/** What the AI says about a text of the basic level. Marks only: the points come from `check` by the CKE table. */
+export interface AiMarks {
+  /** Not 'ok': no points at all, and `why.tresc` says why. */
+  subject: 'ok' | 'offTopic' | 'notEnglish';
+  check: WritingCheck;
+  /** For each of the four points of the task the words of the text that show it; empty for a missing one. */
+  quotes: string[];
+  why: Record<WritingCriterion, string>;
+  errors: { place: string; right: string; whyPl: string }[];
+  /** The one thing to improve first. */
+  advice: string;
+}
+
+export interface AiReview {
+  state: 'working' | 'failed' | 'done';
+  marks?: AiMarks;
+}
+
 export interface PartResult {
   part: ExamPart;
   /** null: the text is not marked yet. */
@@ -252,6 +272,10 @@ export interface ExamReview extends ExamKeyView {
   topicIndex?: 0 | 1;
   words: number;
   check: WritingCheck | null;
+  /** null: the AI has not been asked. */
+  ai: AiReview | null;
+  /** The reader may ask the AI for marks, or ask again after a failure. */
+  aiOpen: boolean;
   teacherPoints: WritingPoints | null;
   teacherComment: string;
   /** Open answers the teacher has ruled on: counted or not. */

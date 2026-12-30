@@ -224,7 +224,8 @@ export const GET = guarded(async (req) => {
   const sql = db();
   const progress = await sql`select module_id, data, updated_at from progress where user_id = ${user.id}`;
   const exams = await sql`
-    select paper_id, started_at, submitted_at, aborted_at, answers, body as text, topic_index, credited, self_check, teacher_points, teacher_comment, teacher_credits
+    select paper_id, started_at, submitted_at, aborted_at, answers, body as text, topic_index, credited, self_check, teacher_points, teacher_comment, teacher_credits,
+      (select jsonb_build_object('status', w.status, 'model', w.model, 'sent_at', w.started_at, 'marks', w.marks) from writing_ai w where w.attempt_id = exam_attempts.id) as ai
     from exam_attempts where user_id = ${user.id} order by started_at`;
   const oralMarks = await sql`select at, points from oral_marks where student_id = ${user.id} order by at`;
   // Also those made without signing in, under the address of the account: the address is confirmed.
