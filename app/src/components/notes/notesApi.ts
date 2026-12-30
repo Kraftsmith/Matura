@@ -1,4 +1,6 @@
 export const NOTE_TAGS = ['general', 'mistakes', 'homework', 'lesson', 'parents'] as const;
+/** The longest note, in characters. */
+export const MAX_NOTE = 5000;
 export type NoteTag = (typeof NOTE_TAGS)[number];
 
 export interface TeacherNote {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSettings } from '../../useSettings';
+import { Logo } from '../Logo';
 
 /** The page of the trial: its own header and colours, no menu of the service. */
 export const TrialPage: React.FC<{ header?: React.ReactNode; children: React.ReactNode }> = ({ header, children }) => (
@@ -12,9 +13,8 @@ export const TrialPage: React.FC<{ header?: React.ReactNode; children: React.Rea
 export const TrialHeader: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   <header className="relative z-10 bg-surface shadow-card">
     <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-8">
-      <a href="/" aria-label="maturaenglish" className="inline-flex -skew-x-12 border-2 border-primary text-lg leading-[26px] font-bold">
-        <span className="bg-surface px-[7px] text-ink">matura</span>
-        <span className="bg-primary px-[9px] text-white">english</span>
+      <a href="/" aria-label="maturaenglish" className="shrink-0">
+        <Logo className="h-[26px] w-[127px] sm:h-[33.3px] sm:w-[162px]" />
       </a>
       {children}
     </div>

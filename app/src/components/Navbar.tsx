@@ -7,6 +7,7 @@ import { useProgress } from '../useProgress';
 import { useUser } from '../useUser';
 import { isGuest } from '../guest/guestUser';
 import { Avatar } from './GrammarStatusChip';
+import { Logo } from './Logo';
 import { NotificationBell } from './NotificationBell';
 
 interface NavbarProps {
@@ -61,8 +62,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
           >
             <Menu className="h-6 w-6" />
           </button>
-          <a href="#dashboard" className="text-lg leading-none font-semibold tracking-tight text-ink sm:text-[22px]" aria-label={t('nav.home')}>
-            matura<span className="text-primary">english</span>
+          <a href="#dashboard" className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label={t('nav.home')}>
+            <Logo className="h-[26px] w-[127px] sm:h-[33.3px] sm:w-[162px]" />
           </a>
         </div>
 

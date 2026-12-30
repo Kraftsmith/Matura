@@ -125,10 +125,11 @@ export const loadHomework = async (rows: Row[]) => {
   if (rows.length === 0) return [];
   const sql = db();
   const ids = uuidArray(rows.map((r) => r.id as string));
-  const [items, students, ticks] = await Promise.all([
+  const [items, students, ticks, notices] = await Promise.all([
     sql`select * from homework_items where homework_id = any(${ids}::uuid[]) order by position, created_at`,
     sql`select * from homework_students where homework_id = any(${ids}::uuid[])`,
     sql`select t.* from homework_ticks t join homework_items i on i.id = t.item_id where i.homework_id = any(${ids}::uuid[])`,
+    sql`select user_id, kind, homework_id, created_at from notifications where homework_id = any(${ids}::uuid[]) and kind = 'message'`,
   ]);
   const itemIds = new Map(items.map((i) => [i.id as string, i.homework_id as string]));
   return rows.map((r) =>
@@ -137,6 +138,7 @@ export const loadHomework = async (rows: Row[]) => {
       items.filter((i) => i.homework_id === r.id),
       students.filter((s) => s.homework_id === r.id),
       ticks.filter((t) => itemIds.get(t.item_id as string) === r.id),
+      notices,
     ),
   );
 };

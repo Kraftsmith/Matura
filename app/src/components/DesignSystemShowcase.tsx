@@ -120,7 +120,7 @@ export const DesignSystemShowcase: React.FC = () => {
         <Spec label="Nagłówek dwukolorowy: pierwsza linia w akcencie, reszta w ink. Tylko na stronie publicznej, raz na ekran.">
           <Card className="grid gap-2">
             <p className="text-4xl leading-12 font-medium heading-tight">
-              <span className="block text-primary">14 tematów z Informatora CKE</span>
+              <span className="block text-primary">14 modułów według Informatora CKE</span>
               <span className="block">ćwiczysz tak, jak sprawdza je egzamin</span>
             </p>
           </Card>
@@ -234,7 +234,7 @@ export const DesignSystemShowcase: React.FC = () => {
       <section className="grid gap-5">
         <SectionTitle title="Etykiety" description="Neutralny chip domyślnie. Kolor tylko dla faktycznego wyniku. Słowo-klucz w ramce, bez wypełnienia." />
         <Card className="grid gap-5">
-          <Spec label="Neutralne: poziom, część mowy, temat">
+          <Spec label="Neutralne: poziom, część mowy, moduł">
             <div className="flex flex-wrap gap-2">
               <Chip>B1+</Chip><Chip>B2 / B2+</Chip><Chip>przymiotnik</Chip><Chip>Present Perfect</Chip><Chip>Człowiek</Chip>
             </div>

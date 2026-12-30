@@ -15,6 +15,7 @@
   --color-primary-hover: #126975;
   --color-primary-tint: #E3F3F5;
   --color-primary-tint-2: #CDE7EB;  /* hover of the tinted (secondary) button */
+  --color-logo: #126975;            /* the logo keeps this teal in every palette */
 
   --color-ink: #1E2228;
   --color-ink-2: #5B6470;

@@ -7,11 +7,12 @@ import { createHomework, deleteHomework, patchHomework } from '../../scheduleApi
 import { formatMoment } from '../../time';
 import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
+import { useSchedule } from '../../useSchedule';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { WorkAnswers } from '../CompletedTasks';
 import { MessageDialog } from '../messages/MessageDialog';
-import { Button, TextField } from '../ui';
+import { Button, Dialog, TextField } from '../ui';
 import { ItemLine } from './common';
 import { DueField } from './DueField';
 import { useItemParts, useLocale } from './scheduleFormat';
@@ -52,6 +53,7 @@ export const HomeworkStatusTable: React.FC<{ homework: Homework }> = ({ homework
   const locale = useLocale();
   const { students } = useUser();
   const { allStates } = useProgress();
+  const { refresh } = useSchedule();
   const [remind, setRemind] = useState<{ id: string; name: string }>();
 
   return (
@@ -80,7 +82,7 @@ export const HomeworkStatusTable: React.FC<{ homework: Homework }> = ({ homework
           </div>
         );
       })}
-      {remind && <MessageDialog students={[remind]} homeworkId={homework.id} initialText={t('msg.remindText', { date: formatMoment(homework.dueAt, locale) })} onClose={() => setRemind(undefined)} />}
+      {remind && <MessageDialog students={[remind]} homeworkId={homework.id} initialText={t('msg.remindText', { date: formatMoment(homework.dueAt, locale) })} onClose={() => setRemind(undefined)} onSent={() => void refresh()} />}
     </div>
   );
 };
@@ -124,6 +126,7 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   const [items, setItems] = useState<ItemDraft[]>(() => draftsOf(homework));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string>();
   // A text typed and not yet added belongs to the homework all the same.
   const all: ItemDraft[] = text.trim() ? [...items, { kind: 'text', text: text.trim() }] : items;
@@ -155,7 +158,8 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   };
 
   const remove = async () => {
-    if (!homework || !window.confirm(t('hw.removeConfirm'))) return;
+    if (!homework) return;
+    setRemoving(false);
     setBusy(true);
     setError(undefined);
     try {
@@ -225,11 +229,28 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
           </Button>
         )}
         {homework && (
-          <Button variant="ghost" className="text-error!" disabled={busy} onClick={() => void remove()}>
+          <Button variant="ghost" className="text-error!" disabled={busy} onClick={() => setRemoving(true)}>
             {t('hw.remove')}
           </Button>
         )}
       </div>
+
+      {removing && (
+        <Dialog
+          title={t('hw.removeTitle')}
+          onClose={() => setRemoving(false)}
+          footer={
+            <>
+              <Button onClick={() => void remove()}>{t('hw.remove')}</Button>
+              <Button variant="secondary" onClick={() => setRemoving(false)}>
+                {t('add.cancel')}
+              </Button>
+            </>
+          }
+        >
+          <p>{t('hw.removeText')}</p>
+        </Dialog>
+      )}
     </div>
   );
 };

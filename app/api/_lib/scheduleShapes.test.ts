@@ -59,7 +59,7 @@ describe('what a learner is told about a homework', () => {
     expect(toMyHomework(row, items, [])).toMatchObject({ checkedAt: undefined, checkedItems: undefined, comment: undefined });
     expect(toMyHomework({ ...row, checked_at: at }, items, [])).toMatchObject({ checkedAt: '2026-11-11T16:00:00.000Z', checkedItems: ['i2'], comment: 'Dobrze' });
     // The teacher still has it after "Cofnij".
-    expect(toHomework(hwRow, items, [{ ...row, homework_id: 'h1', student_id: 'maria', assigned_at: at }], []).students[0]).toMatchObject({ checkedAt: undefined, comment: 'Dobrze' });
+    expect(toHomework(hwRow, items, [{ ...row, homework_id: 'h1', student_id: 'maria', assigned_at: at }], [], []).students[0]).toMatchObject({ checkedAt: undefined, comment: 'Dobrze' });
   });
 
   it('gives the teacher every learner and every tick', () => {
@@ -74,14 +74,30 @@ describe('what a learner is told about a homework', () => {
         { item_id: 'i2', student_id: 'maria', by: 'student', done_at: at },
         { item_id: 'i1', student_id: 'evgeny', by: 'teacher', done_at: at },
       ],
+      [],
     );
     expect(full.students.map((s) => s.id)).toEqual(['maria', 'evgeny']);
     expect(full.lessonStartsAt).toBeUndefined();
-    expect(toHomework({ ...hwRow, lesson_starts_at: at }, [], [], []).lessonStartsAt).toBe('2026-11-11T16:00:00.000Z');
+    expect(toHomework({ ...hwRow, lesson_starts_at: at }, [], [], [], []).lessonStartsAt).toBe('2026-11-11T16:00:00.000Z');
     expect(full.ticks).toEqual({
       i2: { maria: { by: 'student', doneAt: '2026-11-11T16:00:00.000Z' } },
       i1: { evgeny: { by: 'teacher', doneAt: '2026-11-11T16:00:00.000Z' } },
     });
+  });
+});
+
+describe('the last reminder about a homework', () => {
+  const learners = ['maria', 'evgeny'].map((student_id) => ({ homework_id: 'h1', student_id, assigned_at: at }));
+  const notice = (day: string, o: Record<string, unknown> = {}) => ({ user_id: 'maria', kind: 'message', homework_id: 'h1', created_at: new Date(`${day}T10:00:00Z`), ...o });
+  const reminded = (...notices: ReturnType<typeof notice>[]) => toHomework({ id: 'h1', due_at: at, created_at: at }, [], learners, [], notices).students.map((s) => s.remindedAt);
+
+  it('is the latest one, for the learner it went to', () => {
+    expect(reminded()).toEqual([undefined, undefined]);
+    expect(reminded(notice('2026-11-14'), notice('2026-11-12'))).toEqual(['2026-11-14T10:00:00.000Z', undefined]);
+  });
+
+  it('is not a message without this homework, nor a notice the site sent', () => {
+    expect(reminded(notice('2026-11-14', { homework_id: null }), notice('2026-11-14', { homework_id: 'h2' }), notice('2026-11-14', { kind: 'homework_due' }))).toEqual([undefined, undefined]);
   });
 });
 

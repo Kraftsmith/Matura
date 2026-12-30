@@ -9,6 +9,7 @@ import { useSettings } from '../../useSettings';
 import { useTeacherCards } from '../../useTeacherCards';
 import { MessageDialog } from '../messages/MessageDialog';
 import { Button, TextArea, fieldClass } from '../ui';
+import { escapeIsFree } from '../ui/openDialogs';
 import { HomeworkEditor, HomeworkStatusTable } from './HomeworkEditor';
 import { LessonFormDialog } from './LessonFormDialog';
 import { LessonNotes } from './LessonNotes';
@@ -90,11 +91,11 @@ export const LessonPanel: React.FC<LessonPanelProps> = ({ lessonId, lessons, onC
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !form) onClose();
+      if (escapeIsFree(e)) onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, form]);
+  }, [onClose]);
 
   const apply = (next: Lesson) => {
     setLesson(next);

@@ -98,7 +98,7 @@ const extended = {
   right: 1, why: 'Przez cztery lata prawie się nie odzywała, więc nikt nie spodziewał się, że to ona wygłosi przemówienie.',
 } as const;
 
-/* The names and prices are the plans' own; the lists say "moduł", which access.ts does not yet. */
+/* The names and prices are the plans' own. */
 const included: Record<PlanId, string[]> = {
   student: [`Wszystkie ${allModules.length} modułów w całości`, 'Każdy tekst, ćwiczenie, test i talia fiszek', 'Próbna matura ustna, a wkrótce także pisemna', 'Postęp na koncie, na każdym urządzeniu'],
   parent: ['Pełny dostęp dla jednego dziecka', 'Panel rodzica: moduły, wyniki, ostatnia aktywność, zadania domowe', 'E-mail z podsumowaniem raz w tygodniu'],
