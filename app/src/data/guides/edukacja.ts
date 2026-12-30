@@ -29,7 +29,7 @@ export const obligation: RuleGuide = {
     },
     {
       titlePl: 'Przeszłość i przyszłość',
-      notePl: '„Must” w znaczeniu obowiązku nie ma formy przeszłej ani przyszłej. Używamy wtedy „have to”.',
+      notePl: '„Must” w znaczeniu obowiązku nie ma formy przeszłej: mówimy „had to”. O przyszłości najczęściej mówimy „will have to”.',
       cards: [
         { word: 'had to', notePl: 'musiałem, musieliśmy', en: 'We **had to** stay after school.', pl: 'Musieliśmy zostać po lekcjach.' },
         { word: 'didn’t have to', notePl: 'nie musiałem, nie musieliśmy', en: 'We **didn’t have to** take a test.', pl: 'Nie musieliśmy pisać sprawdzianu.' },
@@ -104,7 +104,7 @@ export const modalsInThePast: RuleGuide = {
         legend: [['noun', 'kto'], ['link', 'czasownik modalny + have'], ['clause', 'III forma'], ['rest', 'reszta zdania']],
         rows: [
           { blocks: [['noun', 'You'], ['link', 'should have'], ['clause', 'started'], ['rest', 'earlier.']], pl: 'Trzeba było zacząć wcześniej.' },
-          { blocks: [['noun', 'I'], ['link', 'shouldn’t have'], ['clause', 'gone'], ['rest', 'to bed so late.']], pl: 'Nie trzeba było kłaść się tak późno.' },
+          { blocks: [['noun', 'I'], ['link', 'shouldn’t have'], ['clause', 'gone'], ['rest', 'to bed so late.']], pl: 'Nie powinienem był kłaść się tak późno.' },
           { blocks: [['noun', 'She'], ['link', 'needn’t have'], ['clause', 'learnt'], ['rest', 'it by heart.']], pl: 'Niepotrzebnie uczyła się tego na pamięć.' },
         ],
       },
@@ -165,8 +165,8 @@ export const ingOrTo: RuleGuide = {
       ],
     },
     {
-      titlePl: 'Obie formy, to samo znaczenie',
-      notePl: 'Po like, love, hate, start, begin i continue możesz użyć obu form: I like reading. = I like to read.',
+      titlePl: 'Obie formy, podobne znaczenie',
+      notePl: 'Po like, love, hate, start, begin i continue zwykle możesz użyć obu form, a różnica w znaczeniu jest niewielka: I like reading. / I like to read.',
     },
     {
       titlePl: 'Obie formy, inne znaczenie',

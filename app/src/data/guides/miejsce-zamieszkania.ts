@@ -3,12 +3,12 @@ import type { RuleGuide } from '../../types';
 /** The rules of Miejsce zamieszkania that are not about a tense. */
 
 export const relativeClauses: RuleGuide = {
-  introPl: 'Zdanie przydawkowe mówi, o kogo lub o co chodzi. Stoi zaraz po rzeczowniku i zaczyna się od zaimka względnego: who, which, that, where albo whose.',
+  introPl: 'Zdanie przydawkowe mówi, o kogo lub o co chodzi. Zwykle stoi zaraz po rzeczowniku i zaczyna się od słowa who, which, that, where albo whose. Czasem to słowo można pominąć.',
   sections: [
     {
       titlePl: 'Jak budujemy',
       scheme: {
-        legend: [['noun', 'rzeczownik'], ['link', 'zaimek względny'], ['clause', 'zdanie przydawkowe'], ['rest', 'reszta zdania']],
+        legend: [['noun', 'rzeczownik'], ['link', 'who, which, that…'], ['clause', 'zdanie przydawkowe'], ['rest', 'reszta zdania']],
         rows: [
           { blocks: [['noun', 'The woman'], ['link', 'who'], ['clause', 'lives next door'], ['rest', 'is a doctor.']], pl: 'Kobieta, która mieszka obok, jest lekarką.' },
           { blocks: [['noun', 'The house'], ['link', 'which'], ['clause', 'we rented'], ['rest', 'had a big garden.']], pl: 'Dom, który wynajęliśmy, miał duży ogród.' },
@@ -18,7 +18,7 @@ export const relativeClauses: RuleGuide = {
       },
     },
     {
-      titlePl: 'Który zaimek wybrać',
+      titlePl: 'Które słowo wybrać',
       cards: [
         { word: 'who', notePl: 'osoby', en: 'The people **who** live upstairs are very noisy.', pl: 'Ludzie, którzy mieszkają na górze, są bardzo głośni.' },
         { word: 'which', notePl: 'rzeczy i zwierzęta', en: 'The sofa **which** we bought is too big.', pl: 'Kanapa, którą kupiliśmy, jest za duża.' },
@@ -36,7 +36,7 @@ export const relativeClauses: RuleGuide = {
       ],
     },
     {
-      titlePl: 'Kiedy można pominąć zaimek',
+      titlePl: 'Kiedy można pominąć who, which i that',
       notePl: 'W zdaniu bez przecinków możesz opuścić who, which i that, gdy zaraz po nich stoi podmiot, np. we, I, my parents.',
       cards: [
         { word: 'można', notePl: 'po zaimku stoi podmiot „we”', en: 'The house **(which) we rented** was near the beach.', pl: 'Dom, który wynajęliśmy, był blisko plaży.' },
@@ -102,9 +102,9 @@ export const thereIsAndPlaces: RuleGuide = {
   ],
   mistakes: [
     {
-      notePl: 'Nie pomijaj „there”. Jest potrzebne także wtedy, gdy zaczynasz od miejsca: On the left, there is a table.',
+      notePl: 'Nie pomijaj „there”. W zwykłym opisie używaj go także wtedy, gdy zaczynasz od miejsca: On the left, there is a table.',
       good: [['link', 'There is'], ['noun', 'a table'], ['place', 'in the kitchen.']],
-      bad: [['place', 'In the kitchen'], ['rest', 'is'], ['noun', 'a table.']],
+      bad: [['rest', 'Is'], ['noun', 'a table'], ['place', 'in the kitchen.']],
     },
     {
       notePl: '„In front of” znaczy „przed”. Po drugiej stronie ulicy to „opposite”.',

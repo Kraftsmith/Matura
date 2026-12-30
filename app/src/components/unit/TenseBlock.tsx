@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react';
 import type { SentencePart, TenseExample, TenseGuide, TenseMistake, TensePart, TimelineKind } from '../../types';
 import { useSettings } from '../../useSettings';
 import { LevelChip } from '../LevelFilter';
+import { ContentPicture } from '../ui';
 import { CardTitle, Part, Sentence, TaskBlock, Tile, Tiles } from './parts';
 
 /** One colour for a part of the sentence on the whole page; the part is always named too (§5.9). */
@@ -243,7 +244,7 @@ export const TenseBlock: React.FC<{ target: string; title: string; tense: TenseG
               <div className="grid grid-cols-2 gap-3 xl:grid-cols-1">
                 {u.examples.map((e) => (
                   <figure key={e.en} className="grid content-start gap-2 xl:min-h-53">
-                    <img src={e.image} alt={e.altPl} width={1200} height={800} loading="lazy" className="aspect-video w-full rounded-lg bg-hero object-cover" />
+                    <ContentPicture src={e.image} alt={e.altPl} width={1200} height={800} loading="lazy" className="aspect-video w-full rounded-lg bg-hero object-cover" />
                     <figcaption>
                       <Sentence text={e.en} />
                       <span className="block text-sm leading-5 text-ink-2">{e.pl}</span>

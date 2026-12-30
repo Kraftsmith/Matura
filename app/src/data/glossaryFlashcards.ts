@@ -4,10 +4,17 @@ import { normalise, splitSentences } from '../text';
 
 const STOP_WORDS = new Set(['a', 'an', 'the', 'your', 'his', 'her', 'be', 'in', 'of', 'to', 'on', 'some', 'something']);
 
+/** Irregular past forms used in the texts: "brought up" is the key word "bring up". */
+const BASE_FORMS: Record<string, string> = { brought: 'bring', got: 'get', did: 'do', made: 'make', took: 'take', fell: 'fall', fallen: 'fall' };
+const baseForms = (s: string) =>
+  normalise(s)
+    .split(' ')
+    .map((w) => BASE_FORMS[w] ?? w);
+
 /** Score how well a bold phrase from the text matches a glossary term; word stems are compared so "shrugged" matches "shrug". */
 const matchScore = (term: string, bold: string) => {
   if (normalise(term) === normalise(bold)) return 2;
-  const boldWords = normalise(bold).split(' ');
+  const boldWords = baseForms(bold);
   const termWords = normalise(term).split(' ').filter((w) => !STOP_WORDS.has(w));
   if (termWords.length === 0) return normalise(term) === normalise(bold) ? 1 : 0;
   const hits = termWords.filter((tw) => {

@@ -1,24 +1,24 @@
 ---
 import Page from '../layouts/Page.astro';
 import { SITE_NAME } from '../../site.config';
-import { allModules, totals } from '../lib/content';
+import { allModules, plural, totals } from '../lib/content';
 
 const crumbs = [{ name: 'O nas', href: '/o-nas' }];
 ---
 
 <Page title={`O nas: kto robi ${SITE_NAME} i jak uczymy`} heading="Kto to robi i jak uczymy" description="Metodyk, który widzi angielski jako system, i egzamin, który sprawdza konkretne węzły tego systemu. Skąd biorą się nasze materiały i czego nie obiecujemy." crumbs={crumbs} updated="2026-11-09" isArticle={false}>
   <h2>Pomysł</h2>
-  <p>Matura nie sprawdza dwóch tysięcy słów i pięćdziesięciu reguł. Sprawdza kilkanaście węzłów systemu języka przez znane typy zadań. Jeśli uczeń widzi strukturę, przestaje zakuwać rozproszone reguły i przygotowuje się do tego, co naprawdę jest sprawdzane. {SITE_NAME} pokazuje tę strukturę po kawałku, temat po temacie, zadanie po zadaniu.</p>
+  <p>Matura nie sprawdza dwóch tysięcy słów i pięćdziesięciu reguł. Sprawdza kilkanaście węzłów systemu języka przez znane typy zadań. Jeśli uczeń widzi strukturę, przestaje zakuwać rozproszone reguły i przygotowuje się do tego, co naprawdę jest sprawdzane. {SITE_NAME} pokazuje tę strukturę po kawałku, moduł po module, zadanie po zadaniu.</p>
 
   <h2>Kto</h2>
   <p>Za produktem stoi metodyk języka angielskiego, który zna język jako system i egzamin od środka. Materiały powstają na podstawie Informatora CKE, arkuszy z poprzednich lat i sprawozdań z egzaminu, a potem są sprawdzane w pracy z uczniami.</p>
 
   <h2>Skąd materiały</h2>
   <ul>
-    <li>Zakresy tematyczne i typy zadań: Informator o egzaminie maturalnym z języka angielskiego (Formuła 2023), CKE.</li>
-    <li>Słownictwo: {totals.words} słów w {allModules.length} tematach, dobranych według podtematów z Informatora, z przykładami zdań.</li>
-    <li>Teksty z lukami: {totals.texts} własnych tekstów napisanych pod słownictwo każdego podtematu.</li>
-    <li>Ćwiczenia środków językowych: {totals.exercises} zadań w typach z arkusza, z wyjaśnieniami.</li>
+    <li>Zakresy tematyczne: podstawa programowa (Dz.U. 2024 poz. 1019). Typy zadań: Informator o egzaminie maturalnym z języka angielskiego (Formuła 2023), CKE.</li>
+    <li>Słownictwo: {plural(totals.cards, 'fiszka', 'fiszki', 'fiszek')} w {allModules.length} modułach, z tłumaczeniem i przykładem zdania.</li>
+    <li>Teksty z lukami: {plural(totals.texts, 'własny tekst', 'własne teksty', 'własnych tekstów')} do słownictwa z {allModules.length} modułów.</li>
+    <li>Ćwiczenia środków językowych: {plural(totals.exercises, 'zadanie', 'zadania', 'zadań')} w typach z arkusza, z wyjaśnieniami.</li>
   </ul>
 
   <h2>Czego nie obiecujemy</h2>

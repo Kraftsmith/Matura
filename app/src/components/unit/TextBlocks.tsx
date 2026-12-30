@@ -11,7 +11,7 @@ import { ListeningPlayer, type ListeningMode } from '../listening/ListeningPlaye
 import { Transcript } from '../listening/Transcript';
 import { TextPanel } from '../reading/ReadingSetCard';
 import { ListenButton } from '../speaking/parts';
-import { InlineInput } from '../ui';
+import { ContentPicture, InlineInput } from '../ui';
 import { Paragraph } from '../VocabularyView';
 import { CardTitle, CheckFooter, Column, Columns, Fold, FoldCard, LetterList, TaskBlock, Verdict } from './parts';
 
@@ -70,7 +70,7 @@ export const TextBlock: React.FC<{ moduleId: string; text: VocabularyText; numbe
       <Columns>
         <Column>
           <article lang="en" className="card overflow-hidden">
-            <img src={text.image.src} alt={text.image.alt} className="aspect-[2/1] w-full object-cover" />
+            <ContentPicture src={text.image.src} alt={text.image.alt} className="aspect-[2/1] w-full object-cover" />
             <div className="grid gap-4 p-6">
               {text.paragraphs.map((p) => (
                 <Paragraph key={p} text={p} textId={text.id} />

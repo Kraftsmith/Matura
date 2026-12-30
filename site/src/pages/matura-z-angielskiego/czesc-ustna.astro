@@ -15,7 +15,7 @@ const crumbs = [
 
 <Page title="Matura ustna z angielskiego: jak opisać obrazek i co ocenia komisja" heading="Matura ustna z angielskiego: trzy zadania i opis ilustracji w sześciu krokach" description="Rozmowa wstępna, odgrywanie roli, opis ilustracji z trzema pytaniami, materiał stymulujący. Jak wygląda każde zadanie i jak opisać obrazek krok po kroku." crumbs={crumbs} updated="2026-12-21" lead="Część ustna nie ma poziomu i ma własny próg zdania. Największy strach budzi opis ilustracji, a to zadanie da się rozpisać na sześć powtarzalnych kroków.">
   <h2>Jak przebiega egzamin</h2>
-  <p>Egzamin trwa <Fact id="oralMinutes" /> i daje maksymalnie <Fact id="oralPoints" /> punktów. Próg to <Fact id="passThreshold" />. Składa się z rozmowy wstępnej i trzech zadań (<Fact id="oralTasks" />):</p>
+  <p>Egzamin trwa <Fact id="oralMinutes" /> i daje maksymalnie <Fact id="oralPoints" /> punktów. Próg to <Fact id="passThreshold" />. Składa się z rozmowy wstępnej i trzech zadań:</p>
   <ol>
     <li><strong>Rozmowa wstępna.</strong> Kilka pytań o Ciebie: szkoła, zainteresowania, plany. Nie jest punktowana za treść, ale rozgrzewa i wpływa na ocenę umiejętności językowych.</li>
     <li><strong>Zadanie 1: rozmowa z odgrywaniem roli</strong> (<Fact id="oralTask1" />). Dostajesz sytuację i cztery punkty do omówienia; egzaminator gra drugą osobę. Liczy się odniesienie do każdego punktu i rozwinięcie go.</li>
@@ -34,7 +34,7 @@ const crumbs = [
   </ul>
 
   <h2>Opis ilustracji w sześciu krokach</h2>
-  <p>Sześć kroków to nasz sposób na uporządkowanie opisu, a nie wymóg CKE. Schemat pomaga po prostu nie zaciąć się na początku. Oto kroki z zestawem zwrotów, na przykładzie tematu „{open.titlePl}”:</p>
+  <p>Sześć kroków to nasz sposób na uporządkowanie opisu, a nie wymóg CKE. Schemat pomaga po prostu nie zaciąć się na początku. Oto kroki z zestawem zwrotów, na przykładzie modułu „{open.titlePl}”:</p>
   <ol>
     {steps.map((s) => (
       <li>
@@ -49,7 +49,7 @@ const crumbs = [
   <p>CKE nie podaje, o co dokładnie będą pytania. To nasza rada: przećwicz trzy rodzaje pytań, które łatwo zadać do każdego zdjęcia.</p>
   <ol>
     <li><strong>O szczegół ze zdjęcia:</strong> „Why do you think the man is smiling?” Odpowiedź wymaga spekulacji: <em>He might be… because…</em></li>
-    <li><strong>O Twoje doświadczenie:</strong> „Do you prefer…?” Odpowiedź w czasie teraźniejszym z uzasadnieniem.</li>
+    <li><strong>O Twoje zwyczaje i opinie:</strong> „Do you prefer…?” Odpowiedź w czasie teraźniejszym z uzasadnieniem.</li>
     <li><strong>O przeszłość lub hipotezę:</strong> „Tell me about a time when…” albo „What would you do if…?” Tu przydają się czasy przeszłe albo tryb warunkowy.</li>
   </ol>
 
@@ -62,13 +62,13 @@ const crumbs = [
   </ul>
 
   <h2>Jak to ćwiczyć u nas</h2>
-  <p>W każdym z {allModules.length} tematów są wszystkie trzy zadania, z czasem jak na egzaminie, nagraniem na urządzeniu i samooceną według kryteriów z Informatora. Spróbuj bez logowania w temacie „{open.titlePl}”:</p>
+  <p>W każdym z {allModules.length} modułów są wszystkie trzy zadania, z czasem jak na egzaminie, nagraniem na urządzeniu i samooceną według kryteriów z Informatora. Spróbuj bez logowania w module „{open.titlePl}”:</p>
   <ul>
     <li><a href={topicPath(open.id, 'odgrywanie-roli')}>Zadanie 1. Rozmowa z odgrywaniem roli</a>: sytuacja i cztery kwestie, rozmowę zaczynasz Ty, egzaminujący odpowiada na głos.</li>
     <li><a href={topicPath(open.id, 'opis-ilustracji')}>Zadanie 2. Opis ilustracji</a>: zdjęcie z sześcioma krokami, zwrotami do każdego kroku i trzema pytaniami.</li>
     <li><a href={topicPath(open.id, 'material-stymulujacy')}>Zadanie 3. Materiał stymulujący</a>: trzy ilustracje, wybór, uzasadnienie i odrzucenie pozostałych propozycji, dwa pytania.</li>
   </ul>
-  <p>Po zalogowaniu w zakładce „Matura” jest też próbna matura ustna: losowany zestaw trzech zadań z różnych tematów, jedno po drugim, bez powrotu do zakończonego zadania.</p>
+  <p>Po zalogowaniu w zakładce „Matura” jest też próbna matura ustna: losowany zestaw trzech zadań z różnych modułów, jedno po drugim, bez powrotu do zakończonego zadania.</p>
 
   <Sources ids={['oralMinutes', 'oralPoints', 'passThreshold', 'oralTasks', 'oralTask1', 'oralTask2', 'oralTask3', 'oralDraw', 'oralNoPrep', 'oralCommittee', 'oralResultSameDay', 'oralNotRecorded', 'oralTaskElements', 'reviewWindow']} />
 </Page>

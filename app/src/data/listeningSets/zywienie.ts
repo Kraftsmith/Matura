@@ -12,12 +12,12 @@ export const sets: ListeningSet[] = [
     requirements: ['II.2'],
     readingSeconds: 45,
     options: [
-      { id: 'A', text: 'This person found a change much easier than they had expected.' },
-      { id: 'B', text: 'This person was given something for free after reporting a problem.' },
-      { id: 'C', text: 'This person prepares their meals several days in advance.' },
-      { id: 'D', text: 'This person was taught how to make something by a relative.' },
-      { id: 'E', text: 'This person explains why their family changed the way they eat together.' },
-      { id: 'F', text: 'This person stopped eating a certain food because a doctor told them to.' },
+      { id: 'A', text: 'This person was taught how to make something by a relative.' },
+      { id: 'B', text: 'This person prepares their meals several days in advance.' },
+      { id: 'C', text: 'This person stopped eating a certain food because a doctor told them to.' },
+      { id: 'D', text: 'This person found a change much easier than they had expected.' },
+      { id: 'E', text: 'This person was given something for free after reporting a problem.' },
+      { id: 'F', text: 'This person explains why their family changed the way they eat together.' },
     ],
     recordings: [
       {
@@ -56,17 +56,17 @@ export const sets: ListeningSet[] = [
       {
         id: '1',
         prompt: 'Wypowiedź 1',
-        answer: 'A',
+        answer: 'D',
         evidence: 'To my surprise, it was no problem at all.',
         explanation: {
-          pl: 'Mówiący był pewien, że zrezygnuje po tygodniu, a okazało się to łatwe. Zdanie F nie pasuje: przestał jeść mięso, bo siostra rzuciła mu wyzwanie, nie z polecenia lekarza.',
-          ru: 'Он был уверен, что сдастся через неделю, а оказалось легко. F не подходит: мясо он бросил на спор с сестрой, а не по совету врача.',
+          pl: 'Mówiący był pewien, że zrezygnuje po tygodniu, a okazało się to łatwe. Zdanie C nie pasuje: przestał jeść mięso, bo siostra rzuciła mu wyzwanie, nie z polecenia lekarza.',
+          ru: 'Он был уверен, что сдастся через неделю, а оказалось легко. C не подходит: мясо он бросил на спор с сестрой, а не по совету врача.',
         },
       },
       {
         id: '2',
         prompt: 'Wypowiedź 2',
-        answer: 'B',
+        answer: 'E',
         evidence: 'gave us two desserts on the house',
         explanation: {
           pl: '„On the house” znaczy „na koszt lokalu”, czyli za darmo. Mówiąca dostała desery po skardze na zimną pizzę.',
@@ -76,7 +76,7 @@ export const sets: ListeningSet[] = [
       {
         id: '3',
         prompt: 'Wypowiedź 3',
-        answer: 'C',
+        answer: 'B',
         evidence: 'So every Sunday afternoon I cook for the whole week.',
         explanation: {
           pl: 'W niedzielę mówiąca gotuje na cały tydzień i pakuje jedzenie do pudełek.',
@@ -86,21 +86,21 @@ export const sets: ListeningSet[] = [
       {
         id: '4',
         prompt: 'Wypowiedź 4',
-        answer: 'D',
+        answer: 'A',
         evidence: 'My grandma makes the best apple pie in the world. She lives in another country, so last year I asked her to teach me online. Every Sunday we had a video call: she cooked in her kitchen and I copied everything in mine.',
         explanation: {
-          pl: 'Babcia uczyła mówiącego piec szarlotkę przez rozmowy wideo. Zdanie A nie pasuje: pierwsze ciasta były „a disaster”, więc nie było łatwo.',
-          ru: 'Бабушка учила его печь яблочный пирог по видеосвязи. A не подходит: первые пироги были «a disaster», легко не было.',
+          pl: 'Babcia uczyła mówiącego piec szarlotkę przez rozmowy wideo. Zdanie D nie pasuje: pierwsze ciasta były „a disaster”, więc nie było łatwo.',
+          ru: 'Бабушка учила его печь яблочный пирог по видеосвязи. D не подходит: первые пироги были «a disaster», легко не было.',
         },
       },
       {
         id: '5',
         prompt: 'Wypowiedź 5',
-        answer: 'E',
+        answer: 'F',
         evidence: 'Then my mum read an article which said that people who eat in front of a screen eat more and enjoy their food less. So now there’s one rule: no phones and no TV during dinner.',
         explanation: {
-          pl: 'Rodzina wprowadziła zasadę „bez telefonów i telewizora przy kolacji”, bo mama przeczytała artykuł. Zdanie A nie pasuje: na początku mówiąca tego nienawidziła.',
-          ru: 'Семья ввела правило «без телефонов и телевизора за ужином», потому что мама прочитала статью. A не подходит: сначала ей это очень не нравилось.',
+          pl: 'Rodzina wprowadziła zasadę „bez telefonów i telewizora przy kolacji”, bo mama przeczytała artykuł. Zdanie D nie pasuje: na początku mówiąca tego nienawidziła.',
+          ru: 'Семья ввела правило «без телефонов и телевизора за ужином», потому что мама прочитала статью. D не подходит: сначала ей это очень не нравилось.',
         },
       },
     ],
@@ -156,7 +156,7 @@ export const sets: ListeningSet[] = [
       {
         id: '1',
         prompt: 'Nadia opened a zero-waste restaurant because she felt ___ about the food thrown away in the hotel kitchen.',
-        answer: ['embarrassed', 'ashamed', 'very embarrassed', 'really embarrassed', 'so embarrassed', 'deeply embarrassed', 'very ashamed', 'really ashamed', 'so ashamed', 'deeply ashamed', 'ashamed of herself', 'embarrassed and ashamed', 'guilty', 'embarrassment', 'shame'],
+        answer: ['embarrassed', 'ashamed', 'very embarrassed', 'really embarrassed', 'so embarrassed', 'deeply embarrassed', 'very ashamed', 'really ashamed', 'so ashamed', 'deeply ashamed', 'ashamed of herself', 'embarrassed and ashamed', 'guilty', 'embarrassment', 'shame', 'guilt', 'very guilty', 'really guilty', 'so guilty'],
         answerLanguage: 'en',
         evidence: 'Out of embarrassment, really. Years ago I worked in a big hotel kitchen, and at the end of every night we’d fill five or six bin bags with perfectly good food.',
         explanation: {
@@ -167,7 +167,7 @@ export const sets: ListeningSet[] = [
       {
         id: '2',
         prompt: 'The dishes served each day depend on the food that ___ the day before.',
-        answer: ['wasn’t used', 'was not used', 'had not been used', 'hadn’t been used', 'wasn’t used up', 'was not used up', 'hadn’t been used up', 'had not been used up', 'was left over', 'was left', 'was left over from', 'was left unused', 'remained', 'was unused', 'they didn’t use', 'they did not use', 'they hadn’t used', 'they had not used', 'the kitchen didn’t use', 'the kitchen did not use', 'the restaurant didn’t use', 'the restaurant did not use'],
+        answer: ['wasn’t used', 'was not used', 'had not been used', 'hadn’t been used', 'wasn’t used up', 'was not used up', 'hadn’t been used up', 'had not been used up', 'was left over', 'was left', 'was left over from', 'was left unused', 'remained', 'was unused', 'they didn’t use', 'they did not use', 'they hadn’t used', 'they had not used', 'the kitchen didn’t use', 'the kitchen did not use', 'the restaurant didn’t use', 'the restaurant did not use', 'had been left over', 'had been left', 'remained unused', 'had remained', 'had been left unused', 'they had left over', 'they had left', 'the kitchen hadn’t used', 'the kitchen had not used', 'the restaurant hadn’t used', 'the restaurant had not used'],
         answerLanguage: 'en',
         evidence: 'The menu changes every day, depending on what wasn’t used the day before.',
         explanation: {
@@ -178,7 +178,7 @@ export const sets: ListeningSet[] = [
       {
         id: '3',
         prompt: 'At first, some regular customers were unhappy because they could no longer ___ every Friday.',
-        answer: ['order their favourite dish', 'have their favourite dish', 'eat their favourite dish', 'get their favourite dish', 'order their favorite dish', 'have their favorite dish', 'eat their favorite dish', 'get their favorite dish', 'order the same dish', 'have the same dish', 'eat the same dish', 'order the same thing', 'have the same meal', 'order the same meal', 'eat the same meal', 'get the same meal', 'get the same dish', 'order their favourite meal', 'have their favourite meal', 'eat their favourite meal', 'get their favourite meal', 'order their favorite meal', 'have their favorite meal', 'eat their favorite meal', 'get their favorite meal'],
+        answer: ['order their favourite dish', 'have their favourite dish', 'eat their favourite dish', 'get their favourite dish', 'order their favorite dish', 'have their favorite dish', 'eat their favorite dish', 'get their favorite dish', 'order the same dish', 'have the same dish', 'eat the same dish', 'order the same thing', 'have the same meal', 'order the same meal', 'eat the same meal', 'get the same meal', 'get the same dish', 'order their favourite meal', 'have their favourite meal', 'eat their favourite meal', 'get their favourite meal', 'order their favorite meal', 'have their favorite meal', 'eat their favorite meal', 'get their favorite meal', 'have the same thing', 'eat the same thing', 'get the same thing', 'order their favourite food', 'order their favourite dishes', 'order their favourite meals', 'order their favorite food', 'order their favorite dishes', 'order their favorite meals', 'have their favourite food', 'have their favourite dishes', 'have their favourite meals', 'have their favorite food', 'have their favorite dishes', 'have their favorite meals', 'eat their favourite food', 'eat their favourite dishes', 'eat their favourite meals', 'eat their favorite food', 'eat their favorite dishes', 'eat their favorite meals', 'get their favourite food', 'get their favourite dishes', 'get their favourite meals', 'get their favorite food', 'get their favorite dishes', 'get their favorite meals'],
         answerLanguage: 'en',
         evidence: 'We had a few regulars who wanted to order their favourite dish every Friday, and they weren’t happy when it disappeared.',
         explanation: {
@@ -210,6 +210,28 @@ export const sets: ListeningSet[] = [
           'buy the same food twice',
           'buy food twice',
           'buy duplicates',
+          'buy things that you already have',
+          'buy food that you already have',
+          'buy products that you already have',
+          'buy something that you already have',
+          'buy the things you already have',
+          'buy things that you’ve already got',
+          'buy food that you’ve already got',
+          'buy the same thing twice',
+          'buy things you have already got',
+          'buy things you have already got at home',
+          'buy food you have already got',
+          'buy food you have already got at home',
+          'buy products you have already got',
+          'buy products you have already got at home',
+          'buy something you have already got',
+          'buy something you have already got at home',
+          'buy what you have already got',
+          'buy what you have already got at home',
+          'buy products you’ve already got',
+          'buy what you’ve already got at home',
+          'buy food you already have in your fridge',
+          'buy things you already have in your fridge',
         ],
         answerLanguage: 'en',
         evidence: 'it stops you buying a third bag of carrots when you’ve already got two at home',

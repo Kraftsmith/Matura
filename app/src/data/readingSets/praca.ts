@@ -189,7 +189,7 @@ export const sets: ReadingSet[] = [
     requirements: ['III.2', 'III.4', 'III.7', 'III.9'],
     texts: [
       {
-        title: 'Six months of working from anywhere',
+        title: 'Six months of working from anywhere, by Hannah Cole',
         body: [
           'When my boss agreed to let me work remotely, I pictured myself designing logos on a sunny beach with a coconut in one hand. Six months and four countries later, I can report that the reality is slightly less glamorous. For a start, sand and laptops do not mix. Neither, it turns out, do beaches and Wi-Fi.',
           'Don’t get me wrong: I wouldn’t swap this life for my old office desk for anything. I’ve hiked in the mountains before breakfast, learnt to order coffee in Portuguese and stopped wasting ninety minutes a day on a crowded bus. But nobody warned me how hard it would be to switch off. When your bedroom is also your office, work has a habit of creeping into every corner of the day. More than once I’ve caught myself answering e-mails at eleven at night, still in the pyjamas I had woken up in.',
@@ -201,7 +201,7 @@ export const sets: ReadingSet[] = [
       {
         title: 'Could the weekend get longer?',
         body: [
-          'Imagine finishing work on Thursday afternoon and not going back until Monday morning, without losing a penny of your salary. For the 400 employees of twenty companies in Westbridge, that was reality for six months last year, when they took part in a trial of the four-day working week. The rules were simple: staff worked 80 percent of their usual hours for 100 percent of their pay, on condition that they kept up the same level of productivity.',
+          'Imagine finishing work on Thursday afternoon and not going back until Monday morning, without losing a penny of your salary. For the 400 employees of twenty companies in Westbridge, that was reality for six months last year, when they took part in a trial of the four-day working week. The rules were simple: staff worked 80 per cent of their usual hours for 100 per cent of their pay, on condition that they kept up the same level of productivity.',
           'Many managers were sceptical at first. ‘I was convinced that we would fall behind and lose customers,’ admits Daniel Shaw, who runs a small marketing agency. ‘In fact, the opposite happened.’ His team cut unnecessary meetings, stopped checking e-mails every five minutes and, as he puts it, ‘learnt to do in four days what used to take us five’. Sales at his firm even went up slightly during the trial.',
           'The employees’ reactions were more positive still. In a survey at the end of the scheme, most said they felt less stressed and slept better, and the number of sick days fell by almost a third. Several parents added that the extra day allowed them to spend more time with their children without paying for childcare.',
           'Not everyone was won over, though. A local restaurant pulled out after two months because it could not find enough staff to cover the extra shifts, and some workers complained that squeezing five days of work into four left them exhausted by Thursday. Even so, of the twenty companies that took part, sixteen have decided to keep the shorter week, and supporters believe it is only a matter of time before others follow suit.',
@@ -276,7 +276,7 @@ export const sets: ReadingSet[] = [
       {
         id: '5',
         prompt: 'Tekst 2: During the trial, employees received their full pay as long as they ___.',
-        answer: ['kept up productivity', 'kept up their productivity', 'kept their productivity up', 'kept their productivity', 'kept the same productivity', 'maintained productivity', 'maintained their productivity', 'maintained the same productivity', 'had the same productivity', 'were equally productive', 'were as productive', 'stayed as productive', 'remained as productive', 'stayed equally productive', 'remained equally productive', 'worked as productively', 'worked equally productively', 'did the same work', 'did as much work'],
+        answer: ['kept up productivity', 'kept up their productivity', 'kept their productivity up', 'kept their productivity', 'kept the same productivity', 'maintained productivity', 'maintained their productivity', 'maintained the same productivity', 'had the same productivity', 'were equally productive', 'were as productive', 'stayed as productive', 'remained as productive', 'stayed equally productive', 'remained equally productive', 'worked as productively', 'worked equally productively', 'did the same work', 'did as much work', 'were just as productive', 'stayed just as productive', 'remained just as productive', 'maintained productivity levels', 'maintained their productivity level', 'kept productivity up', 'kept their productivity level', 'kept the productivity level', 'kept up productivity levels', 'kept productivity the same', 'maintained the productivity level', 'kept up their output', 'maintained their output'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'on condition that they kept up the same level of productivity',
@@ -288,7 +288,7 @@ export const sets: ReadingSet[] = [
       {
         id: '6',
         prompt: 'Tekst 2: Before the trial, Daniel Shaw was afraid that his agency would fall behind and ___.',
-        answer: ['lose customers', 'lose clients', 'lose its customers', 'lose its clients', 'lose some customers', 'lose some clients', 'lose business'],
+        answer: ['lose customers', 'lose clients', 'lose its customers', 'lose its clients', 'lose some customers', 'lose some clients', 'lose business', 'lose their customers', 'lose their clients', 'lose its business', 'lose their business', 'have fewer customers', 'have fewer clients'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'I was convinced that we would fall behind and lose customers',
@@ -300,7 +300,7 @@ export const sets: ReadingSet[] = [
       {
         id: '7',
         prompt: 'Tekst 2: The restaurant left the scheme because it did not have ___.',
-        answer: ['enough staff', 'enough workers', 'enough employees', 'enough people', 'sufficient staff', 'sufficient workers', 'sufficient employees', 'enough staff for shifts', 'staff for extra shifts', 'workers for extra shifts'],
+        answer: ['enough staff', 'enough workers', 'enough employees', 'enough people', 'sufficient staff', 'sufficient workers', 'sufficient employees', 'enough staff for shifts', 'staff for extra shifts', 'workers for extra shifts', 'enough staff members', 'enough personnel', 'enough workers for shifts', 'enough employees for shifts', 'enough people for shifts', 'employees for extra shifts', 'people for extra shifts', 'staff to cover shifts', 'workers to cover shifts', 'employees to cover shifts', 'people to cover shifts'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'it could not find enough staff to cover the extra shifts',
@@ -312,7 +312,7 @@ export const sets: ReadingSet[] = [
       {
         id: '8',
         prompt: 'Tekst 2: Supporters of the shorter week expect other companies to ___ before long.',
-        answer: ['do the same', 'follow suit', 'follow their example', 'follow the example', 'follow', 'copy them', 'copy the idea', 'introduce it', 'introduce it too', 'adopt it', 'adopt it too', 'introduce a shorter week', 'adopt a shorter week', 'introduce the shorter week', 'adopt the shorter week'],
+        answer: ['do the same', 'follow suit', 'follow their example', 'follow the example', 'follow', 'copy them', 'copy the idea', 'introduce it', 'introduce it too', 'adopt it', 'adopt it too', 'introduce a shorter week', 'adopt a shorter week', 'introduce the shorter week', 'adopt the shorter week', 'do likewise', 'follow their lead', 'adopt the idea', 'introduce the idea', 'do the same thing', 'do so', 'do so too', 'do the same too', 'follow this example', 'follow that example', 'follow the lead', 'implement it', 'implement it too', 'implement a shorter week', 'implement the shorter week', 'adopt the scheme', 'introduce the scheme', 'adopt this idea', 'introduce this idea'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'it is only a matter of time before others follow suit',

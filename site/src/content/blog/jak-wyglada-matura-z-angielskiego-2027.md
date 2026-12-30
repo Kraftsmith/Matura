@@ -12,7 +12,7 @@ Większość maturzystów zaczyna naukę od słówek i gramatyki, nie wiedząc, 
 
 ## Dwa poziomy, jeden obowiązkowy
 
-Każdy maturzysta zdaje język obcy na **poziomie podstawowym**: część pisemną i część ustną. To egzamin obowiązkowy, trzeba go zdać, żeby mieć maturę. **Poziom rozszerzony** jest dodatkowy, zdaje się go dla punktów na studia. W 2027 roku wystarczy przystąpić do jednego przedmiotu na poziomie rozszerzonym, bez progu zdawalności. Od matury 2028 trzeba będzie uzyskać co najmniej 30% z jednego przedmiotu dodatkowego.
+Prawie każdy maturzysta zdaje język obcy: część pisemną na **poziomie podstawowym** i część ustną, która nie ma poziomu (od 2027 roku można zamiast niego wybrać język łaciński). To egzamin obowiązkowy, trzeba go zdać, żeby mieć maturę. **Poziom rozszerzony** jest dodatkowy, zdaje się go dla punktów na studia. W 2027 roku wystarczy przystąpić do jednego przedmiotu na poziomie rozszerzonym, bez progu zdawalności. Od matury 2028 trzeba będzie uzyskać co najmniej 30% z jednego przedmiotu dodatkowego.
 
 Przedmioty i poziomy wpisuje się w jednej deklaracji, do 7 lutego roku, w którym się zdaje (w 2027 roku do 8 lutego, bo 7 lutego wypada w niedzielę). Potem zmiana nie jest możliwa.
 
@@ -21,7 +21,7 @@ Przedmioty i poziomy wpisuje się w jednej deklaracji, do 7 lutego roku, w któr
 Arkusz podstawowy trwa 120 minut i składa się z czterech części:
 
 1. **Rozumienie ze słuchu.** Nagrania odtwarzane dwa razy. Zadania zamknięte (dobieranie, wybór wielokrotny) i co najmniej jedno otwarte, na przykład uzupełnianie luk po angielsku.
-2. **Rozumienie tekstów pisanych.** Kilka tekstów, pytania o główną myśl, szczegóły i spójność; na podstawie jedno zadanie otwarte.
+2. **Rozumienie tekstów pisanych.** Kilka tekstów, pytania o główną myśl, szczegóły i spójność; na poziomie podstawowym także zadanie otwarte.
 3. **Znajomość środków językowych.** Gramatyka i słownictwo w konkretnych typach zadań: minidialogi, dopasowanie, luki, słowotwórstwo, transformacje.
 4. **Wypowiedź pisemna.** E-mail albo wpis na blogu lub forum, 100–150 słów, cztery punkty do omówienia.
 
@@ -33,11 +33,11 @@ Około piętnastu minut przed komisją: rozmowa wstępna i trzy zadania. Odgrywa
 
 ## Próg
 
-Na poziomie podstawowym trzeba zdobyć co najmniej 30% w części pisemnej i osobno 30% w części ustnej. Dobry wynik z jednej części nie ratuje drugiej.
+Trzeba zdobyć co najmniej 30% w części pisemnej na poziomie podstawowym i osobno 30% w części ustnej. Dobry wynik z jednej części nie ratuje drugiej.
 
 ## Co to znaczy dla planu nauki
 
-- Zacznij od tematów: słownictwo, nagrania i teksty mieszczą się w czternastu zakresach tematycznych z podstawy programowej.
+- Zacznij od modułów: słownictwo, nagrania i teksty mieszczą się w czternastu zakresach tematycznych z podstawy programowej.
 - Ćwicz typy zadań, nie „gramatykę w ogóle”: transformacje i słowotwórstwo mają swoje powtarzalne schematy.
 - Pisz regularnie krótkie teksty według kryteriów; to najbardziej przewidywalna część arkusza.
 - Mów na głos: opis ilustracji da się rozpisać na sześć kroków i ćwiczyć z każdym zdjęciem.

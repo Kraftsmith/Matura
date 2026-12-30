@@ -23,7 +23,7 @@ describe('the grammar handbook', () => {
     const ids = (query: string) => searchHandbook(query).map((e) => e.rule.id);
     expect(ids('')).toHaveLength(handbookEntries.length);
     expect(ids('used to')).toEqual(['gram-2']);
-    expect(ids('INWERSJA')).toEqual(['pod-g1', 'pan-g1']);
+    expect(ids('INWERSJA')).toEqual(['pod-g1', 'prz-g1', 'pan-g1']);
     expect(ids('mowa zalezna')).toEqual(['praca-g1']);
     expect(ids('will have')).toContain('nt-g1');
     expect(ids('edukacja')).toEqual([]);

@@ -43,7 +43,7 @@ const formats: { name: string; level: string; pp: number[]; pr: number[]; note?:
       <tr><td>Bank słów (uzupełnianie luk)</td><td>Słownictwo i formy wyrazów</td><td>Słowo dodatkowe, które pasuje znaczeniowo, ale nie gramatycznie</td></tr>
       <tr><td>Słowotwórstwo</td><td>Przedrostki, przyrostki, zmiana części mowy</td><td>Pominięcie przeczenia (<em>un-, dis-, im-</em>), gdy zdanie go wymaga</td></tr>
       <tr><td>Transformacje ze słowem kluczem</td><td>Parafraza: strona bierna, mowa zależna, tryby warunkowe, inwersja</td><td>Zmiana znaczenia zdania albo przekroczenie limitu słów</td></tr>
-      <tr><td>Tłumaczenie fragmentów</td><td>Struktury, których nie ma w polskim: czasy, przedimki, konstrukcje</td><td>Tłumaczenie słowo po słowie zamiast strukturą</td></tr>
+      <tr><td>Tłumaczenie fragmentów</td><td>Struktury, które w angielskim działają inaczej niż w polskim: czasy, przedimki, konstrukcje</td><td>Tłumaczenie słowo po słowie zamiast strukturą</td></tr>
     </tbody>
   </table>
 
@@ -67,10 +67,10 @@ const formats: { name: string; level: string; pp: number[]; pr: number[]; note?:
     </tbody>
   </table>
   <p>Kolumna „Poziom” to poziom, na którym format był w arkuszach albo na którym się go spodziewamy według Informatora. Informator zastrzega, że jego przykłady nie wyczerpują wszystkich typów zadań, więc formaty z Informatora, których dotąd nie było w arkuszach, mogą się pojawić na każdym poziomie, podobnie jak formaty znane dotąd tylko z jednego poziomu. W zadaniach otwartych, czyli wszędzie tam, gdzie wpisujesz wyraz albo fragment zdania, obowiązuje ta sama zasada: <Fact id="openTaskSpelling" />. W transformacjach i w zadaniach z wyrazami w nawiasie polecenie podaje też limit wyrazów i mówi, czy wolno zmieniać podane słowa. Trzymaj się tego dokładnie: w sprawozdaniu z 2026 roku CKE pokazuje odpowiedź, która nie dostała punktu przez jedno dodatkowe słowo.</p>
-  <p>W <a href={appLink(`${open.id}/gramatyka/test`)}>teście tematu „{open.titlePl}”</a> są zadania w formatach z arkuszy: wybór najbliższego znaczenia, luki w tekście, wyraz z ramki, wybór wielokrotny, słowotwórstwo, transformacje i tłumaczenie. W odpowiedziach otwartych liczy się każda litera, tak jak na egzaminie.</p>
+  <p>W <a href={appLink(`${open.id}/gramatyka/test`)}>teście modułu „{open.titlePl}”</a> są zadania w formatach z arkuszy: wybór najbliższego znaczenia, luki w tekście, wyraz z ramki, wybór wielokrotny, słowotwórstwo, transformacje i tłumaczenie. W odpowiedziach otwartych liczy się każda litera, tak jak na egzaminie.</p>
 
   <h2>Jedna zasada na całą część</h2>
-  <p>Zadanie środków językowych prawie nigdy nie sprawdza „czy znasz słowo”. Sprawdza, czy rozpoznajesz <strong>węzeł</strong>: że po <em>suggest</em> idzie <em>-ing</em>, że <em>since</em> ciągnie za sobą Present Perfect, że <em>hardly</em> na początku zdania wymusza inwersję. Takich węzłów jest kilkanaście; nauka ich schematów daje więcej niż tysiąc słówek z listy.</p>
+  <p>Zadanie środków językowych prawie nigdy nie sprawdza „czy znasz słowo”. Sprawdza, czy rozpoznajesz <strong>węzeł</strong>: że po <em>suggest</em> czasownik ma formę <em>-ing</em>, a nie <em>to</em>, że <em>for five years</em> przy czymś, co trwa do dziś, wymaga Present Perfect, że <em>hardly</em> na początku zdania wymusza inwersję. Takich węzłów jest kilkanaście; nauka ich schematów daje więcej niż tysiąc słówek z listy.</p>
 
   <h2>Jak ćwiczyć</h2>
   <ol>
@@ -79,12 +79,12 @@ const formats: { name: string; level: string; pp: number[]; pr: number[]; note?:
     <li>Wracaj do tych samych zadań po tygodniu: jeśli wynik rośnie, węzeł jest opanowany.</li>
   </ol>
 
-  <h2>Przykład: temat „{open.titlePl}”</h2>
-  <p>Ćwiczenia środków językowych w tym temacie, otwarte bez logowania:</p>
+  <h2>Przykład: moduł „{open.titlePl}”</h2>
+  <p>Ćwiczenia środków językowych w tym module, otwarte bez logowania:</p>
   <ul>
     {sample.map((e, i) => <li><a href={topicPath(open.id, 'srodki', e.id)}>Ćwiczenie {i + 1}: {EXERCISE_TYPE_LABEL[e.type]}</a>, {e.functionLabel}</li>)}
   </ul>
-  <p>Łącznie mamy {totals.exercises} takich ćwiczeń w {totals.topics} tematach, każde z wyjaśnieniem po sprawdzeniu.</p>
+  <p>Łącznie mamy {totals.exercises} takich ćwiczeń w {totals.topics} modułach, każde z wyjaśnieniem po sprawdzeniu.</p>
 
   <Sources ids={['ppLanguage', 'ppPoints', 'prLanguage', 'prPoints', 'openTaskSpelling']} />
 </Page>

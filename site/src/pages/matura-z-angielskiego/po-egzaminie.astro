@@ -63,7 +63,7 @@ const title = `Poprawka matury z angielskiego ${matura.year}, wgląd do pracy i 
   <p>Każde podejście w kolejnym roku wymaga nowej deklaracji: <Fact id="declarationOnly" />.</p>
 
   <h2>Jak to ćwiczyć u nas</h2>
-  <p>Między wynikami a poprawką jest kilka tygodni. To dość, żeby przejść słownictwo i środki językowe z kilku tematów. Zacznij od tematu <a href={topicPath(open.id)}>„{open.titlePl}”</a>, otwartego w całości bez logowania, a potem <a href={registerLink('po-egzaminie')}>załóż darmowe konto</a>, żeby postęp zapisywał się na koncie.</p>
+  <p>Między wynikami a poprawką jest kilka tygodni. To dość, żeby przejść słownictwo i środki językowe z kilku modułów. Zacznij od modułu <a href={topicPath(open.id)}>„{open.titlePl}”</a>, otwartego w całości bez logowania, a potem <a href={registerLink('po-egzaminie')}>załóż darmowe konto</a>, żeby postęp zapisywał się na koncie.</p>
 
   <Sources ids={['oralResultSameDay', 'complaintDays', 'reviewWindow', 'verificationDays', 'appealDays', 'retakeStatement', 'retakeResults', 'oralNotRecorded', 'additionalDate', 'additionalRequest', 'retakeWho', 'retakeYears', 'feeThirdAttempt', 'improveOnlyExtended', 'declarationOnly']} />
   <p class="text-sm text-ink-3">Daty wyników i poprawki: <a href={matura.sourceUrl} rel="noopener" target="_blank">{matura.source}</a> (stan na {formatDate(matura.checkedOn)}).</p>

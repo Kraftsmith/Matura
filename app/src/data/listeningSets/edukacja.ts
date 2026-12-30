@@ -298,7 +298,7 @@ export const sets: ListeningSet[] = [
         evidence: 'On the last day I don’t open a single book.',
         explanation: {
           pl: 'Dziewczyna kończy naukę dwa dni wcześniej, a ostatniego dnia odpoczywa. Spotkanie z przyjaciółmi to odpoczynek, a nie wspólna nauka, więc A nie pasuje.',
-          ru: 'Девушка заканчивает учёбу за два дня, а в последний день отдыхает. Встреча с друзьями — это отдых, а не совместная учёба, поэтому A не подходит.',
+          ru: 'Девушка заканчивает подготовку за два дня до экзамена, а в последний день отдыхает. Встреча с друзьями — это отдых, а не совместная учёба, поэтому A не подходит.',
         },
       },
       {
@@ -381,7 +381,7 @@ export const sets: ListeningSet[] = [
       {
         id: '3',
         prompt: 'New activity this year: a ___ class',
-        answer: ['cooking'],
+        answer: ['cooking', 'cookery'],
         strict: true,
         evidence: 'this year we’ve also got something new: a cooking class',
         explanation: {
@@ -392,7 +392,7 @@ export const sets: ListeningSet[] = [
       {
         id: '4',
         prompt: 'You will stay with a local ___',
-        answer: ['family'],
+        answer: ['family', 'host family'],
         strict: true,
         evidence: 'You’ll stay with a local family',
         explanation: {
@@ -403,7 +403,7 @@ export const sets: ListeningSet[] = [
       {
         id: '5',
         prompt: 'Bring a warm ___',
-        answer: ['jumper', 'sweater', 'pullover'],
+        answer: ['jumper', 'sweater', 'pullover', 'woolly'],
         evidence: 'don’t forget a warm jumper',
         explanation: {
           pl: 'Nad morzem często wieje, więc potrzebny jest ciepły sweter. Książki daje szkoła.',

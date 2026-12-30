@@ -13,7 +13,7 @@ const days = matura.dateConfirmed ? daysLeft(matura.writtenDate) : undefined;
 const text = !matura.dateConfirmed
   ? `Matura ${matura.year}: ${matura.month}`
   : days !== undefined && days >= 0
-    ? `Do matury ${matura.year}: ${days} dni`
+    ? `Do matury ${matura.year}: ${days} ${days === 1 ? 'dzień' : 'dni'}`
     : `Matura ${matura.year + 1}: zaczynamy od nowa`;
 ---
 
@@ -35,6 +35,6 @@ const text = !matura.dateConfirmed
     const target = el.querySelector('[data-countdown-text]');
     if (!date || !target) continue;
     const days = Math.ceil((new Date(`${date}T00:00:00`).getTime() - Date.now()) / 86_400_000);
-    target.textContent = days >= 0 ? `Do matury ${year}: ${days} dni` : `Matura ${Number(year) + 1}: zaczynamy od nowa`;
+    target.textContent = days >= 0 ? `Do matury ${year}: ${days} ${days === 1 ? 'dzień' : 'dni'}` : `Matura ${Number(year) + 1}: zaczynamy od nowa`;
   }
 </script>

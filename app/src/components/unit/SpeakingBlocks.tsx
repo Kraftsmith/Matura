@@ -13,7 +13,7 @@ import { SelfCheck } from '../speaking/SelfCheck';
 import { Picture } from '../speaking/Stimulus';
 import { pictureElements } from '../speaking/elements';
 import { Dialogue, ListenButton } from '../speaking/parts';
-import { TextArea } from '../ui';
+import { ContentPicture, TextArea } from '../ui';
 import { CardTitle, Column, Columns, Fold, FoldCard, TaskBlock } from './parts';
 
 /** Recording and marking oneself: every speaking task has its own (§5.5). */
@@ -62,7 +62,7 @@ export const PictureBlock: React.FC<{ moduleId: string; data: PictureDescription
       <Columns>
         <Column>
           <button type="button" onClick={() => setZoomed(true)} title={t('vocab.enlargeHint')} aria-label={t('vocab.enlargeHint')} className="card cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            <img src={data.imageSrc} alt={data.imageAlt} className="aspect-[3/2] w-full object-cover" />
+            <ContentPicture src={data.imageSrc} alt={data.imageAlt} className="aspect-[3/2] w-full object-cover" />
           </button>
           <ImageLightbox isOpen={zoomed} src={data.imageSrc} alt={data.imageAlt} caption={data.imageAlt} onClose={close} />
           <Speech moduleId={moduleId} task={pictureWorkKey(data)} elements={pictureElements(data, t)} />

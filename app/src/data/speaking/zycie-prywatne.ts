@@ -115,7 +115,7 @@ export const stimulus: StimulusTask = {
   options: [
     {
       image: '/images/stimulus/zycie-prywatne-a.webp',
-      alt: 'Przyjaciele grają w kręgle; jeden z nich cieszy się ze strącenia wszystkich kręgli, a pozostali się śmieją.',
+      alt: 'Przyjaciele grają w kręgle; jedna z dziewczyn cieszy się z udanego rzutu, a pozostali biją brawo.',
     },
     {
       image: '/images/stimulus/zycie-prywatne-b.webp',

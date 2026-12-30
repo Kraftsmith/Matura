@@ -4,7 +4,7 @@ description: "Co powiedzieć, gdy komisja pokazuje zdjęcie: sześć kroków, zw
 date: 2026-11-09
 tags: ["czesc-ustna"]
 atomId: "oral-picture-01"
-practice: { label: "Opis ilustracji w temacie „Człowiek”, bez logowania", href: "/tematy/czlowiek/opis-ilustracji" }
+practice: { label: "Opis ilustracji w module „Człowiek”, bez logowania", href: "/tematy/czlowiek/opis-ilustracji" }
 ---
 
 Zadanie 2 części ustnej: dostajesz zdjęcie, opisujesz je, a potem odpowiadasz na trzy pytania. Opis ma być pełny, ale nie jest wyliczanką przedmiotów. Komisja chce usłyszeć, że umiesz powiedzieć, **kto, gdzie, co robi i co z tego wynika**.
@@ -22,10 +22,10 @@ Kroki 1–4 to opis, który trzeba zrobić w całości. Kroki 5–6 to sygnał d
 
 ## Trzy pytania po opisie
 
-Przychodzą zawsze w tej samej logice:
+CKE nie podaje, o co dokładnie będą pytania. Radzimy przećwiczyć trzy rodzaje:
 
 1. **O szczegół ze zdjęcia**: *Why do you think the man is smiling?* Odpowiadasz przypuszczeniem i powodem.
-2. **O Twoje doświadczenie**: *Do you prefer eating at home or in restaurants?* Teraźniejszość, uzasadnienie, przykład.
+2. **O Twoje zwyczaje i opinie**: *Do you prefer eating at home or in restaurants?* Teraźniejszość, uzasadnienie, przykład.
 3. **O przeszłość albo hipotezę**: *Tell me about a family celebration you remember.* / *What would you do if…?* Czasy przeszłe albo tryb warunkowy.
 
 Każda odpowiedź: dwa do czterech zdań. Jedno zdanie to za mało; komisja czeka na rozwinięcie.
@@ -38,4 +38,4 @@ Każda odpowiedź: dwa do czterech zdań. Jedno zdanie to za mało; komisja czek
 
 ## Jak ćwiczyć
 
-Weź dowolne zdjęcie i mów przez minutę według sześciu kroków, najlepiej nagrywając się telefonem. Potem odsłuchaj: czy był Present Continuous, czy było przypuszczenie, czy była opinia. W każdym naszym temacie jest zdjęcie z sześcioma krokami, zwrotami i pytaniami z przykładowymi odpowiedziami.
+Weź dowolne zdjęcie i mów przez minutę według sześciu kroków, najlepiej nagrywając się telefonem. Potem odsłuchaj: czy był Present Continuous, czy było przypuszczenie, czy była opinia. W module „Człowiek” jest zdjęcie z sześcioma krokami, a w każdym module ilustracja ze zwrotami i pytaniami z przykładowymi odpowiedziami.

@@ -71,12 +71,12 @@ export const rolePlay: RolePlayTask = {
     },
     {
       speaker: 'candidate',
-      text: "To be honest, I was hoping for a bit more, because I also have to pay for my flight from Poland. Would it be possible to get a little more if I run the music activities?",
+      text: "To be honest, I was hoping for a bit more, because I also have to pay for my flight back to Poland. Would it be possible to get a little more if I run the music activities?",
     },
     { speaker: 'examiner', text: "Well, that's our standard rate for new staff. I don't think we can change it." },
     {
       speaker: 'candidate',
-      text: "I understand. Food and accommodation are included, so it's still a good offer. Could you maybe pay for my train ticket from the airport? Then I'd be very happy to accept.",
+      text: "I understand. Food and accommodation are included, so it's still a good offer. Could you maybe pay for my train ticket to the camp? Then I'd be very happy to accept.",
     },
   ],
   usefulPhrases: [

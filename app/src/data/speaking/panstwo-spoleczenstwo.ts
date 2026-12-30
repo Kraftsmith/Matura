@@ -94,7 +94,7 @@ export const stimulus: StimulusTask = {
   options: [
     {
       image: '/images/stimulus/panstwo-spoleczenstwo-a.webp',
-      alt: 'Nastolatek wyprowadza na spacer psy ze schroniska alejką w parku.',
+      alt: 'Nastolatka wyprowadza na spacer psy ze schroniska alejką w parku.',
     },
     {
       image: '/images/stimulus/panstwo-spoleczenstwo-b.webp',
@@ -102,7 +102,7 @@ export const stimulus: StimulusTask = {
     },
     {
       image: '/images/stimulus/panstwo-spoleczenstwo-c.webp',
-      alt: 'Nastolatek pomaga młodszemu dziecku odrabiać lekcje przy stole w świetlicy osiedlowej.',
+      alt: 'Nastolatka pomaga młodszemu dziecku odrabiać lekcje przy stole w świetlicy osiedlowej.',
     },
   ],
   questions: [
@@ -116,9 +116,9 @@ export const stimulus: StimulusTask = {
     choice:
       "I'd choose the third option, helping a younger child with homework. In my opinion, it's the most valuable kind of help, because education can change a child's whole future. Some children have nobody at home who can help them with maths or English, so they fall behind at school. Besides, I'm good at languages, so I could really use my skills. It would also be great experience for me, because I'm thinking about becoming a teacher. Finally, I'd see the results: better marks and a happier, more confident child.",
     rejection:
-      "Walking dogs from a shelter is fun and the dogs need it, but I think many people are happy to do it already, especially at weekends, and it doesn't really use my skills. Doing shopping for elderly people who live alone is very kind, but they usually need help in the morning, when I'm at school. Besides, carrying heavy bags up the stairs every week would be quite tiring.",
+      "Walking dogs from a shelter is fun and the dogs need it, but I think many people are happy to do it already, especially at weekends, and it doesn't really use my skills. Doing the shopping for elderly people who live alone is very kind, but they usually need help in the morning, when I'm at school. Besides, carrying heavy bags up the stairs every week would be quite tiring.",
     answers: [
-      "I think there are many reasons. Some young people simply want to help others and feel useful. Others want to gain experience, which looks good in a CV or helps them choose a future job. It's also a great way to meet new people and make friends with similar values. And it makes you feel good about yourself.",
+      "I think there are many reasons. Some young people simply want to help others and feel useful. Others want to gain experience, which looks good on a CV or helps them choose a future job. It's also a great way to meet new people and make friends with similar values. And it makes you feel good about yourself.",
       "I don't think so. Voting is a right, not a duty, and people should decide freely. If people who aren't interested in politics have to vote, they might choose someone at random. I think it's better to encourage people, for example by explaining to young people at school why elections are important.",
       "In my opinion, the most serious problems are climate change and wars. Because of climate change, there are more floods, droughts and fires. Wars force millions of people to leave their homes and become refugees. Poverty is also a big problem: in many countries people still don't have enough food or clean water.",
       "Young people can do a lot, even without money. They can organise clean-ups in their neighbourhood, help elderly people with phones and computers or run free sports and art activities for younger children. In many towns teenagers can also join a youth council and tell local politicians what changes are needed in parks, schools or public transport.",

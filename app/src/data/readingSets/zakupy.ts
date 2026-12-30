@@ -72,7 +72,7 @@ export const sets: ReadingSet[] = [
         answer: 'D',
         evidence: 'it’s better for the planet, because making new clothes uses a lot of water and energy',
         explanation: {
-          pl: 'Bartek kupuje używane rzeczy, bo to lepsze dla planety: produkcja nowych ubrań zużywa dużo wody i energii. Sprzedaż konsoli nie oznacza pracy na pół etatu (B).',
+          pl: 'Bartek kupuje używane rzeczy, bo to lepsze dla planety: produkcja nowych ubrań zużywa dużo wody i energii. Sprzedaż konsoli nie oznacza pracy dorywczej ani na część etatu (B).',
           ru: 'Бартек покупает подержанные вещи, потому что это лучше для планеты: производство новой одежды требует много воды и энергии. Продажа приставки — не подработка (B).',
         },
       },
@@ -107,14 +107,14 @@ export const sets: ReadingSet[] = [
         maxWords: 4,
         evidence: 'The idea came from Maria Jones, a retired science teacher.',
         explanation: {
-          pl: 'Pomysł miała Maria Jones, emerytowana nauczycielka przedmiotów ścisłych („a retired science teacher”). „Former” w notatce odpowiada słowu „retired”, więc nie powtarzamy go w luce.',
+          pl: 'Pomysł miała Maria Jones, emerytowana nauczycielka przedmiotów przyrodniczych („a retired science teacher”). „Former” w notatce odpowiada słowu „retired”, więc nie powtarzamy go w luce.',
           ru: 'Идея принадлежит Марии Джонс, учительнице естественных наук на пенсии («a retired science teacher»). «Former» в заметке соответствует слову «retired», поэтому в пропуске его не повторяем.',
         },
       },
       {
         id: '2',
         prompt: 'Money from the donation box is spent on ___',
-        answer: ['tools', 'buying tools'],
+        answer: ['tools', 'buying tools', 'new tools', 'buying new tools', 'purchasing tools', 'purchasing new tools', 'the purchase of tools', 'the tools', 'some tools', 'more tools', 'buying some tools', 'buying more tools', 'repair tools', 'tools for repairs'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'there is a box for donations, and the money is used to buy tools',
@@ -126,7 +126,7 @@ export const sets: ReadingSet[] = [
       {
         id: '3',
         prompt: 'The volunteers could not repair a laptop that had fallen into ___',
-        answer: ['the bath', 'a bath', 'his bath', 'the bathtub', 'a bathtub', 'his bathtub', 'water', 'the water', 'bath water', 'the bath water'],
+        answer: ['the bath', 'a bath', 'his bath', 'the bathtub', 'a bathtub', 'his bathtub', 'water', 'the water', 'bath water', 'the bath water', 'bathwater', 'the bathwater', 'the tub', 'a tub', 'his tub'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'a laptop that had fallen into the bath, and the volunteers could do nothing',
@@ -138,7 +138,7 @@ export const sets: ReadingSet[] = [
       {
         id: '4',
         prompt: 'Items that work again after a visit: about ___ out of ten',
-        answer: ['seven', '7'],
+        answer: ['seven', '7', 'seven items', '7 items', 'seven things', '7 things'],
         answerLanguage: 'en',
         maxWords: 4,
         strict: true,

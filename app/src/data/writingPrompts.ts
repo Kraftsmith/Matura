@@ -1,6 +1,6 @@
 import type { WritingPrompt } from '../types/index.ts';
 
-/** Writing tasks per topic (Spec - Egzamin i luki §11). One P and one R task for every topic. */
+/** Writing tasks per topic (Spec - Egzamin i luki §11). At least one P and one R task for every topic. */
 export const writingPromptsByModule: Record<string, WritingPrompt[]> = {
   czlowiek: [
     {
@@ -145,15 +145,15 @@ What about you? Who do you admire, and why?`,
           ],
           samplePlan: [
             'Wstęp (35–45 słów): ogólne wprowadzenie w temat roli influencerów w życiu młodzieży oraz teza zapowiadająca omówienie zalet i wad takiego wyboru.',
-            'Akapit 1 (70–80 słów): zalety — motywacja do rozwoju, promowanie pasji, przystępność wzorców.',
-            'Akapit 2 (70–80 słów): wady — wyidealizowany obraz życia, ukryta reklama i konsumpcjonizm, spadek samooceny.',
+            'Akapit 1 (60–70 słów): zalety — motywacja do rozwoju, promowanie pasji, przystępność wzorców.',
+            'Akapit 2 (60–70 słów): wady — wyidealizowany obraz życia, ukryta reklama i konsumpcjonizm, spadek samooceny.',
             'Zakończenie (35–45 słów): wyważone podsumowanie argumentów i własny wniosek o potrzebie krytycznego myślenia.',
           ],
-          modelAnswer: `In today's digital world, the idea of a role model has changed significantly. While previous generations looked up to scientists, historical figures or parents, more and more teenagers now treat social media influencers as their main authorities. Choosing such role models has both clear advantages and serious disadvantages.
+          modelAnswer: `In today's digital world, the idea of a role model has changed significantly. While previous generations looked up to scientists, historical figures or parents, more and more teenagers now admire social media influencers. Choosing them as role models has both clear advantages and serious disadvantages.
 
 On the one hand, online creators can be a strong source of motivation. Many influencers encourage regular exercise, learning foreign languages or taking part in charity events. Unlike distant historical figures, influencers seem close to everyday life, which makes self-improvement feel achievable for ordinary teenagers. For instance, watching a young programmer share their path into software engineering can inspire students to set ambitious educational goals.
 
-On the other hand, treating internet celebrities as authorities carries real risks. Influencers usually show carefully edited, unrealistic lifestyles, which often leads to unhealthy comparisons and low self-esteem among young followers. Moreover, many popular creators are paid to advertise products, encouraging unnecessary shopping. As a result, teenagers may start valuing expensive possessions more than honesty, hard work and solid education.
+On the other hand, treating internet celebrities as role models carries real risks. Influencers usually show carefully edited, unrealistic lifestyles, which often leads to unhealthy comparisons and low self-esteem among young followers. Moreover, many popular creators are paid to advertise products, encouraging unnecessary shopping. As a result, teenagers may start valuing expensive possessions more than honesty, hard work and a solid education.
 
 All things considered, looking up to social media influencers can motivate young people, but it can also promote false priorities. In my view, teenagers need critical thinking so that they can tell genuine role models apart from clever advertisers.`,
         },
@@ -359,7 +359,7 @@ XYZ`,
             'rozwijanie samodzielności',
           ],
           samplePlan: [
-            'Wstęp (40–50 słów): młodzi Polacy długo mieszkają z rodzicami; teza: mimo kosztów wyprowadzka to najlepszy sposób, by stać się samodzielnym.',
+            'Wstęp (50–60 słów): młodzi Polacy długo mieszkają z rodzicami; teza: mimo kosztów wyprowadzka to najlepszy sposób, by stać się samodzielnym.',
             'Akapit 1 (element 1, 70–80 słów): wysokie czynsze, rachunki, praca dorywcza kosztem nauki; ale nauka planowania budżetu.',
             'Akapit 2 (element 2, 70–80 słów): samodzielność w codziennych sprawach, podejmowanie decyzji, rozwiązywanie problemów bez rodziców.',
             'Zakończenie (35–45 słów): podsumowanie zgodne z tezą: samodzielność jest warta swojej ceny.',
@@ -546,7 +546,7 @@ XYZ`,
       samplePlan: [
         'Wstęp i punkt 1: język i dwa powody wyboru.',
         'Punkt 2: jak wygląda nauka w tygodniu, w Present Simple.',
-        'Punkt 3: po jednej zalecie i jednej wadzie aplikacji i kursu, potem wniosek.',
+        'Punkt 3: zalety i wady aplikacji i kursu, potem wniosek.',
         'Punkt 4 i zakończenie: zachęta i pytanie do czytelników.',
       ],
       modelAnswer: `Hi everybody!
@@ -664,7 +664,7 @@ In short, one day at work taught me more than many hours of careers lessons. If 
 
 I am writing to apply for the position of camp counsellor at the International Language Camp in Mielno, which I saw advertised on your website. I would also like to ask for some information about the working conditions.
 
-I am eighteen years old and in my final year at a secondary school in Gdańsk, where I take extended-level English. Last year I passed the B2 First exam, so I can communicate confidently with children from abroad. As for experience, for the past two summers I have helped at a day camp run by our local sports club, where I organised games and art workshops for children aged seven to twelve. I also have a first aid certificate from a course run by the Red Cross. I am patient, well organised and I genuinely enjoy working with children.
+I am eighteen years old and in my final year at a secondary school in Gdańsk, where I take extended-level English. Last year I passed the B2 First exam, so I can communicate confidently with children from abroad. As for experience, for the past two summers I have helped at a day camp run by our local sports club, where I organised games and art workshops for children aged seven to twelve. I also have a first aid certificate from a course run by the Red Cross. I am patient and well organised, and I genuinely enjoy working with children.
 
 I would also be grateful if you could answer a few questions about the job. Firstly, could you tell me how many hours a day counsellors are expected to work and whether they have any days off? Secondly, I would like to know whether accommodation and meals are provided free of charge. Finally, is there any training for counsellors before the camp starts?
 
@@ -746,7 +746,7 @@ XYZ`,
           ],
           samplePlan: [
             'Wstęp (40–50 słów): nastolatkowie mają przyjaciół, których nie znają osobiście; teza: takie przyjaźnie mają zalety i wady.',
-            'Akapit 1 (zalety, 70–80 słów): ludzie o podobnych zainteresowaniach, łatwiej otworzyć się nieśmiałym, kontakt z przyjaciółmi, którzy wyjechali.',
+            'Akapit 1 (zalety, 80–90 słów): ludzie o podobnych zainteresowaniach, łatwiej otworzyć się nieśmiałym, kontakt z przyjaciółmi, którzy wyjechali.',
             'Akapit 2 (wady, 70–80 słów): trudno sprawdzić, kim jest rozmówca, wiadomość nie zastąpi wsparcia na żywo, zaniedbywanie relacji z kolegami i rodziną.',
             'Zakończenie (30–40 słów): podsumowanie i wniosek: takie przyjaźnie mają sens jako uzupełnienie, nie zastępstwo.',
           ],
@@ -890,7 +890,7 @@ Can you cook a proper meal, or does your culinary talent end with instant noodle
 
 Last spring, a friend persuaded me to sign up for a four-week cooking course for teenagers at a local restaurant. On the first evening, the chef, a cheerful Italian named Luca, gave each of us an apron and announced that we would make fresh pasta from scratch. I was sure it would be a disaster, and my first attempt was indeed far too thick. Luca, however, patiently showed me how to roll the dough thinner. By the end of the course, we had prepared risotto, soups and even a chocolate tart, and on the final day we cooked a three-course dinner for our parents.
 
-Why should young people learn to cook? To begin with, it is much healthier. When you prepare food yourself, you know exactly what is in it, so you eat less salt, sugar and fat than in fast food. Moreover, cooking saves money, which matters especially to students who are about to move out and live on a tight budget. Last but not least, cooking is a great way to spend time with friends and family, and it can even become a creative hobby.
+Why should young people learn to cook? To begin with, it is much healthier. When you prepare food yourself, you know exactly what is in it, so you eat less salt, sugar and fat than you would in fast food. Moreover, cooking saves money, which matters especially to students who are about to move out and live on a tight budget. Last but not least, cooking is a great way to spend time with friends and family, and it can even become a creative hobby.
 
 So put down your phone, open a recipe book and give it a try. You might be surprised how much fun it is!`,
         },
@@ -931,7 +931,7 @@ So put down your phone, open a recipe book and give it a try. You might be surpr
 
 How are you? I've had a really annoying week.
 
-Two weeks ago I ordered black wireless headphones for running. When the parcel arrived, the left earpiece didn't work at all, and the charging case was badly scratched.
+Two weeks ago I ordered black wireless headphones for running. When the parcel arrived, the left one didn't work at all, and the charging case was badly scratched.
 
 I chose that shop because the headphones were thirty per cent cheaper than anywhere else. My friend had also bought a phone case there and was happy with it.
 
@@ -1086,7 +1086,7 @@ Everyone dreams of a perfect holiday, but sometimes the best travel stories come
 
 My cousin and I had been planning a week in Portugal for months. Unfortunately, our flight from Warsaw was delayed by six hours, so we missed our connection in Frankfurt. When we finally landed in Lisbon, our suitcases were nowhere to be found. The airline promised to deliver them the next day, but it took four days. We had to buy toothbrushes, T-shirts and swimsuits, and our hostel had given our room to someone else because we had not arrived on time. Strangely enough, that week turned out to be one of the best of my life, because a kind Portuguese family let us stay in their guest room.
 
-How can you prepare for such situations? First of all, always pack a change of clothes and essential medicines in your hand luggage. Secondly, buy travel insurance which covers delays and lost luggage; ours paid back most of what we had spent. It is also wise to tell your accommodation if you are going to arrive late and to keep copies of your documents on your phone. Finally, try to stay calm and keep your sense of humour.
+How can you prepare for such situations? First of all, always pack a change of clothes and essential medicines in your hand luggage. Secondly, buy travel insurance which covers delays and lost luggage; ours paid back most of what we had spent. It is also wise to tell your host if you are going to arrive late and to keep copies of your documents on your phone. Finally, try to stay calm and keep your sense of humour.
 
 Problems on a journey are almost unavoidable, but with good preparation they will not ruin your trip. They may even become your best stories!`,
         },
@@ -1109,7 +1109,7 @@ Problems on a journey are almost unavoidable, but with good preparation they wil
 
 I am writing in response to your request for suggestions for the new English-language guidebook for young tourists. As a local student who often shows foreign friends around, I would like to recommend some places worth including and point out a few problems that visitors face.
 
-Apart from the main square and the cathedral, I would recommend the open-air museum, where visitors can try traditional crafts such as pottery and baking bread, which is especially popular with teenagers. The guidebook should also mention the castle ruins on the hill, which offer a breathtaking view of the valley, and the riverside boulevard, perfect for a walk or a bike ride at sunset. Finally, young tourists would certainly appreciate a list of cheap cafés and student clubs where they can meet local people.
+Apart from the main square and the cathedral, I would recommend the open-air museum, where visitors can try traditional crafts such as pottery and bread-making, which are especially popular with teenagers. The guidebook should also mention the castle ruins on the hill, which offer a breathtaking view of the valley, and the riverside boulevard, perfect for a walk or a bike ride at sunset. Finally, young tourists would certainly appreciate a list of cheap cafés and student clubs where they can meet local people.
 
 However, foreign visitors often have trouble finding their way around. Information boards at the railway station are only in Polish, and older bus ticket machines accept only coins in Polish currency. Furthermore, your centre closes at four p.m., even in summer. In my opinion, your centre could stay open longer in summer and ask the town council to introduce bilingual signs and contactless ticket machines.
 
@@ -1155,7 +1155,7 @@ XYZ`,
 
 I picked up the book two years ago because my English teacher recommended it and it had great reviews online. Besides, I love stories about magic.
 
-However, the film disappointed me. The director cut out my favourite character and changed the ending completely. Also, the main hero looked much older than in the book.
+However, the film disappointed me. The director cut out my favourite character and changed the ending completely. Also, the main character looked much older than in the book.
 
 Here's my suggestion for everyone: "The Night Circus" by Erin Morgenstern deserves a film. It's a novel about two young magicians, and its magical black-and-white tents would look amazing on screen. The plot is also full of surprises.
 
@@ -1292,7 +1292,7 @@ If you've never been to a match, go! Tickets are sold on the club's website, but
           samplePlan: [
             'Zwrot rozpoczynający (Dear Sir or Madam,) i wstęp: nawiązanie do artykułu w gazecie i cel listu.',
             'Akapit 1 (element 1): basen dla wszystkich (lekcje pływania dzieci, klub pływacki, aerobik dla seniorów); najbliższy basen 30 km dalej.',
-            'Akapit 2 (element 2): panele słoneczne, wynajem torów szkołom i klubom z okolicy, kawiarnia i sauna, sponsorzy.',
+            'Akapit 2 (element 2): panele słoneczne, przykrywanie basenu na noc, energooszczędne oświetlenie, krótsze godziny otwarcia latem.',
             'Zakończenie: apel o zmianę decyzji.',
             'Zwrot kończący (Yours faithfully,) i podpis (XYZ).',
           ],
@@ -1302,7 +1302,7 @@ I am writing in response to the article published in your newspaper last week, w
 
 First of all, the pool is used by people of all ages. Every morning, primary school children have their swimming lessons there, and in the afternoons it is full of teenagers training with the local swimming club, which has won several regional competitions. Elderly residents attend water aerobics classes, which help them stay fit and avoid back pain. If the pool closes, the nearest one will be thirty kilometres away, so most of these people will simply stop exercising.
 
-I understand that the council has to save money, but I believe there are better solutions than closure. The building could be fitted with solar panels, which would considerably lower the cost of heating the water. The pool could also earn more by renting lanes to schools and sports clubs from neighbouring villages or by opening a small café and a sauna. Finally, local companies might be willing to sponsor the pool in exchange for advertising space.
+I understand that the council has to save money, but I believe there are better solutions than closure. The building could be fitted with solar panels, which would considerably lower the cost of heating the water. Covering the pool at night would keep the water warm, and energy-saving lights would reduce the electricity bills. Finally, the pool could close earlier in the summer, when fewer people use it.
 
 I hope that the council will reconsider its decision. Closing the pool would be a great loss for the whole community.
 
@@ -1318,12 +1318,12 @@ XYZ`,
             'możliwość popełnienia błędu przez zawodnika',
           ],
           samplePlan: [
-            'Wstęp (35–45 słów): afery dopingowe; teza: dożywotni zakaz jest w większości przypadków zbyt surowy, choć doping trzeba surowo karać.',
+            'Wstęp (35–45 słów): afery dopingowe; teza: choć doping łamie zasady fair play, dożywotni zakaz jest zwykle zbyt surowy, bo zawodnik może popełnić błąd.',
             'Akapit 1 (element 1, 75–85 słów): argumenty zwolenników: doping niszczy fair play, krzywda uczciwych zawodników, zły przykład dla młodych kibiców; wniosek o surowych karach.',
             'Akapit 2 (element 2, 75–85 słów): przypadkowe przyjęcie zakazanej substancji, presja trenerów; propozycja: długa dyskwalifikacja i zwrot medali, dożywotni zakaz za drugie przewinienie.',
             'Zakończenie (30–40 słów): podsumowanie zgodne z tezą.',
           ],
-          modelAnswer: `Doping scandals regularly shock sports fans around the world. Some people believe that every athlete caught using prohibited substances should be banned from competing for life. In my opinion, a lifetime ban is too harsh in most cases, although doping must be punished severely.
+          modelAnswer: `Doping scandals regularly shock sports fans worldwide. Some people believe that every athlete caught using prohibited substances should be banned from competing for life. In my opinion, although doping violates fair play, a lifetime ban is usually too harsh, as athletes can make mistakes.
 
 Supporters of lifetime bans argue that doping destroys the idea of fair play. An athlete who takes illegal substances cheats not only rivals who train honestly, but also fans and sponsors. It is true that clean athletes may lose medals, contracts and years of hard work because of someone else's dishonesty. Moreover, young fans who see their idols return after a short suspension may conclude that cheating is worth the risk. These arguments are serious, and they show that punishments must be strict.
 
@@ -1646,7 +1646,7 @@ XYZ`,
           samplePlan: [
             'Tytuł: w formie pytania, np. „Where Have All the Bees Gone?”.',
             'Wstęp: wyobraź sobie śniadanie bez jabłek, truskawek i borówek; zapowiedź tematu: dzikie pszczoły.',
-            'Akapit 1 (element 1): dzikie pszczoły i trzmiele w Polsce, ich rola w zapylaniu; przyczyny zagrożenia (pestycydy, monokultury, koszone trawniki i beton, zmiana klimatu).',
+            'Akapit 1 (element 1): dzikie pszczoły, w tym trzmiele, w Polsce, ich rola w zapylaniu; przyczyny zagrożenia (pestycydy, monokultury, koszone trawniki i beton, zmiana klimatu).',
             'Akapit 2 (element 2): kwiaty na balkonie, niekoszony fragment trawnika, domek dla owadów, łąka kwietna przy szkole, lokalni producenci.',
             'Zakończenie: pytanie retoryczne wzywające do działania.',
           ],
@@ -1654,7 +1654,7 @@ XYZ`,
 
 Imagine a breakfast without apples, strawberries or blueberries. It sounds strange, but it could become reality if we do not protect one of the smallest and most important creatures on our planet: the wild bee.
 
-Most people think only of the honey bees kept by beekeepers. However, Poland is home to hundreds of species of wild bees and bumblebees, which pollinate crops, fruit trees and wild flowers. Unfortunately, many of these species are in decline. Farmers use pesticides that poison insects, while huge fields of a single crop leave bees with nothing to eat once it has finished flowering. In towns, neatly mown lawns and concrete have replaced the meadows and old trees where bees used to feed and build their nests. Climate change makes the situation even worse.
+Most people think only of the honey bees kept by beekeepers. However, Poland is home to hundreds of species of wild bees, including bumblebees, which pollinate crops, fruit trees and wild flowers. Unfortunately, many of these species are in decline. Farmers use pesticides that poison insects, while huge fields of a single crop leave bees with nothing to eat once it has finished flowering. In towns, neatly mown lawns and concrete have replaced the meadows and old trees where bees used to feed and build their nests. Climate change makes the situation even worse.
 
 The good news is that everyone can help, including young people. If you have a garden or a balcony, plant flowers that bees love, such as lavender, clover or sunflowers, and leave part of the lawn unmown. You can also build a simple bee hotel from bamboo canes or drilled wood. At school, why not suggest creating a flower meadow instead of a lawn in front of the building? Finally, buy fruit and vegetables from local farmers who avoid harmful chemicals, and tell others about the problem.
 
@@ -1687,7 +1687,7 @@ Bees have pollinated plants for millions of years. Isn't it time we did somethin
         'If you want to help, contact…',
       ],
       samplePlan: [
-        'Wstęp i punkt 1: odpowiedź na pytanie z forum, przebieg zbiórki w supermarkecie (czas przeszły).',
+        'Wstęp i punkt 1: odpowiedź na pytanie z forum, przebieg zbiórki przed supermarketem (czas przeszły).',
         'Punkt 2: dlaczego się zaangażowałeś/zaangażowałaś (ciocia w banku żywności, starsi ludzie zimą).',
         'Punkt 3: reakcje klientów sklepu, hojne i obojętne.',
         'Punkt 4: konkretne propozycje pomocy innym w okolicy (zakupy dla starszego sąsiada, korepetycje, lokalna organizacja charytatywna).',
@@ -1701,7 +1701,7 @@ I got involved because my aunt works at a food bank. She often tells me how many
 
 Most shoppers were really generous. Some bought whole bags of food, and one old man thanked us with tears in his eyes. Only a few people ignored us.
 
-If you want to help people in your area, contact a local charity, do shopping for an elderly neighbour or offer free tutoring to younger children. Small actions really matter!`,
+If you want to help people in your area, contact a local charity, do the shopping for an elderly neighbour or offer free tutoring to younger children. Small actions really matter!`,
     },
     {
       id: 'panstwo-spoleczenstwo-r',
@@ -1727,12 +1727,12 @@ If you want to help people in your area, contact a local charity, do shopping fo
             'zainteresowanie młodych ludzi polityką',
           ],
           samplePlan: [
-            'Wstęp (40–50 słów): prawo głosu od 18 lat, przykład Austrii; teza: obniżenie wieku do 16 lat byłoby błędem.',
-            'Akapit 1 (element 1, 70–80 słów): argument zwolenników i odpowiedź: wpływ rodziców, kolegów i mediów społecznościowych, brak doświadczenia życiowego, podatność na hasła.',
-            'Akapit 2 (element 2, 70–80 słów): argument, że prawo głosu zwiększy zaangażowanie, i odpowiedź: niska frekwencja najmłodszych wyborców; lepsza edukacja obywatelska.',
+            'Wstęp (40–50 słów): prawo głosu od 18 lat, przykład Austrii; teza: obniżenie wieku do 16 lat byłoby błędem, bo większości szesnastolatków brakuje dojrzałości i zainteresowania polityką.',
+            'Akapit 1 (element 1, 80–90 słów): argument zwolenników i odpowiedź: wpływ rodziców, kolegów i mediów społecznościowych, brak doświadczenia życiowego, podatność na hasła.',
+            'Akapit 2 (element 2, 80–90 słów): argument, że prawo głosu zwiększy zaangażowanie, i odpowiedź: niska frekwencja najmłodszych wyborców; lepsza edukacja obywatelska.',
             'Zakończenie (30–40 słów): podsumowanie zgodne z tezą.',
           ],
-          modelAnswer: `In Poland, as in most countries, people can vote from the age of eighteen. However, a few countries, such as Austria, allow sixteen-year-olds to vote, and some people believe Poland should follow their example. In my opinion, lowering the voting age to sixteen would be a mistake.
+          modelAnswer: `In Poland, people can vote from the age of eighteen. However, a few countries, such as Austria, allow sixteen-year-olds to vote, and some people believe Poland should follow their example. In my opinion, this would be a mistake, as most sixteen-year-olds lack the necessary maturity and interest in politics.
 
 The first issue is maturity. Supporters of the idea point out that sixteen-year-olds can take part-time jobs and make important decisions about their education. Although this is true, most teenagers at this age are still strongly influenced by their parents, friends and social media. Many of them do not yet have the life experience to understand how decisions about taxes, healthcare or pensions will affect them. As a result, their votes could easily be shaped by catchy slogans or popular influencers rather than by careful thinking.
 

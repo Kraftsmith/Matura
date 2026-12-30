@@ -169,9 +169,9 @@ export const examFacts = {
   passThreshold: { label: 'Próg zdania (część pisemna na poziomie podstawowym i część ustna)', value: '30%', ...PASS_RULE, page: 'art. 9 ust. 1', checkedOn: '2026-12-21' },
   passRuleAdditional: {
     label: 'Warunek zdania w latach 2025–2027: przedmiot dodatkowy',
-    value: 'trzeba przystąpić do jednego przedmiotu dodatkowego na poziomie rozszerzonym (z języka obcego: rozszerzonym albo dwujęzycznym), bez minimalnego wyniku',
+    value: 'trzeba przystąpić do jednego przedmiotu dodatkowego na poziomie rozszerzonym (z języka obcego: rozszerzonym albo dwujęzycznym), bez minimalnego wyniku; z tego obowiązku są zwolnione osoby z dyplomem technika, oprócz absolwentów oddziałów dwujęzycznych',
     ...PASS_RULE,
-    page: 'art. 9 ust. 1 pkt 2; ustawa o systemie oświaty art. 44zzd ust. 4, art. 44zze ust. 3',
+    page: 'art. 9 ust. 1 pkt 2; ustawa o systemie oświaty art. 44zzd ust. 4 i 4b–4c, art. 44zze ust. 3',
     checkedOn: '2026-12-21',
   },
   passRule2028: {
@@ -216,7 +216,7 @@ export const examFacts = {
   prListening: { label: 'Rozumienie ze słuchu, poziom rozszerzony', value: '15 pkt', ...INFORMATOR, page: 's. 16' },
   prWriting: { label: 'Wypowiedź pisemna, poziom rozszerzony', value: '13 pkt', ...INFORMATOR, page: 's. 17' },
   wrongLanguageZero: { label: 'Odpowiedź w języku innym niż w poleceniu', value: '0 pkt', ...INFORMATOR, page: 's. 19' },
-  openTaskSpelling: { label: 'Otwarte zadania ze środków językowych', value: 'wymagana pełna poprawność gramatyczna i ortograficzna', ...ZASADY_PP, page: 's. 2' },
+  openTaskSpelling: { label: 'Otwarte zadania ze środków językowych', value: 'wymagana jest pełna poprawność gramatyczna i ortograficzna', ...ZASADY_PP, page: 's. 2' },
   openAnswerComprehension: {
     label: 'Pisownia w otwartych zadaniach ze słuchu i z czytania',
     value: 'odpowiedź musi być komunikatywna; błąd w rzadszym słowie może być uznany, jeśli nie zakłóca komunikacji; liczby, godziny i często używane słowa trzeba zapisać poprawnie; błąd, który zmienia znaczenie albo robi z wyrazu słowo nie do rozpoznania, i zapis fonetyczny nie są uznawane',
@@ -248,7 +248,7 @@ export const examFacts = {
   complaintDays: { label: 'Zastrzeżenie dotyczące przebiegu egzaminu (pisemnego lub ustnego)', value: 'do OKE w ciągu 2 dni roboczych od dnia egzaminu', ...USTAWA, page: 'art. 44zzy' },
   retakeWho: {
     label: 'Kto może przystąpić do egzaminu poprawkowego',
-    value: 'zdający, który przystąpił do wszystkich egzaminów obowiązkowych i do co najmniej jednego przedmiotu dodatkowego w części pisemnej, nie zdał wyłącznie jednego przedmiotu obowiązkowego w części ustnej albo w części pisemnej i któremu nie unieważniono egzaminu',
+    value: 'zdający, który przystąpił do wszystkich egzaminów obowiązkowych i do co najmniej jednego przedmiotu dodatkowego w części pisemnej (jeśli miał taki obowiązek), nie zdał wyłącznie jednego przedmiotu obowiązkowego w części ustnej albo w części pisemnej i któremu nie unieważniono egzaminu',
     ...PASS_RULE,
     page: 'art. 10 ust. 1; ustawa o systemie oświaty art. 44zzm ust. 2',
     checkedOn: '2026-12-21',

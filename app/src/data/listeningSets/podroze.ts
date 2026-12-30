@@ -166,14 +166,14 @@ export const sets: ListeningSet[] = [
         answerLanguage: 'en',
         evidence: 'But to be honest, it all began as a bet.',
         explanation: {
-          pl: 'Podróż zaczęła się od zakładu o 50 funtów. Ochrona środowiska to tylko „partly”, i nie dotyczy kolegi.',
+          pl: 'Podróż zaczęła się od zakładu o 50 funtów. Ochrona środowiska to tylko część powodów („partly”) i nie ma związku ze znajomym.',
           ru: 'Поездка началась с пари на 50 фунтов. Экология — лишь «partly» и с другом не связана.',
         },
       },
       {
         id: '2',
         prompt: 'The ferry journey took longer than planned because the ship only leaves when ___.',
-        answer: ['it is full', 'it’s full', 'it is completely full', 'it’s completely full', 'the ship is full', 'the ferry is full', 'the boat is full', 'it fills up', 'it gets full', 'it has filled up', 'it is full up', 'it’s full up', 'all the places are taken', 'all the space is taken', 'it is fully loaded', 'it’s fully loaded'],
+        answer: ['it is full', 'it’s full', 'it is completely full', 'it’s completely full', 'the ship is full', 'the ferry is full', 'the boat is full', 'it fills up', 'it gets full', 'it has filled up', 'it is full up', 'it’s full up', 'all the places are taken', 'all the space is taken', 'it is fully loaded', 'it’s fully loaded', 'full', 'completely full', 'fully loaded', 'the ship’s full', 'the ferry’s full', 'the boat’s full', 'it’s filled up', 'it has been filled', 'it is at full capacity', 'it reaches full capacity', 'all the spaces are taken'],
         answerLanguage: 'en',
         evidence: 'because the ship doesn’t leave the port until it’s full',
         explanation: {
@@ -184,7 +184,7 @@ export const sets: ListeningSet[] = [
       {
         id: '3',
         prompt: 'While she was on the ferry, Freya improved her ___.',
-        answer: ['Russian', 'knowledge of Russian', 'Russian language', 'Russian language skills', 'Russian skills', 'command of Russian', 'ability to speak Russian', 'spoken Russian', 'Russian a lot'],
+        answer: ['Russian', 'knowledge of Russian','Russian language skills', 'Russian skills', 'command of Russian', 'ability to speak Russian', 'spoken Russian', 'Russian a lot', 'fluency in Russian', 'proficiency in Russian', 'understanding of Russian', 'knowledge of the Russian language', 'command of the Russian language'],
         answerLanguage: 'en',
         evidence: 'I learnt more Russian on that boat than in a whole year of evening classes',
         explanation: {
