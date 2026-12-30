@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ApiError, fetchInvite, forgotPassword, joinClass, login, register, resendVerification, resetPassword, verifyEmail } from '../../accountApi';
 import { Button, Callout, TextField } from '../ui';
+import { Logo } from '../Logo';
 import { useSettings } from '../../useSettings';
 import type { AccountUser } from '../../users';
 import { RETURN_KEY } from './returnTo';
@@ -41,8 +42,8 @@ export const AuthShell: React.FC<{ title: string; children?: React.ReactNode }> 
   const { t } = useSettings();
   return (
     <div className="flex min-h-screen flex-col items-center bg-surface px-4 py-10 font-sans text-ink antialiased">
-      <span className="text-[22px] leading-none font-semibold tracking-tight text-ink">
-        matura<span className="text-primary">english</span>
+      <span role="img" aria-label="Matura English">
+        <Logo />
       </span>
       <main className="mt-8 grid w-full max-w-[400px] gap-5">
         <h1 className="text-2xl leading-8 font-semibold">{title}</h1>
