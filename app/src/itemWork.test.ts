@@ -13,7 +13,7 @@ import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState } from './progress-context';
 import { mergeGuestProgress, opUpdateModule } from './progressOps';
-import { summarizeModule } from './progressSummary';
+import { startedTally, summarizeModule } from './progressSummary';
 import type { HomeworkItem } from './schedule';
 
 const T1 = '2026-12-30T10:00:00.000Z';
@@ -260,6 +260,15 @@ describe('work from before, and a guest\'s work', () => {
     const typed = W.withTestDraft(empty, q, 'mine');
     const checked = W.withTestAnswer(empty, q, 'zzz', module.testQuestions, T1);
     for (const [a, g] of [[typed, checked], [checked, typed]]) expect(mergeGuestProgress(state(a), state(g)).modules.czlowiek.testWork).toMatchObject({ answers: { [q.id]: 'zzz' }, checked: { [q.id]: true }, first: { [q.id]: false } });
+  });
+});
+
+describe('an exercise begun and not finished, in the cabinet', () => {
+  it('counts the checked answers; one only typed is not checked', () => {
+    const draft = W.withGapDraft(empty, textId, gaps, 1, 'x', T1);
+    const answersOf = (m: ModuleProgress) => summarizeModule(module, m).work.exercises[0].answers;
+    expect(startedTally(answersOf(draft))).toBeUndefined();
+    expect(startedTally(answersOf(W.withGapAnswer(draft, textId, gaps, 0, gaps[0].answer, T1)))).toEqual({ n: 1, max: 1 });
   });
 });
 

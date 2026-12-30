@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { SectionTitle } from './ui';
 import { useSettings } from '../useSettings';
 import { EXERCISE_PASS_SCORE } from '../progress-context';
-import { formatRelative, type ModuleSummary, type ModuleWork, type WorkAnswer } from '../progressSummary';
+import { formatRelative, startedTally, type ModuleSummary, type ModuleWork, type WorkAnswer } from '../progressSummary';
 import { COMMUNICATION_MAX, oralScore, oralTaskPoints, type OralMockResult } from '../speaking';
 
 const ORAL_LABEL = { rola: 'speak.task1', opis: 'speak.task2', material: 'speak.task3' } as const;
@@ -92,6 +92,10 @@ const Task: React.FC<{ title: string; result: string; children?: React.ReactNode
 export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) => {
   const { t, uiLang } = useSettings();
   const locale = uiLang === 'en' ? 'en-GB' : 'pl-PL';
+  const started = (answers: WorkAnswer[]) => {
+    const tally = startedTally(answers);
+    return tally ? t('unit.tally', tally) : t('work.unchecked');
+  };
   const withWork = rows.filter((r) => r.work.count > 0);
 
   return (
@@ -121,7 +125,7 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) =>
                 <Task
                   key={e.id}
                   title={`${t('work.exercises')}: ${e.title}`}
-                  result={[e.best !== undefined ? t('work.best', { k: e.best, n: e.total }) : t('work.unchecked'), e.revealed ? t('work.revealed') : '']
+                  result={[e.best !== undefined ? t('work.best', { k: e.best, n: e.total }) : started(e.answers), e.revealed ? t('work.revealed') : '']
                     .filter(Boolean)
                     .join(', ')}
                 >
@@ -141,7 +145,7 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) =>
                           </p>
                           <p className="text-ink-2">
                             {[
-                              e.best !== undefined ? t('work.srodkiBest', { p: e.best }) : t('work.unchecked'),
+                              e.best !== undefined ? t('work.srodkiBest', { p: e.best }) : started(e.answers),
                               e.attempts > 0 ? (e.attempts === 1 ? t('dash.attempt', { n: e.attempts }) : t('dash.attempts', { n: e.attempts })) : '',
                               e.revealed ? t('work.revealed') : '',
                               formatRelative(e.lastAt, t, locale),

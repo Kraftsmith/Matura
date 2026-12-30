@@ -91,6 +91,12 @@ export const markedAnswer = (label: string, answer: string, correct: boolean | u
   return [{ label, answer, correct, ...(key !== undefined && correct === false ? { expected: key } : {}) }];
 };
 
+/** Right answers of those already checked, for an exercise begun and not finished; nothing when none is checked. */
+export const startedTally = (answers: WorkAnswer[]): { n: number; max: number } | undefined => {
+  const marked = answers.filter((a) => a.correct !== undefined);
+  return marked.length ? { n: marked.filter((a) => a.correct).length, max: marked.length } : undefined;
+};
+
 /** The learner's answers to one exercise, each with the sentence or dialogue it belongs to. `withKey`: see markedAnswer. */
 export const languageAnswers = (e: LanguageUseExercise, saved: LanguageWork, withKey = false): WorkAnswer[] => {
   // The key is not the learner's answer: of a revealed exercise only what was answered before is left.
