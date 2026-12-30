@@ -18,6 +18,8 @@ export const OralMarkDialog: React.FC<{ learner: { id: string; name: string }; m
   const sum = isOralComplete(draft) ? oralSum(draft) : '…';
 
   const close = () => {
+    // The answer of the server closes the dialog; by then it could be the one of another learner.
+    if (state === 'saving') return;
     if (!changed || window.confirm(t('hwp.unsaved'))) onClose();
   };
   const save = async () => {
@@ -41,7 +43,7 @@ export const OralMarkDialog: React.FC<{ learner: { id: string; name: string }; m
           <Button disabled={state === 'saving'} onClick={() => void save()}>
             {t('exam.saveMark')}
           </Button>
-          <Button variant="secondary" onClick={close}>
+          <Button variant="secondary" disabled={state === 'saving'} onClick={close}>
             {t('add.cancel')}
           </Button>
           <b className="ml-auto font-semibold tabular-nums">{t('exam.xOfY', { x: sum, y: ORAL_POINTS })}</b>
@@ -49,15 +51,18 @@ export const OralMarkDialog: React.FC<{ learner: { id: string; name: string }; m
       }
     >
       {mock.points && <p className="text-base leading-6">{t('oral.selfMark', { x: oralSum(mock.points), y: ORAL_POINTS })}</p>}
-      <OralScales
-        tasks={mock.tasks.map((x) => x.task)}
-        draft={draft}
-        onChange={(fn) => {
-          setDraft(fn);
-          setChanged(true);
-          setState('idle');
-        }}
-      />
+      {/* What is chosen while the points travel would be lost with the closing dialog. */}
+      <fieldset disabled={state === 'saving'} className="contents">
+        <OralScales
+          tasks={mock.tasks.map((x) => x.task)}
+          draft={draft}
+          onChange={(fn) => {
+            setDraft(fn);
+            setChanged(true);
+            setState('idle');
+          }}
+        />
+      </fieldset>
       <p role="status" className="text-base leading-6 text-warning empty:hidden">
         {state === 'missing' ? t('exam.markMissing') : state === 'failed' ? t('exam.markFailed') : ''}
       </p>
