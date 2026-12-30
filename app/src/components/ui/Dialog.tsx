@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { useSettings } from '../../useSettings';
+import { openDialogs } from './openDialogs';
 
 interface DialogProps {
   title: React.ReactNode;
@@ -14,7 +15,7 @@ interface DialogProps {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex="0"]';
 
-/** A modal panel: full screen on a phone, a card in the middle elsewhere. Escape closes it; the focus stays inside and goes back where it was. */
+/** A modal panel: full screen on a phone, a card in the middle elsewhere. Escape closes the one on top; the focus stays inside and goes back where it was. */
 export const Dialog: React.FC<DialogProps> = ({ title, onClose, footer, size = 'md', children }) => {
   const { t } = useSettings();
   const titleId = useId();
@@ -38,12 +39,22 @@ export const Dialog: React.FC<DialogProps> = ({ title, onClose, footer, size = '
   };
 
   useEffect(() => {
+    openDialogs.push(titleId);
+    return () => {
+      openDialogs.splice(openDialogs.indexOf(titleId), 1);
+    };
+  }, [titleId]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape' || e.defaultPrevented || openDialogs.at(-1) !== titleId) return;
+      // Tells the dialog or panel under this one that the key is used.
+      e.preventDefault();
+      onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, titleId]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/50 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

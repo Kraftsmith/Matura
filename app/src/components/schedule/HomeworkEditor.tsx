@@ -11,7 +11,7 @@ import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { WorkAnswers } from '../CompletedTasks';
 import { MessageDialog } from '../messages/MessageDialog';
-import { Button, TextField } from '../ui';
+import { Button, Dialog, TextField } from '../ui';
 import { ItemLine } from './common';
 import { DueField } from './DueField';
 import { useItemParts, useLocale } from './scheduleFormat';
@@ -124,6 +124,7 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   const [items, setItems] = useState<ItemDraft[]>(() => draftsOf(homework));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string>();
   // A text typed and not yet added belongs to the homework all the same.
   const all: ItemDraft[] = text.trim() ? [...items, { kind: 'text', text: text.trim() }] : items;
@@ -155,7 +156,8 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
   };
 
   const remove = async () => {
-    if (!homework || !window.confirm(t('hw.removeConfirm'))) return;
+    if (!homework) return;
+    setRemoving(false);
     setBusy(true);
     setError(undefined);
     try {
@@ -225,11 +227,28 @@ export const HomeworkEditor: React.FC<HomeworkEditorProps> = ({ people, initialS
           </Button>
         )}
         {homework && (
-          <Button variant="ghost" className="text-error!" disabled={busy} onClick={() => void remove()}>
+          <Button variant="ghost" className="text-error!" disabled={busy} onClick={() => setRemoving(true)}>
             {t('hw.remove')}
           </Button>
         )}
       </div>
+
+      {removing && (
+        <Dialog
+          title={t('hw.removeTitle')}
+          onClose={() => setRemoving(false)}
+          footer={
+            <>
+              <Button onClick={() => void remove()}>{t('hw.remove')}</Button>
+              <Button variant="secondary" onClick={() => setRemoving(false)}>
+                {t('add.cancel')}
+              </Button>
+            </>
+          }
+        >
+          <p>{t('hw.removeText')}</p>
+        </Dialog>
+      )}
     </div>
   );
 };
