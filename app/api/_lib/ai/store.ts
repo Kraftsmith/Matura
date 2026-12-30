@@ -10,8 +10,11 @@ import { markWriting, type WritingTask } from './writing.js';
 /** Two tries of 100 seconds and a margin: a row still working after that died with its function. */
 const WORKING_SECONDS = 240;
 
-/** Teachers see the marks as soon as there is a key; learners once WRITING_AI_LEARNERS is 'on' (Spec/stories/egzamin/03). */
-export const aiFor = (user: Pick<SessionUser, 'role'>): boolean => aiReady() && (user.role === 'teacher' || process.env.WRITING_AI_LEARNERS === 'on');
+/**
+ * Everybody once WRITING_AI_LEARNERS is 'on' (Spec/stories/egzamin/03). Until then the teachers who try the marks out:
+ * those with full access, because anyone may call themselves a teacher when they register.
+ */
+export const aiFor = (user: Pick<SessionUser, 'role'>, full: boolean): boolean => aiReady() && (process.env.WRITING_AI_LEARNERS === 'on' || (user.role === 'teacher' && full));
 
 /** A row as the page gets it. A dead one counts as failed. */
 export const toAiReview = (row: unknown, now: Date): AiReview | null => {
@@ -22,14 +25,25 @@ export const toAiReview = (row: unknown, now: Date): AiReview | null => {
   return { state: alive ? 'working' : 'failed' };
 };
 
-/** Takes the text of an exam for marking: once, or again after a failure. False when it is being marked or already is. */
-const claimAttempt = async (userId: string, attemptId: string): Promise<{ id: string; tries: number } | null> => {
-  const [row] = await db()`
-    insert into writing_ai (user_id, attempt_id) values (${userId}, ${attemptId})
-    on conflict (attempt_id) do update set status = 'working', started_at = now(), tries = writing_ai.tries + 1
-      where writing_ai.status = 'failed' or (writing_ai.status = 'working' and writing_ai.started_at < now() - make_interval(secs => ${WORKING_SECONDS}))
-    returning id, tries`;
-  return row ? { id: row.id as string, tries: row.tries as number } : null;
+/** Two rows in the one free place of the account: the index writing_ai_free. */
+const placeTaken = (e: unknown): boolean => (e as { code?: string } | null)?.code === '23505';
+
+/** Takes the text of an exam for marking: once, or again after a failure. Null when it is being marked or already is, or the free check has gone. */
+const claimAttempt = async (userId: string, attemptId: string, free: boolean): Promise<{ id: string; tries: number } | null> => {
+  const slot = free ? 'exam' : null;
+  // A dead run holds the free place no longer.
+  await db()`update writing_ai set status = 'failed' where user_id = ${userId} and status = 'working' and started_at < now() - make_interval(secs => ${WORKING_SECONDS})`;
+  try {
+    const [row] = await db()`
+      insert into writing_ai (user_id, attempt_id, free_slot) values (${userId}, ${attemptId}, ${slot})
+      on conflict (attempt_id) do update set status = 'working', started_at = now(), tries = writing_ai.tries + 1, free_slot = excluded.free_slot
+        where writing_ai.status = 'failed'
+      returning id, tries`;
+    return row ? { id: row.id as string, tries: row.tries as number } : null;
+  } catch (e) {
+    if (placeTaken(e)) return null;
+    throw e;
+  }
 };
 
 /** `tries` keeps a run that was given up from writing over the one after it. */
@@ -44,9 +58,9 @@ const finish = async (id: string, tries: number, task: WritingTask, body: string
   }
 };
 
-/** False when the text is already being marked, or is marked. */
-export const markAttempt = async (userId: string, attemptId: string, task: WritingTask, body: string): Promise<boolean> => {
-  const row = await claimAttempt(userId, attemptId);
+/** False when the text is already being marked or is marked, or the `free` check has gone to another one. */
+export const markAttempt = async (userId: string, attemptId: string, task: WritingTask, body: string, free: boolean): Promise<boolean> => {
+  const row = await claimAttempt(userId, attemptId, free);
   if (!row) return false;
   waitUntil(finish(row.id, row.tries, task, body));
   return true;

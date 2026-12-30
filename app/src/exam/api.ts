@@ -15,6 +15,9 @@ export const finishExam = (attempt: string, patch: AttemptPatch) => post<{ ok: t
 export const abortExam = (attempt: string) => post<{ ok: true }>('exam-abort', { attempt });
 export const saveCheck = (attempt: string, check: WritingCheck) => post<{ result: ExamResult }>('exam-check', { attempt, check });
 export const creditAnswer = (attempt: string, item: string, on: boolean) => post<Pick<ExamReview, 'result' | 'teacherCredits'>>('exam-credit', { attempt, item, on });
+type AiStanding = Pick<ExamReview, 'ai' | 'aiOpen' | 'result'>;
+export const askAi = (attempt: string) => post<AiStanding>('exam-ai', { attempt });
+export const fetchAi = (attempt: string) => request<AiStanding>('GET', url('exam-ai', attempt));
 // The teacher's part.
 export const fetchKey = (paper: string) => request<ExamKeyView>('GET', `${url('exam-key')}&paper=${paper}`);
 export const saveTeacherMark = (attempt: string, points: WritingPoints, comment: string) => post<{ result: ExamResult }>('exam-mark', { attempt, points, comment });

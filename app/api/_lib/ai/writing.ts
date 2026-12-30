@@ -51,6 +51,8 @@ POPRAWNOŚĆ ŚRODKÓW JĘZYKOWYCH, 0–2
 - 0: errors often disturb communication.
 Punctuation is not marked at this level. Informal style is right for an e-mail to a friend, a blog or a forum. British and American English are both right.
 
+Abbreviations from text messages, such as "thx" or "u", are spelling errors. A passage learned by heart that has nothing to do with the task is left out: it supports no point of the task and raises no mark for range or accuracy.
+
 The length of the text is counted elsewhere: do not lower any mark because the text is short or long.
 
 ERRORS: the errors in grammar, vocabulary and spelling, in the order of the text, at most ${MAX_ERRORS}, the ones that matter most. "place" is the wrong words with just enough around them to be found. "right" is the same words corrected and nothing more. Do not list punctuation, and do not list anything that is acceptable English.
@@ -73,7 +75,7 @@ const SCHEMA = object({
 });
 
 /** The tag that closes the text must not come from the text itself. */
-const fenced = (s: string) => s.replace(/<(\/?)\s*learner_text/gi, '‹$1learner_text');
+const fenced = (s: string) => s.replace(/<(\s*\/?\s*)learner_text/gi, '‹$1learner_text');
 
 const question = (task: WritingTask, body: string, problem?: string) =>
   [
@@ -83,8 +85,13 @@ const question = (task: WritingTask, body: string, problem?: string) =>
     ...(problem ? [`An earlier answer could not be used: ${problem}. Copy every quote exactly from the text.`] : []),
   ].join('\n\n');
 
-/** Letters, apostrophes and spaces alike: the model may straighten a quotation mark or join two lines. */
-const plain = (s: string) => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”„]/g, '"').replace(/[‐-―]/g, '-').replace(/\s+/g, ' ').trim();
+/** The quote as it stands in the text, whole words only. The model may straighten an apostrophe, join two lines or change a capital. */
+const find = (body: string, quote: string): string | undefined => {
+  const words = quote.trim().split(/\s+/).map((w) =>
+    w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’‘`]/g, "['’‘`]").replace(/["“”„]/g, '["“”„]').replace(/[-‐-―]/g, '[-‐-―]'),
+  );
+  return body.match(new RegExp(`(?<![\\p{L}\\d])${words.join('\\s+')}(?![\\p{L}\\d])`, 'iu'))?.[0];
+};
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const said = (v: unknown, max: number): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
@@ -108,20 +115,25 @@ export const readMarks = (v: unknown, body: string, last = false): AiMarks | str
   if (!whole(spojnosc, 2) || !whole(zakres, 3) || !whole(poprawnosc, 2)) return 'a mark is out of its scale';
   if (!said(advice, MAX_WHY)) return 'the advice is missing or too long';
   if (!Array.isArray(bullets) || bullets.length !== 4 || !bullets.every(isObject)) return 'there must be exactly four points';
-  const there = plain(body);
-  const inText = (q: unknown): q is string => said(q, MAX_QUOTE) && there.includes(plain(q));
+  const inText = (q: unknown) => (said(q, MAX_QUOTE) ? find(body, q) : undefined);
   const marks: number[] = [];
   const quotes: string[] = [];
   for (const [i, b] of bullets.entries()) {
     const mark = BULLET_MARKS.indexOf(b.mark as (typeof BULLET_MARKS)[number]);
     if (mark < 0) return `point ${i + 1} has no mark`;
-    if (mark > 0 && !inText(b.quote)) return `the quote of point ${i + 1} is not in the text`;
+    const quote = mark > 0 ? inText(b.quote) : '';
+    if (quote === undefined) return `the quote of point ${i + 1} is not in the text`;
     marks.push(mark);
-    quotes.push(mark > 0 ? (b.quote as string).trim() : '');
+    quotes.push(quote);
   }
 
   if (!Array.isArray(errors)) return 'the errors are missing';
-  const good = errors.flatMap((e) => (isObject(e) && inText(e.place) && said(e.right, MAX_QUOTE) && said(e.whyPl, MAX_WHY) && plain(e.place) !== plain(e.right) ? [{ place: e.place.trim(), right: e.right.trim(), whyPl: e.whyPl.trim() }] : []));
+  const good = errors.flatMap((e) => {
+    const place = isObject(e) ? inText(e.place) : undefined;
+    // A capital letter is a mistake of spelling and a real correction; the shape of an apostrophe is not.
+    const changes = (right: string) => right.trim().replace(/[’‘`]/g, "'") !== place?.replace(/[’‘`]/g, "'");
+    return isObject(e) && place && said(e.right, MAX_QUOTE) && said(e.whyPl, MAX_WHY) && changes(e.right) ? [{ place, right: e.right.trim(), whyPl: e.whyPl.trim() }] : [];
+  });
   if (good.length < errors.length && !last) return 'a place of an error is not in the text, or its correction changes nothing';
   return { subject: 'ok', check: { level: 'P', bullets: marks, spojnosc, zakres, poprawnosc }, quotes, why: reasons, errors: good.slice(0, MAX_ERRORS), advice: advice.trim() };
 };

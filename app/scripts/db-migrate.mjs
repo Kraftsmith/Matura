@@ -322,9 +322,13 @@ await sql`
     started_at timestamptz not null default now(),
     finished_at timestamptz,
     model text,
-    marks jsonb
+    marks jsonb,
+    -- 'exam' or 'module' when the text took the one free check of the account, null with full access.
+    free_slot text
   )`;
 await sql`create index if not exists writing_ai_user on writing_ai (user_id, started_at)`;
+// Two requests at once cannot both take the free check.
+await sql`create unique index if not exists writing_ai_free on writing_ai (user_id, free_slot) where free_slot is not null and status <> 'failed'`;
 
 // The teacher's points for a learner's mock oral exam. Apart from the learner's work in progress_meta, which the learner's browser writes.
 await sql`

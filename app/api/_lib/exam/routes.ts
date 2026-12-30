@@ -115,9 +115,15 @@ const keyOf = (paper: ExamPaper): ExamKeyView => ({
   models: paper.models,
 });
 
-/** The AI marks a text of the basic level: one exam of every learner, all of them with full access or for a teacher. A failure uses nothing up. */
-const aiOpen = async (user: SessionUser, a: Attempt, paper: ExamPaper): Promise<boolean> =>
-  a.userId === user.id && paper.writing.level === 'P' && aiFor(user) && !a.teacherPoints && (!a.ai || a.ai.state === 'failed') && countWords(a.text) > 0 && (user.role === 'teacher' || (await fullAccess(user)) || !(await otherExamMarked(user.id, a.id)));
+/** The AI marks a text of the basic level: one exam of every account, all of them with full access. A failure uses nothing up. */
+const aiAccess = async (user: SessionUser, a: Attempt, paper: ExamPaper): Promise<'free' | 'full' | null> => {
+  if (a.userId !== user.id || paper.writing.level !== 'P' || a.teacherPoints || (a.ai && a.ai.state !== 'failed') || !countWords(a.text)) return null;
+  const full = await fullAccess(user);
+  if (!aiFor(user, full)) return null;
+  if (full) return 'full';
+  return (await otherExamMarked(user.id, a.id)) ? null : 'free';
+};
+const aiOpen = async (user: SessionUser, a: Attempt, paper: ExamPaper): Promise<boolean> => !!(await aiAccess(user, a, paper));
 
 export const reviewOf = (a: Attempt, paper: ExamPaper, all: readonly Attempt[], open = false): ExamReview => ({
   ...keyOf(paper),
@@ -223,12 +229,15 @@ export const examPost = async (req: Request, params: URLSearchParams): Promise<R
     if (!validCheck(body.check, paper.level)) return badRequest();
     await saveCheck(a.id, cleanCheck(body.check));
   } else if (resource === 'exam-ai') {
-    if (paper.writing.level !== 'P' || !(await aiOpen(user, a, paper))) return a.ai ? json(await aiStanding(user, a, paper)) : closed();
+    const access = await aiAccess(user, a, paper);
+    if (paper.writing.level !== 'P' || !access) return a.ai ? json(await aiStanding(user, a, paper)) : closed();
     const limit = `writing-ai:${user.id}`;
-    if ((await hitCount(limit, 24 * 60)) >= MAX_AI_PER_DAY) return json({ error: 'too_many' }, 429);
+    // The hit goes in before the count: many requests at once do not all see an empty day.
     await addHit(limit);
-    await markAttempt(user.id, a.id, paper.writing, a.text);
-    return json(await aiStanding(user, (await loadAttempt(a.id)) ?? a, paper), 202);
+    if ((await hitCount(limit, 24 * 60)) > MAX_AI_PER_DAY) return json({ error: 'too_many' }, 429);
+    await markAttempt(user.id, a.id, paper.writing, a.text, access === 'free');
+    const now = (await loadAttempt(a.id)) ?? a;
+    return now.ai ? json(await aiStanding(user, now, paper), 202) : closed();
   } else if (resource === 'exam-mark') {
     const { points, comment } = body;
     if (!work) return notFound();
