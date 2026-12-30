@@ -1681,7 +1681,7 @@ export const module1Czlowiek: MaturaModule = {
       level: 'P/R',
       tense: presentContinuous,
       formula: 'Stative (stan): Present Simple | Dynamic (czynność): Present Continuous',
-      ruleSummary: 'Czasowniki opisujące zmysły, emocje i stan umysłu (np. see, hear, smell, taste, think, feel, look, appear, have) nie występują standardowo w czasie Continuous, chyba że opisują aktywną, fizyczną czynność w trakcie jej trwania.',
+      ruleSummary: 'Czasowniki opisujące zmysły, emocje i stan umysłu (np. see, hear, smell, taste, think, feel, look, appear, have) nie występują standardowo w czasie Continuous, chyba że opisują czynność lub proces w trakcie trwania.',
       examples: [
         {
           english: 'This soup tastes delicious. (Stan / smak potrawy)',
@@ -1787,7 +1787,7 @@ export const module1Czlowiek: MaturaModule = {
           polish: 'Tym, co najbardziej zaimponowało mi w moim autorytecie, była jej determinacja.', russian: 'Больше всего в моём кумире меня впечатлила её целеустремлённость.'
         }
       ],
-      maturaTrap: 'Użycie zdań rozszczepionych w eseju lub artykule gwarantuje najwyższą punktację w kryterium bogactwa środków językowych (Range of Language).'
+      maturaTrap: 'Zdanie rozszczepione może wzbogacić zakres środków językowych, ale samo nie gwarantuje punktów. Użyj go tylko wtedy, gdy pasuje do treści i masz pewność, że jest poprawne.'
     }
   ],
 
@@ -1795,7 +1795,7 @@ export const module1Czlowiek: MaturaModule = {
   // SŁOWNICTWO (VOCABULARY LIST)
   // ==========================================
   vocabularyList: [
-    { id: 'v-1', english: 'birthmark', polish: 'znamię, pieprzyk', russian: 'родимое пятно, родинка', category: 'Wygląd zewnętrzny', level: 'P', example: 'He has a tiny birthmark on his right shoulder.' },
+    { id: 'v-1', english: 'birthmark', polish: 'znamię', russian: 'родимое пятно', category: 'Wygląd zewnętrzny', level: 'P', example: 'He has a tiny birthmark on his right shoulder.' },
     { id: 'v-2', english: 'resemblance', polish: 'podobieństwo', russian: 'сходство', category: 'Wygląd zewnętrzny', level: 'R', example: 'There is an uncanny resemblance between the two cousins.' },
     { id: 'v-3', english: 'broad-shouldered', polish: 'szeroki w ramionach', russian: 'широкоплечий', category: 'Wygląd zewnętrzny', level: 'P', example: 'Swimmers typically develop a broad-shouldered physique.' },
     { id: 'v-4', english: 'scruffy', polish: 'niechlujny, zaniedbany', russian: 'неряшливый, неухоженный', category: 'Wygląd zewnętrzny', level: 'P', example: 'He showed up to the meeting in a scruffy pair of jeans.' },

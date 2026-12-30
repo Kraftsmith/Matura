@@ -193,7 +193,7 @@ export const vocabularyTextsByModule: Record<string, VocabularyText[]> = {
         { term: 'superstitious', pos: 'adjective', definition: 'believing that certain things bring good or bad luck', polish: 'przesądny', russian: 'суеверный' },
         { term: 'fortune teller', pos: 'noun', definition: 'a person who claims to be able to predict the future', polish: 'wróżka, wróżbita', russian: 'гадалка' },
         { term: 'open-minded', pos: 'adjective', definition: 'willing to consider new ideas and other people\'s opinions', polish: 'otwarty (na nowe idee)', russian: 'непредвзятый, открытый' },
-        { term: 'puzzled', pos: 'adjective', definition: 'confused because you cannot understand something', polish: 'zdziwiony, zakłopotany', russian: 'озадаченный' },
+        { term: 'puzzled', pos: 'adjective', definition: 'confused because you cannot understand something', polish: 'zdezorientowany, zdziwiony', russian: 'озадаченный' },
         { term: 'scientific evidence', pos: 'noun', definition: 'facts or results from research that prove something is true', polish: 'dowody naukowe', russian: 'научные доказательства' },
       ],
       talkAbout: [

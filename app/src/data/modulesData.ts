@@ -383,7 +383,7 @@ const baseModules: MaturaModule[] = [
         title: 'Czasowniki modalne w przeszłości (Modals in the Past)',
         level: 'R',
         formula: 'should have + V3 (należało było) | needn\'t have + V3 (niepotrzebnie zrobiono)',
-        ruleSummary: 'Służą do oceniania zdarzeń przeszłych, krytyki lub domysłów.',
+        ruleSummary: 'Służą do oceniania i krytykowania tego, co się wydarzyło.',
         examples: [
           { english: 'She needn\'t have revised the whole chapter; it wasn\'t in the test.', polish: 'Niepotrzebnie powtarzała cały rozdział; nie było go w teście.', russian: 'Ей не нужно было повторять всю главу; её не было в тесте.' },
           { english: 'You should have started earlier.', polish: 'Trzeba było zacząć wcześniej.', russian: 'Надо было начать раньше.' },
@@ -531,7 +531,7 @@ const baseModules: MaturaModule[] = [
     grammarRules: [
       {
         id: 'praca-g1',
-        title: 'Mowa zależna: czasowniki zaawansowane (Reporting Verbs)',
+        title: 'Mowa zależna: czasowniki wprowadzające (Reporting Verbs)',
         level: 'R',
         formula: 'verb + that... | verb + sb + to inf | verb + preposition + -ing',
         ruleSummary: 'Zastąp standardowe "said that" precyzyjnymi czasownikami: recommend, insist, persuade, apologize for.',
@@ -1474,7 +1474,7 @@ const baseModules: MaturaModule[] = [
         title: 'Formalna inwersja przecząca: Not only... but also / Seldom / Under no circumstances',
         level: 'R',
         formula: 'Negative Adverbial + Auxiliary Verb + Subject + Main Verb',
-        ruleSummary: 'Wymagana na poziomie rozszerzonym w esejach formalnych oraz zadaniach transformacji CKE.',
+        ruleSummary: 'Przydaje się na poziomie rozszerzonym: w tekstach formalnych i w transformacjach zdań.',
         examples: [
           { english: 'Under no circumstances should basic civil liberties be curtailed.', polish: 'W żadnym wypadku nie wolno ograniczać podstawowych swobód obywatelskich.', russian: 'Ни при каких обстоятельствах нельзя ограничивать основные гражданские свободы.' }
         ]
