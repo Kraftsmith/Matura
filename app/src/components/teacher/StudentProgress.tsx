@@ -18,6 +18,7 @@ import { OralMarkDialog } from '../exam/OralMarkDialog';
 import { useNotesStrings } from '../notes/notesStrings';
 import { useItemParts, useItemResult, useLocale } from '../schedule/scheduleFormat';
 import { Card, Chip, Meter, SectionTitle } from '../ui';
+import { StudentTextChecks } from '../writing/TextCheckCard';
 
 const PARTS: { part: CoveragePart; key: I18nKey }[] = [
   { part: 'listening', key: 'tab.listening' },
@@ -28,7 +29,7 @@ const PARTS: { part: CoveragePart; key: I18nKey }[] = [
 ];
 
 /** One finished or started task; a click opens the learner's answers under it. */
-const TaskRow: React.FC<{ task: SavedTask }> = ({ task }) => {
+const TaskRow: React.FC<{ task: SavedTask; student: string }> = ({ task, student }) => {
   const { t } = useSettings();
   const locale = useLocale();
   const parts = useItemParts();
@@ -62,6 +63,7 @@ const TaskRow: React.FC<{ task: SavedTask }> = ({ task }) => {
               {task.work.text}
             </p>
           )}
+          {task.work.prompt?.level === 'P' && <StudentTextChecks task={task.work.prompt.id} student={student} bullets={task.work.prompt.bulletPoints} />}
         </div>
       </details>
     </li>
@@ -94,7 +96,7 @@ const ModuleDetails: React.FC<{ module: MaturaModule; student: ClassStudent; sta
           {tasks.length > 0 && (
             <ul className="divide-y divide-line-soft">
               {tasks.map((x) => (
-                <TaskRow key={x.target} task={x} />
+                <TaskRow key={x.target} task={x} student={student.id} />
               ))}
             </ul>
           )}

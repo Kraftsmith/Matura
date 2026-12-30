@@ -386,7 +386,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
           <AiWorking />
         ) : review.check && !marking ? (
           <>
-            {review.ai?.state === 'failed' && <AiFailed onAgain={review.aiOpen ? ai.ask : undefined} />}
+            {review.ai?.state === 'failed' && <AiFailed tooMany={ai.tooMany} onAgain={review.aiOpen ? ai.ask : undefined} />}
             <Criteria review={review} title={t('exam.ownMark')} />
             <Button variant="secondary" className="justify-self-start" onClick={() => setMarking(true)}>
               {t('exam.changeMark')}
@@ -395,7 +395,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
           </>
         ) : (
           <>
-            {review.ai?.state === 'failed' && <AiFailed onAgain={review.aiOpen ? ai.ask : undefined} />}
+            {review.ai?.state === 'failed' && <AiFailed tooMany={ai.tooMany} onAgain={review.aiOpen ? ai.ask : undefined} />}
             {askFirst}
             <div>
               <h4 className="text-xl leading-7 font-semibold">{t('exam.markText')}</h4>

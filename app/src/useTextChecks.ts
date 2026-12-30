@@ -11,7 +11,7 @@ export const useTextChecks = (task: string, { student, off = false }: { student?
   const { markSignedOut } = useUser();
   const [data, setData] = useState<TextChecks>();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'failed' | 'tooMany'>();
   const failure = useCallback((e: unknown) => {
     if (e instanceof ApiError && e.status === 401) markSignedOut();
   }, [markSignedOut]);
@@ -27,8 +27,10 @@ export const useTextChecks = (task: string, { student, off = false }: { student?
   }, [task, student, off, failure]);
 
   const working = data?.checks[0]?.state === 'working';
+  // Another text being marked holds the place of this one: wait for it too.
+  const waiting = working || data?.left === 'busy';
   useEffect(() => {
-    if (!working) return;
+    if (!waiting) return;
     let gone = false;
     let timer = 0;
     const look = async () => {
@@ -45,16 +47,16 @@ export const useTextChecks = (task: string, { student, off = false }: { student?
       gone = true;
       window.clearTimeout(timer);
     };
-  }, [working, task, student, failure]);
+  }, [waiting, task, student, failure]);
 
   const check = async (text: string) => {
     setBusy(true);
-    setFailed(false);
+    setFailed(undefined);
     try {
       setData(await checkText(task, text));
     } catch (e) {
       failure(e);
-      setFailed(true);
+      setFailed(e instanceof ApiError && e.status === 429 ? 'tooMany' : 'failed');
     }
     setBusy(false);
   };

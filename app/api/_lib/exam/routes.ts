@@ -165,7 +165,7 @@ export const examGet = async (req: Request, params: URLSearchParams): Promise<Re
   }
   if (resource === 'writing-ai') return writingAiGet(user, params);
   const id = params.get('attempt');
-  const work = resource === 'exam-review' ? await ofClass(user, id) : null;
+  const work = resource === 'exam-review' || resource === 'exam-ai' ? await ofClass(user, id) : null;
   const found = work ?? (await own(user, id));
   if (!found) return notFound();
   const state = stateOf(found.a);

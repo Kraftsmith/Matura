@@ -345,6 +345,17 @@ describe('a text of a module', () => {
     await settle();
     expect(create).toHaveBeenCalledTimes(1);
   });
+  it('waits while another text of the account is being marked, and says so', async () => {
+    let go = () => {};
+    create.mockImplementationOnce(() => new Promise((r) => { go = () => r(answer(good())); }));
+    expect((await send('sub')).body.left).toBe('busy');
+    expect((await send('sub', TEXT, 'praca-p')).body).toMatchObject({ left: 'busy', checks: [] });
+    expect((await send('ola', TEXT)).status).toBe(202);
+    go();
+    await settle();
+    expect(create).toHaveBeenCalledTimes(2);
+    expect((await look('sub', 'task=praca-p')).left).toBe('ok');
+  });
   it('is five a day with full access, and new again tomorrow', async () => {
     for (let i = 0; i < 6; i += 1) await checked('sub', `${TEXT} ${i}`, i % 2 ? TASK : 'praca-p');
     expect(create).toHaveBeenCalledTimes(5);
@@ -400,5 +411,15 @@ describe('a text of a module', () => {
     const { GET: exportData } = await import('../../account.js');
     const file = await (await exportData(new Request('http://localhost/api/account', { headers: { cookie: 'matura_session=ola' } }))).json();
     expect(file).toMatchObject({ checkedTexts: [{ task_id: TASK, text: TEXT, status: 'done' }] });
+  });
+});
+
+describe('the teacher of the class', () => {
+  it('can wait for the marks of a learner’s exam, and nobody else can', async () => {
+    vi.stubEnv('WRITING_AI_LEARNERS', 'on');
+    const id = await sit('ola');
+    await marked('ola', id);
+    expect((await call<ExamReview>('ewa', `resource=exam-ai&attempt=${id}`)).body).toMatchObject({ aiOpen: false, ai: { state: 'done' } });
+    for (const who of ['adam', 'sub']) expect((await call(who, `resource=exam-ai&attempt=${id}`)).status).toBe(404);
   });
 });

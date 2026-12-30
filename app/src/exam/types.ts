@@ -150,8 +150,8 @@ export interface TextCheck extends AiReview {
 export interface TextChecks {
   /** The person may use the AI at all. */
   on: boolean;
-  /** 'used': the one free check has gone; 'today': all of today's have. */
-  left: 'ok' | 'used' | 'today';
+  /** 'used': the one free check has gone; 'today': all of today's have; 'busy': a text is being marked, maybe of another task. */
+  left: 'ok' | 'used' | 'today' | 'busy';
   /** The newest first, two with marks at most. */
   checks: TextCheck[];
 }

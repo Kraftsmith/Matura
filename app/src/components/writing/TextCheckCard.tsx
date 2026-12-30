@@ -62,7 +62,7 @@ export const TextCheckCard: React.FC<{ prompt: WritingPrompt; text: string }> = 
         <AiWorking />
       ) : (
         <>
-          {(failed || checks[0]?.state === 'failed') && <AiFailed />}
+          {(failed || checks[0]?.state === 'failed') && <AiFailed tooMany={failed === 'tooMany'} />}
           {on &&
             (left === 'ok' ? (
               <div className="grid justify-items-start gap-2 text-base leading-6">
@@ -73,7 +73,7 @@ export const TextCheckCard: React.FC<{ prompt: WritingPrompt; text: string }> = 
               </div>
             ) : (
               <p className="text-base leading-6">
-                {t(left === 'used' ? 'ai.leftUsed' : 'ai.leftToday')}{' '}
+                {t(left === 'used' ? 'ai.leftUsed' : left === 'busy' ? 'ai.leftBusy' : 'ai.leftToday')}{' '}
                 {left === 'used' && (
                   <a href="/cennik" className="font-semibold text-primary hover:underline">
                     {t('closed.pricing')}

@@ -82,14 +82,16 @@ export const otherExamMarked = async (userId: string, attemptId: string | null =
 
 /* ---------- Texts of the modules ---------- */
 
-/** Whether one more text of the modules can be marked now: one in all for a free account, five a day with full access. */
+/** Whether one more text of the modules can be marked now: one in all for a free account, five a day with full access, and one at a time. */
 export const leftFor = async (userId: string, full: boolean): Promise<TextChecks['left']> => {
-  const [{ used, today }] = await db()`
-    select count(*)::int as used,
-      count(*) filter (where started_at >= date_trunc('day', now() at time zone 'Europe/Warsaw') at time zone 'Europe/Warsaw')::int as today
+  const [{ used, today, busy }] = await db()`
+    select count(*) filter (where status = 'done')::int as used,
+      count(*) filter (where status = 'working')::int as busy,
+      count(*) filter (where status = 'done' and started_at >= date_trunc('day', now() at time zone 'Europe/Warsaw') at time zone 'Europe/Warsaw')::int as today
     from writing_ai where user_id = ${userId} and task_id is not null
       and (status = 'done' or (status = 'working' and started_at > now() - make_interval(secs => ${WORKING_SECONDS})))`;
-  return full ? ((today as number) < MODULE_PER_DAY ? 'ok' : 'today') : used ? 'used' : 'ok';
+  if (full ? (today as number) >= MODULE_PER_DAY : used) return full ? 'today' : 'used';
+  return busy ? 'busy' : 'ok';
 };
 
 /** Nothing happens over the limit, or while another text of the account is being marked. */

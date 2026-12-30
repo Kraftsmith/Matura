@@ -10,6 +10,7 @@ const ASK_EVERY_MS = 3000;
 export const useAiMarks = (review: ExamReview, set: (patch: Partial<ExamReview>) => void, signedOut: (e: unknown) => void) => {
   const { id } = review.attempt;
   const [asking, setAsking] = useState(false);
+  const [tooMany, setTooMany] = useState(false);
   const latest = useRef({ set, signedOut });
   useEffect(() => {
     latest.current = { set, signedOut };
@@ -21,6 +22,7 @@ export const useAiMarks = (review: ExamReview, set: (patch: Partial<ExamReview>)
       latest.current.set(await askAi(id));
     } catch (e) {
       latest.current.signedOut(e);
+      setTooMany(e instanceof ApiError && e.status === 429);
       // Closed: the free check went to another exam meanwhile. Everything else may work the next time.
       latest.current.set(e instanceof ApiError && e.status === 403 ? { aiOpen: false } : { ai: { id: '', state: 'failed' } });
     }
@@ -59,5 +61,5 @@ export const useAiMarks = (review: ExamReview, set: (patch: Partial<ExamReview>)
     };
   }, [working, id]);
 
-  return { working: working || asking || first, ask };
+  return { working: working || asking || first, tooMany, ask };
 };
