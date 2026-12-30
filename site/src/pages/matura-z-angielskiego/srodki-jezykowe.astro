@@ -84,7 +84,7 @@ const formats: { name: string; level: string; pp: number[]; pr: number[]; note?:
   <ul>
     {sample.map((e, i) => <li><a href={topicPath(open.id, 'srodki', e.id)}>Ćwiczenie {i + 1}: {EXERCISE_TYPE_LABEL[e.type]}</a>, {e.functionLabel}</li>)}
   </ul>
-  <p>Łącznie mamy {totals.exercises} takich ćwiczeń w {totals.topics} tematach, każde z wyjaśnieniem po sprawdzeniu.</p>
+  <p>Łącznie mamy {totals.exercises} takich ćwiczeń w {totals.topics} tematach, z wyjaśnieniem od razu po każdej odpowiedzi.</p>
 
   <Sources ids={['ppLanguage', 'ppPoints', 'prLanguage', 'prPoints', 'openTaskSpelling']} />
 </Page>

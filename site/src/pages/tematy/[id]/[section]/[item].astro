@@ -151,7 +151,7 @@ const gap = text ? vocabularyExercisesByText[text.id] : undefined;
       <h2 class="text-xl font-bold">Test: {m.titlePl}</h2>
       <p class="mt-2 text-ink-2">{m.testQuestions.length} zadań. Typy: {testTypesOf(m)}.</p>
       <p class="mt-2 text-ink-2">Sprawdzane reguły: {m.grammarRules.map((r) => r.title).join('; ')}.</p>
-      <p class="mt-3 text-sm text-ink-3">Po sprawdzeniu każde zadanie ma wyjaśnienie i odsyłacz do reguły.</p>
+      <p class="mt-3 text-sm text-ink-3">Od razu po odpowiedzi każde zadanie ma wyjaśnienie i odsyłacz do reguły.</p>
     </div>
   ))}
 

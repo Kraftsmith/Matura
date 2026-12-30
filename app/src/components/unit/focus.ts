@@ -1,8 +1,8 @@
 /** Marks "Spróbuj ponownie" of an exercise. */
 export const RETRY = { 'data-retry': '' };
 
-/** The first question still to answer: its options' tab stop or its field. */
-const FIRST_ANSWER = '[data-exercise] [role="radio"][tabindex="0"], [data-exercise] input:not([readonly])';
+/** The first question still to answer: its options' tab stop or its field, not a switch of the player. */
+const FIRST_ANSWER = '[data-exercise] [role="radio"][tabindex="0"], [data-exercise] input:not([readonly], [type="checkbox"])';
 
 /** After the next paint, so that what the press puts on the page is there already. */
 const focusIn = (root: Element | null | undefined, selector: string) =>
