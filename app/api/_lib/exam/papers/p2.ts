@@ -200,7 +200,7 @@ export const p2: ExamPaper = {
   released: false,
   tasks,
   keys,
-  pauses: { again: 30, next: 35 },
+  pauses: { again: 20, next: 25 },
   recordings: [
     {
       task: 1,
