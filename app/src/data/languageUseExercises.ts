@@ -1264,7 +1264,7 @@ export const languageUseExercisesByModule: Record<string, LanguageUseExercise[]>
           lines: [X('How long have you had this rash?'), gapY],
           options: ['On my arm.', 'Next week, I think.', 'For about a week.'],
           correctIndex: 2,
-          explanation: say('Pytanie „How long…?” z Present Perfect wymaga „for”. A wskazuje miejsce, a B przyszłość.', 'Вопрос «How long…?» с Present Perfect требует «for». A называет место, B — будущее.'),
+          explanation: say('Na pytanie „How long…?” z Present Perfect odpowiadamy z „for” (jak długo) albo „since” (od kiedy). A wskazuje miejsce, a B przyszłość.', 'На вопрос «How long…?» с Present Perfect отвечаем с «for» (как долго) или «since» (с каких пор). A называет место, B — будущее.'),
         },
       ],
     },

@@ -88,7 +88,7 @@ In September the honey is ready. There is never very much of it, so it doesn’t
       { answer: 'E', evidence: 'She looks at the roof opposite', why: 'Akapit opisuje, co prawniczka i jej klienci widzą z okna biura.', review: HEADINGS },
       { answer: 'B', evidence: 'it offers them something that the countryside often can’t', why: 'Akapit podaje powody, dla których pszczołom dobrze w mieście: kwiaty, mało chemii, ciepło.', review: HEADINGS },
       { answer: 'A', evidence: 'half of the bees were gone', why: 'Pszczoły zostały bez wody. Od tego czasu jest lista dyżurów, więc to się nie powtórzy.', review: HEADINGS },
-      { answer: 'D', evidence: 'every family in the building gets a small jar', why: 'Miodu się nie sprzedaje, dostają go mieszkańcy budynku. Nagłówek C myli: skargi dotyczyły żądeł, nie liczby pszczół.', review: HEADINGS },
+      { answer: 'D', evidence: 'every family in the building gets a small jar', why: 'Miodu się nie sprzedaje, dostają go mieszkańcy budynku. Nagłówek C myli: skargi dotyczyły użądleń, nie liczby pszczół.', review: HEADINGS },
     ],
   },
   {

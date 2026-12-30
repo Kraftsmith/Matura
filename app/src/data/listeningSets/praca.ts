@@ -218,7 +218,7 @@ export const sets: ListeningSet[] = [
         answer: 'C',
         evidence: 'And third, the one people always underestimate: loneliness.',
         explanation: {
-          pl: 'Ludzie nie doceniają samotności („loneliness”). Podatki i strefy czasowe też padają, ale bez tego zastrzeżenia.',
+          pl: 'Ludzie bagatelizują samotność („loneliness”). Podatki i strefy czasowe też padają, ale bez tego zastrzeżenia.',
           ru: 'Люди недооценивают одиночество. Налоги и часовые пояса тоже упомянуты, но без этой оговорки.',
         },
       },

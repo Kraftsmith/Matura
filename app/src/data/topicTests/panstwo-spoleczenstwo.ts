@@ -110,7 +110,7 @@ export const questions: TestQuestion[] = [
     sentencePrefix: 'It was hard work, but it was also one of the most ',
     sentenceSuffix: ' experiences of my life, because I could see that we were really making a difference.',
     correctAnswers: ['rewarding'],
-    explanation: 'Po "one of the most" stoi przymiotnik w stopniu najwyższym. Od "reward" tworzymy przymiotnik "rewarding" (dający satysfakcję); "rewarded" opisywałoby osobę, która dostała nagrodę.',
+    explanation: '„The most” tworzy stopień najwyższy, więc po nim stoi przymiotnik w formie podstawowej. Od "reward" tworzymy przymiotnik "rewarding" (dający satysfakcję); "rewarded" opisywałoby osobę, która dostała nagrodę.',
     level: 'P',
     grammarRef: { topic: 'Przymiotniki z końcówką -ing' },
   },

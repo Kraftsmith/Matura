@@ -148,7 +148,7 @@ export const questions: TestQuestion[] = [
     sentenceSuffix: ' (najbardziej ekscytujący mecz) I have ever seen!',
     correctAnswers: ['the most exciting match', 'the most exciting game'],
     maxWords: 4,
-    explanation: 'Długi przymiotnik „exciting” tworzy stopień najwyższy z „the most”. Przedimek „the” jest konieczny, bo po stopniu najwyższym następuje „I have ever seen”.',
+    explanation: 'Długi przymiotnik „exciting” tworzy stopień najwyższy z „the most”. Przedimek „the” należy do tej formy, więc nie można go pominąć.',
     level: 'P',
     grammarRef: { topic: 'Stopniowanie przymiotników: the most + przymiotnik' },
   },
