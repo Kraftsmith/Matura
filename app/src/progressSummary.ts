@@ -2,6 +2,7 @@ import type { Flashcard, LanguageUseExerciseType, MaturaModule, TestQuestion } f
 import { ORAL_TASKS, communicationScore, oralWorkAnswers, type OralMockResult, type OralTask } from './speaking';
 import { pictureNoteKey, pictureWorkKey } from './pictureAnchors';
 import { normalise } from './text';
+import { TIME_ZONE, dayOf, daysBetween } from './time';
 import type { I18nKey } from './i18n';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
@@ -302,14 +303,16 @@ export const summarizeUser = (modules: MaturaModule[], state: ProgressState | un
   };
 };
 
+/** Calendar days in Warsaw since a moment: last night is one day ago this morning. Undefined without a valid moment. */
+export const daysSince = (iso: string | undefined, now = Date.now()): number | undefined =>
+  iso && !Number.isNaN(Date.parse(iso)) ? daysBetween(dayOf(iso), dayOf(new Date(now))) : undefined;
+
 /** Relative day label through the UI dictionary: today, yesterday, N days ago, or a date when older than a month. */
-export const formatRelative = (iso: string | undefined, t: (key: I18nKey, vars?: Record<string, string | number>) => string, locale = 'pl-PL'): string => {
-  if (!iso) return t('dash.never');
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return t('dash.never');
-  const days = Math.floor((Date.now() - then) / 86_400_000);
+export const formatRelative = (iso: string | undefined, t: (key: I18nKey, vars?: Record<string, string | number>) => string, locale = 'pl-PL', now = Date.now()): string => {
+  const days = daysSince(iso, now);
+  if (!iso || days === undefined) return t('dash.never');
   if (days <= 0) return t('dash.today');
   if (days === 1) return t('dash.yesterday');
   if (days < 31) return t('dash.daysAgo', { n: days });
-  return new Date(iso).toLocaleDateString(locale);
+  return new Date(iso).toLocaleDateString(locale, { timeZone: TIME_ZONE });
 };

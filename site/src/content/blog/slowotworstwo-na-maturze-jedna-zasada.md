@@ -4,7 +4,7 @@ description: "Zadanie ze słowotwórstwa nie sprawdza, czy znasz słowo. Sprawdz
 date: 2026-11-09
 tags: ["struktura-jezyka", "srodki-jezykowe"]
 atomId: "structure-wordformation-01"
-practice: { label: "Ćwicz słowotwórstwo w temacie „Człowiek”", href: "/tematy/czlowiek/gramatyka/test" }
+practice: { label: "Ćwicz słowotwórstwo w module „Człowiek”", href: "/tematy/czlowiek/gramatyka/test" }
 ---
 
 Zadanie wygląda tak: zdanie z luką i słowo w nawiasie wielkimi literami. `She is a very ___ person. (RELY)` Większość uczniów patrzy na słowo i próbuje przypomnieć sobie jego formy. To odwrotna kolejność.
@@ -37,4 +37,4 @@ Dwie pułapki, które kosztują najwięcej punktów: zgubione przeczenie i zły 
 
 Bo zadań ze słowotwórstwa nie da się „wykuć”: słów jest za dużo. Ale schemat jest jeden i działa z każdym słowem, także takim, którego nie znasz. Wystarczy przeczytać zdanie jak konstrukcję, a nie jak listę słów.
 
-W teście każdego tematu są zadania tego typu; po sprawdzeniu widzisz, którego kroku zabrakło.
+W teście każdego modułu są zadania tego typu; po sprawdzeniu widzisz, którego kroku zabrakło.

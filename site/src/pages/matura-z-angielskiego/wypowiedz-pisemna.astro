@@ -46,7 +46,7 @@ const crumbs = [
   </ul>
 
   <h2>Jak to ćwiczyć u nas</h2>
-  <p>W każdym temacie jest zadanie pisemne z punktami, zwrotami, planem i przykładową odpowiedzią. Edytor liczy słowa i pilnuje listy kontrolnej. Zobacz bez logowania: <a href={topicPath(open.id, 'pisanie')}>pisanie w temacie „{open.titlePl}”</a>.</p>
+  <p>W każdym module jest zadanie pisemne z punktami, zwrotami, planem i przykładową odpowiedzią. Edytor liczy słowa i pilnuje listy kontrolnej. Zobacz bez logowania: <a href={topicPath(open.id, 'pisanie')}>pisanie w module „{open.titlePl}”</a>.</p>
   <p>W aplikacji zadania są osobno dla poziomu podstawowego i rozszerzonego, z limitem słów z polecenia CKE i samosprawdzeniem według kryteriów: <a href={appLink(`${open.id}/pisanie`)}>otwórz pisanie w aplikacji</a>.</p>
 
   <Sources ids={['ppWriting', 'ppWritingWords', 'prWritingWords', 'ppWritingContentOnly', 'prWritingContentOnly', 'prWritingLengthScored', 'prWritingForm', 'ppPunctuation', 'prPunctuation']} />

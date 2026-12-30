@@ -24,8 +24,16 @@ export const toItem = (r: Row) => ({
   createdAt: iso(r.created_at),
 });
 
-/** The teacher's homework: every learner it went to and every tick. */
-export const toHomework = (r: Row, items: Row[], students: Row[], ticks: Row[]) => {
+/** When the teacher last wrote to this learner about this homework. Messages about nothing in particular and other notices do not count. */
+const remindedAt = (homeworkId: unknown, studentId: unknown, notices: Row[]): string | undefined =>
+  notices
+    .filter((n) => n.kind === 'message' && n.homework_id === homeworkId && n.user_id === studentId)
+    .map((n) => iso(n.created_at))
+    .sort()
+    .at(-1);
+
+/** The teacher's homework: every learner it went to, every tick and the last reminder. */
+export const toHomework = (r: Row, items: Row[], students: Row[], ticks: Row[], notices: Row[]) => {
   const byItem: Record<string, Record<string, { by: string; doneAt: string }>> = {};
   for (const t of ticks) (byItem[t.item_id as string] ??= {})[t.student_id as string] = { by: t.by as string, doneAt: iso(t.done_at) };
   return {
@@ -36,7 +44,7 @@ export const toHomework = (r: Row, items: Row[], students: Row[], ticks: Row[]) 
     dueAt: iso(r.due_at),
     createdAt: iso(r.created_at),
     items: items.map(toItem),
-    students: students.map((s) => ({ id: s.student_id as string, assignedAt: iso(s.assigned_at), ...toCheck(s) })),
+    students: students.map((s) => ({ id: s.student_id as string, assignedAt: iso(s.assigned_at), remindedAt: remindedAt(r.id, s.student_id, notices), ...toCheck(s) })),
     ticks: byItem,
   };
 };

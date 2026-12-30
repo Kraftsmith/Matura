@@ -4,7 +4,7 @@ description: "Co powiedzieć, gdy komisja pokazuje zdjęcie: sześć kroków, zw
 date: 2026-11-09
 tags: ["czesc-ustna"]
 atomId: "oral-picture-01"
-practice: { label: "Opis ilustracji w temacie „Człowiek”, bez logowania", href: "/tematy/czlowiek/opis-ilustracji" }
+practice: { label: "Opis ilustracji w module „Człowiek”, bez logowania", href: "/tematy/czlowiek/opis-ilustracji" }
 ---
 
 Zadanie 2 części ustnej: dostajesz zdjęcie, opisujesz je, a potem odpowiadasz na trzy pytania. Opis ma być pełny, ale nie jest wyliczanką przedmiotów. Komisja chce usłyszeć, że umiesz powiedzieć, **kto, gdzie, co robi i co z tego wynika**.
@@ -38,4 +38,4 @@ Każda odpowiedź: dwa do czterech zdań. Jedno zdanie to za mało; komisja czek
 
 ## Jak ćwiczyć
 
-Weź dowolne zdjęcie i mów przez minutę według sześciu kroków, najlepiej nagrywając się telefonem. Potem odsłuchaj: czy był Present Continuous, czy było przypuszczenie, czy była opinia. W każdym naszym temacie jest zdjęcie z sześcioma krokami, zwrotami i pytaniami z przykładowymi odpowiedziami.
+Weź dowolne zdjęcie i mów przez minutę według sześciu kroków, najlepiej nagrywając się telefonem. Potem odsłuchaj: czy był Present Continuous, czy było przypuszczenie, czy była opinia. W każdym naszym module jest zdjęcie z sześcioma krokami, zwrotami i pytaniami z przykładowymi odpowiedziami.

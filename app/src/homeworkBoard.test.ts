@@ -106,8 +106,22 @@ describe('the lists of the teacher', () => {
     expect(todosOf(lessons, works, NOW).map((x) => (x.kind === 'lesson' ? x.lesson.id : `${x.kind}:${x.work.homework.id}`))).toEqual(['l1', 'l2', 'check:ready', 'overdue:late1', 'overdue:late2']);
   });
 
-  it('shows on the tile a late work first, then the nearest one, and nothing checked', () => {
+  it('drops a late work once the learner was reminded, and only theirs', () => {
+    const late = (maria: string | undefined, dueAt = late1.dueAt) =>
+      boardWorks([hw('late', { items: [READ], dueAt, students: [{ id: 'maria', assignedAt: GIVEN, remindedAt: maria }, { id: 'evgeny', assignedAt: GIVEN }] })], ['maria', 'evgeny'], {}, NOW);
+    const todo = (works: ReturnType<typeof late>) => todosOf([], works, NOW).map((x) => (x.kind === 'overdue' ? x.work.studentId : x.kind));
+    expect(todo(late(undefined))).toEqual(['maria', 'evgeny']);
+    expect(todo(late(LATER))).toEqual(['evgeny']);
+    // It is still late: on the tile and on "Zadania domowe".
+    expect(tileWork(late(LATER), 'maria')?.group).toBe('overdue');
+    // Written before the deadline, or before the deadline was moved: the teacher has yet to react.
+    expect(todo(late(AFTER))).toEqual(['maria', 'evgeny']);
+    expect(todo(late(LATER, '2026-11-12T11:00:00.000Z'))).toEqual(['maria', 'evgeny']);
+  });
+
+  it('shows on the tile a late work first, then one to check, then the nearest one, and nothing checked', () => {
     expect(tileWork(works, 'maria')?.homework.id).toBe('late1');
+    expect(tileWork(works.filter((w) => w.group !== 'overdue'), 'maria')?.homework.id).toBe('ready');
     expect(tileWork(boardWorks([far, soon, old], ['maria'], {}, NOW), 'maria')?.homework.id).toBe('soon');
     expect(tileWork(boardWorks([old], ['maria'], {}, NOW), 'maria')).toBeUndefined();
   });

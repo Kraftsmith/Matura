@@ -4,7 +4,7 @@ description: "Lista 2000 słów nie działa. Działa słowo w zdaniu, w temacie 
 date: 2026-11-09
 tags: ["slownictwo", "fiszki"]
 atomId: "vocab-method-01"
-practice: { label: "Fiszki tematu „Człowiek”, bez logowania", href: "/tematy/czlowiek/fiszki" }
+practice: { label: "Fiszki modułu „Człowiek”, bez logowania", href: "/tematy/czlowiek/fiszki" }
 ---
 
 Na maturze nie ma zadania „przetłumacz 50 słów”. Słownictwo jest sprawdzane pośrednio: w nagraniach, w tekstach, w lukach i w tym, co sam napiszesz lub powiesz. Dlatego uczenie się listy słów z tłumaczeniem daje słaby efekt: znasz słowo, ale nie rozpoznajesz go w zdaniu i nie potrafisz go użyć.
@@ -31,4 +31,4 @@ Mniej, niż myślisz, jeśli są to właściwe słowa: słownictwo z podtematów
 
 ## Fiszki w aplikacji
 
-Każdy temat ma talię z wymową, znaczeniem po polsku i po angielsku, przykładem i rodziną wyrazów. Słowo z tekstu dodasz do talii jednym kliknięciem, a powtórka zbiera wszystko, co oznaczyłeś „do powtórki”, ze wszystkich tematów.
+Każdy moduł ma talię z wymową, znaczeniem po polsku i po angielsku, przykładem i rodziną wyrazów. Słowo z tekstu dodasz do talii jednym kliknięciem, a powtórka zbiera wszystko, co oznaczyłeś „do powtórki”, ze wszystkich modułów.
