@@ -1,7 +1,7 @@
 # 09. Arkusz 2, уровень R
 
 Status: approved
-Built: тексты, вопросы, ключи и объяснения готовы 30.12.2026, `released: false`; остались запись (ElevenLabs, платно) и учитель
+Built: тексты, вопросы, ключи, объяснения и запись (28,8 минуты) готовы 30.12.2026, `released: false`; остался учитель
 Spec: [Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#0fbd2caf-c2dd), «Из чего состоит arkusz», «Содержание вариантов», «Порядок выпуска» 4
 Compared with: main `9201097`, 2026-12-30
 Depends on: 08

@@ -130,7 +130,7 @@ export const questions: TestQuestion[] = [
     id: 'pod-p10',
     type: 'key-word-transformation',
     prompt:
-      'Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w luce możesz wpisać maksymalnie cztery wyrazy. Zdanie wyjściowe: It started to rain during our walk around the old town.',
+      'Uzupełnij drugie zdanie tak, aby zachowało znaczenie zdania wyjściowego. Użyj podanego wyrazu w niezmienionej formie; w lukę możesz wpisać maksymalnie cztery wyrazy. Zdanie wyjściowe: It started to rain during our walk around the old town.',
     sentencePrefix: 'It started to rain ',
     sentenceSuffix: ' around the old town.',
     targetWord: 'WHILE',
@@ -160,7 +160,7 @@ export const questions: TestQuestion[] = [
     sentencePrefix: 'I ',
     sentenceSuffix: ', so I missed the view of the city from above.',
     words: ['sleep', 'when', 'plane', 'land'],
-    correctAnswers: ['was sleeping when the plane landed'],
+    correctAnswers: ['was sleeping when the plane landed', 'was sleeping when our plane landed', 'was sleeping when my plane landed'],
     maxWords: 6,
     explanation: 'Sen to czynność w toku (Past Continuous: „was sleeping”), którą „przecina” krótkie zdarzenie (Past Simple: „the plane landed”). Przed „plane” trzeba dodać przedimek „the”.',
     level: 'P',

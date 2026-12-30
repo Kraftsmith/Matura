@@ -44,7 +44,7 @@ export const sets: ReadingSet[] = [
         evidence: 'The cheapest option is a seat, which is fine for a short journey but not for ten hours.',
         explanation: {
           pl: 'Przed luką autor mówi, że miejsce siedzące nie nadaje się na dziesięć godzin; „instead” w zdaniu E wprowadza lepszą opcję, kuszetkę, którą opisuje następne zdanie („A couchette compartment…”).',
-          ru: 'Перед пропуском сказано, что сидячее место не годится на десять часов; «instead» в E вводит лучший вариант — кушетку, которую описывает следующее предложение.',
+          ru: 'Перед пропуском сказано, что сидячее место не годится на десять часов; «instead» в E вводит лучший вариант — спальную полку в купе («couchette»), и следующее предложение описывает такое купе.',
         },
       },
       {
@@ -131,8 +131,8 @@ export const sets: ReadingSet[] = [
         answer: 'B',
         evidence: 'I was angry, but I tried to see the funny side',
         explanation: {
-          pl: 'Autorka była zła, ale starała się dostrzec zabawną stronę sytuacji. Zakupy (C) nie sprawiały jej radości: musiała je zrobić zamiast zwiedzania.',
-          ru: 'Автор злилась, но старалась увидеть смешную сторону. Покупки (C) её не радовали: пришлось ходить по магазинам вместо осмотра города.',
+          pl: 'Autorka była zła, ale starała się dostrzec zabawną stronę sytuacji. Odpowiedź C nie pasuje: autorka nie pisze, że uwielbia zakupy. Dostrzegła tylko plus w tym, że kupi nowy strój.',
+          ru: 'Автор злилась, но старалась увидеть смешную сторону. Ответ C не подходит: автор не пишет, что обожает покупки. Она лишь увидела плюс в том, что купит новый купальник.',
         },
       },
       {

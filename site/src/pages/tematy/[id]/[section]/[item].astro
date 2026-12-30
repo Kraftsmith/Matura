@@ -8,7 +8,7 @@ import GrammarIsland from '../../../../islands/GrammarIsland';
 import ReadingIsland from '../../../../islands/ReadingIsland';
 import ListeningIsland from '../../../../islands/ListeningIsland';
 import { openModules } from '../../../../../site.config';
-import { EXERCISE_TYPE_LABEL, accessOf, allModules, appHash, exerciseItemCount, exercisesOf, levelLabel, listeningSetsByModule, paragraphHtml, readingSetsByModule, stripMarks, testTypesOf, textsOf, topicPath, vocabularyExercisesByText, type SiteSection } from '../../../../lib/content';
+import { EXERCISE_TYPE_LABEL, accessOf, allModules, appHash, exerciseItemCount, exercisesOf, levelLabel, listeningSetsByModule, paragraphHtml, readingSetsByModule, stripMarks, testTypesOf, textsOf, topicPath, vocabularyExercisesByText, type SiteSection, plural } from '../../../../lib/content';
 import type { GrammarRule, LanguageUseExercise, ListeningSet, ReadingSet, VocabularyText } from '@app/types';
 
 type ItemKind = 'text' | 'exercise' | 'rule' | 'test' | 'reading' | 'listening';
@@ -57,7 +57,7 @@ if (kind === 'text') {
   exercise = list[exerciseIndex]!;
   itemName = `Ćwiczenie ${exerciseIndex + 1}`;
   title = `${EXERCISE_TYPE_LABEL[exercise.type]}: ${exercise.functionLabel} (${m.titlePl}, środki językowe)`;
-  description = `${exercise.instruction} Ćwiczenie ${exerciseIndex + 1} z modułu „${m.titlePl}”: ${exerciseItemCount(exercise)} punktów, ${exercise.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'}, wyjaśnienia po sprawdzeniu.`;
+  description = `${exercise.instruction} Ćwiczenie ${exerciseIndex + 1} z modułu „${m.titlePl}”: ${plural(exerciseItemCount(exercise), 'punkt', 'punkty', 'punktów')}, ${exercise.level === 'P' ? 'poziom podstawowy' : 'poziom rozszerzony'}, wyjaśnienia po sprawdzeniu.`;
 } else if (kind === 'rule') {
   rule = m.grammarRules.find((r) => r.id === item)!;
   itemName = rule.title;
@@ -70,11 +70,11 @@ if (kind === 'text') {
   itemName = `Zadanie ${setIndex + 1}`;
   const part = kind === 'reading' ? 'rozumienie tekstów pisanych' : 'rozumienie ze słuchu';
   title = `${set.title}: ${part} na maturę z angielskiego (${m.titlePl})`;
-  description = `Zadanie ${setIndex + 1} z modułu „${m.titlePl}” w formacie arkusza CKE, ${levelLabel(set.level)}: ${set.items.length} pytań, sprawdzenie i miejsce odpowiedzi w ${kind === 'reading' ? 'tekście' : 'transkrypcji'}.`;
+  description = `Zadanie ${setIndex + 1} z modułu „${m.titlePl}” w formacie arkusza CKE, ${levelLabel(set.level)}: ${plural(set.items.length, 'pytanie', 'pytania', 'pytań')}, sprawdzenie i miejsce odpowiedzi w ${kind === 'reading' ? 'tekście' : 'transkrypcji'}.`;
 } else {
   itemName = 'Test';
-  title = `${m.titlePl}: test gramatyczny, ${m.testQuestions.length} zadań jak w arkuszu`;
-  description = `${m.testQuestions.length} zadań z modułu „${m.titlePl}”: ${m.grammarSummary} Wynik od razu, wyjaśnienie każdego zadania.`;
+  title = `${m.titlePl}: test gramatyczny, ${plural(m.testQuestions.length, 'zadanie', 'zadania', 'zadań')} jak w arkuszu`;
+  description = `${plural(m.testQuestions.length, 'zadanie', 'zadania', 'zadań')} z modułu „${m.titlePl}”: ${m.grammarSummary} Wynik od razu, wyjaśnienie każdego zadania.`;
 }
 
 const gap = text ? vocabularyExercisesByText[text.id] : undefined;
@@ -92,7 +92,7 @@ const gap = text ? vocabularyExercisesByText[text.id] : undefined;
         <div class="prose-site mt-3">
           <p set:html={paragraphHtml(text.paragraphs[0] ?? '')} />
         </div>
-        {text.paragraphs.length > 1 && <p class="text-sm text-ink-3">…dalsze {text.paragraphs.length - 1} {text.paragraphs.length - 1 === 1 ? 'akapit' : 'akapity'} w pełnym dostępie.</p>}
+        {text.paragraphs.length > 1 && <p class="text-sm text-ink-3">W pełnym dostępie jeszcze {plural(text.paragraphs.length - 1, 'akapit', 'akapity', 'akapitów')}.</p>}
         <h3 class="mt-5 font-bold">Słowa z tego tekstu ({text.glossary.length})</h3>
         <ul class="mt-2 flex flex-wrap gap-1.5">
           {text.glossary.map((g) => <li class="rounded-full bg-chip px-2.5 py-0.5 text-sm">{g.term}</li>)}
@@ -139,7 +139,7 @@ const gap = text ? vocabularyExercisesByText[text.id] : undefined;
           <strong>Pułapka maturalna:</strong> {rule.maturaTrap}
         </aside>
       )}
-      {!open && <p class="mt-3 text-sm text-ink-3">…{rule.examples.length - 1} {rule.examples.length - 1 === 1 ? 'kolejny przykład' : 'kolejnych przykładów'}, wzór i pułapka maturalna w pełnym dostępie.</p>}
+      {!open && <p class="mt-3 text-sm text-ink-3">…{plural(rule.examples.length - 1, 'kolejny przykład', 'kolejne przykłady', 'kolejnych przykładów')}, wzór i pułapka maturalna w pełnym dostępie.</p>}
       <p class="mt-5"><a href={topicPath(moduleId, 'gramatyka', 'test')} class="font-semibold text-primary hover:underline">Sprawdź się w teście modułu →</a></p>
     </div>
   )}
@@ -149,7 +149,7 @@ const gap = text ? vocabularyExercisesByText[text.id] : undefined;
   ) : (
     <div class="paywall-teaser card p-6">
       <h2 class="text-xl font-bold">Test: {m.titlePl}</h2>
-      <p class="mt-2 text-ink-2">{m.testQuestions.length} zadań. Typy: {testTypesOf(m)}.</p>
+      <p class="mt-2 text-ink-2">{plural(m.testQuestions.length, 'zadanie', 'zadania', 'zadań')}. Typy: {testTypesOf(m)}.</p>
       <p class="mt-2 text-ink-2">Sprawdzane reguły: {m.grammarRules.map((r) => r.title).join('; ')}.</p>
       <p class="mt-3 text-sm text-ink-3">Od razu po odpowiedzi każde zadanie ma wyjaśnienie i odsyłacz do reguły.</p>
     </div>

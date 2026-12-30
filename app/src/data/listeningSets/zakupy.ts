@@ -82,7 +82,7 @@ export const sets: ListeningSet[] = [
         prompt: 'In the end, the customer',
         options: ['gets his money back.', 'gets the same model in a different colour.', 'decides to buy a more expensive pair.'],
         answer: 'B',
-        evidence: 'Yes, we’ve got one black pair left. Great, I’ll take those, then.',
+        evidence: 'Yes, we’ve got one black pair left.',
         explanation: {
           pl: 'Klient wymienia białe słuchawki na takie same czarne (II.7, wnioskowanie). Pieniędzy nie odzyskuje, bo minął termin zwrotu.',
           ru: 'Покупатель меняет белые наушники на такие же чёрные. Деньги не возвращают, срок прошёл.',
@@ -97,7 +97,7 @@ export const sets: ListeningSet[] = [
         evidence: 'if you spend more than fifty pounds in any shop, you can collect a free cinema ticket from the information desk next to the main entrance. Just show your receipt.',
         explanation: {
           pl: 'Trzeba wydać ponad 50 funtów w dowolnym sklepie i pokazać paragon. Pierwsze piętro dotyczy wyprzedaży (A), a przy głównym wejściu jest punkt informacyjny, nie kino (C).',
-          ru: 'Нужно потратить больше 50 фунтов в любом магазине и показать чек. Первый этаж касается распродажи (A), а у входа стойка информации, а не кино (C).',
+          ru: 'Нужно потратить больше 50 фунтов в любом магазине и показать чек. Распродажа проходит на втором этаже (A), а у главного входа стойка информации, а не кино (C).',
         },
       },
       {

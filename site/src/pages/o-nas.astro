@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import { SITE_NAME } from '../../site.config';
-import { allModules, totals } from '../lib/content';
+import { allModules, plural, totals } from '../lib/content';
 
 const crumbs = [{ name: 'O nas', href: '/o-nas' }];
 ---
@@ -15,10 +15,10 @@ const crumbs = [{ name: 'O nas', href: '/o-nas' }];
 
   <h2>Skąd materiały</h2>
   <ul>
-    <li>Zakresy tematyczne i typy zadań: Informator o egzaminie maturalnym z języka angielskiego (Formuła 2023), CKE.</li>
-    <li>Słownictwo: {totals.words} słów w {allModules.length} modułach, dobranych według podtematów z Informatora, z przykładami zdań.</li>
-    <li>Teksty z lukami: {totals.texts} własnych tekstów napisanych pod słownictwo każdego podtematu.</li>
-    <li>Ćwiczenia środków językowych: {totals.exercises} zadań w typach z arkusza, z wyjaśnieniami.</li>
+    <li>Zakresy tematyczne: podstawa programowa (Dz.U. 2024 poz. 1019). Typy zadań: Informator o egzaminie maturalnym z języka angielskiego (Formuła 2023), CKE.</li>
+    <li>Słownictwo: {plural(totals.cards, 'fiszka', 'fiszki', 'fiszek')} w {allModules.length} modułach, z tłumaczeniem i przykładem zdania.</li>
+    <li>Teksty z lukami: {plural(totals.texts, 'własny tekst', 'własne teksty', 'własnych tekstów')} do słownictwa z {allModules.length} modułów.</li>
+    <li>Ćwiczenia środków językowych: {plural(totals.exercises, 'zadanie', 'zadania', 'zadań')} w typach z arkusza, z wyjaśnieniami.</li>
   </ul>
 
   <h2>Czego nie obiecujemy</h2>

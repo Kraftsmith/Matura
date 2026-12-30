@@ -114,7 +114,7 @@ export const libraryPicture: PictureDescriptionData = {
       stepNamePl: 'Czynności', stepNameRu: 'Действия',
       description: 'Present Continuous: co robi każda osoba.',
       recommendedPhrases: ['He is taking notes.', 'She is reading a book.', 'The boy on the left is yawning.'],
-      modelExample: 'The boy with glasses is taking notes, the girl is reading a book, and the boy in the blue jumper is typing on his laptop. The boy on the left is yawning and stretching.',
+      modelExample: 'The boy with glasses is taking notes, the girl is reading a book, and the boy in the red hoodie is reading too. The boy in the blue jumper is typing on his laptop. The boy on the left is yawning and stretching.',
     },
     {
       stepName: 'Atmosphere and guesses',

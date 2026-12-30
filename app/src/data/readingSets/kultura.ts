@@ -66,8 +66,8 @@ export const sets: ReadingSet[] = [
         answer: 'D',
         evidence: 'Now many museums encourage visitors to share pictures online',
         explanation: {
-          pl: 'Kiedyś zdjęcia były zakazane, a teraz muzea zachęcają do ich robienia i publikowania. Nagłówek F mówi coś odwrotnego, a krytyków wspomniano tylko jako opinię mniejszości.',
-          ru: 'Раньше фотографировать запрещали, а теперь музеи поощряют снимать и выкладывать фото. F говорит обратное, а критики упомянуты лишь как мнение меньшинства.',
+          pl: 'Kiedyś zdjęcia były zakazane, a teraz muzea zachęcają do ich robienia i publikowania. Nagłówek F mówi coś odwrotnego, a krytycy narzekają na patrzenie w ekrany, ale wiele muzeów zachęca teraz do publikowania zdjęć.',
+          ru: 'Раньше фотографировать запрещали, а теперь музеи поощряют снимать и выкладывать фото. F говорит обратное, а критики недовольны тем, что люди смотрят в экраны, но многие музеи теперь поощряют публикацию фотографий.',
         },
       },
     ],
@@ -170,8 +170,8 @@ export const sets: ReadingSet[] = [
         answer: 'D',
         evidence: '‘What you did tonight, that’s acting.’',
         explanation: {
-          pl: 'Nauczyciel uścisnął jej dłoń i powiedział, że to, co zrobiła, to prawdziwe aktorstwo: docenił jej szybką reakcję. Narratorka spodziewała się złości (A), ale jej nie było.',
-          ru: 'Учитель пожал ей руку и сказал, что это и есть настоящая актёрская игра: он оценил её находчивость. Рассказчица ждала гнева (A), но его не было.',
+          pl: 'Nauczyciel uścisnął jej dłoń i powiedział, że to, co zrobiła, to prawdziwe aktorstwo: docenił jej szybką reakcję. Odpowiedź A mówi o rozczarowaniu nauczyciela, a jego słowa wyrażają uznanie.',
+          ru: 'Учитель пожал ей руку и сказал, что это и есть настоящая актёрская игра: он оценил её находчивость. В ответе A говорится о разочаровании учителя, а его слова выражают одобрение.',
         },
       },
     ],
@@ -272,7 +272,7 @@ export const sets: ReadingSet[] = [
       {
         id: '5',
         prompt: 'Tekst 2: In the past, when friends told her they had ‘read’ a book on their headphones, the writer would ___.',
-        answer: ['roll her eyes', 'look down on them', 'not take them seriously', 'show disapproval', 'show her disapproval'],
+        answer: ['roll her eyes', 'look down on them', 'not take them seriously', 'show disapproval', 'show her disapproval', 'express disapproval', 'express her disapproval', 'react with disapproval', 'be dismissive', 'disapprove', 'disapprove of it', 'disapprove of this'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'whenever a friend said they had ‘read’ something on their headphones, I’d roll my eyes',
@@ -284,7 +284,7 @@ export const sets: ReadingSet[] = [
       {
         id: '6',
         prompt: 'Tekst 2: While her arm was in plaster, the writer finished ___.',
-        answer: ['four books', '4 books', 'four audiobooks', '4 audiobooks', 'listening to four books', 'listening to 4 books', 'listening to four audiobooks', 'listening to 4 audiobooks'],
+        answer: ['four books', '4 books', 'four audiobooks', '4 audiobooks', 'listening to four books', 'listening to 4 books', 'listening to four audiobooks', 'listening to 4 audiobooks', 'four audio books', '4 audio books'],
         answerLanguage: 'en',
         maxWords: 4,
         strict: true,
@@ -297,7 +297,7 @@ export const sets: ReadingSet[] = [
       {
         id: '7',
         prompt: 'Tekst 2: Listening to a history book did not work for the writer because whenever she ___, she could not follow it any more.',
-        answer: ['lost concentration', 'lost her concentration', 'lost focus', 'lost her focus', 'lost attention', 'got distracted', 'was distracted', 'became distracted', 'stopped paying attention', 'wasn’t paying attention', 'was not paying attention', 'didn’t pay attention', 'did not pay attention', 'stopped concentrating', 'let her attention drift', 'let her mind wander'],
+        answer: ['lost concentration', 'lost her concentration', 'lost focus', 'lost her focus', 'lost attention', 'got distracted', 'was distracted', 'became distracted', 'stopped paying attention', 'wasn’t paying attention', 'was not paying attention', 'didn’t pay attention', 'did not pay attention', 'stopped concentrating', 'let her attention drift', 'let her mind wander', 'was not concentrating', 'wasn’t concentrating', 'was not focused', 'wasn’t focused', 'did not concentrate', 'didn’t concentrate', 'could not concentrate', 'couldn’t concentrate', 'failed to concentrate', 'failed to pay attention', 'stopped focusing', 'stopped focussing', 'was not focusing', 'wasn’t focusing', 'was not focussed', 'wasn’t focussed'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'every time my attention drifted, I lost the thread',

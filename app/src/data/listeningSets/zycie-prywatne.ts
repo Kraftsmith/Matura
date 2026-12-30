@@ -53,7 +53,7 @@ export const sets: ListeningSet[] = [
       {
         id: '1',
         prompt: 'Meetings: every ___, 2–5 p.m.',
-        answer: ['Saturday', 'Saturdays', 'Saturday afternoon', 'Saturday afternoons'],
+        answer: ['Saturday','Saturday afternoon',],
         answerLanguage: 'en',
         maxWords: 2,
         strict: true,
@@ -210,7 +210,7 @@ export const sets: ListeningSet[] = [
         id: '5',
         recordingId: 'zp-sl-2-r3',
         prompt: 'The speaker is',
-        options: ['the groom’s father.', 'the bride’s brother.', 'the groom’s best friend.', 'the organiser of the wedding.'],
+        options: ['the groom’s father.', 'the bride’s brother.', 'an old friend of the groom.', 'the organiser of the wedding.'],
         answer: 'C',
         evidence: 'I’m Ben, and I’ve had the questionable honour of being Jake’s friend since we were seven.',
         explanation: {

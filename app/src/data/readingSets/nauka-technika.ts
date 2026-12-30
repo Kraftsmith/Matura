@@ -88,7 +88,7 @@ export const sets: ReadingSet[] = [
         title: 'A stick that sees',
         body: [
           'When seventeen-year-old Julia Nowak’s grandfather lost his sight three years ago, the whole family had to learn how to help him. He had always been an active man who loved long walks by the sea, but suddenly he was afraid to leave the house alone. ‘He used a traditional white stick, but it only told him about things on the ground,’ Julia explains. ‘Once he walked straight into an open window at head height and cut his face. After that he stayed at home for weeks.’',
-          'Julia, who had been interested in electronics since primary school, decided to do something about it. She spent her pocket money on small sensors, the kind that cars use for parking, and fixed them to an ordinary white stick. When the stick comes close to an obstacle, it vibrates – gently at first, then faster as the obstacle gets nearer. ‘My first version was terrible,’ she laughs. ‘It was heavy, the battery died after twenty minutes and it vibrated every time Grandad passed a tree, even one that was ten metres away.’',
+          'Julia, who had been interested in electronics since primary school, decided to do something about it. She spent her pocket money on small sensors, the kind that cars use for parking, and fixed them to an ordinary white stick. When the stick comes close to an obstacle, it vibrates – slowly at first, then faster as the obstacle gets nearer. ‘My first version was terrible,’ she laughs. ‘It was heavy, the battery died after twenty minutes and it vibrated every time Grandad passed a tree, even one that was ten metres away.’',
           'It took her more than a year and eleven different versions to get it right. Her physics teacher let her use the school laboratory after lessons, and a local company that makes medical equipment gave her advice about batteries. The final stick weighs only a little more than a normal one and works for two days without charging.',
           'Last spring Julia’s invention won first prize in a national science competition for young people. Several companies have contacted her since then, but she is in no hurry to sell her idea. ‘First I want to finish school and study engineering,’ she says. ‘And the best prize isn’t the money anyway. It’s seeing Grandad go for his walks by the sea again.’',
         ].join('\n\n'),
@@ -139,8 +139,8 @@ export const sets: ReadingSet[] = [
         answer: 'A',
         evidence: 'a local company that makes medical equipment gave her advice about batteries',
         explanation: {
-          pl: 'Firma doradziła Julii w sprawie baterii. Laboratorium (C) udostępnił jej nauczyciel fizyki, a czujniki kupiła za kieszonkowe. Firmy, które odezwały się po konkursie (D), to inne firmy i tekst nie mówi, że złożyły ofertę kupna.',
-          ru: 'Компания дала Юлии советы насчёт батарей. Лабораторию (C) ей предоставил учитель физики, а датчики она купила на карманные деньги. Компании, которые связались с ней после конкурса (D), — другие, и в тексте не сказано, что они предлагали купить изобретение.',
+          pl: 'Firma doradziła Julii w sprawie baterii. Laboratorium (C) udostępnił jej nauczyciel fizyki, a czujniki kupiła za kieszonkowe. Po konkursie skontaktowało się z Julią kilka firm, ale tekst nie mówi, że złożyły ofertę kupna (D).',
+          ru: 'Компания дала Юлии советы насчёт батарей. Лабораторию (C) ей предоставил учитель физики, а датчики она купила на карманные деньги. После конкурса с Юлией связались несколько компаний, но в тексте не сказано, что они предлагали купить изобретение (D).',
         },
       },
       {
@@ -218,8 +218,8 @@ export const sets: ReadingSet[] = [
         answer: 'B',
         evidence: '‘I imagined our residents would either be frightened of it or ignore it completely,’',
         explanation: {
-          pl: 'Ashby sądziła, że mieszkańcy będą się robota bać albo całkiem go zignorują, czyli zareagują źle albo wcale. Odpowiedź C opisuje to, co stało się naprawdę, a nie jej oczekiwania („Neither happened”).',
-          ru: 'Эшби думала, что жильцы будут бояться робота или совсем его не заметят, то есть отреагируют плохо или никак. C описывает то, что случилось на самом деле, а не её ожидания («Neither happened»).',
+          pl: 'Ashby sądziła, że mieszkańcy będą się robota bać albo całkiem go zignorują, czyli zareagują źle albo wcale. Odpowiedź C nie pasuje: Ashby tego nie przewidywała, a tekst nie mówi też, że tak się stało. Mieszkańcy zaczęli rozmawiać z Pipem, ale stali się też bardziej rozmowni wobec ludzi.',
+          ru: 'Эшби думала, что жильцы будут бояться робота или совсем не будут обращать на него внимания, то есть отреагируют плохо или никак. C не подходит: Эшби этого не ожидала, и в тексте не сказано, что так произошло. Жильцы стали разговаривать с Пипом, но и с людьми стали общительнее.',
         },
       },
       {
@@ -273,7 +273,7 @@ export const sets: ReadingSet[] = [
       {
         id: '5',
         prompt: 'Tekst 2: The writer accepts that anything which makes a lonely person ___ has some value.',
-        answer: ['smile', 'happy', 'happier', 'smile a little', 'feel happier', 'feel better'],
+        answer: ['smile', 'happy', 'happier', 'smile a little', 'feel happier', 'feel better', 'feel happy', 'feel good', 'a little happier', 'a bit happier', 'feel a little happier', 'feel a bit happier'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'Anything that brings a smile to someone who spends most of the day alone has some value.',
@@ -285,19 +285,19 @@ export const sets: ReadingSet[] = [
       {
         id: '6',
         prompt: 'Tekst 2: The writer fears that, because of robots, a manager might employ ___ on the afternoon shift.',
-        answer: ['one carer fewer', 'one fewer carer', 'one less carer', 'one carer less', 'fewer carers', 'fewer staff', 'less staff', 'fewer staff members', 'fewer workers', 'fewer employees', 'fewer people', 'one person fewer', 'one fewer person', 'one worker fewer', 'one fewer worker'],
+        answer: ['one carer fewer', 'one fewer carer', 'one less carer', 'one carer less', 'fewer carers', 'fewer staff', 'less staff', 'fewer staff members', 'fewer workers', 'fewer employees', 'fewer people', 'one person fewer', 'one fewer person', 'one worker fewer', 'one fewer worker', 'one less person', 'one person less', 'one less worker', 'one worker less', 'one fewer employee', 'one employee fewer', 'one less employee', 'one fewer staff member', 'one staff member fewer', 'fewer members of staff', 'fewer care workers', 'one fewer care worker', 'one care worker fewer', 'fewer caregivers', 'a smaller staff', 'a smaller team'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'one carer fewer is needed on the afternoon shift',
         explanation: {
           pl: 'Pielęgniarka wyobraża sobie kierownika, który uzna, że skoro robot dotrzymuje mieszkańcom towarzystwa, na popołudniowej zmianie wystarczy o jednego opiekuna mniej („one carer fewer”).',
-          ru: 'Медсестра представляет себе руководителя, который решит, что раз робот составляет жильцам компанию, на дневной смене хватит на одну сиделку меньше («one carer fewer»).',
+          ru: 'Медсестра представляет себе руководителя, который решит, что раз робот составляет жильцам компанию, на послеобеденной смене хватит на одну сиделку меньше («one carer fewer»).',
         },
       },
       {
         id: '7',
         prompt: 'Tekst 2: The writer feels uneasy because Pip only ___, while in fact it is just following a program.',
-        answer: ['pretends to care', 'pretends it cares', 'pretends to be interested', 'acts like it cares', 'fakes interest', 'feigns interest', 'seems to care', 'appears to care'],
+        answer: ['pretends to care', 'pretends it cares', 'pretends to be interested', 'acts like it cares', 'fakes interest', 'feigns interest', 'seems to care', 'appears to care', 'pretends that it cares', 'pretends to be caring', 'pretends to show interest', 'feigns concern', 'fakes concern', 'pretends to be concerned', 'acts interested', 'acts concerned', 'seems interested', 'appears interested', 'seems to be interested', 'appears to be interested'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'There is also something uncomfortable about a machine pretending to care.',
@@ -309,7 +309,7 @@ export const sets: ReadingSet[] = [
       {
         id: '8',
         prompt: 'Tekst 2: In the writer’s opinion, instead of a cleverer gadget, what older people need most is more ___.',
-        answer: ['time from human beings', 'time from people', 'time from humans', 'time with people', 'time with human beings', 'time with humans', 'human contact', 'human time', 'attention from people', 'attention from humans'],
+        answer: ['time from human beings', 'time from people', 'time from humans', 'time with people', 'time with human beings', 'time with humans', 'human contact', 'human time', 'attention from people', 'attention from humans', 'time with other people', 'time from other people', 'human attention', 'human company', 'contact with people', 'contact with other people', 'contact with human beings', 'human interaction', 'interaction with people', 'interaction with other people', 'human companionship', 'time with real people'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'What older people need most is not a cleverer gadget but more time from human beings',

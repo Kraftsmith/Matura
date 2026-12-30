@@ -66,7 +66,7 @@ export const stimulus: StimulusTask = {
   ],
   options: [
     { image: '/images/stimulus/zywienie-a.webp', alt: 'Stoisko z domowymi ciastami i ciasteczkami, przy którym uczniowie obsługują kupujących.' },
-    { image: '/images/stimulus/zywienie-b.webp', alt: 'Stoisko z koktajlami i sałatkami owocowymi, przy którym uczeń przygotowuje napój w blenderze.' },
+    { image: '/images/stimulus/zywienie-b.webp', alt: 'Stoisko z koktajlami i sałatkami owocowymi, przy którym uczennica nalewa koktajl do kubka, a uczeń przygotowuje sałatki.' },
     { image: '/images/stimulus/zywienie-c.webp', alt: 'Stoisko z gorącą pizzą w kawałkach i napojami, przed którym stoi kolejka głodnych uczniów.' },
   ],
   questions: [

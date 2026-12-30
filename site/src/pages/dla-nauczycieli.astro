@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { appLink, allModules, totals } from '../lib/content';
+import { appLink, allModules, plural, totals } from '../lib/content';
 import { formatPrice, planById } from '@app/data/access';
 
 const student = planById('student')!;
@@ -16,7 +16,7 @@ const crumbs = [{ name: 'Dla nauczycieli', href: '/dla-nauczycieli' }];
     <li><strong>Kalendarz zajęć.</strong> Zajęcia pojedyncze i cykliczne, indywidualne i grupowe; po zajęciach odnotowujesz, czy się odbyły i co robiliście.</li>
     <li><strong>Zadania domowe z linkami.</strong> Każdy tekst, ćwiczenie i test ma własny adres. Zadanie z linkiem zalicza się samo, gdy uczeń je zrobi; zadania spoza serwisu uczeń odhacza sam.</li>
     <li><strong>Fiszki od nauczyciela.</strong> W trakcie lekcji online zaznaczasz słowo w tekście i dodajesz je do talii ucznia; pojawia się u niego w kilkanaście sekund.</li>
-    <li><strong>Materiały.</strong> {totals.words} słów, {totals.texts} tekstów z lukami, {totals.exercises} ćwiczeń środków językowych, reguły z testami, opis ilustracji i zadania pisemne w {allModules.length} modułach.</li>
+    <li><strong>Materiały.</strong> {plural(totals.cards, 'fiszka', 'fiszki', 'fiszek')}, {plural(totals.texts, 'tekst', 'teksty', 'tekstów')} z lukami, {plural(totals.exercises, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')} środków językowych, reguły z testami, opis ilustracji i zadania pisemne w {allModules.length} modułach.</li>
   </ul>
 
   <h2>Czego nie ma</h2>

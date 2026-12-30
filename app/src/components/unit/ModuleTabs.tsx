@@ -2,7 +2,7 @@ import React from 'react';
 import type { Flashcard, MaturaModule } from '../../types';
 import { unitsOf } from '../../units';
 import { useSettings } from '../../useSettings';
-import { buttonClass } from '../ui';
+import { buttonClass, ContentPicture } from '../ui';
 import { WordList } from './WordList';
 
 /** The "Lekcje" tab of a module: a card for each lesson (§5.1). */
@@ -17,7 +17,7 @@ export const UnitsTab: React.FC<{ module: MaturaModule }> = ({ module }) => {
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(270px,1fr))] gap-5">
         {unitsOf(module.id).map((unit, i) => (
           <li key={unit.id} className="card flex flex-col overflow-hidden">
-            <img src={unit.image.src} alt={unit.image.altPl} className="aspect-[2/1] w-full object-cover" />
+            <ContentPicture src={unit.image.src} alt={unit.image.altPl} className="aspect-[2/1] w-full object-cover" />
             <div className="flex flex-1 flex-col gap-2 p-5">
               <p className="text-sm leading-5 text-ink-2">{t('unit.number', { n: i + 1 })}</p>
               <h3 className="text-xl leading-7 font-semibold text-ink">{unit.titlePl}</h3>

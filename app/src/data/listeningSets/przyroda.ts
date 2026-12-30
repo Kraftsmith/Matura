@@ -53,7 +53,7 @@ export const sets: ListeningSet[] = [
       {
         id: '1',
         prompt: 'Watch the birds for ___ at any time during the weekend.',
-        answer: ['one hour', 'an hour', '1 hour', '60 minutes', 'sixty minutes', 'one hour only', 'just one hour', 'just an hour', 'just 1 hour', 'only one hour', 'only an hour', 'only 1 hour'],
+        answer: ['one hour', 'an hour', '1 hour', '60 minutes', 'sixty minutes', 'one hour only', 'just one hour', 'just an hour', 'just 1 hour', 'only one hour', 'only an hour', 'only 1 hour', 'only sixty minutes', 'only 60 minutes', 'just sixty minutes', 'just 60 minutes', 'exactly one hour', 'exactly an hour', 'a full hour', 'one full hour', 'a whole hour', 'one whole hour'],
         answerLanguage: 'en',
         maxWords: 3,
         strict: true,
@@ -91,7 +91,7 @@ export const sets: ListeningSet[] = [
       {
         id: '4',
         prompt: 'The most common bird last year: the ___',
-        answer: ['house sparrow', 'sparrow', 'house sparrows', 'sparrows'],
+        answer: ['house sparrow', 'sparrow',],
         answerLanguage: 'en',
         maxWords: 2,
         evidence: 'The most common bird in our count was the house sparrow',
@@ -201,15 +201,15 @@ export const sets: ListeningSet[] = [
         prompt: 'What is Harry’s attitude towards the wolves?',
         options: [
           'He wants them to be removed from the area.',
-          'He accepts them but feels the costs are unfairly shared.',
           'He is not worried because he gets compensation.',
           'He thinks they are less dangerous than people say.',
+          'He accepts them but feels the costs are unfairly shared.',
         ],
-        answer: 'B',
+        answer: 'D',
         evidence: 'But the people who decided to protect them should share the cost, not leave it all to us.',
         explanation: {
-          pl: 'Harry nie chce pozbyć się wilków („I’m not saying wolves shouldn’t be here”), ale uważa, że koszty ponoszą tylko rolnicy (II.3). Odszkodowanie przyszło po ośmiu miesiącach, więc C nie pasuje.',
-          ru: 'Гарри не против волков, но считает, что расплачиваются только фермеры. Компенсация пришла через восемь месяцев, поэтому C не подходит.',
+          pl: 'Harry nie chce pozbyć się wilków („I’m not saying wolves shouldn’t be here”), ale uważa, że koszty ponoszą tylko rolnicy (II.3). Odszkodowanie przyszło po ośmiu miesiącach, więc B nie pasuje.',
+          ru: 'Гарри не против волков, но считает, что расплачиваются только фермеры. Компенсация пришла через восемь месяцев, поэтому B не подходит.',
         },
       },
       {
@@ -217,12 +217,12 @@ export const sets: ListeningSet[] = [
         recordingId: 'prz-sl-2-r3',
         prompt: 'Where is the guide speaking?',
         options: [
-          'At the entrance to the reserve, before the walk.',
           'On a path in the reserve, during a walk.',
+          'At the entrance to the reserve, before the walk.',
           'In a visitor centre, in front of a map.',
           'On a boat, during a river trip.',
         ],
-        answer: 'B',
+        answer: 'A',
         evidence: 'You might notice that the path we’ve been following isn’t where the map at the entrance shows it.',
         explanation: {
           pl: 'Grupa jest już na ścieżce, a za chwilę przejdzie przez kładkę (II.4, miejsce). Mapa przy wejściu jest tylko wspomniana.',
@@ -233,8 +233,8 @@ export const sets: ListeningSet[] = [
         id: '6',
         recordingId: 'prz-sl-2-r3',
         prompt: 'What does the guide suggest about the “No swimming” sign?',
-        options: ['Swimming is allowed in some parts of the reserve.', 'Visitors must obey the rule.', 'The sign was put up by mistake.', 'The water is too cold for swimming.'],
-        answer: 'B',
+        options: ['Swimming is allowed in some parts of the reserve.', 'The sign was put up by mistake.', 'Visitors must obey the rule.', 'The water is too cold for swimming.'],
+        answer: 'C',
         evidence: 'That’s not a suggestion.',
         explanation: {
           pl: '„That’s not a suggestion” znaczy, że to nie prośba, tylko zakaz, którego trzeba przestrzegać (II.9, informacja wyrażona pośrednio).',

@@ -110,8 +110,8 @@ export const sets: ListeningSet[] = [
         id: '4',
         recordingId: 'kul-sl-1-r2',
         prompt: 'The speaker wants listeners to',
-        options: ['visit the gallery on a Monday.', 'let the gallery copy their old photos.', 'buy copies of the photos in the exhibition.'],
-        answer: 'B',
+        options: ['visit the gallery on a Monday.', 'buy copies of the photos in the exhibition.', 'let the gallery copy their old photos.'],
+        answer: 'C',
         evidence: 'If you have old family photos of the town at home, the gallery wants to see them. Bring them in any Saturday morning, the staff will scan them and give them straight back to you',
         explanation: {
           pl: 'Prowadząca zachęca, żeby przynieść stare zdjęcia: galeria je zeskanuje i od razu odda (II.3, intencja nadawcy). W poniedziałki galeria jest zamknięta.',
@@ -122,8 +122,8 @@ export const sets: ListeningSet[] = [
         id: '5',
         recordingId: 'kul-sl-1-r3',
         prompt: 'Why did Zoe start writing stories?',
-        options: ['Her English teacher gave the class a writing project.', 'She wanted to make her brother interested in books.', 'She hoped to sell them to a publisher.'],
-        answer: 'B',
+        options: ['She wanted to make her brother interested in books.', 'Her English teacher gave the class a writing project.', 'She hoped to sell them to a publisher.'],
+        answer: 'A',
         evidence: 'My little brother refused to read anything, so I began writing short funny stories',
         explanation: {
           pl: 'Brat nie chciał niczego czytać, więc Zoe pisała dla niego zabawne opowiadania. Nauczycielka przeczytała je dopiero później i poradziła wysłać je do wydawnictwa.',
@@ -134,8 +134,8 @@ export const sets: ListeningSet[] = [
         id: '6',
         recordingId: 'kul-sl-1-r3',
         prompt: 'What does Zoe say about the changes the publisher asked for?',
-        options: ['She refused to make them.', 'She now thinks they improved the book.', 'They made the book much longer.'],
-        answer: 'B',
+        options: ['She refused to make them.', 'They made the book much longer.', 'She now thinks they improved the book.'],
+        answer: 'C',
         evidence: 'That was painful, but they were right. The book is much better now.',
         explanation: {
           pl: 'Skracanie było bolesne, ale Zoe przyznaje, że wydawnictwo miało rację. Książka stała się krótsza, nie dłuższa: wycięła około pięćdziesięciu stron.',
@@ -231,8 +231,8 @@ export const sets: ListeningSet[] = [
         answer: 'B',
         evidence: 'I don’t want somebody else’s faces replacing them.',
         explanation: {
-          pl: 'Mówiąca nie pójdzie na film, bo nie chce, żeby twarze aktorów zastąpiły jej własne wyobrażenie bohaterów (II.9, odmowa wyrażona pośrednio: „thanks, but no thanks”). Nie krytykuje ekranizacji w ogóle, więc F nie pasuje.',
-          ru: 'Она не пойдёт на фильм, чтобы лица актёров не заменили её собственное представление о героях. Экранизации в целом она не критикует, поэтому F не подходит.',
+          pl: 'Mówiąca nie pójdzie na film, bo nie chce, żeby twarze aktorów zastąpiły jej własne wyobrażenie bohaterów (II.9, odmowa wyrażona pośrednio: „thanks, but no thanks”). Nie wspomina o bestsellerach ani o tym, jak studia wybierają książki do ekranizacji, więc F nie pasuje.',
+          ru: 'Она не пойдёт на фильм, чтобы лица актёров не заменили её собственное представление о героях. Она не говорит ни о бестселлерах, ни о том, как студии выбирают книги для экранизации, поэтому F не подходит.',
         },
       },
       {

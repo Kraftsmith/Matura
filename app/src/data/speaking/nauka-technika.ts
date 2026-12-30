@@ -19,7 +19,7 @@ export const rolePlay: RolePlayTask = {
     { element: 1, text: "But what about your parents? They'll be worried if they can't contact you." },
     { text: "Hmm, I'm not sure that's enough. My mum wants to hear from me every day." },
     { element: 2, text: "And what are you going to do in your free time? Without a phone you'll be bored." },
-    { element: 3, text: "Still, a whole week offline won't be easy. What problems do you think you might have?" },
+    { element: 3, text: "Still, a whole week without your phone won't be easy. What problems do you think you might have?" },
     { text: 'And what about finding your way around? You always use maps on your phone.' },
     { text: 'What do you mean exactly? Can you explain that a bit more?' },
     { text: "Fair enough, it sounds like you've thought of everything. I'm curious whether you'll make it!" },
@@ -51,7 +51,7 @@ export const rolePlay: RolePlayTask = {
       speaker: 'candidate',
       text: "Not at all! I want to read the English novel I brought with me, and I'd like to go swimming more often. We could also play board games with the others in the evenings. It's a much better way to practise English than watching videos.",
     },
-    { speaker: 'examiner', text: "Still, a whole week offline won't be easy. What problems do you think you might have?" },
+    { speaker: 'examiner', text: "Still, a whole week without your phone won't be easy. What problems do you think you might have?" },
     {
       speaker: 'candidate',
       text: "Well, I might miss some messages about parties or trips. Could you tell me if anything important comes up in our group chat? And I'll probably reach for my phone a hundred times a day out of habit.",

@@ -2,7 +2,7 @@
 import Topic from '../../layouts/Topic.astro';
 import AccessWall from '../../components/AccessWall.astro';
 import TopicUnits from '../../components/TopicUnits.astro';
-import { EXERCISE_TYPE_LABEL, accessOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, paragraphHtml, textsOf, topicPath } from '../../lib/content';
+import { EXERCISE_TYPE_LABEL, accessOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, paragraphHtml, textsOf, topicPath, plural } from '../../lib/content';
 
 export const getStaticPaths = () => allModules.map((m) => ({ params: { id: m.id }, props: { moduleId: m.id } }));
 
@@ -16,13 +16,13 @@ const firstText = texts[0];
 const firstRule = m.grammarRules[0];
 const words = m.vocabularyList.slice(0, 12);
 const title = `${m.titlePl}: słownictwo, gramatyka i ćwiczenia na maturę z angielskiego`;
-const description = `Moduł „${m.titlePl}” według Informatora CKE: ${c.words} słów z przykładami, ${c.texts} tekstów z lukami, ${c.exercises} ćwiczeń środków językowych, opis ilustracji w 6 krokach. ${open ? 'Cały moduł bez logowania.' : 'Pełny dostęp.'}`;
+const description = `Moduł „${m.titlePl}” według podstawy programowej: ${plural(c.cards, 'fiszka', 'fiszki', 'fiszek')} z przykładami, ${plural(c.texts, 'tekst', 'teksty', 'tekstów')} z lukami, ${plural(c.exercises, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')} środków językowych, opis ilustracji z pytaniami. ${open ? 'Cały moduł bez logowania.' : 'Pełny dostęp.'}`;
 ---
 
 <Topic moduleId={moduleId} title={title} description={description}>
   <div class="paywall-teaser space-y-6">
     <section class="card p-6">
-      <h2 class="text-xl font-bold">Czego wymaga CKE w tym zakresie</h2>
+      <h2 class="text-xl font-bold">Co obejmuje ten moduł</h2>
       <ul class="mt-3 grid gap-2 sm:grid-cols-2">
         {m.subtopics.map((s) => (
           <li class="flex gap-2 text-ink-2"><span class="text-primary" aria-hidden="true">•</span>{s}</li>
@@ -36,7 +36,7 @@ const description = `Moduł „${m.titlePl}” według Informatora CKE: ${c.word
     <section class="card p-6">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="text-xl font-bold">Słownictwo</h2>
-        <a href={topicPath(moduleId, 'slownictwo')} class="text-sm font-semibold text-primary hover:underline">Pełna lista: {c.words} słów →</a>
+        <a href={topicPath(moduleId, 'slownictwo')} class="text-sm font-semibold text-primary hover:underline">Pełna lista słów →</a>
       </div>
       <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {words.map((w) => (
@@ -98,7 +98,7 @@ const description = `Moduł „${m.titlePl}” według Informatora CKE: ${c.word
     <section class="card p-6">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="text-xl font-bold">Opis ilustracji</h2>
-        <a href={topicPath(moduleId, 'opis-ilustracji')} class="text-sm font-semibold text-primary hover:underline">Sześć kroków i pytania →</a>
+        <a href={topicPath(moduleId, 'opis-ilustracji')} class="text-sm font-semibold text-primary hover:underline">Opis i pytania →</a>
       </div>
       <div class="mt-3 grid gap-4 sm:grid-cols-[200px_1fr]">
         <img src={m.pictureDescriptions[0].imageSrc} alt={m.pictureDescriptions[0].imageAlt} width="600" height="400" loading="lazy" class="aspect-[3/2] w-full rounded-lg object-cover" />

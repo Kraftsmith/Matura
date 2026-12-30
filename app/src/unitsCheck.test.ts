@@ -69,7 +69,7 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
     const only = { 'miejsce-zamieszkania': unitsByModule['miejsce-zamieszkania'] };
     expect(validateUnits(only, ['miejsce-zamieszkania'])).toEqual({ errors: [], warnings: [] });
     const module = allModules.find((m) => m.id === 'miejsce-zamieszkania')!;
-    expect(unitsOf('miejsce-zamieszkania').map((u) => unitDeck('miejsce-zamieszkania', u, module.flashcards).length)).toEqual([30, 30, 30]);
+    expect(unitsOf('miejsce-zamieszkania').map((u) => unitDeck('miejsce-zamieszkania', u, module.flashcards).length)).toEqual([30, 31, 30]);
   });
 
   it('has nothing missing in Edukacja but the pictures and recordings, before it is marked as complete', () => {

@@ -1,5 +1,5 @@
 ---
-title: "Słowotwórstwo na maturze: jedna zasada, która zamyka jedną trzecią zadań"
+title: "Słowotwórstwo na maturze: jedna zasada do każdej luki"
 description: "Zadanie ze słowotwórstwa nie sprawdza, czy znasz słowo. Sprawdza, czy widzisz, jakiej części mowy brakuje w zdaniu. Jak to czytać."
 date: 2026-11-09
 tags: ["struktura-jezyka", "srodki-jezykowe"]
@@ -7,7 +7,7 @@ atomId: "structure-wordformation-01"
 practice: { label: "Ćwicz słowotwórstwo w module „Człowiek”", href: "/tematy/czlowiek/gramatyka/test" }
 ---
 
-Zadanie wygląda tak: zdanie z luką i słowo w nawiasie wielkimi literami. `She is a very ___ person. (RELY)` Większość uczniów patrzy na słowo i próbuje przypomnieć sobie jego formy. To odwrotna kolejność.
+Zadanie wygląda tak: zdanie z luką i słowo w nawiasie wielkimi literami. `She is a very ___ person: you can always count on her. (RELY)` Większość uczniów patrzy na słowo i próbuje przypomnieć sobie jego formy. To odwrotna kolejność.
 
 ## Najpierw zdanie, potem słowo
 
@@ -16,7 +16,7 @@ Luka ma swoje miejsce w zdaniu, a to miejsce wymaga konkretnej części mowy. Pr
 Trzy pytania w tej kolejności:
 
 1. **Jaka część mowy** pasuje do luki? (rzeczownik, czasownik, przymiotnik, przysłówek)
-2. **Czy znaczenie jest twierdzące, czy przeczące?** Jeśli zdanie mówi o czymś negatywnym, brakuje przedrostka: `un-`, `in-`, `im-`, `dis-`, `ir-`.
+2. **Czy znaczenie jest twierdzące, czy przeczące?** Jeśli słowo w luce ma znaczyć „nie…”, zwykle brakuje przedrostka: `un-`, `in-`, `im-`, `dis-`, `ir-`. Czasem przeczenie daje końcówka `-less`: `careless`.
 3. **Liczba pojedyncza czy mnoga**, jeśli to rzeczownik?
 
 Dopiero teraz budujesz formę: `RELY` → przymiotnik → `reliable`. Jeśli zdanie brzmiało `He is so ___ that nobody trusts him`, odpowiedź to `unreliable`.
@@ -33,7 +33,7 @@ Dopiero teraz budujesz formę: `RELY` → przymiotnik → `reliable`. Jeśli zda
 
 Dwie pułapki, które kosztują najwięcej punktów: zgubione przeczenie i zły przysłówek (`good` → `well`, `hard` → `hard`, nie `hardly`).
 
-## Dlaczego to zamyka tyle zadań
+## Dlaczego jedna zasada wystarcza
 
 Bo zadań ze słowotwórstwa nie da się „wykuć”: słów jest za dużo. Ale schemat jest jeden i działa z każdym słowem, także takim, którego nie znasz. Wystarczy przeczytać zdanie jak konstrukcję, a nie jak listę słów.
 

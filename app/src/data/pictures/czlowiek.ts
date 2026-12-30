@@ -57,7 +57,7 @@ export const stationPicture: PictureDescriptionData = {
       questionNumber: 1,
       questionText: 'Why do you think the people in the picture are so happy?',
       questionTextPl: 'Jak myślisz, dlaczego osoby na ilustracji są takie szczęśliwe?', questionTextRu: 'Как ты думаешь, почему люди на картинке так счастливы?',
-      hints: ['Who they might be to each other', 'How long they haven’t seen each other'],
+      hints: ['Who they might be to each other', 'How long it is since they last met'],
       usefulPhrases: ['They haven’t seen each other for a long time.', 'They are going on a trip together.'],
       modelAnswer: 'I think they are old friends who haven’t seen each other for years. They are both smiling, and she can’t wait to hug him.',
     },

@@ -23,9 +23,9 @@ Mniej, niż myślisz, jeśli są to właściwe słowa: słownictwo z podtematów
 
 ## Prosty tygodniowy plan
 
-- **Dzień 1–2:** przeczytaj tekst z tematu, zaznacz słowa, których nie znasz, zrób z nich fiszki.
+- **Dzień 1–2:** przeczytaj tekst z modułu, zaznacz słowa, których nie znasz, zrób z nich fiszki.
 - **Dzień 3:** przejrzyj fiszki; te, które pamiętasz, oznacz „umiem”, resztę „powtórz”.
-- **Dzień 4–5:** rozwiąż ćwiczenia z tego tematu: luki w tekście, środki językowe. Tu słowa wracają w nowych zdaniach.
+- **Dzień 4–5:** rozwiąż ćwiczenia z tego modułu: luki w tekście, środki językowe. Tu słowa wracają w nowych zdaniach.
 - **Dzień 6:** powtórka tylko tego, co „powtórz”.
 - **Dzień 7:** napisz lub powiedz coś na temat tygodnia, używając pięciu nowych słów.
 

@@ -272,7 +272,7 @@ const czlowiek: ListeningSet[] = [
       {
         id: '1',
         prompt: 'First meeting: Thursday at ___ in the library',
-        answer: ['half past two', 'half past 2', '2:30', '2.30', '14:30', '14.30', 'two thirty', 'half two', '2:30 pm', '2.30 pm', '2:30pm', '2.30pm', '2:30 p.m.', '2.30 p.m.', 'half past two in the afternoon', '2:30 in the afternoon'],
+        answer: ['half past two', 'half past 2', '2:30', '2.30', '14:30', '14.30', 'two thirty', 'half two', '2:30 pm', '2.30 pm', '2:30pm', '2.30pm', '2:30 p.m.', '2.30 p.m.', 'half past two in the afternoon', '2:30 in the afternoon', '2.30 in the afternoon', 'half past 2 in the afternoon', 'half two in the afternoon', 'two thirty in the afternoon', 'half past two pm', 'half past two p.m.', 'two thirty pm', 'two thirty p.m.', 'half two pm', 'half two p.m.'],
         strict: true,
         evidence: 'come to the first meeting this Thursday at half past two in the library',
         explanation: { pl: '„Half past two” to wpół do trzeciej, czyli 14:30, a nie 15:30.', ru: '«Half past two» — половина третьего, то есть 14:30, а не 15:30.' },
@@ -280,7 +280,7 @@ const czlowiek: ListeningSet[] = [
       {
         id: '2',
         prompt: 'Bring: a ___ for your buddy card',
-        answer: ['recent photo', 'recent photograph', 'recent picture', 'photo', 'photograph', 'picture', 'new photo', 'current photo', 'photo of yourself', 'recent photo of yourself', 'picture of yourself'],
+        answer: ['recent photo', 'recent photograph', 'recent picture', 'photo', 'photograph', 'picture', 'new photo', 'current photo', 'photo of yourself', 'recent photo of yourself', 'picture of yourself', 'photograph of yourself', 'recent photograph of yourself', 'recent picture of yourself', 'photo of you', 'photograph of you', 'picture of you', 'recent photo of you', 'recent photograph of you', 'recent picture of you', 'new photograph', 'new picture', 'current photograph', 'up-to-date photo', 'up-to-date photograph'],
         evidence: 'Please bring a recent photo for your buddy card.',
         explanation: { pl: 'W nagraniu: „a recent photo”, czyli aktualne zdjęcie do karty.', ru: 'В записи: «a recent photo» — недавнее фото для карточки.' },
       },

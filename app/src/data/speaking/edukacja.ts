@@ -64,7 +64,7 @@ export const rolePlay: RolePlayTask = {
     },
     {
       speaker: 'examiner',
-      text: 'Fine. Would you prefer to study in the classroom or online? The online course is a bit cheaper.',
+      text: 'Yes, we have a group on Saturday mornings. Would you prefer to study in the classroom or online? The online course is a bit cheaper.',
     },
     {
       speaker: 'candidate',

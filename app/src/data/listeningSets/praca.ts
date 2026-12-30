@@ -56,7 +56,7 @@ export const sets: ListeningSet[] = [
         maxWords: 2,
         evidence: 'What we’re really looking for is people to work in the restaurant, serving breakfast and dinner.',
         explanation: {
-          pl: 'W kuchni nikogo nie potrzebują, a przy basenie są tylko dwie albo trzy prace. Najwięcej osób szukają do restauracji.',
+          pl: 'W kuchni nikogo nie potrzebują, a przy basenie są tylko dwa albo trzy miejsca pracy. Najwięcej osób szukają do restauracji.',
           ru: 'На кухню никого не берут, у бассейна всего два-три места. Больше всего людей нужно в ресторан.',
         },
       },
@@ -76,7 +76,7 @@ export const sets: ListeningSet[] = [
       {
         id: '4',
         prompt: 'To apply, send your CV and a ___ (max. one minute)',
-        answer: ['video', 'short video', 'video clip', 'short video clip', 'film', 'short film', 'clip', 'video recording', 'short video recording', 'one-minute video'],
+        answer: ['video', 'short video', 'video clip', 'short video clip', 'film', 'short film', 'clip', 'video recording', 'short video recording', 'one-minute video', 'short clip', 'brief video', 'brief film', 'brief clip', 'one-minute film', 'one-minute clip', '60-second video', 'sixty-second video'],
         answerLanguage: 'en',
         maxWords: 3,
         evidence: 'Send us your CV and a short video, no longer than a minute',
@@ -158,8 +158,8 @@ export const sets: ListeningSet[] = [
         answer: 'A',
         evidence: 'But between you and me, the team were very impressed.',
         explanation: {
-          pl: 'Rob nie składa oferty wprost, ale daje do zrozumienia, że zespół był pod wrażeniem, więc Ania ma duże szanse (II.9). Kierownik jest nieobecny, nie miał jeszcze zdania, więc B nie pasuje.',
-          ru: 'Роб прямо не предлагает работу, но даёт понять, что команда впечатлена, значит, шансы у Ани большие. Менеджер отсутствует, поэтому B не подходит.',
+          pl: 'Rob nie składa oferty wprost, ale daje do zrozumienia, że zespół był pod wrażeniem, więc Ania ma duże szanse (II.9). Rob przekazuje dobrą opinię zespołu, a o złym wrażeniu nikt nie mówi, więc B nie pasuje. Nieobecność kierownika wyjaśnia tylko, dlaczego nie ma jeszcze decyzji.',
+          ru: 'Роб прямо не предлагает работу, но даёт понять, что команда впечатлена, значит, шансы у Ани большие. Роб передаёт хороший отзыв команды, о плохом впечатлении речи нет, поэтому B не подходит. Отсутствие менеджера объясняет только, почему решения ещё нет.',
         },
       },
       {
@@ -182,7 +182,7 @@ export const sets: ListeningSet[] = [
         answer: 'B',
         evidence: 'Handing in my notice was absolutely terrifying, but there was a little voice in my head saying: if not now, when?',
         explanation: {
-          pl: 'Odejście było „terrifying”, ale Clara była zdecydowana: „if not now, when?” (II.3). A nie pasuje: lubiła tę pracę i była w niej dobra.',
+          pl: 'Odejście było „terrifying”, ale Clara była zdecydowana: „if not now, when?” (II.3). A nie pasuje: nie była w tej pracy nieszczęśliwa i była w niej dobra.',
           ru: 'Уходить было страшно, но Клара была настроена решительно. A не подходит: она не была несчастна на той работе.',
         },
       },

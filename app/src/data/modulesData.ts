@@ -57,7 +57,7 @@ const baseModules: MaturaModule[] = [
         front: 'cramped',
         phonetic: '/kræmpt/',
         partOfSpeech: 'adjective',
-        backMeaningPl: 'ciasny, stłoczony', backMeaningRu: 'тесный, набитый',
+        backMeaningPl: 'ciasny', backMeaningRu: 'тесный, набитый',
         backMeaningEn: 'not having enough space or room for movement',
         exampleSentence: 'They lived in a cramped studio flat before buying a house.',
         category: 'Wyposażenie i opis'
@@ -89,7 +89,7 @@ const baseModules: MaturaModule[] = [
         partOfSpeech: 'phrasal_verb',
         backMeaningPl: 'przekształcić w (np. strych na sypialnię)', backMeaningRu: 'переоборудовать в (напр. чердак в спальню)',
         backMeaningEn: 'to change something so that it can have a different use',
-        exampleSentence: 'We plan to convert the dusty attic into a cozy guest bedroom.',
+        exampleSentence: 'We plan to convert the dusty attic into a cosy guest bedroom.',
         category: 'Remont'
       },
       ...homeFlashcards
@@ -118,31 +118,31 @@ const baseModules: MaturaModule[] = [
           stepName: 'Atmosphere',
           stepNamePl: 'Klimat i wygoda', stepNameRu: 'Атмосфера и уют',
           description: 'Opis atmosfery panującej we wnętrzu (przytulne, funkcjonalne).',
-          recommendedPhrases: ['The space looks exceptionally cozy, welcoming, and tidy...'],
-          modelExample: 'The atmosphere looks very cozy and homey, striking a balance between modern aesthetics and practical convenience.'
+          recommendedPhrases: ['The space looks exceptionally cosy, welcoming and tidy...'],
+          modelExample: 'The atmosphere looks very cosy and homely, striking a balance between modern aesthetics and practical convenience.'
         }
       ],
       examQuestions: [
         {
           questionNumber: 1,
-          questionText: 'Would you prefer to live in a modern apartment in a city center or a detached house in the countryside? Why?',
-          questionTextPl: 'Czy wolał(a)byś mieszkać w nowoczesnym apartamencie w centrum miasta, czy w domu jednorodzinnym na wsi? Dlaczego?', questionTextRu: 'Ты предпочёл(ла) бы жить в современной квартире в центре города или в частном доме за городом? Почему?',
+          questionText: 'Would you prefer to live in a modern apartment in a city centre or a detached house in the countryside? Why?',
+          questionTextPl: 'Czy wolał(a)byś mieszkać w nowoczesnym mieszkaniu w centrum miasta, czy w domu jednorodzinnym na wsi? Dlaczego?', questionTextRu: 'Ты бы хотел(а) жить в современной квартире в центре города или в частном доме за городом? Почему?',
           hints: ['Commuting and infrastructure vs quietness and fresh air', 'Maintenance and costs'],
-          usefulPhrases: ['I would personally lean towards...', 'While city centers offer vibrant life...'],
-          modelAnswer: 'I would definitely prefer living in a city center apartment. Having schools, shops, and public transport within walking distance saves countless hours each week, even if city apartments are somewhat smaller.'
+          usefulPhrases: ['I would personally lean towards...', 'While city centres offer a vibrant life...'],
+          modelAnswer: 'I would definitely prefer living in a city centre flat. Having schools, shops, and public transport within walking distance saves countless hours each week, even if city flats are somewhat smaller.'
         },
         {
           questionNumber: 2,
-          questionText: 'Tell me about a renovation or furniture redecoration you or your family carried out.',
-          questionTextPl: 'Opowiedz o remoncie lub przemeblowaniu, które przeprowadzałeś/aś wraz z rodziną.', questionTextRu: 'Расскажи о ремонте или перестановке, которые вы делали вместе с семьёй.',
+          questionText: 'Tell me about a time when you or your family renovated a room or rearranged the furniture.',
+          questionTextPl: 'Opowiedz o sytuacji, kiedy Ty lub Twoja rodzina remontowaliście pokój albo przestawialiście meble.', questionTextRu: 'Расскажи о случае, когда ты или твоя семья ремонтировали комнату или переставляли мебель.',
           hints: ['What room was changed', 'Painting walls, assembling furniture', 'Final result'],
           usefulPhrases: ['Last year, we decided to give my room a makeover...', 'It was exhausting but deeply rewarding...'],
           modelAnswer: 'Last spring, my parents and I decided to renovate our living room. We spent a whole weekend repainting the walls light grey and assembling a new bookcase. Although it was tiring, the room now feels much brighter and more spacious.'
         },
         {
           questionNumber: 3,
-          questionText: 'Why do so many young adults choose to share a flat with roommates instead of renting alone?',
-          questionTextPl: 'Dlaczego tak wielu młodych dorosłych decyduje się na wynajem mieszkania ze współlokatorami?', questionTextRu: 'Почему так много молодых людей решают снимать жильё с соседями?',
+          questionText: 'Why do so many young adults choose to share a flat with flatmates instead of renting alone?',
+          questionTextPl: 'Dlaczego tak wielu młodych dorosłych decyduje się na wynajem mieszkania ze współlokatorami zamiast mieszkać samemu?', questionTextRu: 'Почему так много молодых людей решают снимать жильё с соседями, а не в одиночку?',
           hints: ['Financial burden of sky-high rents and utilities', 'Loneliness vs social companionship'],
           usefulPhrases: ['The primary driver is undeniably financial...', 'Splitting utility bills relieves pressure...'],
           modelAnswer: 'The primary reason is undoubtedly financial. Sharing a flat allows young people to split steep monthly rents, internet bills, and utilities. In addition, living with peers prevents loneliness when moving away from home.'
@@ -158,8 +158,8 @@ const baseModules: MaturaModule[] = [
         sentencePrefix: 'The hotel provides comfortable ',
         sentenceSuffix: ' for over three hundred guests. (ACCOMMODATE)',
         targetWord: 'ACCOMMODATE',
-        correctAnswers: ['accommodation'],
-        explanation: 'Od czasownika "accommodate" tworzymy rzeczownik niepoliczalny "accommodation" (zakwaterowanie).',
+        correctAnswers: ['accommodation', 'accommodations'],
+        explanation: 'Od czasownika "accommodate" tworzymy rzeczownik "accommodation" (zakwaterowanie). W brytyjskim angielskim jest niepoliczalny; w amerykańskim spotyka się też "accommodations".',
         level: 'P'
       },
       {
@@ -263,7 +263,7 @@ const baseModules: MaturaModule[] = [
             polish: 'Czy blisko twojego domu są jakieś sklepy?', russian: 'Рядом с твоим домом есть магазины?'
           }
         ],
-        maturaTrap: 'Nie pomijaj „there”: „There is a table in the kitchen”, a nie „In the kitchen is a table”.'
+        maturaTrap: 'Nie pomijaj „there”: w zwykłym opisie mówimy „There is a table in the kitchen”. Dosłowne „In the kitchen is a table” brzmi nienaturalnie.'
       }
     ],
     vocabularyList: [
@@ -316,23 +316,23 @@ const baseModules: MaturaModule[] = [
     ],
     pictureDescriptions: [{
       imageSrc: '/images/matura_01_education.webp',
-      imageAlt: 'Students studying together around a wooden table in library',
+      imageAlt: 'Students laughing and working together on a laptop in a library',
       title: 'Wspólna nauka w bibliotece (Collaborative Study in Library)',
-      situation: 'Grupa licealistów przygotowuje się wspólnie do egzaminu wokół stołu w nowoczesnej bibliotece.',
+      situation: 'Grupa studentów pracuje razem przy laptopie w bibliotece i dobrze się przy tym bawi.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wprowadzenie', stepNameRu: 'Вступление',
-          description: 'Określenie grupy uczniów i miejsca nauki.',
+          description: 'Określenie grupy studentów i miejsca nauki.',
           recommendedPhrases: ['In this picture, I can see a group of students studying together...'],
-          modelExample: 'In this picture, I can see several teenage students sitting together at a wooden table in what appears to be a library.'
+          modelExample: 'In this picture, I can see several students sitting together at a table in what appears to be a library.'
         },
         {
           stepName: 'Action & Atmosphere',
           stepNamePl: 'Czynności i nastrój', stepNameRu: 'Действия и настроение',
-          description: 'Uczniowie dyskutują, robią notatki, pracują z laptopem i podręcznikami.',
-          recommendedPhrases: ['They are concentrating on an academic assignment...'],
-          modelExample: 'They are discussing an assignment, taking notes in notebooks, and looking at a laptop screen. The atmosphere seems very focused and collaborative.'
+          description: 'Studenci patrzą na ekran laptopa, rozmawiają i śmieją się.',
+          recommendedPhrases: ['They are working on a project together...'],
+          modelExample: 'They are looking at a laptop screen, talking and laughing. The atmosphere seems relaxed and friendly.'
         }
       ],
       examQuestions: [
@@ -349,8 +349,8 @@ const baseModules: MaturaModule[] = [
           questionText: 'Tell me about a school project or presentation you worked on.',
           questionTextPl: 'Opowiedz o projekcie lub prezentacji szkolnej, którą realizowałeś/aś.', questionTextRu: 'Расскажи о школьном проекте или презентации, которые ты делал(а).',
           hints: ['Subject', 'Teamwork', 'Result'],
-          usefulPhrases: ['Last semester, we were assigned a project on...', 'We divided the workload...'],
-          modelAnswer: 'Last semester, my classmates and I designed a presentation on renewable energy. We divided the research, created slides, and received the highest grade in class.'
+          usefulPhrases: ['Last term, we were assigned a project on...', 'We divided the workload...'],
+          modelAnswer: 'Last term, my classmates and I designed a presentation on renewable energy. We divided the research, created slides, and got the highest mark in the class.'
         },
         {
           questionNumber: 3,
@@ -361,7 +361,7 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'I believe paper books will continue to coexist with digital tools. Paper books reduce eye strain and help students focus without notification distractions.'
         }
       ],
-      fullModelAnswer: 'In the picture, I can see a group of young students sitting together at a wooden table in a modern study room. They are discussing an assignment, taking notes, and sharing ideas. Everyone looks involved and concentrated on teamwork. The atmosphere is very productive and supportive.'
+      fullModelAnswer: 'In the picture, I can see a group of students at a table in a library. They are looking at a laptop and laughing, so they may be working on a project or watching something funny. One of them, who has got a beard, is leaning over the table. In the background, there are shelves full of books and folders. The atmosphere is friendly and relaxed, so I think they enjoy working together.'
     }, clubPicture, libraryPicture],
     testQuestions: [
       {
@@ -382,12 +382,12 @@ const baseModules: MaturaModule[] = [
         id: 'edu-g1',
         title: 'Czasowniki modalne w przeszłości (Modals in the Past)',
         level: 'R',
-        formula: 'should have + V3 (należało było) | needn\'t have + V3 (niepotrzebnie zrobiono)',
-        ruleSummary: 'Służą do oceniania i krytykowania tego, co się wydarzyło.',
+        formula: 'should have + V3 (należało, trzeba było) | needn\'t have + V3 (niepotrzebnie zrobiono)',
+        ruleSummary: 'Służą do oceniania tego, co już się stało: coś było błędem (should have, shouldn’t have) albo było niepotrzebne (needn’t have).',
         examples: [
-          { english: 'She needn\'t have revised the whole chapter; it wasn\'t in the test.', polish: 'Niepotrzebnie powtarzała cały rozdział; nie było go w teście.', russian: 'Ей не нужно было повторять всю главу; её не было в тесте.' },
+          { english: 'She needn\'t have revised the whole chapter; it wasn\'t in the test.', polish: 'Niepotrzebnie powtarzała cały rozdział; nie było go w teście.', russian: 'Она зря повторяла всю главу: её не было в тесте.' },
           { english: 'You should have started earlier.', polish: 'Trzeba było zacząć wcześniej.', russian: 'Надо было начать раньше.' },
-          { english: 'I shouldn’t have gone to bed so late.', polish: 'Nie trzeba było kłaść się tak późno.', russian: 'Не надо было ложиться так поздно.' }
+          { english: 'I shouldn’t have gone to bed so late.', polish: 'Nie powinienem był kłaść się tak późno.', russian: 'Не надо было ложиться так поздно.' }
         ],
         lessonTitle: 'Should have, needn’t have',
         guide: modalsInThePast
@@ -398,7 +398,7 @@ const baseModules: MaturaModule[] = [
         level: 'P',
         guide: obligation,
         formula: 'must / have to + czasownik (muszę) | mustn’t + czasownik (nie wolno) | don’t have to + czasownik (nie trzeba)',
-        ruleSummary: '„Must” i „have to” wyrażają obowiązek, „mustn’t” zakaz, a „don’t have to” brak obowiązku. W przeszłości używamy „had to”, a w przyszłości „will have to”.',
+        ruleSummary: '„Must” i „have to” wyrażają obowiązek, „mustn’t” zakaz, a „don’t have to” brak obowiązku. O obowiązku w przeszłości mówimy „had to”, a o przyszłym zwykle „will have to”.',
         examples: [
           { english: 'We have to wear a uniform.', polish: 'Musimy nosić mundurki.', russian: 'Мы должны носить форму.' },
           { english: 'You mustn’t use your phone in class.', polish: 'Na lekcji nie wolno używać telefonu.', russian: 'На уроке нельзя пользоваться телефоном.' },
@@ -427,7 +427,7 @@ const baseModules: MaturaModule[] = [
         level: 'P',
         guide: ingOrTo,
         formula: 'enjoy, avoid, good at + -ing | decide, want, hope, easy + to + czasownik',
-        ruleSummary: 'O formie drugiego czasownika decyduje to, co stoi przed nim. Po enjoy, avoid, finish i po przyimkach stoi -ing, a po decide, want, hope i po przymiotnikach „to” i czasownik.',
+        ruleSummary: 'O formie drugiego czasownika decyduje to, co stoi przed nim. Po enjoy, avoid, finish i po przyimkach stoi -ing, a po decide, want, hope i po wielu przymiotnikach, np. easy, „to” i czasownik.',
         examples: [
           { english: 'I enjoy studying with music on.', polish: 'Lubię uczyć się przy muzyce.', russian: 'Я люблю заниматься под музыку.' },
           { english: 'I decided to make a study plan.', polish: 'Postanowiłem zrobić plan nauki.', russian: 'Я решил составить план занятий.' },
@@ -467,7 +467,7 @@ const baseModules: MaturaModule[] = [
         phonetic: '/miːt ˈded.laɪnz/',
         partOfSpeech: 'idiom',
         backMeaningPl: 'dotrzymywać terminów', backMeaningRu: 'соблюдать сроки',
-        backMeaningEn: 'to complete tasks or projects before the required date',
+        backMeaningEn: 'to finish tasks or projects by the required date',
         exampleSentence: 'Project managers must ensure their teams meet strict deadlines.',
         category: 'Obowiązki'
       }
@@ -501,7 +501,7 @@ const baseModules: MaturaModule[] = [
           questionTextPl: 'Opowiedz o pracy wakacyjnej lub praktykach, które podjąłeś/aś Ty lub Twój znajomy.', questionTextRu: 'Расскажи о летней подработке или стажировке, которую проходил(а) ты или твой знакомый.',
           hints: ['Role (barista, tutor, courier)', 'Gained skills', 'Earnings'],
           usefulPhrases: ['Last summer, I worked as a barista...', 'It helped me develop communication skills...'],
-          modelAnswer: 'Last summer, I worked at a local bookstore. Assisting customers and managing stock taught me customer service skills and financial responsibility.'
+          modelAnswer: 'Last summer, I worked at a local bookshop. Assisting customers and managing stock taught me customer service skills and financial responsibility.'
         },
         {
           questionNumber: 3,
@@ -519,11 +519,11 @@ const baseModules: MaturaModule[] = [
         id: 'praca-t1',
         type: 'key-word-transformation',
         prompt: 'Przekształć zdanie z użyciem słowa kluczowego (2 do 5 słów):',
-        sentencePrefix: 'The director said: "You must submit your report by Friday." (INSISTED)\nThe director ',
-        sentenceSuffix: ' by Friday.',
+        sentencePrefix: 'The director said to me: "You must submit your report by Friday." (INSISTED)\nThe director ',
+        sentenceSuffix: ' my report by Friday.',
         targetWord: 'INSISTED',
-        correctAnswers: ['insisted on submitting the report', 'insisted on our submitting the report', 'insisted that we submit the report'],
-        explanation: 'Konstrukcja: insist on + gerund (-ing) lub insist that + podmiot + bezokolicznik.',
+        correctAnswers: ['insisted that I submit', 'insisted that I should submit', 'insisted I submit', 'insisted I should submit', 'insisted on me submitting', 'insisted on my submitting'],
+        explanation: 'Raport ma złożyć ktoś inny niż dyrektor, więc trzeba tę osobę nazwać: insist that + podmiot + (should) + forma podstawowa (insisted that I submit) albo insist on + me/my + -ing (insisted on me submitting).',
         level: 'R',
         grammarRef: { topic: 'Reporting verbs: insist on + -ing', ruleId: 'praca-g1' }
       }
@@ -570,7 +570,7 @@ const baseModules: MaturaModule[] = [
       imageSrc: '/images/matura_04_family.webp',
       imageAlt: 'Family cooking dinner together',
       title: 'Rodzinne przygotowywanie obiadu (Family Cooking)',
-      situation: 'Wspólny obiad w gronie najbliższych tworzący ciepłe więzi rodzinne.',
+      situation: 'Bliscy wspólnie gotują w kuchni i rozmawiają.',
       steps: [
         {
           stepName: 'Introduction',
@@ -591,7 +591,7 @@ const baseModules: MaturaModule[] = [
         },
         {
           questionNumber: 2,
-          questionText: 'Describe a family celebration you remember with fond emotions.',
+          questionText: 'Describe a family celebration that you remember fondly.',
           questionTextPl: 'Opisz uroczystość rodzinną, którą wspominasz z ciepłymi uczuciami.', questionTextRu: 'Опиши семейный праздник, который вспоминаешь с теплотой.',
           hints: ['Anniversary or holiday', 'Joyful moments'],
           usefulPhrases: ['One event that stands out in my memory...'],
@@ -600,13 +600,13 @@ const baseModules: MaturaModule[] = [
         {
           questionNumber: 3,
           questionText: 'Do you think generation gaps between teenagers and parents are inevitable? Why?',
-          questionTextPl: 'Czy Twoim zdaniem różnice pokoleniowe między nastolatkami a rodzicami są nieuniknione? Dlaczego?', questionTextRu: 'Считаешь ли ты, что разногласия между поколениями подростков и родителей неизбежны? Почему?',
+          questionTextPl: 'Czy Twoim zdaniem różnice pokoleniowe między nastolatkami a rodzicami są nieuniknione? Dlaczego?', questionTextRu: 'Считаешь ли ты, что различия между поколениями подростков и родителей неизбежны? Почему?',
           hints: ['Different cultural influences, tech adoption'],
           usefulPhrases: ['Differences in technological habits often cause misunderstandings...'],
           modelAnswer: 'Yes, because each generation grows up in different technological and cultural realities, though open communication can bridge this gap.'
         }
       ],
-      fullModelAnswer: 'This image captures family intimacy at its best, reminding us that genuine happiness is rooted in simple shared moments.'
+      fullModelAnswer: 'In this photo, I can see three people in a modern kitchen. In the foreground, a young man in glasses and a dark apron is holding a spoon over a pot. Next to him, a young woman with long dark hair is holding a jar and smiling. In the background, another person in a blue shirt is busy at the worktop. They look relaxed and happy, so they might be family or close friends. I like this photo, because cooking together is a good way to spend time with people you love.'
     }],
     testQuestions: [
       {
@@ -615,7 +615,7 @@ const baseModules: MaturaModule[] = [
         prompt: 'Wybierz poprawną formę czasu przeszłego:',
         sentencePrefix: 'By the time my parents arrived home, we ',
         sentenceSuffix: ' the entire dinner.',
-        options: ['had already prepared', 'already prepared', 'have already prepared', 'were preparing'],
+        options: ['had already prepared', 'already prepared', 'have already prepared', 'are preparing'],
         correctAnswers: ['had already prepared'],
         explanation: 'Czynność wcześniejsza od innej czynności w przeszłości (Past Perfect: had + 3. forma).',
         level: 'P',
@@ -656,7 +656,7 @@ const baseModules: MaturaModule[] = [
         partOfSpeech: 'adjective',
         backMeaningPl: 'pożywny, zdrowy dla organizmu', backMeaningRu: 'питательный, полезный для организма',
         backMeaningEn: 'good for your health and physical well-being',
-        exampleSentence: 'A wholesome breakfast packed with fiber provides steady energy throughout the morning.',
+        exampleSentence: 'A wholesome breakfast packed with fibre provides steady energy throughout the morning.',
         category: 'Dieta i zdrowie'
       }
     ],
@@ -679,28 +679,28 @@ const baseModules: MaturaModule[] = [
           questionNumber: 1,
           questionText: 'Why are organic and locally sourced products gaining so much popularity?',
           questionTextPl: 'Dlaczego produkty ekologiczne i lokalne zyskują tak dużą popularność?', questionTextRu: 'Почему экологические и местные продукты набирают такую популярность?',
-          hints: ['Health, chemical-free, eco footprint'],
+          hints: ['Health and taste, farming methods, supporting local farmers'],
           usefulPhrases: ['Consumers are increasingly conscious of additives...'],
-          modelAnswer: 'People want to eat healthier food free from pesticides while simultaneously reducing their carbon footprint by supporting local farmers.'
+          modelAnswer: 'I think many people choose organic food because they care about how it is produced. Others buy local products because they are fresh and they want to support farmers in their area.'
         },
         {
           questionNumber: 2,
-          questionText: 'Tell me about a memorable dish you tried while traveling abroad.',
+          questionText: 'Tell me about a memorable dish you tried while travelling abroad.',
           questionTextPl: 'Opowiedz o pamiętnej potrawie, której spróbowałeś/aś podczas podróży za granicę.', questionTextRu: 'Расскажи о запоминающемся блюде, которое ты попробовал(а) в поездке за границу.',
           hints: ['Cuisine (Italian, Spanish, Asian)', 'Taste sensations'],
           usefulPhrases: ['When I visited Italy, I had authentic Neapolitan pizza...'],
-          modelAnswer: 'When I visited Italy, I tasted authentic wood-fired Neapolitan pizza with buffalo mozzarella. The freshness was incomparable to any frozen pizza.'
+          modelAnswer: 'When I visited Italy, I tasted authentic wood-fired Neapolitan pizza with buffalo mozzarella. It was much better than any frozen pizza.'
         },
         {
           questionNumber: 3,
-          questionText: 'Should energy drinks and sugary sodas be banned for minors? Why?',
-          questionTextPl: 'Czy napoje energetyczne i słodzone napoje gazowane powinny być zakazane dla nieletnich?', questionTextRu: 'Следует ли запретить энергетики и сладкие газированные напитки для несовершеннолетних?',
+          questionText: 'Do you think it was right to ban the sale of energy drinks to people under 18? Why?',
+          questionTextPl: 'Czy słusznie zakazano sprzedaży napojów energetycznych osobom poniżej 18 lat? Dlaczego?', questionTextRu: 'Правильно ли запретили продавать энергетики людям младше 18 лет? Почему?',
           hints: ['Cardiovascular issues, sleep deprivation, obesity'],
           usefulPhrases: ['Excessive caffeine poses cardiovascular risks...'],
           modelAnswer: 'Yes, high caffeine and sugar levels can trigger severe sleep disorders and long-term heart issues in developing teenagers.'
         }
       ],
-      fullModelAnswer: 'This image highlights the importance of making conscious, healthy dietary choices every day.'
+      fullModelAnswer: 'In this picture, I can see an open-air market on a sunny day. In the foreground, a man with grey hair is standing in front of a fruit stall. He is wearing a light blue shirt and beige trousers, and he is holding a plastic bag. There are lots of fruit and vegetables on the stalls, for example tomatoes and peaches. In the background, other people are doing their shopping under red and white umbrellas. The market looks busy and colourful. I like places like this, because the food is fresh.'
     }],
     testQuestions: [
       {
@@ -722,7 +722,7 @@ const baseModules: MaturaModule[] = [
         title: 'Quantifiers: much, many, a few vs few, a little vs little',
         level: 'P',
         formula: 'a few / few + plural countable | a little / little + uncountable',
-        ruleSummary: 'Bez rodzajnika ("few", "little") ma wydźwięk negatywny (prawie nic, za mało). Z "a" ("a few", "a little") oznacza wystarczającą, pozytywną ilość.',
+        ruleSummary: 'Bez rodzajnika „few” i „little” mają wydźwięk negatywny (mało, prawie nic). Z „a” znaczą „kilka” („a few”) i „trochę” („a little”).',
         examples: [
           { english: 'I have few ingredients left, so I cannot make a stew.', polish: 'Zostało mi niewiele składników, więc nie ugotuję gulaszu.', russian: 'У меня осталось мало ингредиентов, поэтому я не смогу приготовить рагу.' }
         ]
@@ -756,7 +756,7 @@ const baseModules: MaturaModule[] = [
     ],
     pictureDescriptions: [{
       imageSrc: '/images/matura_11_supermarket.webp',
-      imageAlt: 'Woman shopping with a cart in supermarket',
+      imageAlt: 'A woman with a trolley taking a product from a shelf in a supermarket',
       title: 'Zakupy w supermarkecie (Supermarket Shopping)',
       situation: 'Klientka robi codzienne zakupy w dziale ze świeżymi artykułami.',
       steps: [
@@ -764,8 +764,8 @@ const baseModules: MaturaModule[] = [
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
           description: 'Wprowadzenie do sceny zakupowej.',
-          recommendedPhrases: ['In this image, a shopper is pushing a cart...'],
-          modelExample: 'In this image, a shopper is walking through a brightly lit modern supermarket.'
+          recommendedPhrases: ['In this image, a shopper is standing next to her trolley...'],
+          modelExample: 'In this image, a shopper is taking a product from a shelf in a brightly lit modern supermarket.'
         }
       ],
       examQuestions: [
@@ -779,7 +779,7 @@ const baseModules: MaturaModule[] = [
         },
         {
           questionNumber: 2,
-          questionText: 'Describe a situation when you had to return a faulty product to a store or website.',
+          questionText: 'Describe a situation when you had to return a faulty product to a shop or an online shop.',
           questionTextPl: 'Opisz sytuację, gdy musiałeś/aś zwrócić wadliwy produkt do sklepu lub na stronie internetowej.', questionTextRu: 'Опиши ситуацию, когда тебе пришлось вернуть бракованный товар в магазин или на сайте.',
           hints: ['Defective item (headphones, shoes)', 'Refund or exchange'],
           usefulPhrases: ['A couple of months ago, I ordered wireless headphones that stopped charging...'],
@@ -788,13 +788,13 @@ const baseModules: MaturaModule[] = [
         {
           questionNumber: 3,
           questionText: 'Do personalized internet advertisements manipulate consumers unfairly? Why or why not?',
-          questionTextPl: 'Czy spersonalizowane reklamy internetowe w nieuczciwy sposób manipulują konsumentami?', questionTextRu: 'Манипулирует ли персонализированная интернет-реклама покупателями нечестным образом?',
+          questionTextPl: 'Czy spersonalizowane reklamy internetowe w nieuczciwy sposób manipulują konsumentami? Dlaczego?', questionTextRu: 'Манипулирует ли персонализированная интернет-реклама покупателями нечестным образом? Почему?',
           hints: ['Algorithms track search habits, impulse purchases'],
           usefulPhrases: ['Algorithms track personal browsing history to induce impulse buying...'],
           modelAnswer: 'Yes, targeted ads exploit our psychological vulnerabilities and encourage compulsive consumerism that people can ill afford.'
         }
       ],
-      fullModelAnswer: 'This image depicts everyday consumer culture and underscores how organized retail spaces influence purchasing decisions.'
+      fullModelAnswer: 'In this picture, I can see a young woman in a supermarket. She has got long brown hair and is wearing a cream jumper and jeans. She is taking a pot of yoghurt from a shelf in the fridge. In her trolley, there are some vegetables and bread. In the background, two other people are shopping. The shop looks bright and clean. I think she might be buying food for the whole week.'
     }],
     testQuestions: [
       {
@@ -802,9 +802,9 @@ const baseModules: MaturaModule[] = [
         type: 'key-word-transformation',
         prompt: 'Przekształć zdanie z użyciem słowa kluczowego (2 do 5 słów):',
         sentencePrefix: 'I regret buying this expensive designer watch. (WISH)\nI ',
-        sentenceSuffix: ' that expensive designer watch.',
+        sentenceSuffix: ' this expensive designer watch.',
         targetWord: 'WISH',
-        correctAnswers: ['wish I had not bought', "wish I hadn't bought"],
+        correctAnswers: ['wish I had not bought', "wish I hadn't bought", 'wish I had never bought', "wish I'd never bought", "wish I'd not bought", "wish that I hadn't bought", "wish that I'd never bought", "wish that I'd not bought"],
         explanation: 'Żal dotyczący przeszłości wyrażamy konstrukcją: wish + Past Perfect (had not bought).',
         level: 'R',
         grammarRef: { topic: 'wish + Past Perfect', ruleId: 'zak-g1' }
@@ -835,7 +835,7 @@ const baseModules: MaturaModule[] = [
     iconName: 'Compass',
     level: 'R',
     subtopics: ['Środki transportu i podróżowanie', 'Baza noclegowa i rezerwacje', 'Zwiedzanie i kultura podróżowania', 'Wypadki, opóźnienia i ubezpieczenia'],
-    grammarSummary: 'Past Continuous vs Past Simple, Inwersja stylistyczna (Hardly had we arrived... when; R), spójniki czasu.',
+    grammarSummary: 'Past Continuous vs Past Simple, inwersja stylistyczna (Hardly had we arrived... when; R), spójniki czasu.',
     flashcards: [
       {
         id: 'pod-1',
@@ -849,23 +849,23 @@ const baseModules: MaturaModule[] = [
       }
     ],
     pictureDescriptions: [{
-      imageSrc: '/images/matura_03_travel.webp',
-      imageAlt: 'Backpacker traveler walking with a backpack',
-      title: 'Wyprawa z plecakiem (Solo Backpacking Journey)',
-      situation: 'Młody turysta przemierza pieszo malownicze, historyczne uliczki podczas samodzielnej wyprawy z plecakiem.',
+      imageSrc: '/images/matura_city_tourists.webp',
+      imageAlt: 'Two young tourists with a map asking a man with headphones for directions',
+      title: 'Turyści pytają o drogę (Asking for Directions)',
+      situation: 'Dwaj turyści z mapą i plecakami pytają o drogę młodego mężczyznę ze słuchawkami.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
-          description: 'Przedstawienie wędrowca w podróży.',
-          recommendedPhrases: ['In this photo, we see a solo traveler on an adventure...'],
-          modelExample: 'In this photo, we see an adventurous young traveler carrying a backpack along a sunlit pathway.'
+          description: 'Przedstawienie osób i miejsca.',
+          recommendedPhrases: ['In this photo, two tourists are asking a young man for directions...'],
+          modelExample: 'In this photo, I can see two young tourists with a map who are asking another man for directions in a city square.'
         }
       ],
       examQuestions: [
         {
           questionNumber: 1,
-          questionText: 'Why do you think backpackers prefer independence over packaged tour packages?',
+          questionText: 'Why do you think backpackers prefer independence to package tours?',
           questionTextPl: 'Dlaczego Twoim zdaniem backpackerzy wolą niezależność od wycieczek zorganizowanych?', questionTextRu: 'Почему, по-твоему, бэкпекеры предпочитают самостоятельность организованным турам?',
           hints: ['Spontaneity, authentic local interaction, lower costs'],
           usefulPhrases: ['Backpacking allows spontaneous route adjustments...'],
@@ -874,21 +874,21 @@ const baseModules: MaturaModule[] = [
         {
           questionNumber: 2,
           questionText: 'Describe an unexpected delay or mishap you experienced during a trip.',
-          questionTextPl: 'Opisz nieoczekiwane opóźnienie lub przygodę, która przydarzyła Ci się w podróży.', questionTextRu: 'Опиши неожиданную задержку или приключение, случившееся с тобой в путешествии.',
+          questionTextPl: 'Opisz nieoczekiwane opóźnienie lub przykrą sytuację, która przydarzyła Ci się w podróży.', questionTextRu: 'Опиши неожиданную задержку или неприятность, случившуюся с тобой в путешествии.',
           hints: ['Cancelled train or flight', 'Resolving the issue'],
-          usefulPhrases: ['During a trip to London, our train was cancelled due to signaling failure...'],
-          modelAnswer: 'While traveling to the mountains, our train got delayed by three hours in severe blizzard conditions. We ended up singing songs with other passengers.'
+          usefulPhrases: ['During a trip to London, our train was cancelled due to a signal failure...'],
+          modelAnswer: 'While we were travelling to the mountains, our train was delayed by three hours because of a blizzard. We ended up singing songs with other passengers.'
         },
         {
           questionNumber: 3,
           questionText: 'Does mass tourism damage fragile ecosystems and historic cities? Explain your view.',
-          questionTextPl: 'Czy masowa turystyka niszczy delikatne ekosystemy i historyczne miasta?', questionTextRu: 'Разрушает ли массовый туризм хрупкие экосистемы и исторические города?',
+          questionTextPl: 'Czy masowa turystyka niszczy delikatne ekosystemy i historyczne miasta? Uzasadnij swoje zdanie.', questionTextRu: 'Разрушает ли массовый туризм хрупкие экосистемы и исторические города? Обоснуй своё мнение.',
           hints: ['Overtourism, pollution, rising housing costs for locals'],
           usefulPhrases: ['Overtourism leads to overcrowding and environmental strain...'],
           modelAnswer: 'Yes, overtourism strains fragile historic architecture in cities like Venice and harms delicate natural ecosystems through pollution and overcrowding.'
         }
       ],
-      fullModelAnswer: 'This striking photograph captures the true romance and self-reliance of modern exploration.'
+      fullModelAnswer: 'In this photo, I can see three young men in a city square. Two of them are probably tourists, because they are carrying backpacks and looking at a map. One is wearing a blue cap and the other a black hat. They are asking the third man for directions. He is wearing a green sweatshirt and taking off his headphones, so that he can hear them better. They may have got lost. I think it is a good idea to ask local people for help when you travel on your own.'
     }],
     testQuestions: [
       {
@@ -898,7 +898,7 @@ const baseModules: MaturaModule[] = [
         sentencePrefix: 'As soon as we arrived at the hotel, the power went out. (SOONER)\nNo ',
         sentenceSuffix: ' at the hotel than the power went out.',
         targetWord: 'SOONER',
-        correctAnswers: ['sooner had we arrived'],
+        correctAnswers: ['sooner had we arrived', 'sooner did we arrive'],
         explanation: 'Inwersja ze zwrotem No sooner: No sooner had + podmiot + past participle ... than.',
         level: 'R',
         grammarRef: { topic: 'Inwersja: No sooner... than', ruleId: 'pod-g1' }
@@ -907,7 +907,7 @@ const baseModules: MaturaModule[] = [
     grammarRules: [
       {
         id: 'pod-g1',
-        title: 'Inwersja ujemna z wyrażeniami czasu: No sooner... than / Hardly... when',
+        title: 'Inwersja po wyrażeniach przeczących: No sooner... than / Hardly... when',
         level: 'R',
         formula: 'No sooner had + S + V3 + than... | Hardly had + S + V3 + when...',
         ruleSummary: 'Stosowana w stylu formalnym do opisu zdarzenia, które nastąpiło natychmiast po innym.',
@@ -943,17 +943,17 @@ const baseModules: MaturaModule[] = [
       }
     ],
     pictureDescriptions: [{
-      imageSrc: '/images/matura_07_culture.webp',
-      imageAlt: 'Musical performance / cultural art event',
-      title: 'Wydarzenie kulturalne i koncert (Live Cultural Performance)',
-      situation: 'Artyści występują na żywo przed zaangażowaną publicznością podczas koncertu.',
+      imageSrc: '/images/vocab/kultura-1-festival.webp',
+      imageAlt: 'A band playing on an open-air stage in front of a large crowd',
+      title: 'Koncert na festiwalu (Music Festival)',
+      situation: 'Zespół gra na scenie plenerowej, a tłum młodych ludzi klaszcze i świetnie się bawi.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
-          description: 'Opis występu artystycznego.',
-          recommendedPhrases: ['In the photograph, musicians are performing live on stage...'],
-          modelExample: 'In the photograph, passionate musicians are performing live in front of a captivated audience.'
+          description: 'Opis miejsca i wydarzenia.',
+          recommendedPhrases: ['In the picture, a band is playing live on stage...'],
+          modelExample: 'In the picture, I can see a band playing live on an open-air stage in front of a large crowd.'
         }
       ],
       examQuestions: [
@@ -982,13 +982,13 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'While generative AI can replicate styles, genuine art is a manifestation of lived human joy, grief, and emotional consciousness.'
         }
       ],
-      fullModelAnswer: 'This image captures the captivating magic of performing arts and human cultural expression.'
+      fullModelAnswer: 'In the picture, I can see an open-air music festival. In the background, there is a big stage with colourful lights, and a band is playing the guitars and the drums. In the foreground, there is a large crowd of young people. Some of them are clapping, and others are raising their arms or singing along. It is probably a summer evening, because people are wearing T-shirts and the sky is pink. Everyone looks happy and excited. I would love to be there, because live music is much more fun with friends.'
     }],
     testQuestions: [
       {
         id: 'kul-t1',
         type: 'key-word-transformation',
-        prompt: 'Przekształć zdanie w stronę bierną bezosobową (2 do 5 słów):',
+        prompt: 'Przekształć zdanie na stronę bierną z podmiotem osobowym (2 do 5 słów):',
         sentencePrefix: 'People believe that the director created a breakthrough film. (IS)\nThe director ',
         sentenceSuffix: ' a breakthrough film.',
         targetWord: 'IS',
@@ -1037,17 +1037,17 @@ const baseModules: MaturaModule[] = [
       }
     ],
     pictureDescriptions: [{
-      imageSrc: '/images/matura_05_sport.webp',
-      imageAlt: 'Athletes running outdoors on stadium track',
-      title: 'Bieg lekkoatletyczny na stadionie (Athletics Track Race)',
-      situation: 'Lekkoatleci rywalizują na bieżni stadionu w pełnym skupieniu.',
+      imageSrc: '/images/vocab/sport-1-marathon.webp',
+      imageAlt: 'A runner at the finish line of a city marathon, with people cheering',
+      title: 'Meta maratonu (Marathon Finish Line)',
+      situation: 'Biegacz mija metę maratonu ulicznego, a kibice za barierkami klaszczą i trzymają transparenty.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
-          description: 'Przedstawienie rywalizacji sportowej.',
-          recommendedPhrases: ['In this dynamic photograph, athletes are sprinting on a track...'],
-          modelExample: 'In this dynamic photograph, several sprinters are competing fiercely along an athletics track.'
+          description: 'Przedstawienie biegacza i miejsca.',
+          recommendedPhrases: ['In this picture, a man is running in a marathon...'],
+          modelExample: 'In this picture, I can see a man who is crossing the finish line of a city marathon while people are cheering.'
         }
       ],
       examQuestions: [
@@ -1072,11 +1072,11 @@ const baseModules: MaturaModule[] = [
           questionText: 'Should sports events receive state funding over cultural or educational projects?',
           questionTextPl: 'Czy wydarzenia sportowe powinny otrzymywać fundusze państwowe kosztem projektów kulturalnych lub edukacyjnych?', questionTextRu: 'Должны ли спортивные мероприятия получать государственное финансирование в ущерб культурным или образовательным проектам?',
           hints: ['Public health vs intellect, balanced budget'],
-          usefulPhrases: ['Funding must strike a balanced equilibrium...'],
+          usefulPhrases: ['We must strike a balance between funding sport and funding culture...'],
           modelAnswer: 'No, funding should be balanced because culture and education are equally indispensable for a well-rounded society.'
         }
       ],
-      fullModelAnswer: 'This photograph celebrates perseverance and the relentless human drive to surpass physical boundaries.'
+      fullModelAnswer: 'In this picture, I can see a man who is taking part in a marathon. He is wearing a white vest, blue shorts and red running shoes, and he has just crossed the finish line. On both sides of the street, people are standing behind barriers. They are clapping, smiling and holding up signs. The runner looks tired, but he must be proud of himself. The race is taking place in a city centre, because there are tall buildings in the background. I admire people like him, because running a marathon takes months of training.'
     }],
     testQuestions: [
       {
@@ -1131,56 +1131,56 @@ const baseModules: MaturaModule[] = [
       }
     ],
     pictureDescriptions: [{
-      imageSrc: '/images/matura_10_health.webp',
-      imageAlt: 'Doctor examining patient in modern clinic',
-      title: 'Wizyta lekarska w nowoczesnym gabinecie (Medical Consultation)',
-      situation: 'Lekarz w białym fartuchu z empatią bada pacjenta w przyjaznym gabinecie.',
+      imageSrc: '/images/vocab/zdrowie-1-doctor.webp',
+      imageAlt: 'A young man with a thermometer talking to a doctor in her surgery',
+      title: 'Wizyta u lekarza (At the Doctor’s)',
+      situation: 'Chory chłopak z termometrem w ręku opowiada lekarce o swoich objawach.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
-          description: 'Opis wizyty medycznej.',
-          recommendedPhrases: ['In this picture, a caring physician is examining a patient...'],
-          modelExample: 'In this picture, a doctor is consulting with a patient in a bright medical examination room.'
+          description: 'Przedstawienie osób i miejsca.',
+          recommendedPhrases: ['In this picture, a young man is seeing a doctor...'],
+          modelExample: 'In this picture, I can see a young man who is talking to a doctor in her surgery.'
         }
       ],
       examQuestions: [
         {
           questionNumber: 1,
-          questionText: 'Why is clear communication and empathy between a doctor and patient so crucial?',
+          questionText: 'Why are clear communication and empathy between a doctor and a patient so crucial?',
           questionTextPl: 'Dlaczego jasna komunikacja i empatia między lekarzem a pacjentem są tak ważne?', questionTextRu: 'Почему ясное общение и эмпатия между врачом и пациентом так важны?',
           hints: ['Reduces anxiety, accurate diagnosis'],
-          usefulPhrases: ['Empathetic bedside manners reduce patient distress...'],
+          usefulPhrases: ['An empathetic bedside manner reduces patients’ distress...'],
           modelAnswer: 'Empathetic communication makes patients feel safe, encouraging them to disclose all symptoms accurately.'
         },
         {
           questionNumber: 2,
           questionText: 'Tell me about a time when you or someone close to you needed medical assistance.',
           questionTextPl: 'Opowiedz o sytuacji, gdy Ty lub ktoś bliski potrzebował pomocy medycznej.', questionTextRu: 'Расскажи о ситуации, когда тебе или кому-то из близких понадобилась медицинская помощь.',
-          hints: ['Sprained ankle, emergency room'],
+          hints: ['Sprained ankle, A&E'],
           usefulPhrases: ['When my friend twisted his ankle during basketball...'],
-          modelAnswer: 'When my younger brother sprained his ankle, we rushed to the emergency room where doctors quickly applied a cast.'
+          modelAnswer: 'When my younger brother sprained his ankle, we rushed to A&E, where a doctor examined him and bandaged his foot.'
         },
         {
           questionNumber: 3,
           questionText: 'What can schools do to combat rising levels of stress and burnout among students?',
           questionTextPl: 'Co szkoły mogą zrobić, aby przeciwdziałać rosnącemu poziomowi stresu i wypalenia u uczniów?', questionTextRu: 'Что могут сделать школы, чтобы противостоять растущему уровню стресса и выгорания у учеников?',
           hints: ['School psychologists, mindfulness, manageable homework loads'],
-          usefulPhrases: ['Schools must provide accessible psychological counseling...'],
+          usefulPhrases: ['Schools must provide accessible psychological counselling...'],
           modelAnswer: 'Schools should offer accessible counselling services and moderate homework quotas to safeguard teenagers’ mental health.'
         }
       ],
-      fullModelAnswer: 'This image emphasizes professional care and trust within the healthcare system.'
+      fullModelAnswer: 'In this picture, I can see a young man at the doctor’s. He is sitting on a stool and holding a thermometer. He is wearing a scarf and looks unwell, so he probably has a high temperature or a sore throat. The doctor is sitting at her desk. She is wearing a white coat and has a stethoscope round her neck. She is listening to him carefully. In the background, there are a couch, a washbasin and a poster of the human body. I think she will examine him and tell him to stay in bed for a few days.'
     }],
     testQuestions: [
       {
         id: 'zd-t1',
         type: 'key-word-transformation',
-        prompt: 'Przekształć zdanie z użyciem konstrukcji it is high time (2 do 5 słów):',
+        prompt: 'Przekształć zdanie z użyciem konstrukcji it is high time + Past Simple (2 do 5 słów):',
         sentencePrefix: 'You ought to consult a doctor about this cough. (TIME)\nIt is ',
         sentenceSuffix: ' a doctor about this cough.',
         targetWord: 'TIME',
-        correctAnswers: ['high time you consulted', 'time you consulted'],
+        correctAnswers: ['high time you consulted', 'high time that you consulted', 'high time you saw', 'high time that you saw', 'high time you went to', 'high time you visited', 'high time that you visited'],
         explanation: 'Po konstrukcji It is high time stosujemy czas Past Simple dla teraźniejszości (you consulted).',
         level: 'R',
         grammarRef: { topic: 'It is high time + Past Simple', ruleId: 'zd-g1' }
@@ -1226,16 +1226,16 @@ const baseModules: MaturaModule[] = [
     ],
     pictureDescriptions: [{
       imageSrc: '/images/matura_08_technology.webp',
-      imageAlt: 'Scientist engineering robotic arm with monitors',
-      title: 'Laboratorium robotyki i innowacji (Robotics Research Lab)',
-      situation: 'Inżynier kalibruje zaawansowane ramię robotyczne przed ekranami z kodem i danymi.',
+      imageAlt: 'A man wearing a virtual reality headset and holding two controllers',
+      title: 'W świecie wirtualnej rzeczywistości (Virtual Reality)',
+      situation: 'Mężczyzna w goglach VR trzyma dwa kontrolery i gra albo testuje aplikację.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
-          description: 'Przedstawienie laboratorium technologicznego.',
-          recommendedPhrases: ['In this futuristic photo, an engineer is operating a robotic system...'],
-          modelExample: 'In this futuristic photo, an engineer is examining a sophisticated robotic arm in an electronics laboratory.'
+          description: 'Przedstawienie osoby i urządzenia.',
+          recommendedPhrases: ['In this photo, a man is wearing a virtual reality headset...'],
+          modelExample: 'In this photo, I can see a man in a black T-shirt who is wearing a virtual reality headset and holding two controllers.'
         }
       ],
       examQuestions: [
@@ -1264,7 +1264,7 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'Without robust ethical safeguards and international regulation, autonomous systems could produce irreversible societal disruptions.'
         }
       ],
-      fullModelAnswer: 'This image illustrates humankind’s relentless pursuit of innovation and the frontier of robotics.'
+      fullModelAnswer: 'In this photo, I can see a man who is using virtual reality equipment. He is wearing a black T-shirt and a VR headset, and he is holding a controller in each hand. We cannot see his eyes, but he seems to be concentrating hard. He is probably playing a game or testing a new app. The background is plain, so it is difficult to say where he is. I think this technology is exciting, and it could also be useful at school, for example in history or biology lessons.'
     }],
     testQuestions: [
       {
@@ -1286,9 +1286,9 @@ const baseModules: MaturaModule[] = [
         title: 'Future Perfect Simple vs Future Continuous',
         level: 'R',
         formula: 'will have + V3 (zakończy się do punktu) | will be + -ing (będzie trwać w danym momencie)',
-        ruleSummary: 'Służy do prognozowania stanu rozwoju technologicznego w określonym horyzoncie czasowym.',
+        ruleSummary: 'Future Perfect mówi, że coś zakończy się przed określonym momentem w przyszłości, a Future Continuous, że coś będzie wtedy trwało.',
         examples: [
-          { english: 'By next decade, autonomous vehicles will have replaced conventional taxis.', polish: 'Do następnej dekady autonomiczne pojazdy zastąpią tradycyjne taksówki.', russian: 'К следующему десятилетию беспилотные автомобили заменят обычные такси.' }
+          { english: 'By the next decade, autonomous vehicles will have replaced conventional taxis.', polish: 'Do następnej dekady autonomiczne pojazdy zastąpią tradycyjne taksówki.', russian: 'К следующему десятилетию беспилотные автомобили заменят обычные такси.' }
         ]
       }
     ],
@@ -1319,46 +1319,46 @@ const baseModules: MaturaModule[] = [
       }
     ],
     pictureDescriptions: [{
-      imageSrc: '/images/matura_09_environment.webp',
-      imageAlt: 'Eco volunteers cleaning coastal plastic trash',
-      title: 'Wolontariat na rzecz czystego środowiska (Coastal Cleanup Action)',
-      situation: 'Wolontariusze zbierają plastikowe odpady na wybrzeżu morskim.',
+      imageSrc: '/images/vocab/przyroda-1-bees.webp',
+      imageAlt: 'A beekeeper in protective clothing working at some hives in a meadow',
+      title: 'Pszczelarz przy ulach (A Beekeeper at Work)',
+      situation: 'Osoba w stroju ochronnym pracuje przy ulach na kwitnącej łące za miastem.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
-          description: 'Opis akcji sprzątania wybrzeża.',
-          recommendedPhrases: ['In this inspiring photograph, volunteers are picking up litter...'],
-          modelExample: 'In this inspiring photograph, dedicated volunteers are collecting discarded plastic trash along a sandy beach.'
+          description: 'Przedstawienie osoby i miejsca.',
+          recommendedPhrases: ['In this picture, a beekeeper is working in a meadow...'],
+          modelExample: 'In this picture, I can see a beekeeper in protective clothing who is working at some hives in a meadow.'
         }
       ],
       examQuestions: [
         {
           questionNumber: 1,
-          questionText: 'How effective are grassroot volunteer cleanup campaigns compared to state regulations?',
-          questionTextPl: 'Jak skuteczna jest oddolna działalność wolontariuszy w porównaniu z przepisami państwowymi?', questionTextRu: 'Насколько эффективны низовые волонтёрские инициативы по сравнению с государственными законами?',
-          hints: ['Grassroots educate, legislation stops corporations'],
-          usefulPhrases: ['Volunteer drives raise civic awareness, yet legislation holds polluters accountable...'],
-          modelAnswer: 'Volunteering fosters direct civic stewardship, though strict government penalties are necessary to rein in corporate pollution.'
+          questionText: 'Why do you think this person decided to keep bees?',
+          questionTextPl: 'Jak myślisz, dlaczego ta osoba postanowiła hodować pszczoły?', questionTextRu: 'Как ты думаешь, почему этот человек решил разводить пчёл?',
+          hints: ['Love of nature, helping plants, honey to eat or sell'],
+          usefulPhrases: ['They probably care about the environment, because...'],
+          modelAnswer: 'I think this person cares about nature and knows that bees are in danger. Keeping bees helps the plants in the area, and it also means having your own honey, which you can eat or sell.'
         },
         {
           questionNumber: 2,
           questionText: 'What eco-friendly habits do you maintain in your daily life?',
           questionTextPl: 'Jakie nawyki proekologiczne stosujesz w życiu codziennym?', questionTextRu: 'Какие экологические привычки ты применяешь в повседневной жизни?',
-          hints: ['Recycling, reusable water bottles, public transit'],
+          hints: ['Recycling, reusable water bottles, public transport'],
           usefulPhrases: ['I consistently sort waste and carry reusable canvas bags...'],
           modelAnswer: 'I always carry a reusable water flask, sort household waste meticulously, and commute by bicycle whenever possible.'
         },
         {
           questionNumber: 3,
           questionText: 'Are you optimistic about humanity reversing climate change before 2050?',
-          questionTextPl: 'Czy z optymizmem patrzysz na szanse zatrzymania zmian klimatycznych przed 2050 rokiem?', questionTextRu: 'С оптимизмом ли ты смотришь на шансы остановить изменение климата до 2050 года?',
+          questionTextPl: 'Czy z optymizmem patrzysz na szanse odwrócenia zmian klimatycznych przed 2050 rokiem?', questionTextRu: 'С оптимизмом ли ты смотришь на шансы обратить вспять изменение климата до 2050 года?',
           hints: ['Renewable energy pace vs political inertia'],
-          usefulPhrases: ['Solar and wind innovations offer hope, provided political willpower follows...'],
+          usefulPhrases: ['Solar and wind innovations offer hope, provided there is enough political will...'],
           modelAnswer: 'I remain cautiously optimistic because green technology is scaling rapidly, though systemic political transformation must accelerate.'
         }
       ],
-      fullModelAnswer: 'This image serves as a powerful reminder of our collective ecological responsibility to protect our shared planet.'
+      fullModelAnswer: 'In this picture, I can see a beekeeper who is working in the countryside. The person is wearing a white suit and a hat with a net, and is checking one of the colourful hives. There are lots of bees and wild flowers around, for example poppies and daisies. In the background, there are some houses, green hills and a few wind turbines. It must be spring or summer, because the meadow is in full bloom. I think the beekeeper is doing an important job, because without bees we would have much less food.'
     }],
     testQuestions: [
       {
@@ -1369,7 +1369,7 @@ const baseModules: MaturaModule[] = [
         sentenceSuffix: ' the wetlands earlier, these birds would not be extinct now.',
         targetWord: 'HAD',
         correctAnswers: ['Had we protected'],
-        explanation: 'Inwersja warunkowa (Third Conditional Inversion): Had + podmiot + past participle zamiast If + podmiot + had.',
+        explanation: 'Inwersja w mieszanym okresie warunkowym: w części z warunkiem dotyczącym przeszłości zamiast If + podmiot + had stoi Had + podmiot + past participle (Had we protected).',
         level: 'R',
         grammarRef: { topic: 'Mixed conditional z inwersją: Had + podmiot + V3', ruleId: 'prz-g1' }
       }
@@ -1380,9 +1380,9 @@ const baseModules: MaturaModule[] = [
         title: 'Mieszane okresy warunkowe (Mixed Conditionals: Past cause -> Present result)',
         level: 'R',
         formula: 'If + Past Perfect (przeszłość), would + infinitive (teraźniejszość)',
-        ruleSummary: 'Łączy przeszłe niespełnione warunki z ich obecnymi konsekwencjami.',
+        ruleSummary: 'Łączy przeszłe niespełnione warunki z ich obecnymi konsekwencjami. W stylu formalnym „If we had…” można zastąpić inwersją „Had we…”: Had we acted earlier, the air would be cleaner now.',
         examples: [
-          { english: 'If humanity had transitioned to solar earlier, our cities would not be choked with smog today.', polish: 'Gdyby ludzkość wcześniej przeszła na energię słoneczną, nasze miasta nie dusiłyby się dziś w smogu.', russian: 'Если бы человечество раньше перешло на солнечную энергию, наши города сегодня не задыхались бы от смога.' }
+          { english: 'If humanity had switched to solar power earlier, our cities would not be choked with smog today.', polish: 'Gdyby ludzkość wcześniej przeszła na energię słoneczną, nasze miasta nie dusiłyby się dziś w smogu.', russian: 'Если бы человечество раньше перешло на солнечную энергию, наши города сегодня не задыхались бы от смога.' }
         ]
       }
     ],
@@ -1413,24 +1413,24 @@ const baseModules: MaturaModule[] = [
       }
     ],
     pictureDescriptions: [{
-      imageSrc: '/images/matura_city_tourists.webp',
-      imageAlt: 'Citizens gathering in historic civic square',
-      title: 'Obywatele na placu miejskim przed gmachem publicznym (Civic Gathering)',
-      situation: 'Obywatele gromadzą się na placu przed gmachem instytucji publicznej, dyskutując o sprawach społecznych.',
+      imageSrc: '/images/vocab/panstwo-spoleczenstwo-1-election.webp',
+      imageAlt: 'A young man putting his vote into a ballot box at a polling station',
+      title: 'Głosowanie w lokalu wyborczym (Voting in an Election)',
+      situation: 'Młody mężczyzna wrzuca kartę do urny w lokalu wyborczym urządzonym w sali gimnastycznej.',
       steps: [
         {
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
-          description: 'Przedstawienie przestrzeni obywatelskiej.',
-          recommendedPhrases: ['In this image, citizens are assembled in a historic town square...'],
-          modelExample: 'In this image, citizens are gathered outdoors in front of a majestic public building in a historic city centre.'
+          description: 'Przedstawienie miejsca i głównej osoby.',
+          recommendedPhrases: ['In this picture, a young man is voting in an election...'],
+          modelExample: 'In this picture, I can see a young man who is putting his ballot paper into a transparent box at a polling station.'
         }
       ],
       examQuestions: [
         {
           questionNumber: 1,
-          questionText: 'Why is freedom of speech and peaceful assembly essential in a democratic society?',
-          questionTextPl: 'Dlaczego wolność słowa i pokojowych zgromadzeń są fundamentalne w społeczeństwie demokratycznym?', questionTextRu: 'Почему свобода слова и мирных собраний являются основополагающими в демократическом обществе?',
+          questionText: 'Why are freedom of speech and peaceful assembly essential in a democratic society?',
+          questionTextPl: 'Dlaczego wolność słowa i pokojowych zgromadzeń jest fundamentalna w społeczeństwie demokratycznym?', questionTextRu: 'Почему свобода слова и мирных собраний является основополагающей в демократическом обществе?',
           hints: ['Accountability of leaders, protection of minority rights'],
           usefulPhrases: ['Freedom of expression ensures politicians remain accountable...'],
           modelAnswer: 'Freedom of assembly allows ordinary citizens to voice dissent, hold leaders accountable, and champion societal reform.'
@@ -1438,7 +1438,7 @@ const baseModules: MaturaModule[] = [
         {
           questionNumber: 2,
           questionText: 'Have you ever taken part in a charity drive or school student council initiative?',
-          questionTextPl: 'Czy brałeś/aś kiedykolwiek udział w zbiórce charytatywnej lub samorządzie szkolnym?', questionTextRu: 'Участвовал(а) ли ты когда-нибудь в благотворительном сборе или школьном самоуправлении?',
+          questionTextPl: 'Czy brałeś/aś kiedykolwiek udział w zbiórce charytatywnej lub w inicjatywie samorządu uczniowskiego?', questionTextRu: 'Участвовал(а) ли ты когда-нибудь в благотворительном сборе или в инициативе школьного самоуправления?',
           hints: ['Collecting clothes or books, volunteering'],
           usefulPhrases: ['Last winter, our school council organized a food drive for local shelters...'],
           modelAnswer: 'Last December, I volunteered with our student council to collect warm clothing and food supplies for a local community shelter.'
@@ -1449,10 +1449,10 @@ const baseModules: MaturaModule[] = [
           questionTextPl: 'Czy wiek uprawniający do głosowania powinien zostać obniżony do 16 lat? Dlaczego?', questionTextRu: 'Следует ли снизить возраст для голосования до 16 лет? Почему?',
           hints: ['Maturity and tax paying vs political manipulation'],
           usefulPhrases: ['Sixteen-year-olds are directly impacted by education and climate policy...'],
-          modelAnswer: 'Yes, sixteen-year-olds pay taxes on part-time wages and are heavily affected by policies, so giving them a vote fosters early democratic habits.'
+          modelAnswer: 'Yes, many sixteen-year-olds already have part-time jobs and are heavily affected by policies, so giving them a vote fosters early democratic habits.'
         }
       ],
-      fullModelAnswer: 'This image highlights democracy in action and the vital bond between citizens and civic architecture.'
+      fullModelAnswer: 'In this picture, I can see a polling station in a school gym. In the foreground, a young man in a dark jacket is putting his ballot paper into a transparent box. On the right, two members of the election committee are sitting at a table with some documents. In the background, two people are standing in the voting booths and others are waiting. The young man looks serious, so he might be voting for the first time. I think it is good that young people take part in elections.'
     }],
     testQuestions: [
       {
@@ -1462,7 +1462,7 @@ const baseModules: MaturaModule[] = [
         sentencePrefix: 'Citizens rarely participate so passionately in local elections. (SELDOM)\n',
         sentenceSuffix: ' so passionately in local elections.',
         targetWord: 'SELDOM',
-        correctAnswers: ['Seldom do citizens participate'],
+        correctAnswers: ['Seldom do citizens participate', 'Seldom do citizens take part'],
         explanation: 'Inwersja ze słowem Seldom: Seldom + operator do/does/did + podmiot + czasownik.',
         level: 'R',
         grammarRef: { topic: 'Inwersja przecząca: Seldom', ruleId: 'pan-g1' }
@@ -1474,7 +1474,7 @@ const baseModules: MaturaModule[] = [
         title: 'Formalna inwersja przecząca: Not only... but also / Seldom / Under no circumstances',
         level: 'R',
         formula: 'Negative Adverbial + Auxiliary Verb + Subject + Main Verb',
-        ruleSummary: 'Przydaje się na poziomie rozszerzonym: w tekstach formalnych i w transformacjach zdań.',
+        ruleSummary: 'Po wyrażeniach przeczących i ograniczających na początku zdania (seldom, never, not only, under no circumstances) stoi szyk jak w pytaniu. Na poziomie rozszerzonym inwersja może pojawić się w zadaniach na środki językowe; w wypowiedzi pisemnej nie jest obowiązkowa.',
         examples: [
           { english: 'Under no circumstances should basic civil liberties be curtailed.', polish: 'W żadnym wypadku nie wolno ograniczać podstawowych swobód obywatelskich.', russian: 'Ни при каких обстоятельствах нельзя ограничивать основные гражданские свободы.' }
         ]

@@ -19,7 +19,7 @@ export const rolePlay: RolePlayTask = {
     { element: 1, text: "I'm afraid your room is booked by a school group from Friday, but I can give you a bed in a ten-bed dorm." },
     { text: "Honestly, our dorms are quite quiet. You'll only be sleeping there anyway." },
     { element: 2, text: "Ah, there's one bed free in a four-bed room. But it's the weekend, so it's thirty pounds a night." },
-    { text: "Well, I can give you ten percent off. Will that be OK?" },
+    { text: "Well, I can give you ten per cent off. Will that be OK?" },
     { element: 3, text: "No problem. So what are you planning to see in the next few days?" },
     { text: "Have you thought about a coach trip to the Highlands? It's a full day out." },
     { text: "All right. I've extended your booking, so here's your new key card. Enjoy your stay!" },
@@ -34,7 +34,7 @@ export const rolePlay: RolePlayTask = {
     { speaker: 'candidate', text: "I understand, but I'd prefer to share with fewer people, even if it costs a bit more. I want to get up early and do a lot of sightseeing, so I need a good night's sleep. Could you check one more time, please?" },
     { speaker: 'examiner', text: "Ah, there's one bed free in a four-bed room. But it's the weekend, so it's thirty pounds a night." },
     { speaker: 'candidate', text: "That's more than I'm paying now. Is there a discount for guests who are already staying here? I've been here for five nights, and I've really enjoyed it." },
-    { speaker: 'examiner', text: "Well, I can give you ten percent off. Will that be OK?" },
+    { speaker: 'examiner', text: "Well, I can give you ten per cent off. Will that be OK?" },
     { speaker: 'candidate', text: "Yes, that's great, thank you. Can I pay for everything by card when I check out?" },
     { speaker: 'examiner', text: "No problem. So what are you planning to see in the next few days?" },
     { speaker: 'candidate', text: "Apart from the festival, I'd love to climb Arthur's Seat, because people say the view of the city is fantastic. I also want to visit the castle, but I've heard tickets sell out quickly, so I'm going to book them online tonight." },
@@ -82,7 +82,7 @@ export const stimulus: StimulusTask = {
     choice:
       "I'd go for the cycling trip by the Baltic Sea. First of all, it's an active holiday, but not too difficult. The path along the coast is flat, so everyone in our class could do it, even people who don't do much sport. Secondly, we'd see lots of beautiful places, like beaches, dunes and small fishing villages, and we could stop for a swim or an ice cream whenever we wanted. Finally, it's quite cheap, because we can rent bikes and stay in a youth hostel.",
     rejection:
-      "Hiking in the mountains is great, but some of my classmates aren't very fit, and the weather in the mountains can change quickly, which might be dangerous. Sightseeing in an old town is interesting, but three days of visiting churches and museums would feel like a history lesson, and many of us have already been to Kraków or Gdańsk with our parents.",
+      "Hiking in the mountains is great, but some of my classmates aren't very fit, and the weather in the mountains can change quickly, which might be dangerous. Sightseeing in an old town is interesting, but three days of visiting churches and museums would feel like a history lesson, and many of us have already been to Poznań or Kraków with our parents.",
     answers: [
       "Yes, definitely. On a school trip you can learn things you'd never learn from a textbook, for example how people live in another region. It's also a great chance to get to know your classmates better. During our trip to Wrocław last year, I talked to people I'd hardly spoken to before, and now we're good friends.",
       "The biggest advantage is that it's usually cheaper, because you can get group discounts on tickets and accommodation. It's also safer, and it's more fun to spend time with a lot of people. On the other hand, you can't do what you want, because you have to follow the plan. And you often waste time waiting for people who are late.",

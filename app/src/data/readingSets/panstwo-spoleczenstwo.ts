@@ -225,8 +225,8 @@ export const sets: ReadingSet[] = [
         answer: 'F',
         evidence: 'One of them was Dorota, a 58-year-old taxi driver',
         explanation: {
-          pl: '„One of them” wymaga wcześniej grupy osób; w zdaniu F są to członkowie, którzy pod wpływem ekspertów zaczęli wątpić w swoje poglądy. Dorota jest przykładem: przyszła bronić swojego prawa do jazdy, a po wykładzie lekarza nie mogła spać. Zdanie C mówi coś odwrotnego (nikt nie zmienił zdania), więc do historii Doroty nie pasuje.',
-          ru: '«One of them» требует, чтобы раньше была названа группа людей; в F это участники, которые под влиянием экспертов засомневались в своих взглядах. Дорота — пример: пришла защищать своё право ездить, а после доклада врача не могла уснуть. C говорит обратное (никто не передумал), поэтому к истории Дороты не подходит.',
+          pl: '„One of them” wymaga wcześniej grupy osób; w zdaniu F są to członkowie, którzy pod wpływem ekspertów zaczęli wątpić w swoje poglądy. Dorota jest przykładem: przyszła bronić swojego prawa do jazdy, a po wykładzie lekarza nie mogła spać. Zdanie C mówi coś odwrotnego (większość nie chciała zmienić zdania), więc do historii Doroty nie pasuje.',
+          ru: '«One of them» требует, чтобы раньше была названа группа людей; в F это участники, которые под влиянием экспертов засомневались в своих взглядах. Дорота — пример: пришла защищать своё право ездить, а после доклада врача не могла уснуть. C говорит обратное (большинство не захотело менять мнение), поэтому к истории Дороты не подходит.',
         },
       },
       {

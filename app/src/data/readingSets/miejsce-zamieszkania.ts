@@ -37,8 +37,8 @@ export const sets: ReadingSet[] = [
         answer: 'B',
         evidence: 'The rent is £420 a month, and that includes electricity, heating and fast internet.',
         explanation: {
-          pl: 'Czynsz w ogłoszeniu 1 obejmuje prąd, ogrzewanie i internet. W ogłoszeniach 3 i 4 rachunki płaci się osobno („bills are not included”, „plus bills”).',
-          ru: 'В объявлении 1 в аренду входят электричество, отопление и интернет. В объявлениях 3 и 4 счета оплачиваются отдельно («bills are not included», «plus bills»).',
+          pl: 'Czynsz w ogłoszeniu 1 obejmuje prąd, ogrzewanie i internet. W ogłoszeniach 3, 4 i 5 rachunki płaci się osobno („bills are not included”, „plus bills”).',
+          ru: 'В объявлении 1 в аренду входят электричество, отопление и интернет. В объявлениях 3, 4 и 5 счета оплачиваются отдельно («bills are not included», «plus bills»).',
         },
       },
       {
@@ -57,7 +57,7 @@ export const sets: ReadingSet[] = [
         answer: 'C',
         evidence: 'smoking is not allowed anywhere in the building, and pets cannot be kept in the flat',
         explanation: {
-          pl: 'W ogłoszeniu 3 nie wolno palić ani trzymać zwierząt. Dwanaście miesięcy to minimalny okres umowy, więc zdanie E (tylko na krótko) nie pasuje.',
+          pl: 'W ogłoszeniu 3 nie wolno palić ani trzymać zwierząt. Dwanaście miesięcy to minimalny okres umowy, więc zdanie E (tylko na ograniczony czas) nie pasuje.',
           ru: 'В объявлении 3 нельзя курить и держать животных. Двенадцать месяцев — минимальный срок договора, поэтому E (только на время) не подходит.',
         },
       },

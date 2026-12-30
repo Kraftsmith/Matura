@@ -61,7 +61,7 @@ const rows: [string, string, string, string][] = [
       {full && (
         <p class="mt-3" data-price="season" hidden>
           <span class="text-3xl font-bold">{formatPrice(p.season ?? p.monthly)}</span>
-          <span class="text-sm text-ink-2"> {p.season !== null ? `jednorazowo, ${seasonUntil}` : 'miesięcznie; ten plan jest tylko miesięczny'}</span>
+          <span class="text-sm text-ink-2"> {p.season !== null ? `jednorazowo, ${seasonUntil}` : 'miesięcznie; tego planu nie ma w pakiecie do matury'}</span>
         </p>
       )}
       {!full && p.season !== null && <p class="text-sm text-ink-2">albo {formatPrice(p.season)} jednorazowo, {seasonUntil}</p>}

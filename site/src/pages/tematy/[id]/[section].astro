@@ -15,7 +15,7 @@ import StimulusIsland from '../../../islands/StimulusIsland';
 import { examFacts, openModules } from '../../../../site.config';
 import { writingPromptsByModule } from '@app/data/writingPrompts';
 import type { WritingPromptP } from '@app/types';
-import { EXERCISE_TYPE_LABEL, SECTION_LABEL, accessOf, testTypesOf, listeningSetsByModule, readingSetsByModule, rolePlayByModule, stimulusByModule, sectionsOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection } from '../../../lib/content';
+import { EXERCISE_TYPE_LABEL, SECTION_LABEL, accessOf, testTypesOf, listeningSetsByModule, readingSetsByModule, rolePlayByModule, stimulusByModule, sectionsOf, allModules, appHash, countsOf, exerciseItemCount, exercisesOf, levelLabel, stripMarks, textsOf, topicPath, type SiteSection, plural } from '../../../lib/content';
 
 export const getStaticPaths = () =>
   allModules.flatMap((m) => sectionsOf(m.id).map((section) => ({ params: { id: m.id, section }, props: { moduleId: m.id, section } })));
@@ -38,16 +38,16 @@ const wp = writingPrompts.find((p): p is WritingPromptP => p.level === 'P');
 if (!wp) throw new Error(`${moduleId}: no P writing task in writingPromptsByModule, the Pisanie page needs one`);
 
 const TITLES: Record<SiteSection, [string, string]> = {
-  slownictwo: [`${m.titlePl}: słownictwo maturalne z angielskiego, ${c.words} słów i ${c.texts} tekstów`, `Słówka z modułu „${m.titlePl}” z tłumaczeniem i przykładem, teksty z lukami i ćwiczeniami. Zakres z Informatora CKE.`],
-  srodki: [`${m.titlePl}: środki językowe, ${c.exercises} ćwiczeń jak w arkuszu`, `Dopasowanie, bank słów i minidialogi z modułu „${m.titlePl}”. Te same typy zadań, co na maturze z angielskiego, z wyjaśnieniami po sprawdzeniu.`],
-  gramatyka: [`${m.titlePl}: gramatyka na maturę, ${c.rules} ${c.rules === 1 ? 'reguła' : 'reguły'} i test`, `${m.grammarSummary} Reguły z przykładami i pułapkami maturalnymi, po nich test z ${c.testQuestions} zadań.`],
-  'opis-ilustracji': [`${m.titlePl}: opis ilustracji na maturze ustnej w 6 krokach`, `Zdjęcie z modułu „${m.titlePl}”, sześć kroków opisu, trzy pytania egzaminatora z przykładowymi odpowiedziami. Zadanie 2 matury ustnej z angielskiego.`],
+  slownictwo: [`${m.titlePl}: słownictwo maturalne z angielskiego, ${plural(c.texts, 'tekst', 'teksty', 'tekstów')} z ćwiczeniami i fiszki`, `Słówka z modułu „${m.titlePl}” z tłumaczeniem i przykładem, teksty z lukami i ćwiczeniami. Zakres z podstawy programowej.`],
+  srodki: [`${m.titlePl}: środki językowe, ${plural(c.exercises, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')} jak w arkuszu`, `Dopasowanie, bank słów i minidialogi z modułu „${m.titlePl}”. Te same typy zadań, co na maturze z angielskiego, z wyjaśnieniami po sprawdzeniu.`],
+  gramatyka: [`${m.titlePl}: gramatyka na maturę, ${plural(c.rules, 'reguła', 'reguły', 'reguł')} i test`, `${m.grammarSummary} Reguły z przykładami i pułapkami maturalnymi, po nich test: ${plural(c.testQuestions, 'zadanie', 'zadania', 'zadań')}.`],
+  'opis-ilustracji': [`${m.titlePl}: opis ilustracji na maturze ustnej`, `Zdjęcie z modułu „${m.titlePl}”, zwroty do opisu, trzy pytania egzaminatora z przykładowymi odpowiedziami. Zadanie 2 matury ustnej z angielskiego.`],
   'odgrywanie-roli': [`${m.titlePl}: rozmowa z odgrywaniem roli na maturze ustnej`, `Zadanie 1 matury ustnej z angielskiego z modułu „${m.titlePl}”: sytuacja i cztery kwestie jak na egzaminie, czas na zapoznanie się z poleceniem, rozmowa z egzaminującym, samoocena i przykładowa rozmowa.`],
   'material-stymulujacy': [`${m.titlePl}: materiał stymulujący na maturze ustnej`, `Zadanie 3 matury ustnej z angielskiego z modułu „${m.titlePl}”: trzy ilustracje, wybór i uzasadnienie, odrzucenie pozostałych propozycji, pytania egzaminującego, samoocena i przykładowa odpowiedź.`],
   pisanie: [`${m.titlePl}: ${wp.type.toLowerCase()} na maturę z angielskiego`, `Zadanie pisemne z modułu „${m.titlePl}” (${levelLabel('P')}, ${examFacts.ppWritingWords.value}): cztery punkty jak w arkuszu, plan, przydatne zwroty, licznik słów, samoocena według kryteriów CKE i przykładowa odpowiedź.`],
   czytanie: [`${m.titlePl}: rozumienie tekstów pisanych na maturę z angielskiego`, `Zadania z czytania z modułu „${m.titlePl}” w formacie arkusza CKE: tekst, polecenie, sprawdzenie i zaznaczone miejsce odpowiedzi w tekście.`],
   sluchanie: [`${m.titlePl}: rozumienie ze słuchu na maturę z angielskiego`, `Zadania ze słuchu z modułu „${m.titlePl}” w formacie arkusza CKE: tryb egzaminu (dwa odtworzenia), tryb ćwiczeń, transkrypcja i miejsce odpowiedzi.`],
-  fiszki: [`${m.titlePl}: fiszki do matury z angielskiego, ${c.cards} słówek`, `Talia fiszek z modułu „${m.titlePl}”: słowo, wymowa, znaczenie po polsku i po angielsku, przykład. Powtórka tego, czego jeszcze nie umiesz.`],
+  fiszki: [`${m.titlePl}: fiszki do matury z angielskiego, ${plural(c.cards, 'słówko', 'słówka', 'słówek')}`, `Talia fiszek z modułu „${m.titlePl}”: słowo, wymowa, znaczenie po polsku i po angielsku, przykład. Powtórka tego, czego jeszcze nie umiesz.`],
 };
 const [title, description] = TITLES[section];
 ---
@@ -60,7 +60,7 @@ const [title, description] = TITLES[section];
   ) : (
     <div class="paywall-teaser space-y-6">
       <section class="card p-6">
-        <h3 class="text-xl font-bold">Lista słów ({c.words})</h3>
+        <h3 class="text-xl font-bold">Lista słów</h3>
         <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {m.vocabularyList.slice(0, 12).map((w) => (
             <div class="border-b border-line-soft py-1.5">
@@ -121,7 +121,7 @@ const [title, description] = TITLES[section];
       ))}
       <section class="card p-6">
         <h3 class="text-xl font-bold"><a href={topicPath(moduleId, 'gramatyka', 'test')} class="hover:text-primary">Test gramatyczny</a></h3>
-        <p class="mt-2 text-ink-2">{c.testQuestions} zadań: {testTypesOf(m)}.</p>
+        <p class="mt-2 text-ink-2">{plural(c.testQuestions, 'zadanie', 'zadania', 'zadań')}: {testTypesOf(m)}.</p>
       </section>
     </div>
   ))}
@@ -134,7 +134,7 @@ const [title, description] = TITLES[section];
       <div class="p-6">
         <h3 class="text-xl font-bold">{m.pictureDescriptions[0].title}</h3>
         <p class="mt-2 text-ink-2">{m.pictureDescriptions[0].situation}</p>
-        <h4 class="mt-5 font-bold">Sześć kroków opisu</h4>
+        <h4 class="mt-5 font-bold">Jak opisać ilustrację</h4>
         <ol class="mt-2 list-decimal space-y-1 pl-5 text-ink-2">
           {m.pictureDescriptions[0].steps.map((s, i) => (
             <li>
@@ -204,7 +204,7 @@ const [title, description] = TITLES[section];
               <ol class="mt-2 list-decimal space-y-1 pl-5 text-ink-2">
                 {p.topics.map((x) => <li><span class="font-semibold text-ink">{x.type}:</span> {x.title}</li>)}
               </ol>
-              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {p.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź do każdego tematu, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
+              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {p.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź do każdego zadania, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
             </>
           )}
         </section>

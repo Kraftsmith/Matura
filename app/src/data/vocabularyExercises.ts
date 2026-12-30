@@ -11,7 +11,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   'czl-txt-1': {
     items: [
       { sentence: 'He goes to the gym every day, so he is very ___.', answer: 'well-built', alternatives: ['broad-shouldered'] },
-      { sentence: "My dad's hair started ___ when he was only thirty.", answer: 'going grey', alternatives: ['to go grey'], means: { term: 'go grey', definition: '(of hair) to lose its colour and turn grey', polish: 'siwieć', russian: 'седеть' } },
+      { sentence: "My dad's hair started ___ when he was only thirty.", answer: 'going grey', alternatives: ['to go grey', 'going gray', 'to go gray'], means: { term: 'go grey', definition: '(of hair) to lose its colour and turn grey', polish: 'siwieć', russian: 'седеть' } },
       { sentence: "You can't come to the wedding in that ___ old jacket!", answer: 'scruffy' },
       { sentence: 'Everyone says I ___ my mother: we have the same eyes and the same laugh.', answer: 'take after' },
       { sentence: 'She spends a lot of time in the sun, so she has lots of ___ on her nose.', answer: 'freckles' },
@@ -20,9 +20,9 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   },
   'czl-txt-2': {
     items: [
-      { sentence: "You can tell Anna anything; she never repeats a secret. She's completely ___.", answer: 'trustworthy' },
+      { sentence: "You can tell Anna anything; she never repeats a secret. She's completely ___.", answer: 'trustworthy', alternatives: ['reliable'] },
       { sentence: "Once Marek decides something, nobody can change his mind. He's so ___.", answer: 'stubborn' },
-      { sentence: "My brother never worries about anything; he's really ___.", answer: 'easy-going' },
+      { sentence: "My brother never worries about anything; he's really ___.", answer: 'easy-going', alternatives: ['easygoing'] },
       { sentence: 'Piotr always ___ in front of the girls, showing them his new phone.', answer: 'shows off', means: 'show off' },
       { sentence: "It's ___ to criticise people for things you do yourself.", answer: 'hypocritical' },
       { sentence: 'It took me a few weeks to ___ at my new school.', answer: 'fit in' },
@@ -41,7 +41,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   'czl-txt-4': {
     items: [
       { sentence: 'A ___ needs constant attention because it can fall at any moment.', answer: 'toddler' },
-      { sentence: 'My grandparents ___ me while my parents worked abroad.', answer: 'brought up', means: { term: 'bring up', definition: 'to look after a child until he or she is an adult', polish: 'wychowywać', russian: 'воспитывать' } },
+      { sentence: 'My grandparents ___ my brother while my parents worked abroad.', answer: 'brought up', means: { term: 'bring up', definition: 'to look after a child until he or she is an adult', polish: 'wychowywać', russian: 'воспитывать' } },
       { sentence: 'In Poland you ___ at eighteen and can vote.', answer: 'come of age' },
       { sentence: 'After forty years at the factory, he ___ last spring.', answer: 'retired', means: 'retire' },
       { sentence: "Passing the matura exam is an important ___ in every student's life.", answer: 'milestone' },
@@ -64,7 +64,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'The thief entered the bank ___ as a security guard.', answer: 'disguised' },
       { sentence: "I'm quite ___, so I'm happy to listen to opinions I don't share.", answer: 'open-minded' },
       { sentence: 'The ending of the film left everybody completely ___.', answer: 'puzzled' },
-      { sentence: 'There is no ___ that the drink improves your memory.', answer: 'scientific evidence' },
+      { sentence: 'There is no ___ that the drink improves your memory.', answer: 'scientific evidence', alternatives: ['evidence'] },
       { sentence: 'We ___: we both love old films and hate winter.', answer: 'have something in common', alternatives: ['have a lot in common'] },
     ],
   },
@@ -76,7 +76,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'The ___ wants to raise the rent again next year.', answer: 'landlord' },
       { sentence: 'The flat is small but very ___, with a fireplace and warm lights.', answer: 'cosy', alternatives: ['cozy'] },
       { sentence: 'The supermarket and the tram stop are ___ of our house.', answer: 'within walking distance' },
-      { sentence: 'We share the ___ in our flat: I cook and my sister cleans.', answer: 'household chores' },
+      { sentence: 'We share the ___ in our flat: I cook and my sister cleans.', answer: 'household chores', alternatives: ['chores'] },
       { sentence: 'The kitchen is ___: it has a dishwasher, an oven and a microwave.', answer: 'well-equipped' },
     ],
   },
@@ -92,8 +92,8 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   },
   'dom-txt-3': {
     items: [
-      { sentence: 'Dinner is almost ready. Can you ___, please? We need five plates.', answer: 'lay the table' },
-      { sentence: 'The kitchen smells awful. Who should ___ today?', answer: 'take out the rubbish' },
+      { sentence: 'Dinner is almost ready. Can you ___, please? We need five plates.', answer: 'lay the table', alternatives: ['set the table'] },
+      { sentence: 'The kitchen smells awful. Who should ___ today?', answer: 'take out the rubbish', alternatives: ['take the rubbish out'] },
       { sentence: 'Dad can’t ___ today because the grass is wet.', answer: 'mow the lawn' },
       { sentence: 'I never ___, so all my shirts are creased.', answer: 'do the ironing' },
       { sentence: 'We ___ to cook: I do it one day and my sister does it the next.', answer: 'take turns' },
@@ -104,8 +104,8 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   // Edukacja
   'edu-txt-1': {
     items: [
-      { sentence: 'I have to ___ three chapters before the biology test tomorrow.', answer: 'revise' },
-      { sentence: "Don't ___ everything the night before; study a little every day.", answer: 'cram' },
+      { sentence: 'I always ___ my notes calmly, a little every weekend, long before the exam.', answer: 'revise' },
+      { sentence: "He did nothing all term, so now he has to ___ a year's work into one night.", answer: 'cram' },
       { sentence: 'He was caught trying to ___ in the maths exam.', answer: 'cheat' },
       { sentence: "I missed two weeks of school and now I can't ___ the rest of the class.", answer: 'keep up with' },
       { sentence: 'You must ___ your essay by Friday at the latest.', answer: 'hand in' },
@@ -138,7 +138,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
     items: [
       { sentence: 'Send your ___ and a cover letter to the email address below.', answer: 'CV' },
       { sentence: 'The ___ is low, but the company offers free lunches and a gym.', answer: 'salary' },
-      { sentence: 'In my last job I often had to ___ at weekends.', answer: 'do overtime' },
+      { sentence: 'In my last job I often had to ___ at weekends.', answer: 'do overtime', alternatives: ['work overtime'] },
       { sentence: 'The job has ___, so I can start at nine or at eleven.', answer: 'flexible hours' },
       { sentence: 'It took me a month to ___ at the new office.', answer: 'settle in' },
       { sentence: 'The interviewer asked me about my ___.', answer: 'strengths and weaknesses' },
@@ -149,11 +149,11 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   'zp-txt-1': {
     items: [
       { sentence: "My aunt's son is my ___.", answer: 'cousin' },
-      { sentence: 'I ___ my sister; we never argue.', answer: 'get on well with' },
+      { sentence: 'I ___ my sister; we never argue.', answer: 'get on well with', alternatives: ['get along well with'] },
       { sentence: "Tomek ___ his best friend over a girl and they haven't spoken since.", answer: 'fell out with', means: { term: 'fall out with', definition: 'to stop being friends with someone after an argument', polish: 'pokłócić się z kimś', russian: 'поссориться с кем-то' } },
-      { sentence: 'They argued on Monday but ___ by Friday.', answer: 'made up', means: { term: 'make up', definition: 'to become friends again after an argument', polish: 'pogodzić się', russian: 'помириться' } },
+      { sentence: 'They argued on Monday but ___ on Friday.', answer: 'made up', means: { term: 'make up', definition: 'to become friends again after an argument', polish: 'pogodzić się', russian: 'помириться' } },
       { sentence: "My sister's son, my little ___, is three years old.", answer: 'nephew' },
-      { sentence: 'We ___ by phone and video calls since she moved to Ireland.', answer: 'keep in touch' },
+      { sentence: 'She moved to Ireland last year, but we ___ by phone and video calls.', answer: 'keep in touch', alternatives: ['still keep in touch', 'stay in touch', 'still stay in touch'] },
     ],
   },
 
@@ -164,7 +164,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'We ordered a ___ because nobody wanted to cook.', answer: 'takeaway' },
       { sentence: 'Always read the ___ to check how much sugar is in a product.', answer: 'nutrition label' },
       { sentence: 'My little brother is a ___: he refuses to eat anything green.', answer: 'fussy eater' },
-      { sentence: 'Strawberries are ___ in Poland: you can only buy good ones in June.', answer: 'seasonal' },
+      { sentence: 'Strawberries are ___ in Poland: the best local ones are in the shops in June.', answer: 'seasonal' },
       { sentence: 'A ___ contains vegetables, fruit, protein and some fat.', answer: 'balanced diet' },
     ],
   },
@@ -189,14 +189,14 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'We wanted to go somewhere ___, far from the crowds.', answer: 'off the beaten track' },
       { sentence: "Without a map it's easy to ___ in the old town.", answer: 'get lost' },
       { sentence: 'That café is a ___: terrible coffee at three times the normal price.', answer: 'tourist trap' },
-      { sentence: 'We took a ___ to see the waterfall.', answer: 'detour' },
+      { sentence: 'The main road was closed, so we had to take a ___ through a small village.', answer: 'detour' },
     ],
   },
 
   // Kultura
   'kul-txt-1': {
     items: [
-      { sentence: 'We went to a ___ by a local band on Saturday.', answer: 'gig' },
+      { sentence: 'We went to a ___ by a local band on Saturday.', answer: 'gig', alternatives: ['performance', 'concert'] },
       { sentence: 'The ___ of the film was so complicated that I got lost after twenty minutes.', answer: 'plot' },
       { sentence: 'At the end of the play the audience gave the actors a ___.', answer: 'standing ovation' },
       { sentence: 'The ___ includes two famous Polish actors.', answer: 'cast' },
@@ -208,7 +208,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   // Sport
   'sp-txt-1': {
     items: [
-      { sentence: 'Over five thousand runners ___ the marathon last year.', answer: 'took part in', means: { term: 'take part in', definition: 'to join other people in an event or activity', polish: 'brać udział w czymś', russian: 'участвовать в чём-то' } },
+      { sentence: 'Over five thousand runners ___ the marathon last year, but only four thousand reached the finish line.', answer: 'took part in', means: { term: 'take part in', definition: 'to join other people in an event or activity', polish: 'brać udział w czymś', russian: 'участвовать в чём-то' } },
       { sentence: 'She ran a ___ of 3 hours 40 minutes.', answer: 'personal best' },
       { sentence: 'At the thirtieth kilometre I ___ and could hardly move my legs.', answer: 'hit the wall' },
       { sentence: 'Many runners ___ before the finish line because of the heat.', answer: 'drop out', alternatives: ['dropped out'] },
@@ -233,7 +233,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
   'nt-txt-1': {
     items: [
       { sentence: 'My parents limit my ___ to two hours a day.', answer: 'screen time' },
-      { sentence: 'I spent the whole evening ___ through photos on my phone.', answer: 'scrolling', means: 'scroll' },
+      { sentence: 'I spent the whole evening ___ through photos on my phone.', answer: 'scrolling', alternatives: ['browsing'], means: 'scroll' },
       { sentence: 'Every ___ makes me pick up my phone, even in class.', answer: 'notification' },
       { sentence: 'She did a week-long ___: no phone, no laptop, no TV.', answer: 'digital detox' },
       { sentence: "Type the question into a ___ and you'll find the answer in seconds.", answer: 'search engine' },
@@ -247,7 +247,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'Bees live in a ___ with one queen.', answer: 'hive' },
       { sentence: 'Farmers spray ___ on their crops to kill insects.', answer: 'pesticides', alternatives: ['pesticide'], means: 'pesticide' },
       { sentence: 'Without ___, many fruit trees would not produce any fruit.', answer: 'pollination' },
-      { sentence: 'The panda is an ___ that could disappear within our lifetime.', answer: 'endangered species' },
+      { sentence: 'The black rhino is an ___ that could disappear within our lifetime.', answer: 'endangered species' },
       { sentence: 'Scientists ___ the number of bees every spring.', answer: 'monitor' },
       { sentence: 'Cutting down forests leads to ___ for thousands of animals.', answer: 'habitat loss' },
     ],
@@ -261,7 +261,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'Each party publishes a ___ with its promises before the election.', answer: 'manifesto' },
       { sentence: 'Over ten thousand people signed the ___ against the new motorway.', answer: 'petition' },
       { sentence: 'The ___ decides about local roads, schools and parks.', answer: 'local council' },
-      { sentence: 'Every ___ has the right to vote and to stand for election.', answer: 'citizen' },
+      { sentence: 'Every adult Polish ___ has the right to vote in elections.', answer: 'citizen' },
     ],
   },
 };

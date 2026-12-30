@@ -193,8 +193,8 @@ export const sets: ReadingSet[] = [
         answer: 'A',
         evidence: 'This person, often called a link worker',
         explanation: {
-          pl: '„This person” po luce wymaga, by wcześniej padła wzmianka o konkretnej osobie; zdanie A mówi o przeszkolonym pracowniku, do którego lekarz kieruje pacjenta. Zdanie E kusi, bo pasuje do „the doctor does not organise”, ale przeczy dalszej części: pacjent nie szuka grupy sam, a „We don’t just hand people a leaflet”.',
-          ru: '«This person» после пропуска требует, чтобы раньше был упомянут конкретный человек; A говорит об обученном сотруднике, к которому врач направляет пациента. E соблазняет, потому что подходит к «the doctor does not organise», но противоречит дальнейшему: пациент не ищет группу сам, а «We don’t just hand people a leaflet».',
+          pl: '„This person” po luce wymaga, by wcześniej padła wzmianka o konkretnej osobie; zdanie A mówi o przeszkolonym pracowniku, do którego lekarz kieruje pacjenta. Zdanie E kusi, bo pasuje do „the doctor does not organise”, ale przeczy dalszej części: pacjent nie szuka grupy sam, a pracownik podkreśla: „We don’t just hand people a leaflet”.',
+          ru: '«This person» после пропуска требует, чтобы раньше был упомянут конкретный человек; A говорит об обученном сотруднике, к которому врач направляет пациента. E соблазняет, потому что подходит к «the doctor does not organise», но противоречит дальнейшему: пациент не ищет группу сам, а сотрудник подчёркивает: «We don’t just hand people a leaflet».',
         },
       },
       {

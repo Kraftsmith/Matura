@@ -108,7 +108,7 @@ export const module1Czlowiek: MaturaModule = {
       backMeaningEn: 'to resemble an older relative in appearance or character',
       exampleSentence: 'In terms of patience and musical talent, she definitely takes after her grandmother.',
       exampleTranslation: 'Jeśli chodzi o cierpliwość i talent muzyczny, zdecydowanie wdała się w babcię.', exampleTranslationRu: 'Что касается терпения и музыкального таланта, она определённо пошла в бабушку.',
-      collocations: ['take after one’s father', 'take after in temperament'],
+      collocations: ['take after one’s father', 'take after somebody in temperament'],
       category: 'Rodzina i charakter'
     },
     {
@@ -154,10 +154,10 @@ export const module1Czlowiek: MaturaModule = {
       front: 'down-to-earth',
       phonetic: '/ˌdaʊn.tuˈɜːθ/',
       partOfSpeech: 'adjective',
-      backMeaningPl: 'twardo stąpający po ziemi, praktyczny, bezpretensjonalny', backMeaningRu: 'твёрдо стоящий на ногах, практичный, без претензий',
+      backMeaningPl: 'twardo stąpający po ziemi, praktyczny, bezpretensjonalny', backMeaningRu: 'здравомыслящий, практичный, без претензий',
       backMeaningEn: 'practical, realistic, and with no illusions or pretensions',
       exampleSentence: 'Despite her international fame as an author, she remains remarkably down-to-earth.',
-      exampleTranslation: 'Pomimo międzynarodowej sławy jako pisarka, pozostaje niezwykle twardo stąpająca po ziemi.', exampleTranslationRu: 'Несмотря на международную известность как писательницы, она остаётся на редкость приземлённой.',
+      exampleTranslation: 'Pomimo międzynarodowej sławy pisarskiej wciąż twardo stąpa po ziemi.', exampleTranslationRu: 'Несмотря на писательскую славу во всём мире, она остаётся на редкость простой и здравомыслящей.',
       collocations: ['down-to-earth attitude', 'down-to-earth advice'],
       category: 'Cechy charakteru'
     },
@@ -205,7 +205,7 @@ export const module1Czlowiek: MaturaModule = {
       phonetic: '/ˈfrek.əlz/',
       partOfSpeech: 'noun',
       backMeaningPl: 'piegi', backMeaningRu: 'веснушки',
-      backMeaningEn: 'small, pale brown spots on the skin, especially on face and arms, that darken in the sun',
+      backMeaningEn: 'small, pale brown spots on the skin, especially on the face and arms, that darken in the sun',
       exampleSentence: 'Her face is dotted with charming freckles whenever she spends a weekend outdoors.',
       exampleTranslation: 'Jej twarz pokrywa się uroczymi piegami, ilekroć spędza weekend na świeżym powietrzu.', exampleTranslationRu: 'Её лицо покрывается милыми веснушками всякий раз, когда она проводит выходные на свежем воздухе.',
       derivatives: ['freckled (przymiotnik: piegowaty)'],
@@ -222,7 +222,7 @@ export const module1Czlowiek: MaturaModule = {
       exampleSentence: 'My grandfather has laughter wrinkles around his eyes that make him look very kind.',
       exampleTranslation: 'Mój dziadek ma wokół oczu zmarszczki od śmiechu, które sprawiają, że wygląda bardzo dobrodusznie.', exampleTranslationRu: 'У моего дедушки морщинки от смеха вокруг глаз, из-за которых он выглядит очень добродушным.',
       derivatives: ['wrinkled (przymiotnik: pomarszczony)'],
-      collocations: ['facial wrinkles', 'iron out wrinkles', 'crow’s feet'],
+      collocations: ['facial wrinkles', 'fine wrinkles', 'crow’s feet'],
       category: 'Wygląd zewnętrzny'
     },
     {
@@ -260,7 +260,7 @@ export const module1Czlowiek: MaturaModule = {
       exampleSentence: 'He is far too vain to wear reading glasses in public.',
       exampleTranslation: 'Jest zbyt próżny, by nosić okulary do czytania w miejscach publicznych.', exampleTranslationRu: 'Он слишком тщеславен, чтобы носить очки для чтения на людях.',
       derivatives: ['vanity (rzeczownik: próżność)'],
-      collocations: ['vain attempt', 'vanity mirror', 'vain person'],
+      collocations: ['vain person', 'vain about one’s appearance'],
       category: 'Cechy charakteru'
     },
     {
@@ -333,7 +333,7 @@ export const module1Czlowiek: MaturaModule = {
       partOfSpeech: 'adjective',
       backMeaningPl: 'zachwycony, wniebowzięty, rozentuzjazmowany', backMeaningRu: 'в восторге, на седьмом небе, воодушевлённый',
       backMeaningEn: 'extremely happy and excited',
-      exampleSentence: 'She was ecstatic when she learned that she had achieved 100% on her English Matura exam.',
+      exampleSentence: 'She was ecstatic when she learned that she had achieved 100% in her English Matura exam.',
       exampleTranslation: 'Była zachwycona, gdy dowiedziała się, że zdobyła 100% z matury z języka angielskiego.', exampleTranslationRu: 'Она была в восторге, узнав, что набрала 100% на экзамене по английскому.',
       derivatives: ['ecstasy (rzeczownik)'],
       collocations: ['ecstatic fans', 'ecstatic crowd', 'absolutely ecstatic'],
@@ -441,10 +441,10 @@ export const module1Czlowiek: MaturaModule = {
       front: 'generation gap',
       phonetic: '/ˌdʒenəˈreɪʃn ɡæp/',
       partOfSpeech: 'phrase',
-      backMeaningPl: 'różnica pokoleń, konflikt pokoleń', backMeaningRu: 'разница поколений, конфликт поколений',
+      backMeaningPl: 'różnica pokoleń, konflikt pokoleń', backMeaningRu: 'разрыв между поколениями, конфликт поколений',
       backMeaningEn: 'the lack of understanding between older and younger people',
       exampleSentence: 'We like the same music, so there is no generation gap between me and my dad.',
-      exampleTranslation: 'Lubimy tę samą muzykę, więc nie ma między mną a tatą różnicy pokoleń.', exampleTranslationRu: 'Мы любим одну и ту же музыку, поэтому между мной и папой нет разницы поколений.',
+      exampleTranslation: 'Lubimy tę samą muzykę, więc nie ma między mną a tatą różnicy pokoleń.', exampleTranslationRu: 'Мы любим одну и ту же музыку, поэтому между мной и папой нет разрыва поколений.',
       collocations: ['bridge the generation gap'],
       category: 'Rodzina i pokolenia'
     },
@@ -454,7 +454,7 @@ export const module1Czlowiek: MaturaModule = {
       phonetic: '/ˈpenʃənə/',
       partOfSpeech: 'noun',
       backMeaningPl: 'emeryt, emerytka', backMeaningRu: 'пенсионер, пенсионерка',
-      backMeaningEn: 'a person who has stopped working because of their age and gets money from the state',
+      backMeaningEn: 'a person who receives a pension, usually because they have retired',
       exampleSentence: 'Pensioners pay less for tickets to the museum.',
       exampleTranslation: 'Emeryci płacą mniej za bilety do muzeum.', exampleTranslationRu: 'Пенсионеры платят меньше за билеты в музей.',
       collocations: ['a discount for pensioners'],
@@ -560,20 +560,20 @@ export const module1Czlowiek: MaturaModule = {
         recommendedPhrases: [
           'There are three people in the picture, seemingly in their twenties...',
           'The young man is wearing stylish glasses and a dark blue apron over a green T-shirt...',
-          'The woman on the right has long dark hair and is wearing a cozy knitted sweater...'
+          'The woman on the right has long dark hair and is wearing a cosy knitted sweater...'
         ],
-        modelExample: 'There is a cheerful young man wearing stylish glasses and a dark apron over an olive T-shirt. Standing next to him is an attractive young woman with long dark wavy hair wearing a cozy cream knitted sweater. In the background, another person in a blue shirt is busy by the sink.'
+        modelExample: 'There is a cheerful young man wearing stylish glasses and a dark apron over an olive T-shirt. Standing next to him is an attractive young woman with long dark wavy hair wearing a cosy cream knitted sweater. In the background, another person in a blue shirt is busy at the worktop.'
       },
       {
         stepName: 'What they are doing (Present Continuous)',
         stepNamePl: 'Czynności w toku (Present Continuous)', stepNameRu: 'Действия в процессе (Present Continuous)',
-        description: 'Używaj wyłącznie czasu Present Continuous do opisywania wykonywanych czynności.',
+        description: 'Czynności, które ktoś właśnie wykonuje, opisuj w czasie Present Continuous.',
         recommendedPhrases: [
-          'The man is tasting the soup using a wooden spoon...',
+          'The man is holding a spoon over the pot...',
           'The woman is leaning against the counter and smiling warmly...',
           'They are cooperating and chatting while preparing a home-cooked meal...'
         ],
-        modelExample: 'The young man is carefully holding a spoon to taste whatever they are cooking in the pot, while the young woman is holding a jar and smiling warmly at him. They appear to be sharing a friendly conversation and cooperating smoothly.'
+        modelExample: 'The young man is carefully holding a spoon over the pot, perhaps to taste what they are cooking, while the young woman is holding a jar and smiling warmly. They appear to be sharing a friendly conversation and cooperating smoothly.'
       },
       {
         stepName: 'Atmosphere & Deductions',
@@ -584,7 +584,7 @@ export const module1Czlowiek: MaturaModule = {
           'They might be a couple or close friends sharing an evening dinner...',
           'It looks as if they truly enjoy each other\'s company...'
         ],
-        modelExample: 'Judging by their warm facial expressions, the atmosphere is pleasant, cozy, and relaxed. They might be a romantic couple or close flatmates enjoying quality time together while cooking dinner after a long day.'
+        modelExample: 'Judging by their warm facial expressions, the atmosphere is pleasant, cosy, and relaxed. They might be a romantic couple or close flatmates enjoying quality time together while cooking dinner after a long day.'
       },
       {
         stepName: 'Conclusion & Personal Attitude',
@@ -629,7 +629,7 @@ export const module1Czlowiek: MaturaModule = {
           'All my relatives gathered at my grandparents\' house...',
           'We talked for hours and the atmosphere was unforgettable...'
         ],
-        modelAnswer: 'A memorable occasion that immediately comes to mind was my grandmother\'s 70th birthday last summer. All my extended family gathered in her garden for an open-air barbecue. We prepared traditional dishes, looked through vintage photo albums, and listened to family stories. What made it special was that relatives from abroad came over, so we hadn\'t seen each other in years.'
+        modelAnswer: 'A memorable occasion that immediately comes to mind was my grandmother\'s 70th birthday last summer. All my extended family gathered in her garden for an open-air barbecue. We prepared traditional dishes, looked through vintage photo albums, and listened to family stories. What made it special was that relatives from abroad came over, and we hadn\'t seen each other for years.'
       },
       {
         questionNumber: 3,
@@ -648,7 +648,7 @@ export const module1Czlowiek: MaturaModule = {
         modelAnswer: 'I wholeheartedly agree that teenagers should learn how to cook. While food delivery apps offer convenient shortcuts, relying exclusively on takeaways often leads to consuming unhealthy amounts of salt, sugar, and processed ingredients. Furthermore, cooking at home saves a substantial amount of money and teaches independence, which is vital when moving away for university.'
       }
     ],
-    fullModelAnswer: 'In this photograph, I can see a young man and woman happily cooking and preparing food together in a stylish, modern kitchen. The scene is set indoors, in a bright, well-equipped room with open wooden shelves and white tiled walls. In the foreground, on the wooden kitchen counter, there are colorful pots, jars, and bottles of olive oil. The man is wearing fashionable spectacles and a navy apron, and he is holding a spoon to taste the dish. The woman standing beside him has long dark hair, is dressed in a cozy cream sweater, and has a warm, radiant smile. Judging by their playful expressions, they are enjoying each other\'s company immensely. The atmosphere feels cozy, intimate, and harmonious. Personally, I really appreciate this scene because cooking together is a wonderful way to build meaningful relationships and relax.'
+    fullModelAnswer: 'In this photograph, I can see a young man and woman happily cooking and preparing food together in a stylish, modern kitchen. The scene is set indoors, in a bright, well-equipped room with open wooden shelves and white tiled walls. In the foreground, on the wooden kitchen counter, there are colourful pots, jars, and bottles of olive oil. The man is wearing fashionable spectacles and a navy apron, and he is holding a spoon to taste the dish. The woman standing beside him has long dark hair, is dressed in a cosy cream sweater, and has a warm, radiant smile. Judging by their playful expressions, they are enjoying each other\'s company immensely. The atmosphere feels cosy, intimate, and harmonious. Personally, I really appreciate this scene because cooking together is a wonderful way to build meaningful relationships and relax.'
   }, stationPicture, robotPicture],
 
   // ==========================================
@@ -659,11 +659,11 @@ export const module1Czlowiek: MaturaModule = {
       id: 'test-1',
       type: 'multiple-choice',
       prompt: 'Wybierz słowo, które poprawnie uzupełnia lukę w zdaniu:',
-      sentencePrefix: 'I find it remarkable that despite her international fame, she has remained remarkably ',
+      sentencePrefix: 'I find it impressive that, despite her international fame, she has remained remarkably ',
       sentenceSuffix: ' and approachable.',
       options: ['down-to-earth', 'absent-minded', 'narrow-minded', 'quick-tempered'],
       correctAnswers: ['down-to-earth'],
-      explanation: 'Wyrażenie "down-to-earth" oznacza "twardo stąpający po ziemi, skromny, bezpretensjonalny", co idealnie łączy się ze słowem "approachable" (przystępny, bezpośredni). Pozostałe opcje mają zabarwienie negatywne (roztargniony, ciasny umysłowo, porywczy).',
+      explanation: 'Wyrażenie "down-to-earth" oznacza "twardo stąpający po ziemi, skromny, bezpretensjonalny", co idealnie łączy się ze słowem "approachable" (przystępny, bezpośredni). Pozostałe opcje mają zabarwienie negatywne (roztargniony, o ciasnych horyzontach, porywczy).',
       level: 'R',
       grammarRef: {
         topic: 'Cechy charakteru i przymiotniki złożone'
@@ -688,7 +688,7 @@ export const module1Czlowiek: MaturaModule = {
       type: 'word-formation',
       prompt: 'Uzupełnij lukę, przekształcając słowo w nawiasie tak, aby powstało poprawne zdanie:',
       sentencePrefix: 'His constant ',
-      sentenceSuffix: ' during meetings irritated his business partners. (DECIDE)',
+      sentenceSuffix: ' meant that nothing was ever settled at meetings, which irritated his business partners. (DECIDE)',
       targetWord: 'DECIDE',
       correctAnswers: ['indecision', 'indecisiveness'],
       explanation: 'Po zaimku dzierżawczym i przymiotniku "constant" potrzebny jest rzeczownik o negatywnym zabarwieniu: "indecision" lub "indecisiveness" (niezdecydowanie).',
@@ -719,7 +719,7 @@ export const module1Czlowiek: MaturaModule = {
       sentencePrefix: 'Living in a bustling capital city is no longer strange or overwhelming to Mark. (GOT)\nMark has ',
       sentenceSuffix: ' in a bustling capital city.',
       targetWord: 'GOT',
-      correctAnswers: ['got used to living'],
+      correctAnswers: ['got used to living', 'got used to life', 'got accustomed to living', 'got accustomed to life'],
       explanation: 'Zwrot "get used to + gerund (-ing)" oznacza "przyzwyczaić się do czegoś". W czasie Present Perfect: "has got used to living".',
       level: 'R',
       grammarRef: {
@@ -732,10 +732,10 @@ export const module1Czlowiek: MaturaModule = {
       type: 'multiple-choice',
       prompt: 'Wybierz poprawną formę czasownika:',
       sentencePrefix: 'Why ',
-      sentenceSuffix: ' at me like that? Have I said something offensive?',
+      sentenceSuffix: ' at me like that? Please stop it, you are making me nervous!',
       options: ['are you looking', 'do you look', 'did you look', 'have you looked'],
       correctAnswers: ['are you looking'],
-      explanation: 'Czasownik "look" w znaczeniu dynamicznym ("patrzeć, spoglądać fizycznie w tej chwili") występuje w czasie Present Continuous ("are you looking"). Gdyby oznaczał stan ("wyglądać np. na zmęczonego"), byłby czasem Present Simple.',
+      explanation: 'Czasownik "look" w znaczeniu dynamicznym ("patrzeć, spoglądać fizycznie w tej chwili") występuje w czasie Present Continuous ("are you looking"). Gdy oznacza stan ("wyglądać np. na zmęczonego"), zwykle używamy Present Simple: "You look tired".',
       level: 'P',
       grammarRef: {
         topic: 'Stative vs Dynamic Verbs',
@@ -746,10 +746,10 @@ export const module1Czlowiek: MaturaModule = {
     {
       id: 'test-7',
       type: 'translation',
-      prompt: 'Przetłumacz fragment podany w nawiasie na język angielski:',
+      prompt: 'Przetłumacz fragment podany w nawiasie na język angielski. Użyj czasu Present Continuous, aby wyrazić irytację:',
       sentencePrefix: 'My younger brother ',
       sentenceSuffix: ' (zawsze pożycza) my clothes without asking for my permission!',
-      correctAnswers: ['is always borrowing', 'is constantly borrowing', "'s always borrowing", "'s constantly borrowing"],
+      correctAnswers: ['is always borrowing', 'is constantly borrowing', "'s always borrowing", "'s constantly borrowing", 'is continually borrowing', 'is forever borrowing', "'s continually borrowing", "'s forever borrowing"],
       explanation: 'Konstrukcja "Present Continuous + always / constantly" służy do wyrażania irytacji lub zniecierpliwienia powtarzającymi się nawykami drugiej osoby ("is always borrowing").',
       level: 'R',
       grammarRef: {
@@ -769,7 +769,7 @@ export const module1Czlowiek: MaturaModule = {
         'black leather Italian modern gorgeous'
       ],
       correctAnswers: ['gorgeous modern black Italian leather'],
-      explanation: 'Oficjalna reguła kolejności przymiotników w języku angielskim: Opinion (gorgeous) -> Age (modern) -> Colour (black) -> Origin (Italian) -> Material (leather).',
+      explanation: 'Typowa kolejność przymiotników w języku angielskim: Opinion (gorgeous) -> Age (modern) -> Colour (black) -> Origin (Italian) -> Material (leather).',
       level: 'R',
       grammarRef: {
         topic: 'Kolejność przymiotników przed rzeczownikiem (OSASCOMP)',
@@ -797,7 +797,7 @@ export const module1Czlowiek: MaturaModule = {
       sentencePrefix: 'I dislike his arrogance the most. (WHAT)\n',
       sentenceSuffix: ' is his arrogance.',
       targetWord: 'WHAT',
-      correctAnswers: ['What I dislike the most', 'What I dislike most'],
+      correctAnswers: ['What I dislike the most', 'What I dislike most', 'What I most dislike'],
       explanation: 'Zdanie rozszczepione (cleft sentence) z zaimkiem "What" służy do emfatycznego wyróżnienia elementu: "What I dislike the most is...".',
       level: 'R',
       grammarRef: {
@@ -851,7 +851,7 @@ export const module1Czlowiek: MaturaModule = {
       type: 'translation',
       prompt: 'Przetłumacz fragment podany w nawiasie:',
       sentencePrefix: 'Do you mind ',
-      sentenceSuffix: ' (że poczekasz) here while I talk to the coordinator?',
+      sentenceSuffix: ' (poczekać) here while I talk to the coordinator?',
       correctAnswers: ['waiting'],
       explanation: 'Po czasowniku "mind" w konstrukcji "Do you mind...?" stosujemy formę gerund (-ing): "waiting".',
       level: 'R',
@@ -968,9 +968,9 @@ export const module1Czlowiek: MaturaModule = {
       passageId: 'czl-p-cloze',
       prompt: 'Uzupełnij lukę w tekście jednym wyrazem.',
       sentencePrefix: 'He grew up in a small village and left school at fifteen, but he ',
-      sentenceSuffix: ' never stopped learning.',
-      correctAnswers: ['has'],
-      explanation: 'Dziadek uczy się przez całe życie aż do dziś (w tekście dalej: "He still reads"), więc potrzebny jest Present Perfect: "has never stopped". Brakuje tylko czasownika posiłkowego "has".',
+      sentenceSuffix: ' never stopped learning since then.',
+      correctAnswers: ['has', "'s"],
+      explanation: '"Since then" i dalszy ciąg tekstu ("He still reads") mówią o okresie od przeszłości aż do dziś, więc potrzebny jest Present Perfect: "has never stopped". Brakuje tylko czasownika posiłkowego "has".',
       level: 'P',
       maxWords: 1,
       grammarRef: {
@@ -1000,7 +1000,7 @@ export const module1Czlowiek: MaturaModule = {
       words: ['look', 'down', 'on'],
       sentencePrefix: 'Ever since she became famous, Monika ',
       sentenceSuffix: ' her old friends from school.',
-      correctAnswers: ['has looked down on'],
+      correctAnswers: ['has looked down on', "'s looked down on"],
       maxWords: 4,
       explanation: 'Czasownik frazowy „look down on somebody” znaczy „patrzeć na kogoś z góry”. „Ever since” (odkąd) liczy czas od zdarzenia w przeszłości do dziś, więc potrzebny jest Present Perfect: „has looked down on”.',
       level: 'R',
@@ -1015,7 +1015,7 @@ export const module1Czlowiek: MaturaModule = {
       words: ['would', 'tell', 'we'],
       sentencePrefix: 'When we were little, our grandfather ',
       sentenceSuffix: ' ghost stories every time we stayed at his house.',
-      correctAnswers: ['would tell us', 'would always tell us'],
+      correctAnswers: ['would tell us', 'would always tell us', 'would often tell us'],
       maxWords: 4,
       explanation: '„Would + bezokolicznik” opisuje czynność powtarzaną w przeszłości („every time we stayed”). Po „would” stoi bezokolicznik bez „to”, a „we” jako dopełnienie zmienia się w „us”.',
       level: 'R',
@@ -1070,7 +1070,7 @@ export const module1Czlowiek: MaturaModule = {
     onRule('gram-1', 'Present Continuous: czasowniki stanu', 'czl-pc-10', { prompt: FILL, sentencePrefix: 'You look worried. What ', sentenceSuffix: ' about?', options: ['do you think', 'are you thinking', 'you are thinking'], correctAnswers: ['are you thinking'], explanation: 'Tu „think” to czynność: ktoś się zastanawia.' }, 'exceptions'),
     onRule('gram-1', 'Present Continuous do wyrażania irytacji z przysłówkiem always', 'czl-pc-11', { prompt: FILL, sentencePrefix: 'My younger brother ', sentenceSuffix: ' my clothes without asking for my permission!', options: ['always borrowing', 'are always borrowing', 'is always borrowing', 'is always borrow'], correctAnswers: ['is always borrowing'], explanation: 'Present Continuous z „always” wyraża irytację czyimś powtarzającym się zachowaniem.' }, 'exceptions', 'R'),
     onRule('gram-1', 'Present Continuous: be w znaczeniu „zachowywać się”', 'czl-pc-12', { prompt: FILL, sentencePrefix: 'You ', sentenceSuffix: ' very selfish today. What’s wrong?', options: ['are doing', 'are behaving', 'are being', 'are making'], correctAnswers: ['are being'], explanation: '„Are being” + przymiotnik znaczy „zachowujesz się”: mówimy o chwilowym zachowaniu, a nie o cesze charakteru. Po „are behaving” potrzebny byłby przysłówek („selfishly”).' }, 'exceptions', 'R'),
-    onRule('gram-1', 'Present Continuous do wyrażania irytacji z przysłówkiem always', 'czl-pc-13', { prompt: FILL, sentencePrefix: 'I can’t stand our neighbour. He is ', sentenceSuffix: ' complaining about the noise.', options: ['rarely', 'ever', 'yet', 'always'], correctAnswers: ['always'], explanation: 'Present Continuous z „always” wyraża irytację czyimś powtarzającym się zachowaniem.' }, 'exceptions', 'R'),
+    onRule('gram-1', 'Present Continuous do wyrażania irytacji z przysłówkiem always', 'czl-pc-13', { prompt: FILL, sentencePrefix: 'I can’t stand our neighbour. He is ', sentenceSuffix: ' complaining about the noise.', options: ['rarely', 'never', 'yet', 'always'], correctAnswers: ['always'], explanation: 'Present Continuous z „always” wyraża irytację czyimś powtarzającym się zachowaniem.' }, 'exceptions', 'R'),
 
     // The order of adjectives.
     onRule('gram-3', 'Kolejność przymiotników przed rzeczownikiem', 'czl-adj-1', { prompt: 'Wybierz przymiotniki w poprawnej kolejności.', sentencePrefix: 'She’s wearing a ', sentenceSuffix: ' dress in the photo.', options: ['red long beautiful', 'beautiful long red', 'beautiful red long'], correctAnswers: ['beautiful long red'], explanation: 'Opinia, rozmiar, kolor.' }),
@@ -1114,7 +1114,7 @@ export const module1Czlowiek: MaturaModule = {
       prompt: 'Przetłumacz fragment podany w nawiasie na język angielski:',
       sentencePrefix: 'My cousin has got ',
       sentenceSuffix: ' (długie kręcone włosy) and brown eyes.',
-      correctAnswers: ['long curly hair'],
+      correctAnswers: ['long curly hair', 'long, curly hair', 'long and curly hair'],
       explanation: 'Najpierw długość („long”), potem kształt („curly”). „Hair” w znaczeniu „włosy” nie ma liczby mnogiej.',
       level: 'P',
       grammarRef: { topic: 'Słownictwo: wygląd zewnętrzny' },
@@ -1358,7 +1358,7 @@ export const module1Czlowiek: MaturaModule = {
       sentencePrefix: 'Every evening my grandmother told us a story about her childhood. (WOULD)\nEvery evening my grandmother ',
       sentenceSuffix: ' a story about her childhood.',
       targetWord: 'WOULD',
-      correctAnswers: ['would tell us'],
+      correctAnswers: ['would tell us', 'would always tell us'],
       explanation: '„Would + bezokolicznik” opisuje czynność powtarzaną w przeszłości.',
       level: 'R',
       grammarRef: { topic: 'Would: powtarzające się czynności w przeszłości', ruleId: 'gram-2' },
@@ -1370,7 +1370,7 @@ export const module1Czlowiek: MaturaModule = {
       sentencePrefix: 'Living alone still feels strange to my brother. (USED)\nMy brother still ',
       sentenceSuffix: ' alone.',
       targetWord: 'USED',
-      correctAnswers: ['isn\'t used to living', 'is not used to living', 'hasn\'t got used to living', 'hasn\'t become used to living', 'can\'t get used to living', 'cannot get used to living'],
+      correctAnswers: ['isn\'t used to living', 'is not used to living', 'hasn\'t got used to living', 'hasn\'t become used to living', 'can\'t get used to living', 'cannot get used to living', "hasn't grown used to living", "hasn't gotten used to living"],
       explanation: '„Be used to + -ing” znaczy „być przyzwyczajonym do czegoś”, więc „nadal nie jest przyzwyczajony” to „still isn’t used to living”.',
       level: 'R',
       grammarRef: { topic: 'Be / get used to + -ing', ruleId: 'gram-2' },
@@ -1484,7 +1484,7 @@ export const module1Czlowiek: MaturaModule = {
       prompt: 'Przetłumacz fragment podany w nawiasie na język angielski:',
       sentencePrefix: 'Do you know the girl ',
       sentenceSuffix: ' (w niebieskiej kurtce)?',
-      correctAnswers: ['in the blue jacket', 'in a blue jacket', 'wearing the blue jacket', 'wearing a blue jacket', 'who is wearing the blue jacket', 'who is wearing a blue jacket', 'who\'s wearing the blue jacket', 'who\'s wearing a blue jacket', 'who is in the blue jacket', 'who is in a blue jacket', 'who\'s in the blue jacket', 'who\'s in a blue jacket'],
+      correctAnswers: ['in the blue jacket', 'in a blue jacket', 'wearing the blue jacket', 'wearing a blue jacket', 'who is wearing the blue jacket', 'who is wearing a blue jacket', 'who\'s wearing the blue jacket', 'who\'s wearing a blue jacket', 'who is in the blue jacket', 'who is in a blue jacket', 'who\'s in the blue jacket', 'who\'s in a blue jacket', 'dressed in the blue jacket', 'dressed in a blue jacket', "that's wearing the blue jacket", "that's wearing a blue jacket", 'that is wearing the blue jacket', 'that is wearing a blue jacket'],
       explanation: 'O ubraniu, które ktoś ma na sobie, mówimy z przyimkiem „in”: „the girl in the blue jacket”.',
       level: 'P',
       grammarRef: { topic: 'Słownictwo: ubranie; przyimek in' },
@@ -1565,7 +1565,7 @@ export const module1Czlowiek: MaturaModule = {
       prompt: 'Przetłumacz fragment podany w nawiasie na język angielski:',
       sentencePrefix: 'As a child, ',
       sentenceSuffix: ' (kazano mi) tidy my room every Saturday.',
-      correctAnswers: ['I was made to', 'I was told to', 'I was ordered to', 'I used to be made to', 'I used to be told to', 'I used to be ordered to', 'I would be made to', 'I would be told to', 'I\'d be made to', 'I\'d be told to'],
+      correctAnswers: ['I was made to', 'I was told to', 'I was ordered to', 'I used to be made to', 'I used to be told to', 'I used to be ordered to', 'I would be made to', 'I would be told to', 'I\'d be made to', 'I\'d be told to', "I'd be ordered to", 'I would be ordered to', 'I was instructed to', 'I was required to'],
       explanation: '„Make somebody do something” znaczy „kazać komuś coś zrobić”. W stronie biernej pojawia się „to”: „I was made to tidy”.',
       level: 'R',
       grammarRef: { topic: 'Strona bierna: be made to do something' },
@@ -1576,7 +1576,7 @@ export const module1Czlowiek: MaturaModule = {
       prompt: 'Przetłumacz fragment podany w nawiasie na język angielski:',
       sentencePrefix: 'I miss my best friend. I wish I ',
       sentenceSuffix: ' (nie pokłóciłam się) with her last week.',
-      correctAnswers: ['hadn\'t argued', 'had not argued', 'hadn\'t quarrelled', 'had not quarrelled', 'hadn\'t quarreled', 'had not quarreled', 'hadn\'t fallen out', 'had not fallen out', 'hadn\'t had an argument', 'had not had an argument', 'hadn\'t had a row', 'had not had a row', 'hadn\'t had a quarrel', 'had not had a quarrel', 'hadn\'t had a fight', 'had not had a fight', 'hadn\'t fought', 'had not fought'],
+      correctAnswers: ['hadn\'t argued', 'had not argued', 'hadn\'t quarrelled', 'had not quarrelled', 'hadn\'t quarreled', 'had not quarreled', 'hadn\'t fallen out', 'had not fallen out', 'hadn\'t had an argument', 'had not had an argument', 'hadn\'t had a row', 'had not had a row', 'hadn\'t had a quarrel', 'had not had a quarrel', 'hadn\'t had a fight', 'had not had a fight', 'hadn\'t fought', 'had not fought', "hadn't had a falling-out", 'had not had a falling-out', "hadn't got into an argument", 'had not got into an argument', "hadn't gotten into an argument", "hadn't had words", 'had not had words'],
       explanation: '„Wish + Past Perfect” wyraża żal dotyczący przeszłości, tu: że coś się wydarzyło: „I wish I hadn’t argued”.',
       level: 'R',
       grammarRef: { topic: 'Wish + Past Perfect' },
@@ -1614,7 +1614,7 @@ export const module1Czlowiek: MaturaModule = {
       sentencePrefix: 'Her ',
       sentenceSuffix: ' grew after she won the school speaking competition. (CONFIDENT)',
       targetWord: 'CONFIDENT',
-      correctAnswers: ['confidence'],
+      correctAnswers: ['confidence', 'self-confidence'],
       explanation: 'Po „her” potrzebny jest rzeczownik: od „confident” tworzymy „confidence” (pewność siebie).',
       level: 'P',
       grammarRef: { topic: 'Słowotwórstwo: sufiks rzeczownikowy -ence' },
@@ -1681,7 +1681,7 @@ export const module1Czlowiek: MaturaModule = {
       level: 'P/R',
       tense: presentContinuous,
       formula: 'Stative (stan): Present Simple | Dynamic (czynność): Present Continuous',
-      ruleSummary: 'Czasowniki opisujące zmysły, emocje i stan umysłu (np. see, hear, smell, taste, think, feel, look, appear, have) nie występują standardowo w czasie Continuous, chyba że opisują czynność lub proces w trakcie trwania.',
+      ruleSummary: 'Czasowniki opisujące zmysły, emocje i stan umysłu (np. see, hear, smell, taste, think, feel, look, appear, have) zwykle nie występują w czasie Continuous, chyba że opisują czynność w trakcie jej trwania albo stan przejściowy (np. "I\'m feeling better").',
       examples: [
         {
           english: 'This soup tastes delicious. (Stan / smak potrawy)',
@@ -1700,14 +1700,14 @@ export const module1Czlowiek: MaturaModule = {
           polish: 'Rozważam / myślę o przeprowadzce za granicę w przyszłym roku.', russian: 'Я подумываю о переезде за границу в следующем году.'
         }
       ],
-      maturaTrap: 'Uważaj na czasownik "look": "You look tired" (wyglądasz na zmęczonego — stan), ale "Why are you looking at me?" (dlaczego się na mnie patrzysz — czynność).'
+      maturaTrap: 'Uważaj na czasownik "look": "You look tired" (wyglądasz na zmęczonego — stan), ale "Why are you looking at me?" (dlaczego na mnie patrzysz — czynność).'
     },
     {
       id: 'gram-2',
       title: 'Przeszłe nawyki i stany: used to vs would vs be/get used to',
       level: 'P/R',
       formula: 'used to + infinitive | be/get used to + -ing / noun | would + infinitive (R, tylko czynności!)',
-      ruleSummary: 'Konstrukcja "used to" służy do opisywania zarówno przeszłych nawyków, jak i stanów, które już minęły. "Would" (poziom rozszerzony) opisuje powtarzające się czynności z przeszłości, ale NIGDY nie opisuje stanów (stative verbs)! Z kolei "be used to + -ing" oznacza "być przyzwyczajonym do czegoś", a "get used to + -ing" to proces przyzwyczajania się.',
+      ruleSummary: 'Konstrukcja "used to" służy do opisywania zarówno przeszłych nawyków, jak i stanów, które już minęły. "Would" (poziom rozszerzony) opisuje powtarzające się czynności z przeszłości. Nie używamy go zamiast "used to" do opisu dawnych stałych stanów (stative verbs)! Z kolei "be used to + -ing" oznacza "być przyzwyczajonym do czegoś", a "get used to + -ing" to proces przyzwyczajania się.',
       examples: [
         {
           english: 'I used to have long curly hair when I was younger. (Stan — NIE WOLNO użyć would!)',
@@ -1730,7 +1730,7 @@ export const module1Czlowiek: MaturaModule = {
       title: 'Kolejność przymiotników przed rzeczownikiem (OSASCOMP)',
       level: 'P/R',
       formula: 'Opinion -> Size -> Age -> Shape -> Colour -> Origin -> Material -> Purpose + Rzeczownik',
-      ruleSummary: 'Gdy przed jednym rzeczownikiem stawiamy dwa lub więcej przymiotników, obowiązuje ścisły porządek logiczny.',
+      ruleSummary: 'Gdy przed jednym rzeczownikiem stawiamy dwa lub więcej przymiotników, zwykle ustawiamy je w ustalonej kolejności.',
       examples: [
         {
           english: 'A charming (Opinion) tall (Size) young (Age) French (Origin) student.',
@@ -1741,7 +1741,7 @@ export const module1Czlowiek: MaturaModule = {
           polish: 'Para modnych czarnych skórzanych butów.', russian: 'Пара модных чёрных кожаных ботинок.'
         }
       ],
-      maturaTrap: 'Opinia (np. elegant, stunning, awful) zawsze stoi na samym początku, przed cechami obiektywnymi.',
+      maturaTrap: 'Opinia (np. elegant, stunning, awful) zwykle stoi na samym początku, przed cechami obiektywnymi.',
       lessonTitle: 'Kolejność przymiotników',
       adjectiveOrder: {
         introPl: 'Gdy przed rzeczownikiem stoją dwa przymiotniki lub więcej, ustaw je w tej kolejności. W jednym zdaniu zwykle wystarczą dwa lub trzy.',
@@ -1764,7 +1764,7 @@ export const module1Czlowiek: MaturaModule = {
           { words: ['comfortable', '', '', '', 'white', '', '', 'running'], noun: 'shoes', english: 'comfortable white running shoes', polish: 'wygodne białe buty do biegania', russian: 'удобные белые кроссовки для бега' }
         ],
         mistake: {
-          notePl: 'Opinia zawsze stoi pierwsza.',
+          notePl: 'Opinia zwykle stoi pierwsza.',
           noun: 'dress',
           right: [{ word: 'beautiful', slot: 0 }, { word: 'red', slot: 4 }],
           wrong: [{ word: 'red', slot: 4 }, { word: 'beautiful', slot: 0 }]
@@ -1775,7 +1775,7 @@ export const module1Czlowiek: MaturaModule = {
       id: 'gram-4',
       title: 'Zdania rozszczepione (Cleft sentences) w opisie ludzi',
       level: 'R',
-      formula: 'It is/was [element] that/who... | What [podmiot] [czasownik] is/was [element]',
+      formula: 'It is/was [element] that/who... | What [(podmiot) + czasownik] is/was [element]',
       ruleSummary: 'Zdania rozszczepione służą do silnego wyakcentowania konkretnej cechy lub osoby w wypracowaniu maturalnym.',
       examples: [
         {
@@ -1787,7 +1787,7 @@ export const module1Czlowiek: MaturaModule = {
           polish: 'Tym, co najbardziej zaimponowało mi w moim autorytecie, była jej determinacja.', russian: 'Больше всего в моём кумире меня впечатлила её целеустремлённость.'
         }
       ],
-      maturaTrap: 'Zdanie rozszczepione może wzbogacić zakres środków językowych, ale samo nie gwarantuje punktów. Użyj go tylko wtedy, gdy pasuje do treści i masz pewność, że jest poprawne.'
+      maturaTrap: 'Po „What…” nie wstawiaj „it”: „What I admire most is her courage”, a nie „What I admire most it is her courage”. Zdanie rozszczepione wzbogaca zakres środków językowych w rozprawce lub artykule, ale używaj go oszczędnie.'
     }
   ],
 

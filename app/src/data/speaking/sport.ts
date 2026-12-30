@@ -32,7 +32,7 @@ export const rolePlay: RolePlayTask = {
     { speaker: 'examiner', text: "Our group for new players trains on Tuesdays and Thursdays at half past one. When are you usually free?" },
     { speaker: 'candidate', text: "Unfortunately, at half past one I'm still at school. I've got classes until four every day. Is there another group for beginners at a different time, maybe at the weekend?" },
     { speaker: 'examiner', text: "If weekdays are difficult, there's also a Saturday morning group. Now, have you got your own racket?" },
-    { speaker: 'candidate', text: "No, I didn't bring it with me, because there wasn't enough space in my suitcase. Can I borrow one from the club? I saw some rackets near the reception desk." },
+    { speaker: 'candidate', text: "Saturday morning is perfect. And no, I didn't bring my racket with me, because there wasn't enough space in my suitcase. Can I borrow one from the club? I saw some rackets near the reception desk." },
     { speaker: 'examiner', text: "Hmm, I really think every player should have their own racket. The club ones are quite old." },
     { speaker: 'candidate', text: "I understand, but I'm only here for three months, and a good racket is expensive. Maybe I could use a club racket for the first few weeks? If I really enjoy the training, I'll buy a second-hand one online." },
     { speaker: 'examiner', text: "That sounds reasonable. At the end of the month we have a club tournament. Would you like to take part?" },
@@ -67,7 +67,7 @@ export const stimulus: StimulusTask = {
   ],
   options: [
     { image: '/images/stimulus/sport-a.webp', alt: 'Uczniowie ćwiczą jogę na matach w jasnej sali gimnastycznej.' },
-    { image: '/images/stimulus/sport-b.webp', alt: 'Trener pokazuje parze uczniów chwyt na zajęciach z samoobrony.' },
+    { image: '/images/stimulus/sport-b.webp', alt: 'Trener ćwiczy z uczennicą obronę przed atakiem na zajęciach z samoobrony, a obok trenują inne pary.' },
     { image: '/images/stimulus/sport-c.webp', alt: 'Mieszana drużyna koszykówki trenuje na boisku na świeżym powietrzu.' },
   ],
   questions: [

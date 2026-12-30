@@ -102,8 +102,8 @@ const czlowiek: ReadingSet[] = [
         answer: 'F',
         evidence: 'it is not someone who never fails, but someone who is honest about their failures',
         explanation: {
-          pl: 'Główna myśl: dobry autorytet otwarcie mówi o swoich porażkach. Historia wujka, który w wieku pięćdziesięciu lat został pielęgniarzem, to tylko przykład, dlatego nagłówek A nie pasuje.',
-          ru: 'Главная мысль: хороший пример для подражания честно говорит о своих неудачах. История дяди, ставшего медбратом в пятьдесят лет, — лишь пример, поэтому A не подходит.',
+          pl: 'Główna myśl: dobry autorytet otwarcie mówi o swoich porażkach. Historia wujka, który w wieku pięćdziesięciu lat stracił pracę i postanowił zostać pielęgniarzem, to tylko przykład, dlatego nagłówek A nie pasuje.',
+          ru: 'Главная мысль: хороший пример для подражания честно говорит о своих неудачах. История дяди, который в пятьдесят лет потерял работу и решил стать медбратом, — лишь пример, поэтому A не подходит.',
         },
       },
       {
@@ -333,7 +333,7 @@ const czlowiek: ReadingSet[] = [
       {
         id: '5',
         prompt: 'Tekst 2: After spending time with other people, introverts usually need ___ to recover.',
-        answer: ['time alone', 'some time alone', 'alone time', 'time on their own', 'time by themselves', 'some time by themselves', 'to be alone', 'to spend time alone', 'solitude', 'a quiet evening', 'a quiet evening alone', 'quiet time', 'some quiet time', 'peace and quiet'],
+        answer: ['time alone', 'some time alone', 'alone time', 'time on their own', 'time by themselves', 'some time by themselves', 'to be alone', 'to spend time alone', 'solitude', 'a quiet evening', 'a quiet evening alone', 'quiet time', 'some quiet time', 'peace and quiet', 'time to themselves', 'some time to themselves', 'some alone time', 'a little time alone', 'quiet time alone', 'some quiet time alone', 'some solitude', 'a little solitude', 'to be by themselves', 'to relax alone', 'to rest alone', 'time away from others'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'introverts recover by spending time alone',
@@ -345,7 +345,7 @@ const czlowiek: ReadingSet[] = [
       {
         id: '6',
         prompt: 'Tekst 2: The author points out that the most confident person in a group is not necessarily ___.',
-        answer: ['the loudest', 'the loudest one', 'the loudest person', 'the loudest member', 'the noisiest', 'the noisiest one', 'the noisiest person'],
+        answer: ['the loudest', 'the loudest one', 'the loudest person', 'the loudest member', 'the noisiest', 'the noisiest one', 'the noisiest person', 'the noisiest member', 'the loudest person there', 'the noisiest person there', 'the loudest person present'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'the loudest person in the room is not always the most confident one',
@@ -357,7 +357,7 @@ const czlowiek: ReadingSet[] = [
       {
         id: '7',
         prompt: 'Tekst 2: Some teachers wrongly believe that a student who says nothing ___.',
-        answer: ['is not interested', 'isn’t interested', 'is uninterested', 'lacks interest', 'has no interest', 'shows no interest', 'has little interest', 'takes no interest', 'is not engaged', 'isn’t engaged'],
+        answer: ['is not interested', 'isn’t interested', 'is uninterested', 'lacks interest', 'has no interest', 'shows no interest', 'has little interest', 'takes no interest', 'is not engaged', 'isn’t engaged', 'is indifferent', 'is not very interested', 'isn’t very interested', 'shows little interest', 'does not show interest', 'doesn’t show interest', 'is showing no interest', 'is not showing interest', 'isn’t showing interest'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'Teachers sometimes mistake silence for a lack of interest',
@@ -369,7 +369,7 @@ const czlowiek: ReadingSet[] = [
       {
         id: '8',
         prompt: 'Tekst 2: According to the author, instead of trying to become somebody else, introverts should ___.',
-        answer: ['play to their strengths', 'use their strengths', 'focus on their strengths', 'build on their strengths', 'rely on their strengths', 'use their natural strengths', 'use their strong points'],
+        answer: ['play to their strengths', 'use their strengths', 'focus on their strengths', 'build on their strengths', 'rely on their strengths', 'use their natural strengths', 'use their strong points', 'draw on their strengths', 'concentrate on their strengths', 'capitalise on their strengths', 'capitalize on their strengths', 'utilise their strengths', 'utilize their strengths', 'exploit their strengths'],
         answerLanguage: 'en',
         maxWords: 4,
         evidence: 'introverts are better off playing to their strengths',
