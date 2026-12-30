@@ -405,7 +405,7 @@ const czlowiek: ListeningSet[] = [
         answer: 'D',
         evidence: 'I wish I’d just taken notes and gone to talk to her afterwards.',
         explanation: {
-          pl: '„I wish I’d…” wyraża żal: mówiąca żałuje, że zareagowała na krytykę szefowej zbyt emocjonalnie. Nikt nie dał jej rady, więc zdanie C nie pasuje.',
+          pl: '„I wish I’d…” wyraża żal: mówiąca żałuje, że zareagowała na krytykę szefowej zbyt emocjonalnie. Nikt niczego jej nie doradził, więc zdanie C nie pasuje.',
           ru: '«I wish I’d…» выражает сожаление: она жалеет, что слишком эмоционально отреагировала на критику. Совета ей никто не давал, поэтому C не подходит.',
         },
       },

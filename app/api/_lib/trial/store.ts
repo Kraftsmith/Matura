@@ -1,10 +1,11 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
-import type { TrialView } from '../../../src/trial/types.js';
+import type { TrialStanding, TrialView } from '../../../src/trial/types.js';
 import { normalizeEmail } from '../account.js';
-import { badRequest, db, json, requireUser, tokenHash } from '../http.js';
+import { badRequest, db, json, requireUser, tokenHash, unauthorized } from '../http.js';
 import { deliver, MAX_PER_HOUR } from '../mail.js';
 import { addHit, clientIp, hitCount } from '../rateLimit.js';
+import { isUuid } from '../schedule.js';
 import { cleanAnswers, scoreTrial } from './score.js';
 
 // The short trial matura without an account. A result belongs to whoever holds its secret (the browser it was made in)
@@ -73,15 +74,38 @@ export interface ResultRow {
   answers: Record<string, string>;
   lang: string;
   mail: TrialView['mail'];
+  created_at: string | Date;
 }
 
-const viewOf = (row: ResultRow): TrialView => ({ email: row.email, mail: row.email ? row.mail : null, result: scoreTrial(cleanAnswers(row.answers)) });
+const when = (at: string | Date) => new Date(at).toISOString();
+const viewOf = (row: ResultRow): TrialView => ({ at: when(row.created_at), email: row.email, mail: row.email ? row.mail : null, result: scoreTrial(cleanAnswers(row.answers)) });
 const alive = () => RESULT_DAYS ?? 36500;
-const SHOWN = `id, email, answers, lang, case when mail_status = 'sending' and mail_at < now() - interval '${SENDING_SECONDS} seconds' then 'failed' else mail_status end as mail`;
+const SHOWN = `id, email, answers, lang, created_at, case when mail_status = 'sending' and mail_at < now() - interval '${SENDING_SECONDS} seconds' then 'failed' else mail_status end as mail`;
 
 export const rowBySecret = async (secret: string): Promise<ResultRow | undefined> => {
   const [row] = await db().query(`select ${SHOWN} from trial_results where secret_hash = $1 and (user_id is not null or created_at > now() - make_interval(days => $2))`, [tokenHash(secret), alive()]);
   return row as ResultRow | undefined;
+};
+
+/** Made while signed in, or left without an account under the address the account has confirmed. An address nobody confirmed gives nothing. */
+const OF_ACCOUNT = '(t.user_id = u.id or (t.email = lower(u.email) and u.email_verified_at is not null and t.created_at > now() - make_interval(days => $2)))';
+
+export const lastTrial = async (userId: string): Promise<TrialStanding | null> => {
+  const [row] = await db().query(`select t.id, t.answers, t.created_at from trial_results t join users u on u.id = $1 where ${OF_ACCOUNT} order by t.created_at desc limit 1`, [userId, alive()]);
+  if (!row) return null;
+  const { points, max, parts } = scoreTrial(cleanAnswers(row.answers));
+  return { id: row.id as string, at: when(row.created_at as string), points, max, parts };
+};
+
+/** A result of the signed-in learner, opened from the Egzamin page. Anybody else's looks as if it did not exist. */
+const openOwn = async (req: Request, id: string) => {
+  const user = await requireUser(req);
+  if (!user) return unauthorized();
+  if (!isUuid(id)) return notThere();
+  const [mine] = await db().query(`select t.id from trial_results t join users u on u.id = $1 where ${OF_ACCOUNT} and t.id = $3`, [user.id, alive(), id]);
+  if (!mine) return notThere();
+  const [row] = await db().query(`select ${SHOWN} from trial_results where id = $1`, [id]);
+  return row ? json(viewOf(row as ResultRow)) : notThere();
 };
 
 export const newLink = async (resultId: string, email: string): Promise<string> => {
@@ -147,7 +171,7 @@ const submit = async (req: Request) => {
   const [made] = await sql`
     insert into trial_results (secret_hash, user_id, email, answers, consent_at, consent_version, lang, mail_status, mail_at, mail_try)
     values (${tokenHash(secret)}, ${user?.id ?? null}, ${email ?? null}, ${JSON.stringify(answers)}::jsonb, case when ${consent}::boolean then now() end, ${consent ? CONSENT_VERSION : null}, ${body.lang === 'en' ? 'en' : 'pl'}, ${email ? 'sending' : null}, now(), ${attempt})
-    on conflict (secret_hash) do nothing returning id, email, answers, lang, mail_status as mail`;
+    on conflict (secret_hash) do nothing returning id, email, answers, lang, created_at, mail_status as mail`;
   // Two requests at the same moment: the other one was first.
   if (!made) {
     const other = await rowBySecret(secret);
@@ -158,14 +182,15 @@ const submit = async (req: Request) => {
   return json(viewOf(made as ResultRow));
 };
 
-/** By the browser's secret, or by the token of the link in the mail; the link also proves the address. */
+/** By the browser's secret, by the token of the link in the mail, which also proves the address, or by its number for the account it belongs to. */
 const open = async (req: Request) => {
-  const { secret, token } = await readBody(req);
+  const { secret, token, id } = await readBody(req);
   // Not limited: a class behind one IP must not lose its results because one of them tried made-up links.
   if (isSecret(secret)) {
     const own = await rowBySecret(secret);
     return own ? json(viewOf(own)) : notThere();
   }
+  if (typeof id === 'string') return openOwn(req, id);
   if (typeof token !== 'string') return badRequest();
   // A link copied only in part.
   if (!isSecret(token)) return notThere();

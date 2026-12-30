@@ -54,8 +54,20 @@ export interface TrialResult {
 
 export type { ExamAnswers as TrialAnswers };
 
+/** The latest trial of an account, for the card on the Egzamin page. */
+export interface TrialStanding {
+  id: string;
+  /** When it was handed in. */
+  at: string;
+  points: number;
+  max: number;
+  parts: TrialResult['parts'];
+}
+
 /** A handed-in trial as its owner sees it. */
 export interface TrialView {
+  /** When it was handed in. */
+  at: string;
   /** Where the link went; null for a signed-in learner, who gets none. */
   email: string | null;
   /** The mail with the link; null when there is none to send. */

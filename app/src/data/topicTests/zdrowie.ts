@@ -208,7 +208,7 @@ export const questions: TestQuestion[] = [
     sentencePrefix: 'Experts agree that switching off screens an hour before bedtime is one of the most ',
     sentenceSuffix: ' ways to fall asleep faster.',
     correctAnswers: ['effective'],
-    explanation: 'Po „one of the most” i przed rzeczownikiem „ways” potrzebny jest przymiotnik w stopniu najwyższym: „effect” → „effective” (skuteczny). „Efficient” to inny wyraz i nie powstaje z „effect”.',
+    explanation: '„The most” tworzy stopień najwyższy, więc przed rzeczownikiem „ways” wpisujemy przymiotnik w formie podstawowej: „effect” → „effective” (skuteczny). „Efficient” to inny wyraz i nie powstaje z „effect”.',
     level: 'R',
     grammarRef: { topic: 'Słowotwórstwo: przyrostek -ive' },
   },

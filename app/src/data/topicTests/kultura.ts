@@ -224,7 +224,7 @@ export const questions: TestQuestion[] = [
     correctAnswers: ['unexpectedly'],
     explanation: 'Przed przymiotnikiem „popular” stoi przysłówek. Organizatorzy bali się małej frekwencji, więc sukces był nieoczekiwany: „expect” → „unexpectedly” (przedrostek un-, przyrostki -ed i -ly).',
     level: 'R',
-    grammarRef: { topic: 'Słowotwórstwo: przedrostek un- i przysłówek -ly' },
+    grammarRef: { topic: 'Słowotwórstwo: przedrostek un- i przyrostek -ly' },
   },
   {
     id: 'kul-r4',

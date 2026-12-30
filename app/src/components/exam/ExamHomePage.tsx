@@ -22,6 +22,7 @@ import { ExamHeader, ScoreBar } from './ExamShell';
 import { ExamStartPage } from './ExamStartPage';
 import { MaturaFacts } from './MaturaFacts';
 import { TeacherOralItem, TeacherPaperItem } from './TeacherCards';
+import { TrialItem } from './TrialItem';
 
 /** The time left of an attempt that goes on, by the server's clock. `late`: how far the browser's clock is ahead. */
 const TimeLeft: React.FC<{ endsAt: string; late: number; onOver: () => void }> = ({ endsAt, late, onOver }) => {
@@ -217,6 +218,11 @@ const ExamHomePage: React.FC<{ paperId?: string }> = ({ paperId }) => {
       </Group>
     );
   });
+  const trial = !teacher && (
+    <Group key="trial" title={t('exam.trial.section')} note={t('exam.trial.parts')} count={1}>
+      <TrialItem key={user.id} />
+    </Group>
+  );
   const oral = (
     <Group key="oral" title={t('exam.oral.section')} note={`${t('exam.oral.parts')} ${t('exam.threshold', { n: ORAL_THRESHOLD })}`} count={1}>
       {teacher ? <TeacherOralItem /> : <OralItem />}
@@ -234,7 +240,7 @@ const ExamHomePage: React.FC<{ paperId?: string }> = ({ paperId }) => {
           </Button>
         </div>
       )}
-      {(home || failed) && <div className="grid gap-x-4 gap-y-10 md:grid-cols-2 xl:grid-cols-3">{written}{oral}</div>}
+      {(home || failed) && <div className="grid gap-x-4 gap-y-10 md:grid-cols-2 xl:grid-cols-3">{trial}{written}{oral}</div>}
       <MaturaFacts />
     </div>
   );

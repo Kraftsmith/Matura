@@ -10,7 +10,7 @@ import { emailProblem, lineKey, numberList, offerKeys, verdictKey } from '../../
 import { useSettings } from '../../useSettings';
 import { Button, buttonClass } from '../ui';
 import { EmailField } from './EmailField';
-import { TrialHeader, TrialPage } from './TrialShell';
+import { ToExams, TrialHeader, TrialPage } from './TrialShell';
 
 const POLL_MS = 2000;
 const TONE = { likely: ['text-primary', 'bg-primary'], close: ['text-ink', 'bg-ink'], low: ['text-warning', 'bg-warning'] } as const;
@@ -21,7 +21,8 @@ interface ResultProps {
   view: TrialView;
   /** The browser the trial was made in: it may change the address. Not given when the page was opened by a link. */
   secret?: string;
-  signedIn: boolean;
+  /** Undefined while the server has not said yet. */
+  signedIn: boolean | undefined;
   /** Has a subscription: nothing to offer, and every section opens. */
   fullAccess: boolean;
   onView: (view: TrialView) => void;
@@ -43,7 +44,8 @@ export const TrialResultPage: React.FC<ResultProps> = ({ view, secret, signedIn,
     <TrialPage
       header={
         <TrialHeader>
-          {!signedIn && (
+          {signedIn && <ToExams />}
+          {signedIn === false && (
             <a href="#login" className="inline-flex min-h-11 items-center font-semibold hover:text-primary">
               {t('trial.signIn')}
             </a>

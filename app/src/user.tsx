@@ -258,6 +258,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           signedIn={status === 'loading' ? undefined : status === 'ready' || status === 'offline'}
           fullAccess={user?.fullAccess === true}
           // Handed in by email while the account could not be checked: the free section opens all the same.
+          // Not checked yet, for want of a connection: checked now, and the gate says that the session is over.
+          onSignedOut={status === 'offline' ? load : markSignedOut}
           onLeave={(byEmail) => {
             if (status === 'anon' || (status === 'offline' && byEmail)) guestForNow();
           }}
