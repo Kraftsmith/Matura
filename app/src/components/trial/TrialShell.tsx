@@ -1,9 +1,10 @@
 import React from 'react';
+import { useSettings } from '../../useSettings';
 
 /** The page of the trial: its own header and colours, no menu of the service. */
 export const TrialPage: React.FC<{ header?: React.ReactNode; children: React.ReactNode }> = ({ header, children }) => (
   <div className="trial-palette min-h-screen bg-page text-ink">
-    {header ?? <TrialHeader />}
+    {header || <TrialHeader />}
     {children}
   </div>
 );
@@ -18,6 +19,13 @@ export const TrialHeader: React.FC<{ children?: React.ReactNode }> = ({ children
       {children}
     </div>
   </header>
+);
+
+/** Back to the service for a signed-in learner, who came from its Egzamin page. */
+export const ToExams: React.FC = () => (
+  <a href="#egzamin" className="inline-flex min-h-11 items-center font-semibold hover:text-primary">
+    {useSettings().t('exam.title')}
+  </a>
 );
 
 /** One narrow column: the start, the email. */

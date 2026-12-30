@@ -3,7 +3,7 @@ import { cleanAnswers, scoreTrial, TRIAL_ITEMS } from '../../api/_lib/trial/scor
 import { trial } from '../../api/_lib/trial/content';
 import { dictionaries } from '../i18n';
 import { takeLink } from './link';
-import { emailProblem, lineKey, numberList, offerKeys, resultLink } from './words';
+import { emailProblem, lineKey, numberList, offerKeys, ownResult, ownResultLink, resultLink } from './words';
 
 /** The result with these questions left out. */
 const without = (...blank: number[]) =>
@@ -83,5 +83,14 @@ describe('the token of the link', () => {
     vi.stubGlobal('window', { get sessionStorage(): never { throw new Error('blocked'); } });
     expect(takeLink('abc')).toBe('abc');
     expect(takeLink()).toBeUndefined();
+  });
+});
+
+describe('the address of a result of the account', () => {
+  it('is read back, and is not the link of the mail', () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    expect(ownResult(ownResultLink(id))).toBe(id);
+    expect(resultLink(ownResultLink(id))).toBeUndefined();
+    expect(ownResult('#probna-matura/wynik/abc')).toBeUndefined();
   });
 });

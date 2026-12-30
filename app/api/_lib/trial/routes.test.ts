@@ -380,3 +380,42 @@ describe('an account', () => {
     expect(await rows('select email from trial_results')).toEqual([{ email: 'inna@x.pl' }]);
   });
 });
+
+describe('the card on the Egzamin page', () => {
+  interface Last { last: { id: string; at: string; points: number; max: number; parts: unknown[] } | null }
+  const last = (who?: string) => ask<Last>(GET, 'GET', 'resource=trial-last', undefined, who);
+  beforeAll(async () => {
+    await pg.db.query(`insert into users (id, role, email, email_verified_at) values ('iza', 'student', 'iza@x.pl', now()), ('kuba', 'student', 'kuba@x.pl', null)`);
+    for (const id of ['iza', 'kuba']) await pg.db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() + interval '1 day')`, [hash(id), id]);
+  });
+  it('shows the latest result of the account, and opens it', async () => {
+    expect((await last('iza')).body.last).toBeNull();
+    await submit({ answers: {} }, 'iza');
+    await pg.db.query(`update trial_results set created_at = now() - interval '1 day'`);
+    await submit({ secret: secret('b') }, 'iza');
+    const { body } = await last('iza');
+    expect(body.last).toMatchObject({ points: 15, max: 15 });
+    expect(body.last!.parts).toHaveLength(3);
+    const opened = await act('trial-open', { id: body.last!.id }, 'iza');
+    expect([opened.status, opened.body.result.points]).toEqual([200, 15]);
+  });
+  it('takes in what was done without signing in, only under a confirmed address', async () => {
+    await submit({ email: 'iza@x.pl' });
+    await submit({ secret: secret('b'), email: 'kuba@x.pl' });
+    const mine = (await last('iza')).body.last;
+    expect(mine).toMatchObject({ points: 15 });
+    expect((await act('trial-open', { id: mine!.id }, 'iza')).status).toBe(200);
+    expect((await last('kuba')).body.last).toBeNull();
+    const [{ id }] = await rows(`select id from trial_results where email = 'kuba@x.pl'`);
+    expect((await act('trial-open', { id }, 'kuba')).status).toBe(404);
+  });
+  it('gives nobody the result of somebody else', async () => {
+    await submit({}, 'iza');
+    const { id } = (await last('iza')).body.last!;
+    expect((await last('kuba')).body.last).toBeNull();
+    expect((await act('trial-open', { id }, 'kuba')).status).toBe(404);
+    expect((await act('trial-open', { id })).status).toBe(401);
+    expect((await last()).status).toBe(401);
+    expect((await act('trial-open', { id: 'x' }, 'iza')).status).toBe(404);
+  });
+});

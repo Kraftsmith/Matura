@@ -5,10 +5,11 @@ import { sendMail } from './_lib/mail.js';
 import { hashPassword, passwordProblem, verifyPassword } from './_lib/password.js';
 import { addHit, clientIp, hitCount } from './_lib/rateLimit.js';
 import { publicTrial } from './_lib/trial/score.js';
-import { trialActions } from './_lib/trial/store.js';
+import { lastTrial, trialActions } from './_lib/trial/store.js';
 
 // POST /api/account?action=change-password|change-email|join|leave, GET /api/account (own data as a file), DELETE /api/account
 // Without a session (the public site's forms, Spec - Landing §10): POST /api/account?action=lead-subscribe|lead-confirm|lead-unsubscribe|contact
+// The latest trial of the account: GET /api/account?resource=trial-last
 // The short trial matura, also without a session: GET /api/account?resource=trial, POST ?action=trial-… (./_lib/trial/store.ts)
 // They share this file because the Hobby plan allows 12 functions and all 12 exist.
 
@@ -219,6 +220,7 @@ export const GET = guarded(async (req) => {
   if (new URL(req.url).searchParams.get('resource') === 'trial') return json(publicTrial());
   const user = await requireUser(req);
   if (!user) return unauthorized();
+  if (new URL(req.url).searchParams.get('resource') === 'trial-last') return json({ last: await lastTrial(user.id) });
   const sql = db();
   const progress = await sql`select module_id, data, updated_at from progress where user_id = ${user.id}`;
   const exams = await sql`
