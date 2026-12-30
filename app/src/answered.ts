@@ -14,6 +14,12 @@ export const isAnswered = (work: ItemMarks | undefined, key: string): boolean =>
 /** The answer is the learner's own: in work whose key was shown, only the questions answered before that. */
 export const isOwnAnswer = (work: { revealed?: boolean; answered?: string[] }, key: string): boolean => !work.revealed || !!work.answered?.includes(key);
 
+/**
+ * Every question has the learner's own answer and the result is not saved yet: the last answer has just been given, or a
+ * guest's half has joined the account's. A key shown in one half does not matter then, no answer here comes from it.
+ */
+export const isToSettle = (work: ItemMarks, keys: string[]): boolean => !(work.checked && !work.revealed) && keys.every((key) => work.answered?.includes(key));
+
 export interface Tally {
   answered: number;
   correct: number;

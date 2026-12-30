@@ -152,6 +152,8 @@ export interface ProgressValue {
   userId: string;
   /** The signed-in user's progress. */
   state: ProgressState;
+  /** The server's copy has been read, so `state` is not an older one kept in this browser. Changes the learner did not make wait for it. */
+  loaded: boolean;
   /** Progress of every user, keyed by user id (teacher overview). */
   allStates: Record<string, ProgressState>;
   getModule: (moduleId: string) => ModuleProgress;

@@ -4,7 +4,7 @@ import { isGapCorrect, itemKeys, scoreOf, solvedAnswers as solvedExercise } from
 import { scoreOfSet, solvedAnswers as solvedSet } from './listeningCheck';
 import { withExerciseResult, withSetResult, withTaskResults, withTestResult } from './progressOps';
 import { isTestAnswerCorrect } from './progressSummary';
-import { answeredKeys, gapsDoneAt, isAnswered } from './answered';
+import { answeredKeys, gapsDoneAt, isAnswered, isToSettle } from './answered';
 
 /**
  * An exercise is checked question by question (Claude Doc "Упражнения", "Проверка ответа"): the first answer counts and
@@ -51,8 +51,9 @@ export const withSetAnswer = (m: ModuleProgress, part: SetPart, set: AnySet, ite
 /** Closes a set whose every question has its answer and saves the result: with the last answer, or when a guest's half joins the account's. */
 export const withSetSettled = (m: ModuleProgress, part: SetPart, set: AnySet): ModuleProgress => {
   const work = setWork(m, part, set);
-  if (work.checked || !set.items.every((i) => isAnswered(work, i.id))) return m;
-  return withSetResult(withSetWork(m, part, set, { ...work, checked: true }, work.at), part, set.id, scoreOfSet(set, work.answers, work.selfAccepted).percent, true, work.selfAccepted, work.at);
+  if (!isToSettle(work, set.items.map((i) => i.id))) return m;
+  const { revealed: _key, ...own } = work;
+  return withSetResult(withSetWork(m, part, set, { ...own, checked: true }, work.at), part, set.id, scoreOfSet(set, work.answers, work.selfAccepted).percent, true, work.selfAccepted, work.at);
 };
 
 /** "Uznaję swoją odpowiedź", right after the question is checked; a finished set gets its result corrected. */
@@ -101,8 +102,9 @@ export const withExerciseAnswer = (m: ModuleProgress, ex: LanguageUseExercise, k
 /** As withSetSettled. */
 export const withExerciseSettled = (m: ModuleProgress, ex: LanguageUseExercise): ModuleProgress => {
   const work = exerciseWork(m, ex);
-  if (work.checked || !itemKeys(ex).every((k) => isAnswered(work, k))) return m;
-  return withExerciseResult(withWork(m, ex, { ...work, checked: true }, work.at), ex.id, scoreOf(ex, work.answers).percent, work.at);
+  if (!isToSettle(work, itemKeys(ex))) return m;
+  const { revealed: _key, ...own } = work;
+  return withExerciseResult(withWork(m, ex, { ...own, checked: true }, work.at), ex.id, scoreOf(ex, work.answers).percent, work.at);
 };
 
 export const withExerciseReset = (m: ModuleProgress, ex: LanguageUseExercise): ModuleProgress => {
@@ -138,9 +140,10 @@ export const withGapAnswer = (m: ModuleProgress, textId: string, items: GapFillI
 /** As withSetSettled. */
 export const withGapsSettled = (m: ModuleProgress, textId: string, items: GapFillItem[]): ModuleProgress => {
   const work = gapWork(m, textId);
-  if (work.checked || !items.every((_, i) => isAnswered(work, String(i)))) return m;
+  if (!isToSettle(work, items.map((_, i) => String(i)))) return m;
+  const { revealed: _key, ...own } = work;
   const best = Math.max(work.best ?? 0, items.filter((item, i) => isGapCorrect(item, work.values[i])).length);
-  return withGaps(m, textId, { ...work, checked: true, best, doneAt: work.at }, work.at);
+  return withGaps(m, textId, { ...own, checked: true, best, doneAt: work.at }, work.at);
 };
 
 export const withGapsRevealed = (m: ModuleProgress, textId: string, items: GapFillItem[], at = now()): ModuleProgress => {

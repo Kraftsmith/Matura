@@ -412,8 +412,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const refresh = useCallback(() => (syncing ? pull() : Promise.resolve()), [syncing, pull]);
 
   const value = useMemo<ProgressValue>(
-    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed }),
-    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
+    () => ({ userId, state, loaded: !syncing || ready, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed }),
+    [userId, state, syncing, ready, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
   );
 
   return (

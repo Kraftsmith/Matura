@@ -248,6 +248,18 @@ describe('work from before, and a guest\'s work', () => {
     expect(mergeGuestProgress(state(other), state(shown)).modules.czlowiek.exerciseWork![ex.id].answers).toEqual({ [keys[0]]: 'wrong', [keys[1]]: 'x', [keys[2]]: 'x' });
   });
 
+  it('counts an exercise whose every answer is the learner\'s own, whichever half had the key shown', () => {
+    const half = (from: number, to: number, at: string) => keys.slice(from, to).reduce((x, k) => W.withExerciseAnswer(x, ex, k, right[k], at), empty);
+    const cut = keys.length - 1;
+    for (const [shown, other] of [[W.withExerciseRevealed(half(0, cut, T1), ex, T1), half(cut, keys.length, T2)], [W.withExerciseRevealed(half(0, 1, T1), ex, T1), half(1, keys.length, T2)]]) {
+      expect(W.withExerciseSettled(shown, ex)).toBe(shown);
+      const m = W.withExerciseSettled(mergeGuestProgress(state(shown), state(other)).modules.czlowiek, ex);
+      expect(m.exerciseWork?.[ex.id]).toMatchObject({ checked: true, answers: right });
+      expect(m.exerciseWork?.[ex.id].revealed).toBeUndefined();
+      expect(m.exercises?.[ex.id]).toMatchObject({ best: 100, attempts: 1 });
+    }
+  });
+
   it('saves the result of an exercise joined from two halves, once, with the marks of both', () => {
     const only = (i: number) => (_: unknown, n: number) => n % 2 === i;
     const merged = (a: ModuleProgress, g: ModuleProgress) => mergeGuestProgress(state(a), state(g)).modules.czlowiek;

@@ -134,6 +134,7 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
     () => ({
       userId: GUEST_USER_ID,
       state,
+      loaded: true,
       allStates,
       getModule,
       getModuleFor,

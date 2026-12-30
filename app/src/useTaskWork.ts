@@ -47,12 +47,13 @@ const NO_IDS: string[] = [];
 
 /**
  * Two halves of an exercise, a guest's and the account's, joined into a whole one: nothing is left to answer, its
- * result is still to be saved. `settle` gives the module back as it was when there is nothing to do.
+ * result is still to be saved. `settle` gives the module back as it was when there is nothing to do. It waits for the
+ * server's copy: a change made to an older one kept here would replace what another device has saved since.
  */
 const useSettled = (moduleId: string, settle: (m: ModuleProgress) => ModuleProgress) => {
-  const { getModule, updateModule } = useProgress();
+  const { getModule, updateModule, loaded } = useProgress();
   const module = getModule(moduleId);
-  const unsettled = settle(module) !== module;
+  const unsettled = loaded && settle(module) !== module;
   useEffect(() => {
     if (unsettled) updateModule(moduleId, settle);
   });
