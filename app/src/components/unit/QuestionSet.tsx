@@ -52,7 +52,7 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
               <KeyTag>{q.words ? q.words.join(' / ') : q.targetWord}</KeyTag>
             </div>
           );
-          const body = <TaskBody q={q} answer={answers[q.id] ?? ''} isChecked={checked} isCorrect={checked && isCorrect(q)} onAnswer={(v) => setAnswer(q.id, v)} onEnter={() => complete && check(questions)} />;
+          const body = <TaskBody q={q} answer={answers[q.id] ?? ''} isChecked={checked} isCorrect={checked && isCorrect(q)} onAnswer={(v) => setAnswer(q, v)} onEnter={() => complete && check(questions)} />;
           return (
             <li key={q.id} id={blockAnchor(target)} className="grid scroll-mt-20 gap-3 py-5 first:pt-0">
               {same || plain ? (

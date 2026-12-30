@@ -25,11 +25,16 @@ export interface TaskResult {
 /** One gap-fill exercise under a vocabulary text. */
 export interface GapWork {
   values: string[];
+  /** The whole exercise is checked: its last question has been answered, or the key was shown. */
   checked: boolean;
+  /** The questions already answered, one by one: their answers are marked and stay. Unset in work from before that. Gap indexes. */
+  answered?: string[];
   /** The answers were revealed, so the values are no longer the learner's own. */
   revealed?: boolean;
   /** Best number of correct gaps across checks; survives "try again". */
   best?: number;
+  /** When the exercise was last finished; survives "try again". Work from before it has only `at`. */
+  doneAt?: string;
   at: string; // ISO date
 }
 
@@ -37,7 +42,10 @@ export interface GapWork {
 export interface LanguageWork {
   /** promptId → replyId (matching), gap index → word (bank), item id → option index (dialogues). */
   answers: Record<string, string>;
+  /** The whole exercise is checked: its last question has been answered, or the key was shown. */
   checked: boolean;
+  /** The questions already answered, one by one: their answers are marked and stay. Unset in work from before that. Keys of `answers`. */
+  answered?: string[];
   /** The key was shown, so the answers are no longer the learner's own. */
   revealed?: boolean;
   at: string; // ISO date
@@ -47,7 +55,10 @@ export interface LanguageWork {
 export interface ListeningWork {
   /** Item id → a letter ('B') or the typed answer. */
   answers: Record<string, string>;
+  /** The whole exercise is checked: its last question has been answered, or the key was shown. */
   checked: boolean;
+  /** The questions already answered, one by one: their answers are marked and stay. Unset in work from before that. Keys of `answers`. */
+  answered?: string[];
   /** The key was shown, so the answers are no longer the learner's own. */
   revealed?: boolean;
   /** Open items the learner counted as right although the key does not list their answer ("Uznaję swoją odpowiedź"). */

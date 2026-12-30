@@ -38,7 +38,7 @@ export const MatchingBody: React.FC<ExerciseBodyProps<MatchingExercise>> = ({ ex
         {prompts.map((prompt, i) => {
           const chosenIndex = replies.findIndex((r) => r.id === answers[prompt.id]);
           const rightIndex = replies.findIndex((r) => r.id === exercise.answers[prompt.id]);
-          const wrong = phase === 'checked' && chosenIndex !== rightIndex;
+          const wrong = locked && chosenIndex !== rightIndex;
           return (
             <li key={prompt.id} className="grid gap-2">
               <p className="text-base leading-6 text-ink">

@@ -212,7 +212,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                         answer={currentAnswer}
                         isChecked={isChecked}
                         isCorrect={isCorrect}
-                        onAnswer={(v) => setAnswer(q.id, v)}
+                        onAnswer={(v) => setAnswer(q, v)}
                         onEnter={() => check([q])}
                       />
                     </div>

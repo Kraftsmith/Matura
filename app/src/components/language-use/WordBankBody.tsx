@@ -48,7 +48,7 @@ export const WordBankBody: React.FC<ExerciseBodyProps<WordBankExercise>> = ({ ex
           const key = String(i);
           const [before, after] = item.sentence.split('___');
           const correct = isItemCorrect(exercise, key, answers[key]);
-          const wrong = phase === 'checked' && !correct;
+          const wrong = locked && !correct;
           return (
             <li key={item.sentence} className="grid gap-1">
               {/* The example on a card is the whole sentence; its answer appears in it only once it is known. */}

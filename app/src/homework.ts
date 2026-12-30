@@ -5,6 +5,7 @@ import { isItemCorrect as isListeningItemCorrect, keyText, optionsOf } from './l
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { autoCounted, parseTarget, targetKind, type CourseTarget } from './courseTargets';
 import { isGapCorrect, itemKeys } from './languageUse';
+import { gapsDoneAt, isAnswered, isOwnAnswer } from './answered';
 import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, type ModuleProgress, type ProgressState } from './progress-context';
 import { answersToShow, countWords, isTestAnswerCorrect, languageAnswers, markedAnswer, testTaskLabel, type WorkAnswer } from './progressSummary';
 import type { CheckMark, Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
@@ -59,19 +60,21 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
     case 'gap': {
       const work = p?.gapWork?.[target.item as string];
       const total = vocabularyExercisesByText[target.item as string]?.items.length ?? 0;
-      if (!work?.checked) return { kind: 'gap' };
-      return { kind: 'gap', at: work.at, score: { value: work.best ?? 0, of: total, unit: 'count' }, revealed: !!work.revealed };
+      // Done once and tried again: the best result stands. The key shown before the last answer is no result.
+      const at = gapsDoneAt(work);
+      if (!work || !at) return { kind: 'gap', ...(work?.revealed ? { revealed: true } : {}) };
+      return { kind: 'gap', at, score: { value: work.best ?? 0, of: total, unit: 'count' }, revealed: !!work.revealed };
     }
     case 'exercise': {
       if (target.section === 'sluchanie' || target.section === 'czytanie') {
         const part = target.section === 'sluchanie' ? 'listening' : 'reading';
         const result = p?.[part]?.[target.item as string];
-        if (!result) return { kind: 'exercise' };
         const work = (part === 'listening' ? p?.listeningWork : p?.readingWork)?.[target.item as string];
+        if (!result) return { kind: 'exercise', ...(work?.revealed ? { revealed: true } : {}) };
         return { kind: 'exercise', at: result.lastAt, score: { value: result.best, unit: 'percent' }, warn: result.best < EXERCISE_PASS_SCORE, revealed: !!work?.revealed };
       }
       const result = p?.exercises?.[target.item as string];
-      if (!result) return { kind: 'exercise' };
+      if (!result) return { kind: 'exercise', ...(p?.exerciseWork?.[target.item as string]?.revealed ? { revealed: true } : {}) };
       return { kind: 'exercise', at: result.lastAt, score: { value: result.best, unit: 'percent' }, warn: result.best < EXERCISE_PASS_SCORE, revealed: !!p?.exerciseWork?.[target.item as string]?.revealed };
     }
     case 'test': {
@@ -131,15 +134,16 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
 export interface ItemWork {
   answers?: WorkAnswer[];
   text?: string;
-  /** Right answers of all the questions, once checked: "4 z 5". */
-  score?: { correct: number; total: number };
+  /** Right answers of all the questions, once some are checked: "4 z 5"; `partial` while others wait for an answer. */
+  score?: { correct: number; total: number; partial?: boolean };
 }
 
 /** Answers with their score, or nothing when nothing was answered. */
 const answered = (answers: WorkAnswer[], total: number): ItemWork | undefined => {
   if (!answers.some((a) => a.answer)) return undefined;
-  const checked = answers.some((a) => a.correct !== undefined);
-  return checked ? { answers, score: { correct: answers.filter((a) => a.correct).length, total } } : { answers };
+  const checked = answers.filter((a) => a.correct !== undefined).length;
+  if (checked === 0) return { answers };
+  return { answers, score: { correct: answers.filter((a) => a.correct).length, total, ...(checked < total ? { partial: true } : {}) } };
 };
 
 /** The answer to a question of the module test: what is in the test now, else the answer kept from the last check. */
@@ -152,7 +156,7 @@ const testAnswer = (p: ModuleProgress, q: TestQuestion): WorkAnswer[] => {
 
 /**
  * The learner's own work behind a homework item, for the teacher to read without opening the page as the learner.
- * Undefined when there is nothing yet, or when the key was shown (the answers are the key's, not the learner's).
+ * Undefined when there is nothing yet. Of work whose key was shown only the questions answered before that are the learner's.
  */
 export const workForItem = (item: HomeworkItem, state: ProgressState | undefined): ItemWork | undefined => {
   const target = item.kind === 'link' && item.target ? parseTarget(item.target) : undefined;
@@ -163,10 +167,11 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
     case 'gap': {
       const work = p.gapWork?.[target.item as string];
       const items = vocabularyExercisesByText[target.item as string]?.items;
-      if (!work || !items || work.revealed) return undefined;
+      if (!work || !items) return undefined;
       const answers = items.flatMap((it, i) => {
+        if (!isOwnAnswer(work, String(i))) return [];
         const answer = work.values[i]?.trim() ?? '';
-        return markedAnswer(it.sentence, answer, work.checked ? isGapCorrect(it, answer) : undefined, it.answer);
+        return markedAnswer(it.sentence, answer, isAnswered(work, String(i)) ? isGapCorrect(it, answer) : undefined, it.answer);
       });
       return answered(answers, items.length);
     }
@@ -175,11 +180,12 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
         const listening = target.section === 'sluchanie';
         const work = (listening ? p.listeningWork : p.readingWork)?.[target.item as string];
         const set = (listening ? listeningSetsByModule : readingSetsByModule)[target.moduleId]?.find((s) => s.id === target.item);
-        if (!work || !set || work.revealed) return undefined;
+        if (!work || !set) return undefined;
         const answers = set.items.flatMap((item): WorkAnswer[] => {
+          if (!isOwnAnswer(work, item.id)) return [];
           const value = work.answers[item.id]?.trim() ?? '';
           const option = optionsOf(set, item).find((o) => o.letter === value);
-          const correct = work.checked ? isListeningItemCorrect(set, item, value, work.selfAccepted) : undefined;
+          const correct = isAnswered(work, item.id) ? isListeningItemCorrect(set, item, value, work.selfAccepted) : undefined;
           // Counted by the learner, not by the key: the teacher sees which (Spec - Egzamin i luki §8.3).
           const byLearner = !!correct && !isListeningItemCorrect(set, item, value);
           return markedAnswer(`${item.id}. ${item.prompt ?? ''}`.trim(), option ? `${option.letter}. ${option.text}` : value, correct, keyText(set, item)).map((a) => (byLearner ? { ...a, selfAccepted: true } : a));
@@ -188,7 +194,7 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       }
       const work = p.exerciseWork?.[target.item as string];
       const exercise = languageUseExercisesByModule[target.moduleId]?.find((e) => e.id === target.item);
-      if (!work || !exercise || work.revealed) return undefined;
+      if (!work || !exercise) return undefined;
       return answered(languageAnswers(exercise, work, true), itemKeys(exercise).length);
     }
     case 'test': {

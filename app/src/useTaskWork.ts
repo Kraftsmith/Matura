@@ -1,8 +1,26 @@
 import type { GapFillItem, LanguageUseExercise, ReadingSet, ListeningSet, TestQuestion, WritingPrompt } from './types';
-import type { EssayWork, GapWork, LanguageWork, ListeningWork, TestWork } from './progress-context';
-import { isGapCorrect, scoreOf, solvedAnswers as solvedExercise, type ExerciseAnswers } from './languageUse';
-import { scoreOfSet, solvedAnswers as solvedSet, type SetAnswers } from './listeningCheck';
+import type { EssayWork, GapWork, LanguageWork, ListeningWork } from './progress-context';
+import { isGapCorrect, isItemCorrect, itemKeys, scoreOf, type ExerciseAnswers } from './languageUse';
+import { isItemCorrect as isSetItemCorrect, scoreOfSet, type SetAnswers } from './listeningCheck';
 import { withSetResult, withTaskResults } from './progressOps';
+import { isAnswered, tally } from './answered';
+import {
+  checkRun,
+  withExerciseAnswer,
+  withExerciseDraft,
+  withExerciseRevealed,
+  withGapAnswer,
+  withGapDraft,
+  withGapsReset,
+  withGapsRevealed,
+  withSelfAccepted,
+  withSetAnswer,
+  withSetDraft,
+  withSetRevealed,
+  withTestAnswer,
+  withTestDraft,
+  withTestReset,
+} from './itemWork';
 import { isTestAnswerCorrect } from './progressSummary';
 import { countWords, essaysOf, modelOf, promptLimits, withEssay, wordHint } from './writing';
 import { useProgress } from './useProgress';
@@ -46,15 +64,17 @@ export const useExamSetWork = (moduleId: string, part: 'reading' | 'listening', 
     phase: phaseOf(work),
     complete: set.items.every((i) => answers[i.id]?.trim()),
     score: scoreOfSet(set, answers, selfAccepted),
-    setAnswer: (itemId: string, value: string) => save({ answers: { ...answers, [itemId]: value } }),
+    tally: tally(work, set.items.map((i) => i.id), (id) => isSetItemCorrect(set, set.items.find((i) => i.id === id)!, answers[id], selfAccepted)),
+    isAnswered: (itemId: string) => isAnswered(work, itemId),
+    /** Typed, not checked. */
+    setAnswer: (itemId: string, value: string) => updateModule(moduleId, (m) => withSetDraft(m, part, set, itemId, value)),
+    /** The learner's answer to one question: checked at once, for good. */
+    answer: (itemId: string, value: string) => updateModule(moduleId, (m) => withSetAnswer(m, part, set, itemId, value)),
     // Pressing the button with nothing answered shows the marks but is not an attempt.
     check: () => save({ checked: true, selfAccepted: [] }, typed ? { percent: scoreOfSet(set, answers).percent, attempt: true } : undefined),
     reset: () => save(undefined),
-    reveal: () => save({ answers: solvedSet(set), checked: true, revealed: true, selfAccepted: [] }),
-    accept: (itemId: string) => {
-      const accepted = [...selfAccepted, itemId];
-      save({ selfAccepted: accepted }, { percent: scoreOfSet(set, answers, accepted).percent, attempt: false, selfAccepted: accepted });
-    },
+    reveal: () => updateModule(moduleId, (m) => withSetRevealed(m, part, set)),
+    accept: (itemId: string) => updateModule(moduleId, (m) => withSelfAccepted(m, part, set, itemId)),
   };
 };
 
@@ -79,14 +99,18 @@ export const useExerciseWork = (moduleId: string, exercise: LanguageUseExercise,
     typed,
     score,
     phase: phaseOf(work),
-    setAnswers: (next: ExerciseAnswers) => save({ answers: next }),
+    tally: tally(work, itemKeys(exercise), (key) => isItemCorrect(exercise, key, answers[key])),
+    isAnswered: (key: string) => isAnswered(work, key),
+    setAnswers: (next: ExerciseAnswers) => updateModule(moduleId, (m) => withExerciseDraft(m, exercise, next)),
+    /** The learner's answer to one question: checked at once, for good. */
+    answer: (key: string, value: string) => updateModule(moduleId, (m) => withExerciseAnswer(m, exercise, key, value)),
     check: () => {
       save({ checked: true });
       // Pressing the button on an empty exercise shows the key's marks but is not an attempt.
       if (typed) onResult(score.percent);
     },
     reset: () => save(undefined),
-    reveal: () => save({ answers: solvedExercise(exercise), checked: true, revealed: true }),
+    reveal: () => updateModule(moduleId, (m) => withExerciseRevealed(m, exercise)),
   };
 };
 
@@ -109,23 +133,15 @@ export const useGapWork = (moduleId: string, textId: string, items: GapFillItem[
     typed: hasText(values),
     complete: values.every((v) => v.trim()),
     phase: phaseOf(saved),
-    setValue: (index: number, value: string) => save({ values: values.map((v, i) => (i === index ? value : v)) }),
-    check: () => save({ checked: true, best: hasText(values) ? Math.max(saved?.best ?? 0, correct) : saved?.best }),
-    reset: () => save({ values: [], checked: false, revealed: false }),
-    reveal: () => save({ values: items.map((item) => item.answer), checked: true, revealed: true }),
+    tally: tally(saved, items.map((_, i) => String(i)), (key) => isGapCorrect(items[Number(key)], values[Number(key)])),
+    isAnswered: (index: number) => isAnswered(saved, String(index)),
+    setValue: (index: number, value: string) => updateModule(moduleId, (m) => withGapDraft(m, textId, items, index, value)),
+    /** The learner's answer to one gap: checked at once, for good. */
+    answer: (index: number, value: string) => updateModule(moduleId, (m) => withGapAnswer(m, textId, items, index, value)),
+    check: () => save({ checked: true, ...(hasText(values) ? { best: Math.max(saved?.best ?? 0, correct), doneAt: new Date().toISOString() } : {}) }),
+    reset: () => updateModule(moduleId, (m) => withGapsReset(m, textId)),
+    reveal: () => updateModule(moduleId, (m) => withGapsRevealed(m, textId, items)),
   };
-};
-
-/**
- * One press of "check": the marks of the fresh tasks, and whether the run is complete now. A run can also be complete with
- * nothing fresh: two halves, a guest's and the account's, joined into one. Its score is still to be saved.
- */
-export const checkRun = (work: TestWork | undefined, tasks: TestQuestion[], runTasks: TestQuestion[], isCorrect: (q: TestQuestion) => boolean) => {
-  const before = work?.checked ?? {};
-  const fresh = tasks.filter((q) => !before[q.id]);
-  const checked: Record<string, boolean> = { ...before, ...Object.fromEntries(fresh.map((q) => [q.id, true])) };
-  const first: Record<string, boolean> = { ...Object.fromEntries(fresh.map((q) => [q.id, isCorrect(q)])), ...work?.first };
-  return { fresh, checked, first, complete: !work?.finished && runTasks.length > 0 && runTasks.every((q) => checked[q.id]) };
 };
 
 /**
@@ -139,13 +155,13 @@ export const useTestWork = (moduleId: string, runTasks: TestQuestion[], onScoreS
   const checkedIds: Record<string, boolean> = work?.checked ?? {};
   const isCorrect = (q: TestQuestion): boolean => isTestAnswerCorrect(q, answers[q.id]);
 
-  const save = (next: Partial<TestWork>) => updateModule(moduleId, (m) => ({ ...m, testWork: { answers: {}, checked: {}, ...m.testWork, ...next } }));
-
   return {
     answers,
     checkedIds,
     isCorrect,
-    setAnswer: (id: string, value: string) => save({ answers: { ...answers, [id]: value } }),
+    setAnswer: (q: TestQuestion, value: string) => updateModule(moduleId, (m) => withTestDraft(m, q, value)),
+    /** The learner's answer to one question: checked at once, for good. */
+    answer: (q: TestQuestion, value: string) => updateModule(moduleId, (m) => withTestAnswer(m, q, value, runTasks)),
     /**
      * Checks the tasks that are not checked yet. Each keeps a result of its own, so one task can be homework. Once every
      * task has been checked, in one go or one by one, the run is complete and its score is saved, once: it counts how
@@ -162,10 +178,7 @@ export const useTestWork = (moduleId: string, runTasks: TestQuestion[], onScoreS
       return score;
     },
     /** These tasks again, the rest of the test as it was. */
-    tryAgain: (ids: string[]) => {
-      const without = <T,>(map: Record<string, T>) => Object.fromEntries(Object.entries(map).filter(([key]) => !ids.includes(key))) as Record<string, T>;
-      save({ answers: without(answers), checked: without(checkedIds), finished: work?.finished || runTasks.every((q) => checkedIds[q.id]) });
-    },
+    tryAgain: (ids: string[]) => updateModule(moduleId, (m) => withTestReset(m, ids, runTasks)),
   };
 };
 
