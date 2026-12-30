@@ -171,7 +171,8 @@ export const withTestAnswer = (m: ModuleProgress, q: TestQuestion, value: string
 export const withRunSettled = (m: ModuleProgress, runTasks: TestQuestion[]): ModuleProgress => {
   const isCorrect = (q: TestQuestion) => isTestAnswerCorrect(q, m.testWork?.answers[q.id]);
   const { first, complete } = checkRun(m.testWork, [], runTasks, isCorrect);
-  if (!complete || !m.testWork) return m;
+  // A run without `first` was finished before first tries were kept: its score is saved already.
+  if (!complete || !m.testWork?.first) return m;
   return withTestResult({ ...m, testWork: { ...m.testWork, finished: true } }, Math.round((runTasks.filter((q) => first[q.id] ?? isCorrect(q)).length / runTasks.length) * 100));
 };
 

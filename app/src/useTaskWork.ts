@@ -2,10 +2,11 @@ import type { GapFillItem, LanguageUseExercise, ReadingSet, ListeningSet, TestQu
 import type { EssayWork, GapWork, LanguageWork, ListeningWork } from './progress-context';
 import { isGapCorrect, isItemCorrect, itemKeys, scoreOf, type ExerciseAnswers } from './languageUse';
 import { isItemCorrect as isSetItemCorrect, scoreOfSet, type SetAnswers } from './listeningCheck';
-import { withSetResult, withTaskResults } from './progressOps';
-import { isAnswered, tally } from './answered';
+import { withSetResult } from './progressOps';
+import { useEffect } from 'react';
+import { isAnswered, isOwnAnswer, tally, type Tally } from './answered';
 import {
-  checkRun,
+  withRunSettled,
   withExerciseAnswer,
   withExerciseDraft,
   withExerciseRevealed,
@@ -101,6 +102,7 @@ export const useExerciseWork = (moduleId: string, exercise: LanguageUseExercise,
     phase: phaseOf(work),
     tally: tally(work, itemKeys(exercise), (key) => isItemCorrect(exercise, key, answers[key])),
     isAnswered: (key: string) => isAnswered(work, key),
+    isOwn: (key: string) => !!work && isOwnAnswer(work, key),
     setAnswers: (next: ExerciseAnswers) => updateModule(moduleId, (m) => withExerciseDraft(m, exercise, next)),
     /** The learner's answer to one question: checked at once, for good. */
     answer: (key: string, value: string) => updateModule(moduleId, (m) => withExerciseAnswer(m, exercise, key, value)),
@@ -148,35 +150,32 @@ export const useGapWork = (moduleId: string, textId: string, items: GapFillItem[
  * The module test. `runTasks`: the tasks the run is made of; for a basic-level learner the P tasks, the R ones being
  * folded away as extra (Spec - Egzamin i luki §6.2), for the others all of them.
  */
-export const useTestWork = (moduleId: string, runTasks: TestQuestion[], onScoreSave?: (score: number) => void) => {
+export const useTestWork = (moduleId: string, runTasks: TestQuestion[]) => {
   const { getModule, updateModule } = useProgress();
-  const work = getModule(moduleId).testWork;
+  const module = getModule(moduleId);
+  const work = module.testWork;
   const answers = work?.answers ?? NO_ANSWERS;
   const checkedIds: Record<string, boolean> = work?.checked ?? {};
   const isCorrect = (q: TestQuestion): boolean => isTestAnswerCorrect(q, answers[q.id]);
+
+  // Two halves of a test, a guest's and the account's, joined into a whole one: nothing is left to answer, its score is.
+  const unsettled = withRunSettled(module, runTasks) !== module;
+  useEffect(() => {
+    if (unsettled) updateModule(moduleId, (m) => withRunSettled(m, runTasks));
+  }, [unsettled, moduleId, runTasks, updateModule]);
 
   return {
     answers,
     checkedIds,
     isCorrect,
-    setAnswer: (q: TestQuestion, value: string) => updateModule(moduleId, (m) => withTestDraft(m, q, value)),
-    /** The learner's answer to one question: checked at once, for good. */
-    answer: (q: TestQuestion, value: string) => updateModule(moduleId, (m) => withTestAnswer(m, q, value, runTasks)),
-    /**
-     * Checks the tasks that are not checked yet. Each keeps a result of its own, so one task can be homework. Once every
-     * task has been checked, in one go or one by one, the run is complete and its score is saved, once: it counts how
-     * each task came out the first time, so trying one again is practice and does not change it.
-     */
-    check: (tasks: TestQuestion[]): number | undefined => {
-      const { fresh, checked, first, complete } = checkRun(work, tasks, runTasks, isCorrect);
-      if (fresh.length === 0 && !complete) return undefined;
-      const results = fresh.map((q) => ({ id: q.id, answer: answers[q.id] ?? '', correct: isCorrect(q) }));
-      updateModule(moduleId, (m) => withTaskResults({ ...m, testWork: { answers: {}, ...m.testWork, checked, first, finished: complete || m.testWork?.finished } }, results));
-      if (!complete) return undefined;
-      const score = Math.round((runTasks.filter((q) => first[q.id] ?? isCorrect(q)).length / runTasks.length) * 100);
-      onScoreSave?.(score);
-      return score;
+    tallyOf: (questions: TestQuestion[]): Tally => {
+      const checked = questions.filter((q) => checkedIds[q.id]);
+      return { answered: checked.length, correct: checked.filter(isCorrect).length, total: questions.length };
     },
+    /** Typed, not checked. */
+    setAnswer: (q: TestQuestion, value: string) => updateModule(moduleId, (m) => withTestDraft(m, q, value)),
+    /** The learner's answer to one question: checked at once, for good. The run's score is saved with its last one. */
+    answer: (q: TestQuestion, value: string) => updateModule(moduleId, (m) => withTestAnswer(m, q, value, runTasks)),
     /** These tasks again, the rest of the test as it was. */
     tryAgain: (ids: string[]) => updateModule(moduleId, (m) => withTestReset(m, ids, runTasks)),
   };

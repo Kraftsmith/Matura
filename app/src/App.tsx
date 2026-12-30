@@ -78,7 +78,7 @@ export function App() {
   const [oralRunning, setOralRunning] = useState(false);
   const { user, students, classLoaded, markSignedOut } = useUser();
   const { t } = useSettings();
-  const { state: progress, setCardStatus, saveTestResult, saveExerciseResult, touchModule } = useProgress();
+  const { state: progress, setCardStatus, saveExerciseResult, touchModule } = useProgress();
   const schedule = useSchedule();
   const now = useNow();
   const isTeacher = user.role === 'teacher';
@@ -210,8 +210,6 @@ export function App() {
   }, [isTeacher, activeSection, schedule.myLessons, schedule.myHomework, progress, now, t]);
 
   const homeworkRow = isTeacher ? { label: t('hw.titlePlural'), active: activeSection === 'zadania' } : undefined;
-
-  const handleScoreSave = (score: number) => saveTestResult(currentModule.id, score);
 
   const currentExercises = languageUseExercisesByModule[currentModule.id] ?? [];
   const currentListening = listeningSetsByModule[currentModule.id] ?? [];
@@ -368,7 +366,7 @@ export function App() {
 
           {forAccount && <AccountNeeded about={activeSection === 'zajecia' || activeSection === 'zadania' ? 'teacher' : 'account'} />}
 
-          {place && <UnitSectionPage key={`${place.unit.id}-${place.section}`} module={currentModule} place={place} deck={currentDeck} onScoreSave={handleScoreSave} />}
+          {place && <UnitSectionPage key={`${place.unit.id}-${place.section}`} module={currentModule} place={place} deck={currentDeck} />}
           {moduleTab === 'units' && <UnitsTab module={currentModule} />}
           {moduleTab === 'words' && <ModuleWords module={currentModule} deck={currentDeck} />}
 
@@ -424,7 +422,6 @@ export function App() {
               questions={currentModule.testQuestions}
               passages={currentModule.testPassages}
               moduleTitle={currentModule.titlePl}
-              onScoreSave={handleScoreSave}
             />
           )}
 

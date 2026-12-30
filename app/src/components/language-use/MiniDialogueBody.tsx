@@ -1,18 +1,19 @@
 import React from 'react';
 import type { MiniDialogueExercise } from '../../types';
 import { useSettings } from '../../useSettings';
-import { OptionCard, type OptionState } from '../ui';
+import { OptionCard, onAnswerGroupKeyDown, radioTabIndex, type OptionState } from '../ui';
+import { Verdict, VerdictLine } from '../unit/parts';
 import type { ExerciseBodyProps } from './ExerciseCard';
 import { Explanation } from './Explanation';
 
-/** Dialogues with one missing line and three options; the whole exercise is checked at once. */
-export const MiniDialogueBody: React.FC<ExerciseBodyProps<MiniDialogueExercise>> = ({ exercise, answers, phase, onChange, showTranslations }) => {
+/** Dialogues with one missing line and three options, each checked when an option is pressed. */
+export const MiniDialogueBody: React.FC<ExerciseBodyProps<MiniDialogueExercise>> = ({ exercise, answers, isAnswered, isOwn, onAnswer, showTranslations }) => {
   const { t } = useSettings();
-  const locked = phase !== 'idle';
 
   return (
     <ol className="grid gap-6">
       {exercise.items.map((item, n) => {
+        const locked = isAnswered(item.id);
         const chosen = answers[item.id] === undefined ? undefined : Number(answers[item.id]);
         const optionState = (index: number): OptionState => {
           if (!locked) return chosen === index ? 'selected' : 'idle';
@@ -39,25 +40,29 @@ export const MiniDialogueBody: React.FC<ExerciseBodyProps<MiniDialogueExercise>>
                 ))}
               </div>
             </div>
-            <div className="grid gap-2" role="radiogroup" aria-label={`${t('srodki.exercise')} ${n + 1}`}>
+            <div className="grid gap-2" role="radiogroup" aria-label={`${t('srodki.exercise')} ${n + 1}`} onKeyDown={onAnswerGroupKeyDown}>
               {item.options.map((option, i) => (
                 <OptionCard
                   key={option}
                   letter={String.fromCharCode(65 + i)}
                   state={optionState(i)}
-                  disabled={locked}
-                  onSelect={() => onChange({ ...answers, [item.id]: String(i) })}
+                  checked={chosen === i}
+                  tabIndex={radioTabIndex(chosen === i, i, chosen !== undefined)}
+                  locked={locked}
+                  onSelect={() => onAnswer(item.id, String(i))}
                 >
                   <span data-card-text={exercise.id}>{option}</span>
                 </OptionCard>
               ))}
             </div>
-            {locked && (
-              <div className="grid gap-1">
-                {phase === 'checked' && chosen === undefined && <p className="text-sm leading-5 font-semibold text-error">{t('srodki.noAnswer')}</p>}
-                <Explanation text={item.explanation} showTranslations={showTranslations} />
-              </div>
-            )}
+            <VerdictLine>
+              {locked && (
+                <div className="grid gap-1">
+                  <Verdict correct={chosen === item.correctIndex} mark={isOwn(item.id) ? 'answer' : 'key'} answer={String.fromCharCode(65 + item.correctIndex)} />
+                  <Explanation text={item.explanation} showTranslations={showTranslations} />
+                </div>
+              )}
+            </VerdictLine>
           </li>
         );
       })}

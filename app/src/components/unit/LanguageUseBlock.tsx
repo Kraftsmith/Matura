@@ -5,8 +5,8 @@ import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
 import { useExerciseWork } from '../../useTaskWork';
 import { WordBankBody } from '../language-use/WordBankBody';
-import { OptionCard, onRadioGroupKeyDown, radioTabIndex, type OptionState } from '../ui';
-import { CardTitle, CheckFooter, Columns, LetterButtons, LetterList, TaskBlock, Verdict } from './parts';
+import { OptionCard, onAnswerGroupKeyDown, radioTabIndex, type OptionState } from '../ui';
+import { AnswerFooter, CardTitle, CheckFooter, Columns, LetterButtons, LetterList, TaskBlock, Verdict, VerdictLine } from './parts';
 
 /** An exercise of "Środki językowe" on the page of a lesson. */
 export const LanguageUseBlock: React.FC<{ moduleId: string; exercise: LanguageUseExercise; number: number }> = ({ moduleId, exercise, number }) => {
@@ -32,11 +32,11 @@ export const LanguageUseBlock: React.FC<{ moduleId: string; exercise: LanguageUs
       }
     >
       {exercise.type === 'matching' && <Matching exercise={exercise} heading={heading} footer={footer} {...body} />}
-      {exercise.type === 'mini-dialogue' && <MiniDialogues exercise={exercise} heading={heading} footer={footer} {...body} />}
+      {exercise.type === 'mini-dialogue' && <MiniDialogues exercise={exercise} heading={heading} work={work} />}
       {exercise.type === 'word-bank' && (
         <section className="card grid gap-5 p-6">
           <CardTitle>{heading}</CardTitle>
-          <WordBankBody exercise={exercise} answers={answers} phase={phase} onChange={setAnswers} onCheck={() => complete && check()} showTranslations={false} />
+          <WordBankBody exercise={exercise} answers={answers} phase={phase} onChange={setAnswers} onCheck={() => complete && check()} onAnswer={work.answer} isAnswered={work.isAnswered} isOwn={work.isOwn} showTranslations={false} />
           {footer}
         </section>
       )}
@@ -93,11 +93,12 @@ const Matching: React.FC<BodyProps<MatchingExercise>> = ({ exercise, heading, fo
   );
 };
 
-const MiniDialogues: React.FC<BodyProps<MiniDialogueExercise>> = ({ exercise, heading, footer, answers, locked, setAnswers }) => (
-  <div className="grid gap-5">
+const MiniDialogues: React.FC<{ exercise: MiniDialogueExercise; heading: string; work: ReturnType<typeof useExerciseWork> }> = ({ exercise, heading, work: { answers, phase, tally, isAnswered, isOwn, answer, reset } }) => (
+  <div data-exercise className="grid gap-5">
     <h3 className="text-xl leading-7 font-semibold text-ink">{heading}</h3>
     <ol className="grid items-start gap-5 lg:grid-cols-2">
       {exercise.items.map((item, n) => {
+        const locked = isAnswered(item.id);
         const chosen = answers[item.id] === undefined ? undefined : Number(answers[item.id]);
         const stateOf = (i: number): OptionState => (!locked ? (chosen === i ? 'selected' : 'idle') : i === item.correctIndex ? 'correct' : chosen === i ? 'wrong' : 'idle');
         return (
@@ -120,20 +121,22 @@ const MiniDialogues: React.FC<BodyProps<MiniDialogueExercise>> = ({ exercise, he
                 ))}
               </div>
             </div>
-            <div className="grid gap-2" role="radiogroup" aria-label={`${heading}, ${n + 1}`} onKeyDown={onRadioGroupKeyDown}>
+            <div className="grid gap-2" role="radiogroup" aria-label={`${heading}, ${n + 1}`} onKeyDown={onAnswerGroupKeyDown}>
               {item.options.map((option, i) => (
-                <OptionCard key={option} letter={String.fromCharCode(65 + i)} state={stateOf(i)} checked={chosen === i} tabIndex={radioTabIndex(chosen === i, i, chosen !== undefined)} disabled={locked} onSelect={() => setAnswers({ ...answers, [item.id]: String(i) })}>
+                <OptionCard key={option} letter={String.fromCharCode(65 + i)} state={stateOf(i)} checked={chosen === i} tabIndex={radioTabIndex(chosen === i, i, chosen !== undefined)} locked={locked} onSelect={() => answer(item.id, String(i))}>
                   <span lang="en" data-card-text={exercise.id}>
                     {option}
                   </span>
                 </OptionCard>
               ))}
             </div>
-            {locked && <Verdict correct={chosen === item.correctIndex} answer={String.fromCharCode(65 + item.correctIndex)} why={item.explanation?.pl} />}
+            <VerdictLine>
+              {locked && <Verdict correct={chosen === item.correctIndex} mark={isOwn(item.id) ? 'answer' : 'key'} answer={String.fromCharCode(65 + item.correctIndex)} why={item.explanation?.pl} />}
+            </VerdictLine>
           </li>
         );
       })}
     </ol>
-    {footer}
+    <AnswerFooter tally={tally} phase={phase} onReset={reset} />
   </div>
 );

@@ -145,6 +145,9 @@ describe('the module test', () => {
     expect(settled.test).toMatchObject({ last: 100, attempts: 1 });
     expect(W.withRunSettled(settled, run)).toBe(settled);
     expect(W.withRunSettled(empty, run)).toBe(empty);
+    // Finished before first tries were kept: the score was saved then, opening the page is not another attempt.
+    const old = { ...empty, testWork: { answers: Object.fromEntries(run.map((q) => [q.id, q.correctAnswers[0]])), checked: Object.fromEntries(run.map((q) => [q.id, true])) } };
+    expect(W.withRunSettled(old, run)).toBe(old);
   });
 });
 

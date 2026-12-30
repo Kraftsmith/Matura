@@ -42,11 +42,10 @@ interface UnitSectionPageProps {
   place: UnitPlace;
   /** The module's deck of this user. */
   deck: Flashcard[];
-  onScoreSave: (score: number) => void;
 }
 
 /** A section of a lesson: all its tasks one after another (§5.5). */
-export const UnitSectionPage: React.FC<UnitSectionPageProps> = ({ module, place, deck, onScoreSave }) => {
+export const UnitSectionPage: React.FC<UnitSectionPageProps> = ({ module, place, deck }) => {
   const { t } = useSettings();
   const { user } = useUser();
   const { lessonStudent, chooseStudent } = useFlashcardDialog();
@@ -71,7 +70,7 @@ export const UnitSectionPage: React.FC<UnitSectionPageProps> = ({ module, place,
 
   // The run whose score is the score of the module test: the same tasks as on the test's own page.
   const { shown, folded: foldedTasks } = splitByLevel(module.testQuestions, filter);
-  const run: TestRun = { moduleId, runTasks: foldedTasks.length ? shown : module.testQuestions, onScoreSave };
+  const run: TestRun = { moduleId, runTasks: foldedTasks.length ? shown : module.testQuestions };
 
   const targets = unit.sections[section].map((address) => address.split('/'));
   const here = new Set(targets.flatMap(([, kind, item, id]) => (kind === 'gramatyka' && item === 'test' ? [id] : [])));

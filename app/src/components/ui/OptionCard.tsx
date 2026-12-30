@@ -11,6 +11,8 @@ export interface OptionCardProps {
   /** The roving tab stop of a radio group (see radioGroup.ts). */
   tabIndex?: number;
   disabled?: boolean;
+  /** Answered: the option cannot be pressed any more, but keeps the focus it had (`disabled` would drop it). */
+  locked?: boolean;
   feedback?: React.ReactNode;
   onSelect?: () => void;
 }
@@ -29,7 +31,7 @@ const radios: Record<OptionState, string> = {
   wrong: 'border-error bg-error',
 };
 
-export const OptionCard: React.FC<OptionCardProps> = ({ letter, children, state = 'idle', checked = state === 'selected', tabIndex, disabled, feedback, onSelect }) => (
+export const OptionCard: React.FC<OptionCardProps> = ({ letter, children, state = 'idle', checked = state === 'selected', tabIndex, disabled, locked, feedback, onSelect }) => (
   <div className="grid gap-1.5">
     <button
       type="button"
@@ -37,10 +39,11 @@ export const OptionCard: React.FC<OptionCardProps> = ({ letter, children, state 
       aria-checked={checked}
       tabIndex={tabIndex}
       disabled={disabled}
-      onClick={onSelect}
+      aria-disabled={locked || undefined}
+      onClick={locked ? undefined : onSelect}
       className={`flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-base leading-6 text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-        disabled ? 'cursor-default' : 'cursor-pointer'
-      } ${frames[state]}`}
+        disabled || locked ? 'cursor-default' : 'cursor-pointer'
+      } ${locked && state === 'idle' ? 'border-line bg-surface' : frames[state]}`}
     >
       <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${radios[state]}`} aria-hidden>
         {state === 'selected' && <span className="h-3 w-3 rounded-full bg-primary" />}

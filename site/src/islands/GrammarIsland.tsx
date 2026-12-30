@@ -2,7 +2,6 @@ import React from 'react';
 import { GuestProviders } from '@app/guest/GuestProviders';
 import { GrammarSectionView } from '@app/components/GrammarSectionView';
 import { allModules } from '@app/data/modulesData';
-import { useProgress } from '@app/useProgress';
 
 export interface GrammarIslandProps {
   moduleId: string;
@@ -12,7 +11,6 @@ export interface GrammarIslandProps {
 }
 
 const Inner: React.FC<{ moduleId: string; focusId?: string }> = ({ moduleId, focusId }) => {
-  const { saveTestResult } = useProgress();
   const module = allModules.find((m) => m.id === moduleId)!;
   return (
     <GrammarSectionView
@@ -22,7 +20,6 @@ const Inner: React.FC<{ moduleId: string; focusId?: string }> = ({ moduleId, foc
       questions={module.testQuestions}
       passages={module.testPassages}
       moduleTitle={module.titlePl}
-      onScoreSave={(score) => saveTestResult(moduleId, score)}
     />
   );
 };

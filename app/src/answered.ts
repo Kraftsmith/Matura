@@ -14,8 +14,14 @@ export const isAnswered = (work: ItemMarks | undefined, key: string): boolean =>
 /** The answer is the learner's own: in work whose key was shown, only the questions answered before that. */
 export const isOwnAnswer = (work: { revealed?: boolean; answered?: string[] }, key: string): boolean => !work.revealed || !!work.answered?.includes(key);
 
+export interface Tally {
+  answered: number;
+  correct: number;
+  total: number;
+}
+
 /** How far the exercise is: "3 of 4 so far" counts the questions the learner answered, not those the key filled in. */
-export const tally = (work: ItemMarks | undefined, keys: string[], isCorrect: (key: string) => boolean) => {
+export const tally = (work: ItemMarks | undefined, keys: string[], isCorrect: (key: string) => boolean): Tally => {
   const answered = keys.filter((key) => !!work && isAnswered(work, key) && isOwnAnswer(work, key));
   return { answered: answered.length, correct: answered.filter(isCorrect).length, total: keys.length };
 };

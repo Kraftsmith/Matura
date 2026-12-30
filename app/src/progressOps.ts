@@ -44,8 +44,6 @@ export const withTestResult = (m: ModuleProgress, scorePercent: number, at = new
   return { ...m, test: { best: Math.max(m.test?.best ?? 0, score), last: score, attempts: (m.test?.attempts ?? 0) + 1, lastAt: at } };
 };
 
-export const opSaveTestResult = (s: ProgressState, moduleId: string, scorePercent: number) => opUpdateModule(s, moduleId, (m) => withTestResult(m, scorePercent));
-
 /** A checked listening set: best of all checks, and the last one. `attempt: false` when the learner only counted an answer of theirs. */
 /**
  * A listening or reading set's result: the best stays, attempts grow only on a real check (not on "Uznaję").
