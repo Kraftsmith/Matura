@@ -9,9 +9,11 @@ import type { ExamPaper } from './paper.js';
 
 // The results of the mock exams that travel with the learner's progress: the homework counts them, the teacher's page lists them.
 
+/** The teacher's word stands above the AI's, and the AI's above the learner's own. */
 export const resultOf = (a: Attempt, paper: ExamPaper) => {
   const work = { answers: a.answers, text: a.text, topicIndex: a.topicIndex };
-  const writing = a.teacherPoints ?? (a.check && pointsOfCheck(a.check, countWords(a.text)));
+  const check = a.ai?.marks?.check ?? a.check;
+  const writing = a.teacherPoints ?? (check && pointsOfCheck(check, countWords(a.text)));
   return scorePaper(paper, work, effectiveCredits(a), writing);
 };
 
@@ -43,7 +45,8 @@ export const oralMarksOf = async (studentId: string): Promise<OralMark[]> => (aw
 export const classExams = async (teacherId: string): Promise<{ attempts: Attempt[]; oral: OralMark[] }> => {
   const [rows, oral] = await Promise.all([
     db()`
-      select a.*, a.started_at + make_interval(mins => a.minutes, secs => a.paused_seconds) as ends_at, now() as now
+      select a.*, a.started_at + make_interval(mins => a.minutes, secs => a.paused_seconds) as ends_at, now() as now,
+        (select to_jsonb(w) from writing_ai w where w.attempt_id = a.id) as ai
       from exam_attempts a join teacher_students l on l.student_id = a.user_id
       where l.teacher_id = ${teacherId} order by a.started_at, a.id`,
     db()`select m.student_id, m.at, m.points from oral_marks m join teacher_students l on l.student_id = m.student_id where l.teacher_id = ${teacherId}`,

@@ -236,7 +236,7 @@ export const TaskCard: React.FC<{ task: ExamTask; answers: Record<string, string
                 {task.title}
               </h3>
             )}
-            <ul className="grid gap-2">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
               {gaps.map((item) => (
                 <li key={item.id} id={itemAnchor(item.id)} className="scroll-mt-36">
                   <GapItem {...props(item)} />

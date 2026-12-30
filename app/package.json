@@ -14,11 +14,13 @@
     "preview": "vite preview",
     "db:migrate": "node --env-file=.env.local scripts/db-migrate.mjs",
     "user:create": "node --env-file=.env.local scripts/user-create.mjs",
+    "ai:compare": "node --env-file-if-exists=.env.local scripts/ai-compare.mjs",
     "trial:report": "node --env-file=.env.local scripts/trial-report.mjs",
     "test": "vitest run",
     "audio:build": "node --env-file-if-exists=.env.local scripts/build-audio.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@neondatabase/serverless": "^1.2.0",
     "@types/canvas-confetti": "^1.9.0",
     "@vercel/functions": "^3.10.5",

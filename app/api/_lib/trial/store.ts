@@ -6,6 +6,8 @@ import { badRequest, db, json, requireUser, tokenHash, unauthorized } from '../h
 import { deliver, MAX_PER_HOUR } from '../mail.js';
 import { addHit, clientIp, hitCount } from '../rateLimit.js';
 import { isUuid } from '../schedule.js';
+import { EXAM_MINUTES, EXAM_POINTS } from '../exam/paper.js';
+import { papers } from '../exam/papers.js';
 import { cleanAnswers, scoreTrial } from './score.js';
 
 // The short trial matura without an account. A result belongs to whoever holds its secret (the browser it was made in)
@@ -78,7 +80,12 @@ export interface ResultRow {
 }
 
 const when = (at: string | Date) => new Date(at).toISOString();
-const viewOf = (row: ResultRow): TrialView => ({ at: when(row.created_at), email: row.email, mail: row.email ? row.mail : null, result: scoreTrial(cleanAnswers(row.answers)) });
+/** The trial is of the basic level, and so is the paper it leads to. */
+const freePaper = (): TrialView['exam'] => {
+  const p = papers.find((x) => x.level === 'P' && x.free && x.released);
+  return p ? { paperId: p.id, minutes: EXAM_MINUTES[p.level], points: EXAM_POINTS } : null;
+};
+const viewOf = (row: ResultRow): TrialView => ({ at: when(row.created_at), email: row.email, mail: row.email ? row.mail : null, exam: freePaper(), result: scoreTrial(cleanAnswers(row.answers)) });
 const alive = () => RESULT_DAYS ?? 36500;
 const SHOWN = `id, email, answers, lang, created_at, case when mail_status = 'sending' and mail_at < now() - interval '${SENDING_SECONDS} seconds' then 'failed' else mail_status end as mail`;
 

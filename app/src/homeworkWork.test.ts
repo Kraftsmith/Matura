@@ -60,7 +60,7 @@ describe('workForItem', () => {
 
   it('returns the essay text', () => {
     const s = state({ essay: { text: 'Dear Sir,\nI am writing…', at: '2026-11-02T10:00:00Z' } });
-    expect(workForItem(item('czlowiek/pisanie'), s)).toEqual({ text: 'Dear Sir,\nI am writing…' });
+    expect(workForItem(item('czlowiek/pisanie'), s)).toEqual({ text: 'Dear Sir,\nI am writing…', prompt: expect.objectContaining({ id: 'czlowiek-r' }) });
   });
 
   it('knows nothing about pages the site cannot count', () => {

@@ -309,6 +309,36 @@ await sql`
 await sql`create index if not exists exam_attempts_user on exam_attempts (user_id, started_at)`;
 await sql`create unique index if not exists exam_attempts_open on exam_attempts (user_id, paper_id) where submitted_at is null and aborted_at is null`;
 
+// Marks of the AI for a text: one row for each text sent to the provider, so that it can be said what was sent and when.
+// Written by the functions only: a learner's browser never brings marks of its own.
+await sql`
+  create table if not exists writing_ai (
+    id uuid primary key default gen_random_uuid(),
+    user_id text not null references users (id) on delete cascade,
+    -- The text of a mock exam; its body stays in exam_attempts.
+    attempt_id uuid unique references exam_attempts (id) on delete cascade,
+    -- Or a text for a writing task of a module: a row for each check, with the text as it was sent.
+    task_id text,
+    body text,
+    status text not null default 'working' check (status in ('working', 'done', 'failed')),
+    tries int not null default 1,
+    started_at timestamptz not null default now(),
+    finished_at timestamptz,
+    model text,
+    marks jsonb,
+    -- 'exam' or 'module' when the text took the one free check of the account, null with full access.
+    free_slot text,
+    -- When the learner sent the marks to us with "Zgłoś ocenę".
+    reported_at timestamptz,
+    check ((attempt_id is null) <> (task_id is null)),
+    check ((task_id is null) = (body is null))
+  )`;
+await sql`create index if not exists writing_ai_user on writing_ai (user_id, started_at)`;
+// Two requests at once cannot both take the free check.
+await sql`create unique index if not exists writing_ai_free on writing_ai (user_id, free_slot) where free_slot is not null and status <> 'failed'`;
+// One text of the modules at a time, so the count of the day is never read twice at once.
+await sql`create unique index if not exists writing_ai_busy on writing_ai (user_id) where task_id is not null and status = 'working'`;
+
 // The teacher's points for a learner's mock oral exam. Apart from the learner's work in progress_meta, which the learner's browser writes.
 await sql`
   create table if not exists oral_marks (

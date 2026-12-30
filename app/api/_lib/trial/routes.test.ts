@@ -26,6 +26,7 @@ const { POST: AUTH } = await import('../../auth.js');
 const { issueToken } = await import('../account.js');
 const { hashPassword } = await import('../password.js');
 const { newLink } = await import('./store.js');
+const { papers } = await import('../exam/papers.js');
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const secret = (c: string) => c.repeat(43);
@@ -101,6 +102,18 @@ describe('handing in', () => {
     // Only a real yes is a yes.
     await submit({ secret: secret('c'), consent: 'true' });
     expect((await rows('select 1 from trial_results where consent_at is not null'))).toHaveLength(1);
+  });
+  it('leads to the full paper once learners may sit one', async () => {
+    const [p1] = papers;
+    const { released } = p1;
+    try {
+      p1.released = false;
+      expect((await submit()).body.exam).toBeNull();
+      p1.released = true;
+      expect((await submit({ secret: secret('b') })).body.exam).toEqual({ paperId: 'p1', minutes: 120, points: 60 });
+    } finally {
+      p1.released = released;
+    }
   });
   it('is safe to send again after a lost answer', async () => {
     await submit();
