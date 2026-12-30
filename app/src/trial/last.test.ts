@@ -30,7 +30,7 @@ describe('the latest trial for the card', () => {
   });
   it('without an account is the one this browser has handed in, with its date', async () => {
     const secret = handIn();
-    vi.mocked(openTrial).mockResolvedValue({ at: '2026-12-01T10:00:00.000Z', email: 'a@x.pl', mail: 'sent', result: { points: 9, max: 15, parts: [] } as never });
+    vi.mocked(openTrial).mockResolvedValue({ at: '2026-12-01T10:00:00.000Z', email: 'a@x.pl', mail: 'sent', exam: null, result: { points: 9, max: 15, parts: [] } as never });
     expect(await loadLast(true)).toMatchObject({ points: 9, at: '2026-12-01T10:00:00.000Z' });
     expect(openTrial).toHaveBeenCalledWith({ secret });
     expect(fetchLastTrial).not.toHaveBeenCalled();

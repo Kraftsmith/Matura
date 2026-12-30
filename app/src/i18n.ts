@@ -1602,6 +1602,10 @@ const pl = {
   'trial.offer.text': 'Abonament otwiera {what} we wszystkich {n} modułach i pełne arkusze maturalne. {price} miesięcznie.',
   'trial.offer.textAll': 'Abonament otwiera wszystkie {n} modułów i pełne arkusze maturalne. {price} miesięcznie.',
   'trial.offer.button': 'Zobacz abonament',
+  'trial.full.title': 'Sprawdź się na pełnym egzaminie',
+  'trial.full.text': 'W dziale Egzamin czeka Arkusz 1: {min} minut, {n} punktów i wypowiedź pisemna, jak na maturze. Jest bezpłatny.',
+  'trial.full.textGuest': 'W dziale Egzamin czeka Arkusz 1: {min} minut, {n} punktów i wypowiedź pisemna, jak na maturze. Wystarczy bezpłatne konto.',
+  'trial.full.button': 'Przejdź do egzaminu',
   'trial.retake': 'Rozwiąż jeszcze raz',
 };
 
@@ -3189,6 +3193,10 @@ const en: Record<I18nKey, string> = {
   'trial.offer.text': 'A subscription opens {what} in all {n} modules and full matura papers. {price} a month.',
   'trial.offer.textAll': 'A subscription opens all {n} modules and full matura papers. {price} a month.',
   'trial.offer.button': 'See the subscription',
+  'trial.full.title': 'Try the full exam',
+  'trial.full.text': 'Paper 1 is waiting in the Exam section: {min} minutes, {n} points and a writing task, as at the matura. It is free.',
+  'trial.full.textGuest': 'Paper 1 is waiting in the Exam section: {min} minutes, {n} points and a writing task, as at the matura. All you need is a free account.',
+  'trial.full.button': 'Go to the exam',
   'trial.retake': 'Take it again',
 };
 

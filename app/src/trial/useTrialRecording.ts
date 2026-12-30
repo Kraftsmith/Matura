@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ExamPlayer, recordingSteps, unlockSound, type RecordingStatus } from '../exam/recording';
+import { ExamPlayer, unlockSound, type RecordingStatus } from '../exam/recording';
+import { recordingSteps } from '../exam/recordingSteps';
 import type { ExamRecording } from '../exam/types';
 
 export type TrialSound = { status: 'idle' | RecordingStatus; play: 1 | 2; progress: number };

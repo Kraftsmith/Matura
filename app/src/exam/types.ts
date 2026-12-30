@@ -74,6 +74,9 @@ export interface ExamRecording {
   task: number;
   /** Seconds to read the items first. */
   readingSeconds: number;
+  /** Seconds before a text is played again and after its second play; without them the usual short ones. */
+  againSeconds?: number;
+  nextSeconds?: number;
   /** Each text is played twice. */
   texts: { label?: string; gapSeconds?: number; clips: ExamClip[] }[];
 }

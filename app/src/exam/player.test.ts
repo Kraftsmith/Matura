@@ -52,7 +52,8 @@ let heard: number[];
 let spots: Spot[];
 const make = async (at = 0, first = 'a', spot?: Spot) => {
   vi.resetModules();
-  const { ExamPlayer, recordingSteps } = await import('./recording');
+  const { ExamPlayer } = await import('./recording');
+  const { recordingSteps } = await import('./recordingSteps');
   const steps = recordingSteps([
     { task: 1, readingSeconds: 45, texts: [{ clips: [clip(first)] }] },
     { task: 2, readingSeconds: 60, texts: [{ clips: [clip('b')] }] },

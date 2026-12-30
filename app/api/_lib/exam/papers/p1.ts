@@ -220,10 +220,12 @@ export const p1: ExamPaper = {
   released: false,
   tasks,
   keys,
+  // 15 minutes of speech and 10 of silence.
+  pauses: { again: 30, next: 35 },
   recordings: [
     {
       task: 1,
-      readingSeconds: 45,
+      readingSeconds: 75,
       texts: [
         {
           label: 'Wypowiedzi 1–5',
@@ -240,7 +242,7 @@ export const p1: ExamPaper = {
     },
     {
       task: 2,
-      readingSeconds: 60,
+      readingSeconds: 90,
       texts: [
         {
           label: 'Tekst 1',
@@ -282,7 +284,7 @@ export const p1: ExamPaper = {
     },
     {
       task: 3,
-      readingSeconds: 45,
+      readingSeconds: 75,
       texts: [
         {
           label: 'Ogłoszenie',

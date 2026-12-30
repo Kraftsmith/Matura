@@ -72,5 +72,7 @@ export interface TrialView {
   email: string | null;
   /** The mail with the link; null when there is none to send. */
   mail: 'sending' | 'sent' | 'failed' | null;
+  /** The full paper open to every account; null until one is released. */
+  exam: { paperId: string; minutes: number; points: number } | null;
   result: TrialResult;
 }

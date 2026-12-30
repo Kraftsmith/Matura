@@ -3,7 +3,7 @@ import { ApiError } from '../accountApi';
 import * as api from './api';
 import { clock } from './facts';
 import { addUnsent, send, sendAll, unsent, without } from './outbox';
-import { recordingSteps } from './recording';
+import { recordingSteps } from './recordingSteps';
 import { goesOnSignOut } from '../guest/browserAccount';
 import type { ExamRun } from './types';
 import { secondsLeft, withUnsent } from './useExamRun';
@@ -141,6 +141,13 @@ describe('the recording', () => {
   ]);
   it('plays every text exactly twice, whole, one after another', () => {
     expect(steps.map((s) => `${s.task}${s.label ?? ''}:${s.play}.${s.line}`)).toEqual(['1:1.0', '1:1.1', '1:2.0', '1:2.1', '2Tekst 1:1.0', '2Tekst 1:2.0', '2Tekst 2:1.0', '2Tekst 2:1.1', '2Tekst 2:1.2', '2Tekst 2:2.0', '2Tekst 2:2.1', '2Tekst 2:2.2']);
+  });
+  it('takes the silences of the paper where it sets them', () => {
+    const own = recordingSteps([
+      { task: 1, readingSeconds: 75, againSeconds: 30, nextSeconds: 35, texts: [{ clips: clips(1) }] },
+      { task: 2, readingSeconds: 90, againSeconds: 30, nextSeconds: 35, texts: [{ clips: clips(1) }, { clips: clips(2) }] },
+    ]);
+    expect(own.map((s) => s.before)).toEqual([75, 30, 125, 30, 35, 0.45, 30, 0.45]);
   });
   it('gives time to read before a task and a silence before each play', () => {
     expect(steps.map((s) => s.before)).toEqual([45, 4, 15, 4, 80, 15, 20, 0.45, 0.45, 15, 0.45, 0.45]);
