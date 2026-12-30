@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 export interface PictureModule {
   id: string;
@@ -10,28 +10,42 @@ export interface PictureModule {
   free: boolean;
 }
 
-/** The modules as a row of pictures, one of them open; on a phone the closed ones are rows with a name. */
+/**
+ * The modules as a row of pictures, one of them open; on a phone the closed ones are rows with a name.
+ * On a computer the row waits closed until half of it is on the screen, then a wave runs through the
+ * pictures once and the first module opens. The look of every phase is in global.css (`.modules`).
+ */
 export default function ModulePictures({ modules }: { modules: PictureModule[] }) {
   const [open, setOpen] = useState(0);
+  const [phase, setPhase] = useState<'wait' | 'run' | 'done'>('wait');
+  const row = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!row.current || !('IntersectionObserver' in window)) { setPhase('done'); return; }
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      setPhase((p) => (p === 'wait' ? 'run' : p));
+    }, { threshold: 0.5 });
+    seen.observe(row.current);
+    return () => seen.disconnect();
+  }, []);
+
   return (
-    <div className="mt-8 flex flex-col gap-1 overflow-hidden rounded-2xl lg:mt-12 lg:h-[508px] lg:flex-row">
-      {modules.map((m, i) =>
-        i === open ? (
-          <div key={m.id} className="flex flex-col lg:shrink-0 lg:basis-[400px]">
-            <img src={m.image} alt={m.alt} loading="lazy" className="block h-64 w-full object-cover object-[50%_40%]" />
-            <div className="flex-1 bg-primary-tint px-6 py-5">
+    <div ref={row} data-phase={phase} className="modules mt-8 lg:mt-12">
+      {modules.map((m, i) => (
+        <div key={m.id} className={i === open ? 'module is-open' : 'module'} style={{ '--focus': m.focus / 100, '--from-end': modules.length - 1 - i } as CSSProperties}>
+          <div className="module-picture"><img src={m.image} alt={i === open ? m.alt : ''} loading="lazy" /></div>
+          <div className="module-body">
+            <div className="module-text">
               <h3 className="text-2xl leading-8 font-semibold">{m.name}</h3>
               <p className="mt-1">W&nbsp;środku: słuchanie, czytanie, środki językowe, pisanie i&nbsp;trzy zadania ustne. Wszystko w&nbsp;tym zakresie tematycznym.</p>
               {m.free && <p className="mt-2 font-semibold">Ten moduł jest za darmo.</p>}
             </div>
           </div>
-        ) : (
-          <button key={m.id} type="button" onClick={() => setOpen(i)} className="flex min-w-0 cursor-pointer flex-col bg-hero text-left hover:bg-primary-tint lg:flex-1">
-            <img src={m.image} alt="" loading="lazy" className="hidden h-64 w-full object-cover lg:block" style={{ objectPosition: `${m.focus}% 50%` }} />
-            <span className="px-6 py-3 text-base leading-6 whitespace-nowrap lg:flex lg:w-full lg:flex-1 lg:items-center lg:p-0 lg:pt-4 lg:[writing-mode:vertical-rl]">{m.name}</span>
-          </button>
-        ),
-      )}
+          <button type="button" aria-expanded={i === open} onClick={() => { setOpen(i); setPhase('done'); }}><span>{m.name}</span></button>
+        </div>
+      ))}
     </div>
   );
 }

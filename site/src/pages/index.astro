@@ -147,7 +147,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
           ))}
         </div>
         <ul aria-label="Części egzaminu">
-          {layers.map(([name], i) => <li style={`--row: ${i}`}>{name}</li>)}
+          {layers.map(([name], i) => <li style={`--row: ${i}; --delay: ${[0.6, 0.7, 0.85][Math.abs(i - 2)]}s`}>{name}</li>)}
         </ul>
       </div>
     </div>

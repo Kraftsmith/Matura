@@ -123,7 +123,7 @@
   border-radius: calc(12px * var(--s));
   background: #fff;
   box-shadow: 0 0 0 1px rgb(30 34 40 / 0.12), calc(-14px * var(--s)) calc(18px * var(--s)) calc(30px * var(--s)) rgb(10 50 56 / 0.38);
-  transform: translateZ(calc(90px * var(--level) * var(--s)));
+  transform: translateZ(calc((90px * var(--level) + var(--lift, 0px)) * var(--s)));
 }
 .exam-stack li {
   position: absolute;
@@ -146,6 +146,28 @@
 @media (min-width: 64rem) { .exam-stack { margin-inline: 0; } }
 @media (min-width: 80rem) { .exam-stack { --s: 1; } }
 
+/* The pile starts closed and opens once from the middle, the labels follow their screens. */
+.exam-stack-screens img { animation: stack-open 1.1s 0.35s cubic-bezier(0.32, 0.72, 0, 1) backwards; transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s ease; }
+.exam-stack li { animation: stack-label 0.45s var(--delay) cubic-bezier(0.23, 1, 0.32, 1) backwards; transition: opacity 0.2s ease; }
+@keyframes stack-open { from { transform: translateZ(calc((180px + 9px * (var(--level) - 2)) * var(--s))); } }
+@keyframes stack-label { from { opacity: 0; transform: translateX(-10px); } }
+/* Pointing at a part of the exam lifts the screens above its own out of the way. */
+@media (hover: hover) {
+  /* A still strip per part, over the pile and the label: the moving screens cannot flicker under the cursor. */
+  .exam-stack li::after { content: ""; position: absolute; left: calc(-450px * var(--s) - 12px); right: 0; top: calc(14px - 38px * var(--s)); height: calc(76px * var(--s)); }
+  .exam-stack li { cursor: default; }
+  .exam-stack:has(li:hover) li:not(:hover) { opacity: 0.6; }
+  .exam-stack:has(li:nth-child(1):hover) img:nth-child(1) { --lift: 22px; }
+  .exam-stack:has(li:nth-child(2):hover) img:nth-child(2) { --lift: 22px; }
+  .exam-stack:has(li:nth-child(2):hover) img:nth-child(-n+1) { --lift: 60px; opacity: 0.08; }
+  .exam-stack:has(li:nth-child(3):hover) img:nth-child(3) { --lift: 22px; }
+  .exam-stack:has(li:nth-child(3):hover) img:nth-child(-n+2) { --lift: 60px; opacity: 0.08; }
+  .exam-stack:has(li:nth-child(4):hover) img:nth-child(4) { --lift: 22px; }
+  .exam-stack:has(li:nth-child(4):hover) img:nth-child(-n+3) { --lift: 60px; opacity: 0.08; }
+  .exam-stack:has(li:nth-child(5):hover) img:nth-child(5) { --lift: 22px; }
+  .exam-stack:has(li:nth-child(5):hover) img:nth-child(-n+4) { --lift: 60px; opacity: 0.08; }
+}
+
 /*
   "Po każdym zadaniu wiesz, co poprawić" on the landing: the open part draws a line for 7 seconds, and its
   end opens the next part. With reduced motion there is no animation, so the parts change only on a click.
@@ -162,3 +184,48 @@
 @keyframes part-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes part-mark { from { background-size: 0 100%; } }
 @media (prefers-reduced-motion: reduce) { .part-line { display: none; } }
+
+/*
+  "14 modułów" on the landing: a row of pictures with one module open. On a phone the closed modules are
+  rows with a name. On a computer the open one grows in place: the picture keeps its size and only its
+  window moves, so nothing jumps.
+*/
+.modules { display: flex; flex-direction: column; gap: 4px; overflow: hidden; border-radius: 1rem; }
+.module { background: var(--color-hero); }
+.module.is-open { background: var(--color-primary-tint); }
+.module-picture { height: 256px; overflow: hidden; }
+.module-picture img { display: block; width: 100%; height: 256px; max-width: none; object-fit: cover; object-position: 50% 40%; }
+.module-text { padding: 20px 24px; }
+.module button { cursor: pointer; width: 100%; padding: 12px 24px; text-align: left; font-size: 1rem; line-height: 24px; }
+.module button:hover { background: var(--color-primary-tint); }
+.landing .module button:focus-visible { outline-offset: -4px; }
+@media (width < 64rem) {
+  .module:not(.is-open) :is(.module-picture, .module-body), .module.is-open button { display: none; }
+}
+@media (min-width: 64rem) {
+  .modules { flex-direction: row; height: 508px; --wait: 0s; }
+  .modules[data-phase="run"] { --wait: 0.6s; }
+  .module { position: relative; display: flex; flex-direction: column; flex: 1 1 0px; min-width: 0; transition: flex 0.55s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.4s; }
+  .module.is-open { flex: 0 0 400px; transition-delay: var(--wait); }
+  .module-picture { position: relative; flex: none; }
+  .module-picture img { position: absolute; top: 0; left: calc((100% - 400px) * var(--focus)); width: 400px; }
+  .module-body { flex: 1; overflow: hidden; }
+  .module-text { width: 400px; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.1s, visibility 0s 0.1s, transform 0s 0.1s; }
+  .module.is-open .module-text { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s calc(var(--wait) + 0.22s) ease-out, visibility 0s var(--wait), transform 0.4s calc(var(--wait) + 0.22s) cubic-bezier(0.23, 1, 0.32, 1); }
+  .module button { position: absolute; inset: 0; display: flex; padding: 256px 0 0; }
+  .module button:hover { background: none; }
+  .module button span { display: flex; flex: 1; align-items: center; padding: 16px 0; writing-mode: vertical-rl; white-space: nowrap; transition: opacity 0.25s 0.25s; }
+  .module.is-open button { pointer-events: none; }
+  .module.is-open button span { opacity: 0; transition: opacity 0.12s var(--wait); }
+}
+@media (min-width: 64rem) and (hover: hover) {
+  .module:not(.is-open):hover { flex-grow: 1.7; background: var(--color-primary-tint); transition-duration: 0.25s; }
+}
+/* Before the row is on the screen the first module is closed too; then the wave runs and it opens. */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .modules[data-phase="wait"] .module.is-open { flex: 1 1 0px; background: var(--color-hero); }
+  .modules[data-phase="wait"] .module.is-open .module-text { opacity: 0; visibility: hidden; transform: translateY(8px); }
+  .modules[data-phase="wait"] .module.is-open button span { opacity: 1; }
+  .modules[data-phase="run"] .module:not(.is-open) { animation: module-wave 0.5s calc(var(--from-end) * 45ms) ease-in-out both; }
+}
+@keyframes module-wave { 50% { flex-grow: 2.6; } }
