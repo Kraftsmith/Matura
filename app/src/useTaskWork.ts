@@ -1,5 +1,5 @@
 import type { GapFillItem, LanguageUseExercise, ReadingSet, ListeningSet, TestQuestion, WritingPrompt } from './types';
-import type { EssayWork, GapWork, LanguageWork, ListeningWork } from './progress-context';
+import type { EssayWork, LanguageWork, ListeningWork } from './progress-context';
 import { isGapCorrect, isItemCorrect, itemKeys, scoreOf, type ExerciseAnswers } from './languageUse';
 import { isItemCorrect as isSetItemCorrect, scoreOfSet, type SetAnswers } from './listeningCheck';
 import { withSetResult } from './progressOps';
@@ -121,26 +121,17 @@ export const useGapWork = (moduleId: string, textId: string, items: GapFillItem[
   const { getModule, updateModule } = useProgress();
   const saved = getModule(moduleId).gapWork?.[textId];
   const values = items.map((_, i) => saved?.values[i] ?? '');
-  const correct = items.filter((item, i) => isGapCorrect(item, values[i])).length;
-
-  const save = (patch: Partial<GapWork>) =>
-    updateModule(moduleId, (m) => ({
-      ...m,
-      gapWork: { ...m.gapWork, [textId]: { values: [], checked: false, ...m.gapWork?.[textId], ...patch, at: new Date().toISOString() } },
-    }));
 
   return {
     values,
-    correct,
     typed: hasText(values),
-    complete: values.every((v) => v.trim()),
     phase: phaseOf(saved),
     tally: tally(saved, items.map((_, i) => String(i)), (key) => isGapCorrect(items[Number(key)], values[Number(key)])),
     isAnswered: (index: number) => isAnswered(saved, String(index)),
+    isOwn: (index: number) => !!saved && isOwnAnswer(saved, String(index)),
     setValue: (index: number, value: string) => updateModule(moduleId, (m) => withGapDraft(m, textId, items, index, value)),
     /** The learner's answer to one gap: checked at once, for good. */
     answer: (index: number, value: string) => updateModule(moduleId, (m) => withGapAnswer(m, textId, items, index, value)),
-    check: () => save({ checked: true, ...(hasText(values) ? { best: Math.max(saved?.best ?? 0, correct), doneAt: new Date().toISOString() } : {}) }),
     reset: () => updateModule(moduleId, (m) => withGapsReset(m, textId)),
     reveal: () => updateModule(moduleId, (m) => withGapsRevealed(m, textId, items)),
   };

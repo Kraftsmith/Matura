@@ -107,7 +107,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ moduleId, exercise, 
       {exercise.type === 'word-bank' && <WordBankBody exercise={exercise} {...bodyProps} />}
       {exercise.type === 'mini-dialogue' && <MiniDialogueBody exercise={exercise} {...bodyProps} />}
 
-      {exercise.type === 'mini-dialogue' ? (
+      {exercise.type !== 'matching' ? (
         <div className="border-t border-line-soft pt-5">
           <AnswerFooter tally={tally} phase={phase} onReset={reset}>
             {showAnswers}

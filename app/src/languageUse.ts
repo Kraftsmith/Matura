@@ -1,4 +1,4 @@
-import type { GapFillItem, LanguageUseExercise } from './types';
+import type { GapFillItem, GlossaryEntry, LanguageUseExercise } from './types';
 import { normalise } from './text';
 
 export const isGapCorrect = (item: GapFillItem, value = ''): boolean => {
@@ -8,6 +8,12 @@ export const isGapCorrect = (item: GapFillItem, value = ''): boolean => {
 
 /** The learner's answers: promptId → replyId (matching), gap index → word (bank), item id → option index (dialogues). */
 export type ExerciseAnswers = Record<string, string>;
+
+const findTerm = (glossary: GlossaryEntry[], term: string) => glossary.find((g) => normalise(g.term) === normalise(term));
+
+/** What the word of a gap means: its entry in the glossary of the text, or the one written for the gap. */
+export const gapMeaning = (item: GapFillItem, glossary: GlossaryEntry[]) =>
+  typeof item.means === 'object' ? item.means : findTerm(glossary, item.means ?? item.answer);
 
 /** One key per scored item of the exercise. */
 export const itemKeys = (ex: LanguageUseExercise): string[] => {

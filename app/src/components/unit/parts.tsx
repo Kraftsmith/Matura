@@ -98,7 +98,7 @@ export const Verdict: React.FC<{ correct: boolean; mark?: 'answer' | 'key'; answ
   return (
     <p className="text-sm leading-5 text-ink-2">
       {!good && mark === 'answer' && <span className="sr-only">{t('unit.wrong')} </span>}
-      <b className={`font-semibold ${good || mark === 'key' ? 'text-success' : 'text-error'}`}>{good ? t('unit.good') : t('unit.right', { answer })}</b>
+      <b className={`font-semibold ${good || mark === 'key' ? 'text-success' : 'text-error'}`}>{good ? t('unit.good') : t('unit.right', { answer: /[.?!]$/.test(answer) ? answer : `${answer}.` })}</b>
       {why && <> {why}</>}
     </p>
   );

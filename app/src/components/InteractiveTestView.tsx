@@ -58,7 +58,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   const resetTest = () => {
     updateModule(moduleId, (m) => ({ ...m, testWork: undefined }));
     setOnlyIncorrectFilter(false);
-    focusFirstAnswer(root.current?.querySelector('[data-exercise]'));
+    focusFirstAnswer(root.current);
   };
 
   const { answered: checkedCount, correct: correctCount, total } = tallyOf(runTasks);

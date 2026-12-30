@@ -3,22 +3,31 @@ import type { WordBankExercise } from '../../types';
 import { isItemCorrect } from '../../languageUse';
 import { normalise } from '../../text';
 import { useSettings } from '../../useSettings';
-import { InlineInput } from '../ui';
+import { AnswerField, Verdict, VerdictLine } from '../unit/parts';
 import type { ExerciseBodyProps } from './ExerciseCard';
 import { Explanation } from './Explanation';
 
-/** Sentences with a gap and a frame of words: type a word or press it to put it in a gap. */
-export const WordBankBody: React.FC<ExerciseBodyProps<WordBankExercise>> = ({ exercise, answers, phase, onChange, onCheck, showTranslations }) => {
+/** Sentences with a gap and a frame of words: type a word or press it to put it in a gap, then check the gap. */
+export const WordBankBody: React.FC<ExerciseBodyProps<WordBankExercise>> = ({ exercise, answers, phase, isAnswered, isOwn, onChange, onAnswer, showTranslations }) => {
   const { t } = useSettings();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
-  const locked = phase !== 'idle';
+  const done = phase !== 'idle';
   const { bank, items } = exercise;
-  const used = new Set(Object.values(answers).map(normalise));
+  // A word that turned out wrong is free again for the other gaps.
+  const used = new Set(
+    Object.entries(answers)
+      .filter(([key, word]) => !isAnswered(key) || isItemCorrect(exercise, key, word))
+      .map(([, word]) => normalise(word)),
+  );
 
   const insert = (word: string) => {
-    const focused = inputs.current.findIndex((el) => el === document.activeElement);
-    const target = focused >= 0 ? focused : items.findIndex((_, i) => !answers[String(i)]?.trim());
-    if (target >= 0) onChange({ ...answers, [String(target)]: word });
+    const open = (i: number) => !isAnswered(String(i));
+    const focused = inputs.current.findIndex((el, i) => el === document.activeElement && open(i));
+    const target = focused >= 0 ? focused : items.findIndex((_, i) => open(i) && !answers[String(i)]?.trim());
+    if (target < 0) return;
+    onChange({ ...answers, [String(target)]: word });
+    // The word waits in the gap; Enter checks it.
+    inputs.current[target]?.focus();
   };
 
   return (
@@ -30,11 +39,11 @@ export const WordBankBody: React.FC<ExerciseBodyProps<WordBankExercise>> = ({ ex
             <button
               key={word}
               type="button"
-              disabled={locked || isUsed}
+              disabled={done || isUsed}
               onMouseDown={(e) => e.preventDefault() /* keeps the focus in the gap */}
               onClick={() => insert(word)}
               className={`rounded-full border px-3 py-1 text-base leading-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                isUsed || locked ? 'border-line-soft text-ink-3' : 'cursor-pointer border-line bg-surface text-ink hover:border-ink-2'
+                isUsed || done ? 'border-line-soft text-ink-3' : 'cursor-pointer border-line bg-surface text-ink hover:border-ink-2'
               }`}
             >
               <span data-card-text={exercise.id}>{word}</span>
@@ -48,38 +57,34 @@ export const WordBankBody: React.FC<ExerciseBodyProps<WordBankExercise>> = ({ ex
           const key = String(i);
           const [before, after] = item.sentence.split('___');
           const correct = isItemCorrect(exercise, key, answers[key]);
-          const wrong = locked && !correct;
+          const locked = isAnswered(key);
           return (
             <li key={item.sentence} className="grid gap-1">
               {/* The example on a card is the whole sentence; its answer appears in it only once it is known. */}
               <p className="text-base leading-7 text-ink" data-card-text={exercise.id} data-card-sentence={item.sentence.replace('___', locked ? item.answer : '…')}>
                 <span className="mr-1.5 tabular-nums text-ink-3">{i + 1}.</span>
-                {before}
-                <InlineInput
-                  ref={(el) => {
+                <AnswerField
+                  before={before}
+                  after={after}
+                  inputRef={(el) => {
                     inputs.current[i] = el;
                   }}
                   value={answers[key] ?? ''}
                   state={!locked ? 'idle' : correct ? 'correct' : 'wrong'}
-                  disabled={locked}
-                  aria-label={`${t('srodki.gap')} ${i + 1}`}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
+                  label={`${t('srodki.gap')} ${i + 1}`}
                   className="mx-1 my-0.5 align-baseline"
-                  onChange={(e) => onChange({ ...answers, [key]: e.target.value })}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') onCheck();
-                  }}
+                  onChange={(v) => onChange({ ...answers, [key]: v })}
+                  onAnswer={(v) => onAnswer(key, v)}
                 />
-                {after}
-                {wrong && (
-                  <span className="ml-2 text-sm font-semibold text-success">
-                    {t('srodki.answer')}: {item.answer}
-                  </span>
-                )}
               </p>
-              {(wrong || phase === 'revealed') && <Explanation text={item.explanation} showTranslations={showTranslations} />}
+              <VerdictLine>
+                {locked && (
+                  <div className="grid gap-1">
+                    <Verdict correct={correct} mark={isOwn(key) ? 'answer' : 'key'} answer={item.answer} />
+                    <Explanation text={item.explanation} showTranslations={showTranslations} />
+                  </div>
+                )}
+              </VerdictLine>
             </li>
           );
         })}

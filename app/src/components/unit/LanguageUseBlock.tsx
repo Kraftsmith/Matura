@@ -16,7 +16,7 @@ export const LanguageUseBlock: React.FC<{ moduleId: string; exercise: LanguageUs
   const { answers, phase, score, setAnswers, check, reset } = work;
   const complete = itemKeys(exercise).every((k) => answers[k]?.trim());
   const heading = t('unit.exercise', { n: number });
-  const footer = <CheckFooter phase={phase} complete={complete} hint={t(exercise.type === 'word-bank' ? 'unit.fillAll' : 'unit.answerAll')} correct={score.correct} total={score.total} onCheck={check} onReset={reset} />;
+  const footer = <CheckFooter phase={phase} complete={complete} hint={t('unit.answerAll')} correct={score.correct} total={score.total} onCheck={check} onReset={reset} />;
   const body = { answers, locked: phase !== 'idle', setAnswers };
 
   return (
@@ -34,10 +34,10 @@ export const LanguageUseBlock: React.FC<{ moduleId: string; exercise: LanguageUs
       {exercise.type === 'matching' && <Matching exercise={exercise} heading={heading} footer={footer} {...body} />}
       {exercise.type === 'mini-dialogue' && <MiniDialogues exercise={exercise} heading={heading} work={work} />}
       {exercise.type === 'word-bank' && (
-        <section className="card grid gap-5 p-6">
+        <section data-exercise className="card grid gap-5 p-6">
           <CardTitle>{heading}</CardTitle>
-          <WordBankBody exercise={exercise} answers={answers} phase={phase} onChange={setAnswers} onCheck={() => complete && check()} onAnswer={work.answer} isAnswered={work.isAnswered} isOwn={work.isOwn} showTranslations={false} />
-          {footer}
+          <WordBankBody exercise={exercise} answers={answers} phase={phase} onChange={setAnswers} onCheck={check} onAnswer={work.answer} isAnswered={work.isAnswered} isOwn={work.isOwn} showTranslations={false} />
+          <AnswerFooter tally={work.tally} phase={phase} onReset={reset} />
         </section>
       )}
     </TaskBlock>

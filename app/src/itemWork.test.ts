@@ -3,13 +3,14 @@ import { countGuestWork, hasGuestWork } from './guest/guestWork';
 import { homeworkItemStatus, workForItem } from './homework';
 import { isAnswered, tally } from './answered';
 import * as W from './itemWork';
-import { itemKeys, solvedAnswers } from './languageUse';
+import { gapMeaning, itemKeys, solvedAnswers } from './languageUse';
 import { isOpen, solvedAnswers as solvedSet } from './listeningCheck';
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { readingSetsByModule } from './data/reading';
 import { listeningSetsByModule } from './data/listening';
 import { vocabularyExercisesByText } from './data/vocabularyExercises';
+import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState } from './progress-context';
 import { mergeGuestProgress, opUpdateModule } from './progressOps';
 import { summarizeModule } from './progressSummary';
@@ -259,5 +260,14 @@ describe('work from before, and a guest\'s work', () => {
     const typed = W.withTestDraft(empty, q, 'mine');
     const checked = W.withTestAnswer(empty, q, 'zzz', module.testQuestions, T1);
     for (const [a, g] of [[typed, checked], [checked, typed]]) expect(mergeGuestProgress(state(a), state(g)).modules.czlowiek.testWork).toMatchObject({ answers: { [q.id]: 'zzz' }, checked: { [q.id]: true }, first: { [q.id]: false } });
+  });
+});
+
+describe('the gaps under the texts', () => {
+  it('have a meaning to show for every word, with its translation', () => {
+    const missing = Object.values(vocabularyTextsByModule)
+      .flat()
+      .flatMap((text) => (vocabularyExercisesByText[text.id]?.items ?? []).filter((i) => !gapMeaning(i, text.glossary)?.polish).map((i) => `${text.id}: ${i.answer}`));
+    expect(missing).toEqual([]);
   });
 });

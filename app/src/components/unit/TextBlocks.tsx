@@ -11,16 +11,15 @@ import { ListeningPlayer, type ListeningMode } from '../listening/ListeningPlaye
 import { Transcript } from '../listening/Transcript';
 import { TextPanel } from '../reading/ReadingSetCard';
 import { ListenButton } from '../speaking/parts';
-import { InlineInput } from '../ui';
 import { Paragraph } from '../VocabularyView';
-import { CardTitle, CheckFooter, Column, Columns, Fold, FoldCard, LetterList, TaskBlock, Verdict } from './parts';
+import { GapWhy } from './GapWhy';
+import { AnswerField, AnswerFooter, CardTitle, CheckFooter, Column, Columns, Fold, FoldCard, LetterList, TaskBlock, Verdict, VerdictLine } from './parts';
 
-const GapFill: React.FC<{ moduleId: string; textId: string; items: GapFillItem[]; number: number }> = ({ moduleId, textId, items, number }) => {
+const GapFill: React.FC<{ moduleId: string; text: VocabularyText; items: GapFillItem[]; number: number }> = ({ moduleId, text, items, number }) => {
   const { t } = useSettings();
-  const { values, correct, complete, phase, setValue, check, reset } = useGapWork(moduleId, textId, items);
-  const locked = phase !== 'idle';
+  const { values, phase, tally, isAnswered, isOwn, setValue, answer, reset } = useGapWork(moduleId, text.id, items);
   return (
-    <section className="card grid gap-4 p-6">
+    <section data-exercise className="card grid gap-4 p-6">
       <div className="grid gap-1">
         <CardTitle>{t('unit.exercise', { n: number })}</CardTitle>
         <p className="text-base leading-6 text-ink-2">{t('unit.gapFill')}</p>
@@ -29,34 +28,28 @@ const GapFill: React.FC<{ moduleId: string; textId: string; items: GapFillItem[]
         {items.map((item, i) => {
           const [before, after] = item.sentence.split('___');
           const right = isGapCorrect(item, values[i]);
+          const locked = isAnswered(i);
           return (
             <li key={item.sentence} className="grid gap-1.5 py-3 text-base leading-9 text-ink first:pt-0">
               <p>
                 <span className="mr-1.5 font-semibold tabular-nums">{i + 1}.</span>
-                <span lang="en">{before}</span>
-                <InlineInput
+                <AnswerField
                   lang="en"
+                  before={<span lang="en">{before}</span>}
+                  after={<span lang="en">{after}</span>}
                   value={values[i]}
                   state={!locked ? 'idle' : right ? 'correct' : 'wrong'}
-                  disabled={locked}
-                  aria-label={`${t('vocab.gapLabel')} ${i + 1}`}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  className="mx-1"
-                  onChange={(e) => setValue(i, e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && complete) check();
-                  }}
+                  label={`${t('vocab.gapLabel')} ${i + 1}`}
+                  onChange={(v) => setValue(i, v)}
+                  onAnswer={(v) => answer(i, v)}
                 />
-                <span lang="en">{after}</span>
               </p>
-              {locked && <Verdict correct={right} answer={item.answer} />}
+              <VerdictLine>{locked && <Verdict correct={right} mark={isOwn(i) ? 'answer' : 'key'} answer={item.answer} why={<GapWhy item={item} glossary={text.glossary} />} />}</VerdictLine>
             </li>
           );
         })}
       </ol>
-      <CheckFooter phase={phase} complete={complete} hint={t('unit.fillAll')} correct={correct} total={items.length} onCheck={check} onReset={reset} />
+      <AnswerFooter tally={tally} phase={phase} onReset={reset} />
     </section>
   );
 };
@@ -102,7 +95,7 @@ export const TextBlock: React.FC<{ moduleId: string; text: VocabularyText; numbe
             </Fold>
           </FoldCard>
         </Column>
-        {exercise && <GapFill moduleId={moduleId} textId={text.id} items={exercise.items} number={number} />}
+        {exercise && <GapFill moduleId={moduleId} text={text} items={exercise.items} number={number} />}
       </Columns>
     </TaskBlock>
   );
