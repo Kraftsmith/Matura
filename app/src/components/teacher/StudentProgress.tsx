@@ -63,7 +63,11 @@ const TaskRow: React.FC<{ task: SavedTask; student: string }> = ({ task, student
               {task.work.text}
             </p>
           )}
-          {task.work.prompt?.level === 'P' && <StudentTextChecks task={task.work.prompt.id} student={student} bullets={task.work.prompt.bulletPoints} />}
+          {task.work.prompt?.level === 'P' && (
+            <div className="mt-4">
+              <StudentTextChecks task={task.work.prompt.id} student={student} bullets={task.work.prompt.bulletPoints} />
+            </div>
+          )}
         </div>
       </details>
     </li>
