@@ -91,10 +91,6 @@ export const dropAttempt = () => {
     /* nothing to remove */
   }
 };
-/** Before a new try: a result that is on the server would open instead of the start. An exam in progress stays. */
-export const dropHandedIn = () => {
-  if (readAttempt()?.stage === 'handedIn') dropAttempt();
-};
 /** Changes what is stored, not what a screen remembers: another tab may have gone on. Undefined when the attempt is another one by now. */
 export const changeAttempt = (secret: string, change: (now: Attempt) => Partial<Attempt>): Attempt | undefined => {
   const now = readAttempt();

@@ -29,6 +29,10 @@ export const emailProblem = (email: string): I18nKey | undefined => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? undefined : 'trial.email.bad';
 };
 
+/** The start, also when this browser remembers a result: that one stays until the new exam begins. */
+export const NEW_TRIAL = '#probna-matura/od-nowa';
+export const isNewTrial = (hash: string) => /^#\/?probna-matura\/od-nowa\/?$/.test(hash);
+
 const OWN = /^#\/?probna-matura\/moj-wynik\/([0-9a-f-]{36})\/?$/i;
 /** The page of one result of the signed-in learner. */
 export const ownResult = (hash: string): string | undefined => OWN.exec(hash)?.[1];

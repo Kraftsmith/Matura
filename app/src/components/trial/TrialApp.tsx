@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { ApiError } from '../../accountApi';
 import { failureOf, fetchTrial, openTrial, tellStep, type Failure } from '../../trial/api';
-import { changeAttempt, dropAttempt, dropHandedIn, readAttempt, runId, startAttempt, utmOfVisit, withAnswer, type Attempt } from '../../trial/attempt';
+import { changeAttempt, dropAttempt, readAttempt, runId, startAttempt, utmOfVisit, withAnswer, type Attempt } from '../../trial/attempt';
 import { takeLink } from '../../trial/link';
 import type { PublicTrial, TrialView } from '../../trial/types';
-import { ownResult, resultLink } from '../../trial/words';
+import { isNewTrial, NEW_TRIAL, ownResult, resultLink } from '../../trial/words';
 import { useSettings } from '../../useSettings';
 import { Button } from '../ui';
 import { NoResultYet, TrialEnd } from './TrialEnd';
@@ -22,6 +22,8 @@ interface TrialAppProps {
   /** Before a section of the service opens: it needs no account. */
   /** `byEmail`: the result was handed in without an account. */
   onLeave: (byEmail: boolean) => void;
+  /** The server no longer knows the session. */
+  onSignedOut: () => void;
 }
 
 /** #probna-matura: the short trial matura, from the start to the result, and the page the link of the mail opens. */
@@ -37,14 +39,17 @@ const TrialApp: React.FC<TrialAppProps> = ({ hash, ...props }) => {
   const link = resultLink(hash);
   const own = ownResult(hash);
   if (own) return <AccountResult key={own} {...props} id={own} />;
-  return link ? <LinkedResult {...props} given={link.token} /> : <OwnTrial {...props} />;
+  return link ? <LinkedResult {...props} given={link.token} /> : <OwnTrial {...props} anew={isNewTrial(hash)} />;
 };
 
 type PageProps = Omit<TrialAppProps, 'hash'>;
 
 /** No account and no menu. */
-const OwnTrial: React.FC<PageProps> = ({ signedIn, fullAccess, onLeave }) => {
-  const [attempt, setAttempt] = useState(readAttempt);
+const OwnTrial: React.FC<PageProps & { anew: boolean }> = ({ signedIn, fullAccess, onLeave, anew }) => {
+  const [attempt, setAttempt] = useState(() => {
+    const known = readAttempt();
+    return anew && known?.stage === 'handedIn' ? undefined : known;
+  });
   /** The exam is open: after "Zacznij" or "Kontynuuj" in this visit. */
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<TrialView>();
@@ -58,6 +63,12 @@ const OwnTrial: React.FC<PageProps> = ({ signedIn, fullAccess, onLeave }) => {
     },
     [secret],
   );
+
+  // An exam that has begun, now or before: a reload must open it, and later its result.
+  const begun = anew && attempt !== undefined;
+  useEffect(() => {
+    if (begun) window.history.replaceState(window.history.state, '', '#probna-matura');
+  }, [begun]);
 
   const start = () => {
     setView(undefined);
@@ -115,7 +126,7 @@ const OwnTrial: React.FC<PageProps> = ({ signedIn, fullAccess, onLeave }) => {
           setAttempt(undefined);
         }}
       >
-        {(result) => <TrialResultPage view={result} secret={attempt.secret} signedIn={signedIn !== false} fullAccess={fullAccess} onView={setView} onLeave={onLeave} onAgain={restart} />}
+        {(result) => <TrialResultPage view={result} secret={attempt.secret} signedIn={signedIn} fullAccess={fullAccess} onView={setView} onLeave={onLeave} onAgain={restart} />}
       </Opened>
     );
   }
@@ -146,8 +157,9 @@ const OwnTrial: React.FC<PageProps> = ({ signedIn, fullAccess, onLeave }) => {
 };
 
 /** A result of the signed-in learner, from the card on the Egzamin page. */
-const AccountResult: React.FC<PageProps & { id: string }> = ({ id, signedIn, fullAccess, onLeave }) => {
+const AccountResult: React.FC<PageProps & { id: string }> = ({ id, signedIn, fullAccess, onLeave, onSignedOut }) => {
   const [view, setView] = useState<TrialView>();
+  const { t } = useSettings();
   const [gone, setGone] = useState(false);
   // Signed out, or not theirs: the Egzamin page asks to sign in or shows what there is.
   const away = gone || signedIn === false;
@@ -155,8 +167,27 @@ const AccountResult: React.FC<PageProps & { id: string }> = ({ id, signedIn, ful
     if (away) window.location.replace('#egzamin');
   }, [away]);
   if (away) return null;
+  // Asked too early, the server would refuse somebody who is not signed in.
+  if (signedIn === undefined) {
+    return (
+      <TrialPage>
+        <Narrow>
+          <p role="status">{t('auth.loading')}</p>
+        </Narrow>
+      </TrialPage>
+    );
+  }
   return (
-    <Opened by={id} kind="id" view={view} onView={setView} onGone={() => setGone(true)}>
+    <Opened
+      by={id}
+      kind="id"
+      view={view}
+      onView={setView}
+      onGone={(status) => {
+        if (status === 401) onSignedOut();
+        setGone(true);
+      }}
+    >
       {(result) => (
         <TrialResultPage
           view={result}
@@ -165,8 +196,7 @@ const AccountResult: React.FC<PageProps & { id: string }> = ({ id, signedIn, ful
           onView={setView}
           onLeave={onLeave}
           onAgain={() => {
-            dropHandedIn();
-            window.location.hash = 'probna-matura';
+            window.location.hash = NEW_TRIAL;
             window.scrollTo(0, 0);
           }}
         />
@@ -196,7 +226,7 @@ const LinkedResult: React.FC<PageProps & { given?: string }> = ({ given, signedI
   };
   const again = () => {
     // A result of this browser's own would open instead of the start. An exam in progress stays.
-    dropHandedIn();
+    if (readAttempt()?.stage === 'handedIn') dropAttempt();
     toTrial();
   };
   if (!token || gone) {
@@ -213,7 +243,7 @@ const LinkedResult: React.FC<PageProps & { given?: string }> = ({ given, signedI
   }
   return (
     <Opened key={token} by={token} kind="token" view={view} onView={setView} onGone={() => setGone(true)}>
-      {(result) => <TrialResultPage view={result} signedIn={signedIn !== false} fullAccess={fullAccess} onView={setView} onLeave={onLeave} onAgain={again} />}
+      {(result) => <TrialResultPage view={result} signedIn={signedIn} fullAccess={fullAccess} onView={setView} onLeave={onLeave} onAgain={again} />}
     </Opened>
   );
 };
@@ -224,7 +254,8 @@ interface OpenedProps {
   kind?: 'secret' | 'token' | 'id';
   view: TrialView | undefined;
   onView: (view: TrialView) => void;
-  onGone: () => void;
+  /** 404, or 401 for a result of the account. */
+  onGone: (status: number) => void;
   children: (view: TrialView) => React.ReactNode;
 }
 
@@ -257,7 +288,7 @@ const Opened: React.FC<OpenedProps> = ({ by, kind = 'secret', view, onView, onGo
         },
         (e: unknown) => {
           if (!here.current) return;
-          if (e instanceof ApiError && e.status === 404) tell.current.onGone();
+          if (e instanceof ApiError && (e.status === 404 || (kind === 'id' && e.status === 401))) tell.current.onGone(e.status);
           else setFailure(failureOf(e));
         },
       )

@@ -66,6 +66,8 @@ export interface TrialStanding {
 
 /** A handed-in trial as its owner sees it. */
 export interface TrialView {
+  /** When it was handed in. */
+  at: string;
   /** Where the link went; null for a signed-in learner, who gets none. */
   email: string | null;
   /** The mail with the link; null when there is none to send. */

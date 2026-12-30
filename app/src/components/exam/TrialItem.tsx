@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { dayMonth } from '../../exam/facts';
 import { isGuest } from '../../guest/guestUser';
-import { fetchLastTrial, openTrial } from '../../trial/api';
-import { dropHandedIn, readAttempt } from '../../trial/attempt';
-import type { TrialStanding } from '../../trial/types';
-import { ownResultLink } from '../../trial/words';
+import { ApiError } from '../../accountApi';
+import { readAttempt } from '../../trial/attempt';
+import { loadLast, type LastTrial } from '../../trial/last';
+import { NEW_TRIAL, ownResultLink } from '../../trial/words';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { Button, Chip } from '../ui';
@@ -14,24 +14,13 @@ import { ScoreBar } from './ExamShell';
 
 const TRIAL = '#probna-matura';
 
-/** `id` and `at` only for a result of the account; one handed in without signing in opens by what this browser remembers. */
-type Last = Omit<TrialStanding, 'id' | 'at'> & Partial<Pick<TrialStanding, 'id' | 'at'>>;
-
-/** The account's latest result; without one, the result this browser has handed in. */
-const loadLast = async (guest: boolean): Promise<Last | null> => {
-  const last = guest ? null : await fetchLastTrial();
-  if (last) return last;
-  const own = readAttempt();
-  return own?.stage === 'handedIn' ? (await openTrial({ secret: own.secret })).result : null;
-};
-
 /** The short trial matura on the learner's Egzamin page: start, go on, or the latest result. */
 export const TrialItem: React.FC = () => {
   const { t, uiLang } = useSettings();
-  const { user } = useUser();
+  const { user, markSignedOut } = useUser();
   const guest = isGuest(user);
   /** Undefined until the server has answered. */
-  const [last, setLast] = useState<Last | null>();
+  const [last, setLast] = useState<LastTrial | null>();
   const [failed, setFailed] = useState(false);
   const [attempt] = useState(readAttempt);
   const load = useCallback(() => {
@@ -40,9 +29,12 @@ export const TrialItem: React.FC = () => {
         setLast(next);
         setFailed(false);
       },
-      () => setFailed(true),
+      (e: unknown) => {
+        setFailed(true);
+        if (e instanceof ApiError && e.status === 401) markSignedOut();
+      },
     );
-  }, [guest]);
+  }, [guest, markSignedOut]);
   useEffect(load, [load]);
 
   const card = { title: t('trial.title'), note: t('exam.trial.size') };
@@ -51,7 +43,20 @@ export const TrialItem: React.FC = () => {
   if (attempt && attempt.stage !== 'handedIn') {
     const answered = Object.keys(attempt.answers).length;
     return (
-      <ExamCard {...card} chip={<Chip>{t('exam.running')}</Chip>} actions={<a href={TRIAL} className={cardLink('primary')}>{t('trial.continue')}</a>}>
+      <ExamCard {...card} chip={<Chip>{t('exam.running')}</Chip>} actions={
+          <>
+            <a href={TRIAL} className={cardLink('primary')}>
+              {t('trial.continue')}
+            </a>
+            {/* The result from before this try: the account keeps it. */}
+            {last?.id && (
+              <a href={ownResultLink(last.id)} className={cardLink('ghost')}>
+                {t('exam.seeResult')}
+              </a>
+            )}
+          </>
+        }
+      >
         <p className="text-base leading-6">{attempt.stage === 'finished' ? t('trial.ready') : t('trial.begunLeft', { n: answered, left: 15 - answered })}</p>
       </ExamCard>
     );
@@ -66,7 +71,7 @@ export const TrialItem: React.FC = () => {
             <a href={last.id ? ownResultLink(last.id) : TRIAL} className={cardLink('secondary')}>
               {t('exam.seeResult')}
             </a>
-            <a href={TRIAL} onClick={dropHandedIn} className={cardLink('ghost')}>
+            <a href={NEW_TRIAL} className={cardLink('ghost')}>
               {t('exam.repeat')}
             </a>
           </>
@@ -77,7 +82,7 @@ export const TrialItem: React.FC = () => {
             <b className="text-4xl leading-10 font-semibold tabular-nums">{last.points}</b> <span className="text-ink-2">{t('exam.trial.ofAnswers', { n: last.max })}</span>
           </p>
           <ScoreBar value={last.points} max={last.max} />
-          {last.at && <p className="text-sm leading-5 text-ink-2">{dayMonth(last.at, uiLang)}</p>}
+          <p className="text-sm leading-5 text-ink-2">{dayMonth(last.at, uiLang)}</p>
         </div>
         <ul className="grid gap-1 text-base leading-6">
           {last.parts.map(({ part, points, max }) => (
@@ -97,7 +102,7 @@ export const TrialItem: React.FC = () => {
       </ExamCard>
     );
   return (
-    <ExamCard {...card} chip={free} actions={last === null && <a href={TRIAL} className={cardLink('secondary')}>{t('exam.start')}</a>}>
+    <ExamCard {...card} chip={free} actions={last === null && <a href={NEW_TRIAL} className={cardLink('secondary')}>{t('exam.start')}</a>}>
       <p className="text-base leading-6">{t('exam.freeText')}</p>
     </ExamCard>
   );

@@ -74,11 +74,13 @@ export interface ResultRow {
   answers: Record<string, string>;
   lang: string;
   mail: TrialView['mail'];
+  created_at: string | Date;
 }
 
-const viewOf = (row: ResultRow): TrialView => ({ email: row.email, mail: row.email ? row.mail : null, result: scoreTrial(cleanAnswers(row.answers)) });
+const when = (at: string | Date) => new Date(at).toISOString();
+const viewOf = (row: ResultRow): TrialView => ({ at: when(row.created_at), email: row.email, mail: row.email ? row.mail : null, result: scoreTrial(cleanAnswers(row.answers)) });
 const alive = () => RESULT_DAYS ?? 36500;
-const SHOWN = `id, email, answers, lang, case when mail_status = 'sending' and mail_at < now() - interval '${SENDING_SECONDS} seconds' then 'failed' else mail_status end as mail`;
+const SHOWN = `id, email, answers, lang, created_at, case when mail_status = 'sending' and mail_at < now() - interval '${SENDING_SECONDS} seconds' then 'failed' else mail_status end as mail`;
 
 export const rowBySecret = async (secret: string): Promise<ResultRow | undefined> => {
   const [row] = await db().query(`select ${SHOWN} from trial_results where secret_hash = $1 and (user_id is not null or created_at > now() - make_interval(days => $2))`, [tokenHash(secret), alive()]);
@@ -92,7 +94,7 @@ export const lastTrial = async (userId: string): Promise<TrialStanding | null> =
   const [row] = await db().query(`select t.id, t.answers, t.created_at from trial_results t join users u on u.id = $1 where ${OF_ACCOUNT} order by t.created_at desc limit 1`, [userId, alive()]);
   if (!row) return null;
   const { points, max, parts } = scoreTrial(cleanAnswers(row.answers));
-  return { id: row.id as string, at: new Date(row.created_at as string).toISOString(), points, max, parts };
+  return { id: row.id as string, at: when(row.created_at as string), points, max, parts };
 };
 
 /** A result of the signed-in learner, opened from the Egzamin page. Anybody else's looks as if it did not exist. */
@@ -169,7 +171,7 @@ const submit = async (req: Request) => {
   const [made] = await sql`
     insert into trial_results (secret_hash, user_id, email, answers, consent_at, consent_version, lang, mail_status, mail_at, mail_try)
     values (${tokenHash(secret)}, ${user?.id ?? null}, ${email ?? null}, ${JSON.stringify(answers)}::jsonb, case when ${consent}::boolean then now() end, ${consent ? CONSENT_VERSION : null}, ${body.lang === 'en' ? 'en' : 'pl'}, ${email ? 'sending' : null}, now(), ${attempt})
-    on conflict (secret_hash) do nothing returning id, email, answers, lang, mail_status as mail`;
+    on conflict (secret_hash) do nothing returning id, email, answers, lang, created_at, mail_status as mail`;
   // Two requests at the same moment: the other one was first.
   if (!made) {
     const other = await rowBySecret(secret);

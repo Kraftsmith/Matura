@@ -94,7 +94,7 @@ describe('handing in', () => {
   it('gives the same result with and without the tick, and stores when and to what', async () => {
     const without = await submit();
     const ticked = await submit({ secret: secret('b'), consent: true });
-    expect(ticked.body).toEqual(without.body);
+    expect(ticked.body).toEqual({ ...without.body, at: ticked.body.at });
     const [row] = await rows(`select consent_at, consent_version from trial_results where secret_hash = '${hash(secret('b'))}'`);
     expect(row.consent_at).toBeTruthy();
     expect(row.consent_version).toBe('2026-12');
@@ -126,7 +126,7 @@ describe('handing in', () => {
   it('does not tell that an address has an account, and shows nothing of it', async () => {
     const known = await submit({ email: 'ola@x.pl', answers: {} });
     const unknown = await submit({ secret: secret('b'), email: 'nikt@x.pl', answers: {} });
-    expect({ ...known.body, email: '' }).toEqual({ ...unknown.body, email: '' });
+    expect({ ...known.body, email: '', at: '' }).toEqual({ ...unknown.body, email: '', at: '' });
     expect(known.status).toBe(unknown.status);
   });
   it('refuses a secret that is not one, and answers that are not letters change nothing', async () => {
@@ -408,6 +408,12 @@ describe('the card on the Egzamin page', () => {
     expect((await last('kuba')).body.last).toBeNull();
     const [{ id }] = await rows(`select id from trial_results where email = 'kuba@x.pl'`);
     expect((await act('trial-open', { id }, 'kuba')).status).toBe(404);
+  });
+  it('gives the browser without an account the time of handing in, not of opening', async () => {
+    const made = await submit();
+    expect(Math.abs(Date.now() - Date.parse(made.body.at))).toBeLessThan(60_000);
+    await pg.db.query(`update trial_results set created_at = '2026-12-01T10:00:00Z'`);
+    expect((await act('trial-open', { secret: secret('a') })).body.at).toBe('2026-12-01T10:00:00.000Z');
   });
   it('gives nobody the result of somebody else', async () => {
     await submit({}, 'iza');

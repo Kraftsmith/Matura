@@ -3,7 +3,7 @@ import { cleanAnswers, scoreTrial, TRIAL_ITEMS } from '../../api/_lib/trial/scor
 import { trial } from '../../api/_lib/trial/content';
 import { dictionaries } from '../i18n';
 import { takeLink } from './link';
-import { emailProblem, lineKey, numberList, offerKeys, ownResult, ownResultLink, resultLink } from './words';
+import { emailProblem, isNewTrial, lineKey, NEW_TRIAL, numberList, offerKeys, ownResult, ownResultLink, resultLink } from './words';
 
 /** The result with these questions left out. */
 const without = (...blank: number[]) =>
@@ -92,5 +92,7 @@ describe('the address of a result of the account', () => {
     expect(ownResult(ownResultLink(id))).toBe(id);
     expect(resultLink(ownResultLink(id))).toBeUndefined();
     expect(ownResult('#probna-matura/wynik/abc')).toBeUndefined();
+    expect([isNewTrial(NEW_TRIAL), isNewTrial('#probna-matura'), isNewTrial(ownResultLink(id))]).toEqual([true, false, false]);
+    expect([ownResult(NEW_TRIAL), resultLink(NEW_TRIAL)]).toEqual([undefined, undefined]);
   });
 });
