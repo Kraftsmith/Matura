@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AiMarks, ExamReview, ExamRun } from '../../../src/exam/types.js';
+import type { AiMarks, ExamHome, ExamReview, ExamRun, TextChecks } from '../../../src/exam/types.js';
 import { fixtureAnswers, fixturePaper } from '../exam/fixture.js';
 import type { ExamPaper } from '../exam/paper.js';
 
 // The real migration and queries on a Postgres in memory; the AI provider is a stand-in.
-const { pg, shelf, pending, provider } = vi.hoisted(() => ({
+const { pg, shelf, pending, provider, mail } = vi.hoisted(() => ({
+  mail: vi.fn<(...a: unknown[]) => Promise<void>>(),
   pg: { db: undefined as unknown as PGlite },
   shelf: { papers: [] as unknown[] },
   pending: [] as Promise<unknown>[],
@@ -20,6 +21,7 @@ vi.mock('@neondatabase/serverless', () => ({
 }));
 vi.mock('@vercel/functions', () => ({ waitUntil: (p: Promise<unknown>) => void pending.push(p) }));
 vi.mock('@anthropic-ai/sdk', () => ({ default: class { beta = { messages: { create: (body: Record<string, unknown>) => provider.create(body) } }; } }));
+vi.mock('../mail.js', async (original) => ({ ...(await original<object>()), deliver: (...a: unknown[]) => mail(...a) }));
 vi.mock('../exam/papers.js', () => ({ papers: shelf.papers, paperById: (id: unknown) => (shelf.papers as ExamPaper[]).find((p) => p.id === id) }));
 
 const { GET, POST } = await import('../../progress.js');
@@ -90,7 +92,10 @@ beforeAll(async () => {
 }, 60_000);
 beforeEach(async () => {
   await pg.db.query('delete from exam_attempts');
+  await pg.db.query('delete from writing_ai');
   await pg.db.query('delete from rate_limits');
+  mail.mockReset().mockResolvedValue(undefined);
+  vi.stubEnv('CONTACT_TO', 'owner@x.pl');
   create.mockReset().mockImplementation(async () => answer(good()));
   vi.stubEnv('ANTHROPIC_API_KEY', 'test');
   vi.stubEnv('FULL_ACCESS_EMAILS', 'sub@x.pl ewa@x.pl');
@@ -285,5 +290,115 @@ describe('a learner', () => {
     expect((await marked('ola', id)).result.writing?.tresc).toBe(3);
     await call('ewa', 'resource=exam-mark', { attempt: id, points: { tresc: 4, spojnosc: 1, zakres: 1, poprawnosc: 1 }, comment: '' });
     expect(await review('ewa', id)).toMatchObject({ ai: { state: 'done' }, aiOpen: false, result: { writing: { tresc: 4 } } });
+    // The AI's own points stay beside the teacher's, for the learner too.
+    expect(await review('ola', id)).toMatchObject({ teacherPoints: { tresc: 4 }, ai: { points: { tresc: 3, zakres: 2 } }, result: { writing: { tresc: 4 } } });
+  });
+});
+
+describe('the learner is told', () => {
+  const told = async (who: string) => {
+    const { papers } = (await call<ExamHome>(who, 'resource=exams')).body;
+    const run = (await call<ExamRun>(who, 'resource=exam-start', { paper: 'p1' })).body;
+    await call(who, 'resource=exam-abort', { attempt: run.attempt.id });
+    return [papers.find((p) => p.id === 'p1')?.ai, papers.find((p) => p.id === 'r1')?.ai, run.ai];
+  };
+  it('that the AI reads the text only when it will', async () => {
+    expect(await told('ola')).toEqual([false, false, false]);
+    vi.stubEnv('WRITING_AI_LEARNERS', 'on');
+    expect(await told('ola')).toEqual([true, false, true]);
+    await marked('ola', await sit('ola'));
+    expect(await told('ola')).toEqual([false, false, false]);
+  });
+});
+
+describe('a text of a module', () => {
+  const TASK = 'czlowiek-p';
+  const send = (who: string, text = TEXT, task = TASK) => call<TextChecks>(who, 'resource=writing-ai', { task, text });
+  const look = async (who: string, query = `task=${TASK}`) => (await call<TextChecks>(who, `resource=writing-ai&${query}`)).body;
+  const checked = async (who: string, text = TEXT, task = TASK) => {
+    const { status } = await send(who, text, task);
+    await settle();
+    return { status, ...(await look(who, `task=${task}`)) };
+  };
+  beforeEach(() => vi.stubEnv('WRITING_AI_LEARNERS', 'on'));
+
+  it('goes to the AI with the task from our data and comes back with marks and points', async () => {
+    const got = await checked('ola');
+    expect(got).toMatchObject({ status: 202, on: true, left: 'used', checks: [{ state: 'done', text: TEXT, points: { tresc: 3 }, reported: false }] });
+    expect(got.checks).toHaveLength(1);
+    expect(JSON.stringify(create.mock.calls[0][0])).toContain('Jacka');
+  });
+  it('is not shown or marked while the switch is off', async () => {
+    vi.stubEnv('WRITING_AI_LEARNERS', '');
+    expect(await look('sub')).toEqual({ on: false, left: 'ok', checks: [] });
+    expect((await send('sub')).status).toBe(403);
+  });
+  it('is one free in the open module, beside the one of the exam', async () => {
+    expect((await send('ola', TEXT, 'praca-p')).status).toBe(403);
+    await marked('ola', await sit('ola'));
+    expect((await checked('ola')).checks).toHaveLength(1);
+    expect(await checked('ola', `${TEXT} more`)).toMatchObject({ left: 'used', checks: [{ text: TEXT }] });
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+  it('is one free also when sent several times at once', async () => {
+    await Promise.all(['a', 'b', 'c'].map((x) => send('ola', `${TEXT} ${x}`)));
+    await settle();
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+  it('is five a day with full access, and new again tomorrow', async () => {
+    for (let i = 0; i < 6; i += 1) await checked('sub', `${TEXT} ${i}`, i % 2 ? TASK : 'praca-p');
+    expect(create).toHaveBeenCalledTimes(5);
+    expect((await look('sub')).left).toBe('today');
+    await pg.db.query(`update writing_ai set started_at = started_at - interval '1 day'`);
+    expect((await checked('sub')).checks[0].state).toBe('done');
+  });
+  it('shows the marks before beside the new ones', async () => {
+    await checked('sub', TEXT);
+    create.mockImplementation(async () => answer(good({ zakres: 3 })));
+    await checked('sub', `${TEXT} second`);
+    create.mockImplementation(async () => answer(good({ zakres: 1 })));
+    const { checks } = await checked('sub', `${TEXT} third`);
+    expect(checks.map((c) => [c.text.split(' ').pop(), c.points?.zakres])).toEqual([['third', 1], ['second', 3]]);
+  });
+  it('costs nothing when the AI fails, and the marks before stay', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    create.mockImplementation(async () => { throw new Error('down'); });
+    expect(await checked('ola')).toMatchObject({ left: 'ok', checks: [{ state: 'failed' }] });
+    create.mockImplementation(async () => answer(good()));
+    expect((await checked('ola')).checks.map((c) => c.state)).toEqual(['done']);
+  });
+  it('is read by the teacher of the class and nobody else', async () => {
+    await checked('ola');
+    expect(await look('ewa', `task=${TASK}&student=ola`)).toMatchObject({ on: false, checks: [{ state: 'done', text: TEXT }] });
+    for (const who of ['adam', 'sub']) expect((await call(who, `resource=writing-ai&task=${TASK}&student=ola`)).status).toBe(404);
+  });
+  it('has to be a text for a task of the basic level', async () => {
+    expect((await send('sub', ' ')).status).toBe(400);
+    expect((await send('sub', 'a '.repeat(6000))).status).toBe(400);
+    for (const task of ['czlowiek-r', 'constructor', 'p1']) expect((await send('sub', TEXT, task)).status).toBe(404);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  const report = (who: string, id?: string) => call(who, 'resource=ai-report', { id });
+  it('can be reported once, without the learner’s name', async () => {
+    const [{ id }] = (await checked('ola')).checks;
+    for (const who of ['sub', 'ewa']) expect((await report(who, id)).status).toBe(404);
+    expect([(await report('ola', id)).status, (await report('ola', id)).status]).toEqual([200, 200]);
+    expect(mail.mock.calls).toEqual([['aiReport', 'owner@x.pl', 'pl', undefined, { id, place: TASK }]]);
+    expect((await look('ola')).checks[0].reported).toBe(true);
+  });
+  it('can be reported again when the mail did not go', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exam = await marked('ola', await sit('ola'));
+    mail.mockRejectedValueOnce(new Error('down'));
+    expect((await report('ola', exam.ai?.id)).status).toBe(502);
+    expect((await report('ola', exam.ai?.id)).status).toBe(200);
+    expect(mail.mock.calls[1][4]).toEqual({ id: exam.ai?.id, place: 'p1' });
+  });
+  it('is in the file with the person’s own data', async () => {
+    await checked('ola');
+    const { GET: exportData } = await import('../../account.js');
+    const file = await (await exportData(new Request('http://localhost/api/account', { headers: { cookie: 'matura_session=ola' } }))).json();
+    expect(file).toMatchObject({ checkedTexts: [{ task_id: TASK, text: TEXT, status: 'done' }] });
   });
 });

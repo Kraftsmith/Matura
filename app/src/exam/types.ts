@@ -132,8 +132,28 @@ export interface AiMarks {
 }
 
 export interface AiReview {
+  id: string;
   state: 'working' | 'failed' | 'done';
   marks?: AiMarks;
+  /** From the marks by the CKE table and caps. */
+  points?: WritingPoints;
+  /** The learner has sent the marks to us as wrong. */
+  reported?: boolean;
+}
+
+/** A text of a module sent to the AI, as it was then. */
+export interface TextCheck extends AiReview {
+  at: string;
+  text: string;
+}
+
+export interface TextChecks {
+  /** The person may use the AI at all. */
+  on: boolean;
+  /** 'used': the one free check has gone; 'today': all of today's have. */
+  left: 'ok' | 'used' | 'today';
+  /** The newest first, two with marks at most. */
+  checks: TextCheck[];
 }
 
 export interface PartResult {
@@ -219,6 +239,8 @@ export interface PaperCard {
   open: boolean;
   /** False: seen by teachers only. */
   released: boolean;
+  /** The AI will mark the text. */
+  ai: boolean;
   parts: { part: ExamPart; tasks: number; items: number }[];
   /** 'E-mail'; at the extended level the kinds of the two topics. */
   writingTypes: string[];
@@ -241,6 +263,8 @@ export interface ExamRun {
   heard: number;
   place: number;
   paused: number;
+  /** The AI will mark the text: said beside the field, before anything is sent. */
+  ai: boolean;
 }
 
 /** A finished exam in the learner's progress. */

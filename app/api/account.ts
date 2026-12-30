@@ -227,12 +227,13 @@ export const GET = guarded(async (req) => {
     select paper_id, started_at, submitted_at, aborted_at, answers, body as text, topic_index, credited, self_check, teacher_points, teacher_comment, teacher_credits,
       (select jsonb_build_object('status', w.status, 'model', w.model, 'sent_at', w.started_at, 'marks', w.marks) from writing_ai w where w.attempt_id = exam_attempts.id) as ai
     from exam_attempts where user_id = ${user.id} order by started_at`;
+  const checkedTexts = await sql`select task_id, body as text, status, model, started_at as sent_at, marks from writing_ai where user_id = ${user.id} and task_id is not null order by started_at`;
   const oralMarks = await sql`select at, points from oral_marks where student_id = ${user.id} order by at`;
   // Also those made without signing in, under the address of the account: the address is confirmed.
   const trials = await sql`
     select t.created_at, t.answers, t.email, t.consent_at, t.consent_version from trial_results t join users u on u.id = ${user.id}
     where t.user_id = u.id or (t.email = lower(u.email) and u.email_verified_at is not null) order by t.created_at`;
-  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, oralMarks, trials }, 200, {
+  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, checkedTexts, oralMarks, trials }, 200, {
     'content-disposition': 'attachment; filename="matura-english-dane.json"',
   });
 });

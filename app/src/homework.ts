@@ -11,7 +11,7 @@ import { answersToShow, countWords, isTestAnswerCorrect, languageAnswers, marked
 import type { CheckMark, Homework, HomeworkItem, Lesson, MyHomework, Tick } from './schedule';
 import { byStart } from './schedule';
 import { questionsAt } from './testOrder';
-import type { TestQuestion } from './types';
+import type { TestQuestion, WritingPrompt } from './types';
 import { pictureNoteKey, pictureOf, pictureWorkKey, questionItem } from './pictureAnchors';
 import { unitDeck, unitsOf } from './units';
 import { ORAL_MOCK_ITEM, UNIT_DECK_PREFIX } from './routing';
@@ -134,6 +134,8 @@ const evidenceFor = (target: CourseTarget, state: ProgressState | undefined): It
 export interface ItemWork {
   answers?: WorkAnswer[];
   text?: string;
+  /** The writing task the text is for. */
+  prompt?: WritingPrompt;
   /** Right answers of all the questions, once some are checked: "4 z 5"; `partial` while others wait for an answer. */
   score?: { correct: number; total: number; partial?: boolean };
 }
@@ -231,8 +233,8 @@ export const workForItem = (item: HomeworkItem, state: ProgressState | undefined
       return answers.length ? { answers } : undefined;
     }
     case 'essay': {
-      const essay = essayForTarget(writingPromptsByModule[target.moduleId] ?? [], p, target.moduleId, target.item)?.essay;
-      return essay?.text.trim() ? { text: essay.text } : undefined;
+      const found = essayForTarget(writingPromptsByModule[target.moduleId] ?? [], p, target.moduleId, target.item);
+      return found?.essay?.text.trim() ? { text: found.essay.text, prompt: found.prompt } : undefined;
     }
     default:
       return undefined;

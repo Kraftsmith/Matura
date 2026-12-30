@@ -5,6 +5,7 @@ import { useEssayWork } from '../../useTaskWork';
 import { SaveWork } from '../SaveWork';
 import { TextArea } from '../ui';
 import { SelfCheck } from '../writing/SelfCheck';
+import { TextCheckCard } from '../writing/TextCheckCard';
 import { TopicPicker } from '../WritingTrainerView';
 import { Column, Columns, Fold, FoldCard, TaskBlock } from './parts';
 
@@ -72,6 +73,7 @@ export const WritingBlock: React.FC<{ moduleId: string; prompt: WritingPrompt }>
               </p>
             </Fold>
           </FoldCard>
+          <TextCheckCard key={prompt.id} prompt={prompt} text={text} />
           <SelfCheck title={t('unit.selfCheck')} prompt={prompt} topicIndex={topicIndex} words={words} value={selfCheck} onChange={(v) => save({ selfCheck: v })} />
         </Column>
       </Columns>

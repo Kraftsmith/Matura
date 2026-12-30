@@ -110,6 +110,7 @@ export const ExamStartPage: React.FC<{ paper: PaperCard; home: ExamHome }> = ({ 
               <li>{t('exam.rule2')}</li>
               <li>{t('exam.rule3')}</li>
               <li>{t('exam.rule4', { min })}</li>
+              {paper.ai && <li>{t('ai.notice')}</li>}
             </ul>
           </section>
         </div>

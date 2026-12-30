@@ -14,6 +14,7 @@ import { maxScore } from '../../writing';
 import { Button, Chip } from '../ui';
 import { AiMarks, TextWithErrors } from '../writing/AiMarks';
 import { AiFailed, AiWorking } from '../writing/AiState';
+import { ReportMarks } from '../writing/ReportMarks';
 import { TaskAnswers } from './ExamAnswers';
 import { ExamHeader, ScoreBar } from './ExamShell';
 import { TeacherMarks } from './TeacherMarks';
@@ -294,6 +295,22 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
   // The points on this page may have changed since the list was read.
   const same = attempts.filter((a) => a.paperId === attempt.paperId).map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a));
   const waits = result.percent === null;
+  const { points: aiPoints, id: aiId, reported } = review.ai ?? {};
+  const aiMarks = marks && aiPoints && aiId && paper.writing.level === 'P' && (
+    <>
+      {/* Beside the teacher's points these have a sum of their own. */}
+      <AiMarks marks={marks} points={aiPoints} bullets={paper.writing.bullets} total={!!learner || review.teacherPoints !== null} />
+      {!learner && <ReportMarks key={aiId} id={aiId} reported={reported} />}
+    </>
+  );
+  const askFirst = review.aiOpen && !review.ai && (
+    <div className="grid justify-items-start gap-2 text-base leading-6">
+      <Button variant="secondary" onClick={ai.ask}>
+        {t('ai.ask')}
+      </Button>
+      <p className="text-ink-2">{t('ai.notice')}</p>
+    </div>
+  );
   const teacher = review.teacherPoints !== null;
   const handedIn = attempt.submittedAt ?? attempt.endsAt;
   const date = dayMonth(handedIn, uiLang);
@@ -308,6 +325,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
       />
       {same.length > 1 && <Attempts list={same} current={attempt.id} teacherView={!!learner} />}
       <ScoreCard review={review}>
+        {marks && !teacher && <p className="text-base leading-6 text-ink-2">{t('ai.labelShort')}</p>}
         {waits && ai.working && <p className="text-base leading-6">{t('ai.workingScore')}</p>}
         {waits && !learner && !ai.working && (
           <>
@@ -347,7 +365,10 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
         {review.words === 0 ? (
           <p className="text-base leading-6">{t(learner ? 'exam.noTextHanded' : 'exam.noTextPoints')}</p>
         ) : learner ? (
-          <TeacherMarks review={review} onSave={grade} />
+          <>
+            <TeacherMarks review={review} onSave={grade} />
+            {aiMarks}
+          </>
         ) : teacher ? (
           <>
             <Criteria review={review} title={t('exam.teacherMark')} />
@@ -357,9 +378,10 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
                 <p className="text-base leading-6 whitespace-pre-wrap">{review.teacherComment}</p>
               </div>
             )}
+            {aiMarks}
           </>
-        ) : marks && result.writing && paper.writing.level === 'P' ? (
-          <AiMarks marks={marks} points={result.writing} bullets={paper.writing.bullets} />
+        ) : aiMarks ? (
+          aiMarks
         ) : ai.working ? (
           <AiWorking />
         ) : review.check && !marking ? (
@@ -369,15 +391,12 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
             <Button variant="secondary" className="justify-self-start" onClick={() => setMarking(true)}>
               {t('exam.changeMark')}
             </Button>
-            {review.aiOpen && !review.ai && (
-              <Button variant="secondary" className="justify-self-start" onClick={ai.ask}>
-                {t('ai.ask')}
-              </Button>
-            )}
+            {askFirst}
           </>
         ) : (
           <>
             {review.ai?.state === 'failed' && <AiFailed onAgain={review.aiOpen ? ai.ask : undefined} />}
+            {askFirst}
             <div>
               <h4 className="text-xl leading-7 font-semibold">{t('exam.markText')}</h4>
               <p className="mt-1 text-base leading-6 text-ink-2">{t('exam.markHow')}</p>

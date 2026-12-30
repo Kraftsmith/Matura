@@ -11,6 +11,7 @@ import type { ClassStudent } from '../../users';
 import { WorkAnswers } from '../CompletedTasks';
 import { useItemParts, useItemResult, useLocale } from '../schedule/scheduleFormat';
 import { Button, Card, Chip, TextArea } from '../ui';
+import { StudentTextChecks } from '../writing/TextCheckCard';
 import { HomeworkDialog } from './HomeworkDialog';
 import { PageHero } from './PageHero';
 
@@ -47,6 +48,7 @@ const ItemCard: React.FC<{ work: BoardWork; item: HomeworkItem; number: number; 
       )}
       {done?.answers && <WorkAnswers answers={done.answers} />}
       {done?.text && <p lang="en" className="max-w-[72ch] text-base leading-6 whitespace-pre-wrap text-ink">{done.text}</p>}
+      {done?.prompt?.level === 'P' && <StudentTextChecks task={done.prompt.id} student={studentId} bullets={done.prompt.bulletPoints} />}
     </Card>
   );
 };

@@ -1,5 +1,6 @@
 import type { AttemptMeta, ExamHome, ExamKeyView, ExamPart, ExamReview, ExamRun, ExamStanding, PaperCard } from '../../../src/exam/types.js';
 import { hasFullAccess } from '../access.js';
+import { aiReport, underDailyBound, writingAiGet, writingAiPost } from '../ai/routes.js';
 import { aiFor, markAttempt, otherExamMarked } from '../ai/store.js';
 import { badRequest, db, json, notFound, requireUser, unauthorized, type SessionUser } from '../http.js';
 import { addHit, hitCount } from '../rateLimit.js';
@@ -10,7 +11,7 @@ import { isRepeat, isSettled, resultOf } from './marks.js';
 import { EXAM_MINUTES, publicPaper, type ExamPaper } from './paper.js';
 import { paperById, papers } from './papers.js';
 import { countWords } from './words.js';
-import { cleanCheck, validCheck, validPoints } from './writing.js';
+import { cleanCheck, pointsOfCheck, validCheck, validPoints } from './writing.js';
 
 // The mock exam, served by api/progress.ts: the Hobby plan has no room for a thirteenth function.
 // GET exams | exam&attempt= | exam-review&attempt= | exam-ai&attempt=,
@@ -19,8 +20,6 @@ import { cleanCheck, validCheck, validPoints } from './writing.js';
 
 const MAX_STARTS_PER_DAY = 30;
 const MAX_COMMENT = 2000;
-/** Texts sent to the AI by one account, failures counted: a bound for the bill, far above honest work. */
-const MAX_AI_PER_DAY = 20;
 
 const closed = (): Response => json({ error: 'closed' }, 403);
 /** The attempt is not in the state the request needs: handed in, broken off or still running. */
@@ -53,7 +52,8 @@ const standing = (a: Attempt, all: readonly Attempt[]): ExamStanding => {
   return { ...metaOf(a, all), points, max, percent, passed };
 };
 
-const cardOf = (p: ExamPaper, open: boolean): PaperCard => ({
+/** `ai`: the text would be marked by the AI. */
+const cardOf = (p: ExamPaper, open: boolean, ai: boolean): PaperCard => ({
   id: p.id,
   level: p.level,
   number: p.number,
@@ -66,19 +66,24 @@ const cardOf = (p: ExamPaper, open: boolean): PaperCard => ({
     return { part, tasks: own.length, items: own.reduce((n, t) => n + t.items.length, 0) };
   }),
   writingTypes: p.writing.level === 'P' ? [p.writing.type] : p.writing.topics.map((t) => t.type),
+  ai: ai && p.level === 'P',
 });
+
+/** Whether the AI will mark the next text of this account: said before the text is sent. */
+const aiWaits = async (user: SessionUser | null, full: boolean): Promise<boolean> => !!user && aiFor(user, full) && (full || !(await otherExamMarked(user.id)));
 
 const home = async (user: SessionUser | null): Promise<Response> => {
   const [full, attempts] = await Promise.all([fullAccess(user), user ? attemptsOf(user.id) : []]);
+  const ai = await aiWaits(user, full);
   const body: ExamHome = {
     now: new Date().toISOString(),
-    papers: papers.filter((p) => visible(p, user)).map((p) => cardOf(p, !!user && (p.free || full))),
+    papers: papers.filter((p) => visible(p, user)).map((p) => cardOf(p, !!user && (p.free || full), ai)),
     attempts: attempts.filter((a) => !a.abortedAt).map((a) => standing(a, attempts)),
   };
   return json(body);
 };
 
-const runOf = (a: Attempt, paper: ExamPaper, user: SessionUser): ExamRun => ({
+const runOf = async (a: Attempt, paper: ExamPaper, user: SessionUser): Promise<ExamRun> => ({
   attempt: { ...metaOf(a, []), repeat: false },
   now: a.now.toISOString(),
   paper: publicPaper(paper, user.role === 'teacher'),
@@ -88,6 +93,7 @@ const runOf = (a: Attempt, paper: ExamPaper, user: SessionUser): ExamRun => ({
   heard: a.heard,
   place: a.place,
   paused: a.paused,
+  ai: paper.level === 'P' && (await aiWaits(user, await fullAccess(user))),
 });
 
 /** The learner's own attempt; anybody else's looks as if it did not exist. */
@@ -125,6 +131,9 @@ const aiAccess = async (user: SessionUser, a: Attempt, paper: ExamPaper): Promis
 };
 const aiOpen = async (user: SessionUser, a: Attempt, paper: ExamPaper): Promise<boolean> => !!(await aiAccess(user, a, paper));
 
+/** With the points, which stay in view when the teacher's count instead. */
+const aiOf = (a: Attempt): ExamReview['ai'] => (a.ai?.marks ? { ...a.ai, points: pointsOfCheck(a.ai.marks.check, countWords(a.text)) } : a.ai);
+
 export const reviewOf = (a: Attempt, paper: ExamPaper, all: readonly Attempt[], open = false): ExamReview => ({
   ...keyOf(paper),
   attempt: metaOf(a, all),
@@ -133,7 +142,7 @@ export const reviewOf = (a: Attempt, paper: ExamPaper, all: readonly Attempt[], 
   topicIndex: a.topicIndex,
   words: countWords(a.text),
   check: a.check,
-  ai: a.ai,
+  ai: aiOf(a),
   aiOpen: open,
   teacherPoints: a.teacherPoints,
   teacherComment: a.teacherComment,
@@ -142,7 +151,7 @@ export const reviewOf = (a: Attempt, paper: ExamPaper, all: readonly Attempt[], 
 });
 
 /** How the marking goes, and the result with it. */
-const aiStanding = async (user: SessionUser, a: Attempt, paper: ExamPaper): Promise<Pick<ExamReview, 'ai' | 'aiOpen' | 'result'>> => ({ ai: a.ai, aiOpen: await aiOpen(user, a, paper), result: resultOf(a, paper) });
+const aiStanding = async (user: SessionUser, a: Attempt, paper: ExamPaper): Promise<Pick<ExamReview, 'ai' | 'aiOpen' | 'result'>> => ({ ai: aiOf(a), aiOpen: await aiOpen(user, a, paper), result: resultOf(a, paper) });
 
 export const examGet = async (req: Request, params: URLSearchParams): Promise<Response> => {
   const user = await requireUser(req);
@@ -154,13 +163,14 @@ export const examGet = async (req: Request, params: URLSearchParams): Promise<Re
     if (!paper || user.role !== 'teacher') return notFound();
     return paper.free || (await fullAccess(user)) ? json(keyOf(paper)) : closed();
   }
+  if (resource === 'writing-ai') return writingAiGet(user, params);
   const id = params.get('attempt');
   const work = resource === 'exam-review' ? await ofClass(user, id) : null;
   const found = work ?? (await own(user, id));
   if (!found) return notFound();
   const state = stateOf(found.a);
   if (resource === 'exam-ai') return isSettled(found.a) ? json(await aiStanding(user, found.a, found.paper)) : wrongState(state);
-  if (resource === 'exam') return state === 'open' ? json(runOf(found.a, found.paper, user)) : wrongState(state);
+  if (resource === 'exam') return state === 'open' ? json(await runOf(found.a, found.paper, user)) : wrongState(state);
   if (resource !== 'exam-review') return notFound();
   if (state !== 'done') return wrongState(work && state === 'open' ? 'waiting' : state);
   // From the moment the key is shown the answers cannot change, so time that ran out becomes a submission first.
@@ -193,6 +203,8 @@ export const examPost = async (req: Request, params: URLSearchParams): Promise<R
   const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const resource = params.get('resource');
 
+  if (resource === 'writing-ai') return writingAiPost(user, body);
+  if (resource === 'ai-report') return aiReport(user, body.id);
   if (resource === 'exam-start') {
     const paper = paperById(body.paper);
     if (!paper || !visible(paper, user)) return notFound();
@@ -200,7 +212,7 @@ export const examPost = async (req: Request, params: URLSearchParams): Promise<R
     const limit = `exam-start:${user.id}`;
     if ((await hitCount(limit, 24 * 60)) >= MAX_STARTS_PER_DAY) return json({ error: 'too_many' }, 429);
     await addHit(limit);
-    return json(runOf(await startAttempt(user.id, paper), paper, user));
+    return json(await runOf(await startAttempt(user.id, paper), paper, user));
   }
 
   if (resource === 'oral-mark') return oralMark(user, body);
@@ -231,10 +243,7 @@ export const examPost = async (req: Request, params: URLSearchParams): Promise<R
   } else if (resource === 'exam-ai') {
     const access = await aiAccess(user, a, paper);
     if (paper.writing.level !== 'P' || !access) return a.ai ? json(await aiStanding(user, a, paper)) : closed();
-    const limit = `writing-ai:${user.id}`;
-    // The hit goes in before the count: many requests at once do not all see an empty day.
-    await addHit(limit);
-    if ((await hitCount(limit, 24 * 60)) > MAX_AI_PER_DAY) return json({ error: 'too_many' }, 429);
+    if (!(await underDailyBound(user.id))) return json({ error: 'too_many' }, 429);
     await markAttempt(user.id, a.id, paper.writing, a.text, access === 'free');
     const now = (await loadAttempt(a.id)) ?? a;
     return now.ai ? json(await aiStanding(user, now, paper), 202) : closed();
