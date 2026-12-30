@@ -197,6 +197,16 @@
 - [ ] 10c.3. С юристом: сколько хранить результат и ссылку без аккаунта; тексты согласия и Polityka prywatności. До запуска рекламы.
 - [ ] 10c.4. Считать, сколько человек купило абонемент после пробной матуры. Вместе с оплатой (раздел 2, «Биллинг»).
 
+## 10d. Полный пробный экзамен
+
+Спека: вкладки [Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#0fbd2caf-c2dd) и [Writing](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#558a8edb-ee82), стори в [stories/egzamin](stories/egzamin/). Код и тексты готовы 30.12.2026. Ниже то, что осталось.
+
+- [ ] 10d.1. Учитель решает Arkusz 1 на время и проверяет ключ; исправить замечания, поставить `released: true`, поправить тексты лендинга ([стори 01](stories/egzamin/01-otworzyc-arkusz-1.md)).
+- [ ] 10d.2. ИИ для учителей с полным доступом: `npm run db:migrate` на живой базе (таблица `writing_ai`), ключ `ANTHROPIC_API_KEY` в Vercel.
+- [ ] 10d.3. 30 работ с баллами учителя, без имён и вне репозитория; прогон `npm run ai:compare -- <папка> --send`. Норма: до 1 балла разницы в 80% работ, повторная проверка до 1 балла ([стори 02](stories/egzamin/02-ocena-ai-dla-nauczyciela.md)).
+- [ ] 10d.4. С юристом: договор с Anthropic, данные несовершеннолетних, срок хранения у поставщика; дополнить Politykę prywatności. Потом `WRITING_AI_LEARNERS=on` ([стори 03](stories/egzamin/03-ocena-ai-dla-ucznia.md)–[05](stories/egzamin/05-ocena-ai-w-modulach.md)) и ответ на лендинге о проверке текста.
+- [ ] 10d.5. Записи к Arkusz 2 и 3 P, 1 и 2 R (ElevenLabs, платно), проверка их длины; учитель решает каждый; выпуск (стори [06](stories/egzamin/06-arkusz-2-p.md)–[09](stories/egzamin/09-arkusz-2-r.md)).
+
 ## 11. Решения, которые ещё не приняты
 
 Не задачи разработки, но влияют на них.

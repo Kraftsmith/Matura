@@ -1,7 +1,8 @@
 # 04. С оценкой ИИ можно не согласиться
 
-Status: draft
-Spec: [Writing](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#558a8edb-ee82), «Когда проверка не удалась»; [Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#0fbd2caf-c2dd), «Учитель»; design: [макеты](https://claude.ai/artifact/8BdpAfmCZyeReoJNMerrw2), экран 77 (для кнопки «Zgłoś ocenę» макета нет)
+Status: approved
+Built: готово 30.12.2026, включается вместе со стори 03
+Spec: [Writing](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#558a8edb-ee82), «Когда проверка не удалась»; [Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#0fbd2caf-c2dd), «Учитель»; design: [макеты](https://claude.ai/artifact/8BdpAfmCZyeReoJNMerrw2), экран 77 (кнопка «Zgłoś ocenę» из готовых компонентов)
 Compared with: main `9201097`, 2026-12-30
 Depends on: 03
 
@@ -17,9 +18,9 @@ Depends on: 03
 
 ## Критерии приёмки
 
-- [ ] Учитель открывает работу и видит баллы ИИ рядом со своими (1)
-- [ ] Учитель ставит свои баллы: итог меняется, ученик видит обе оценки (2)
-- [ ] Ученик нажимает «Zgłoś ocenę», видит, что работа отправлена, а мы её получаем (3)
+- [x] Учитель открывает работу и видит баллы ИИ рядом со своими (1)
+- [x] Учитель ставит свои баллы: итог меняется, ученик видит обе оценки (2)
+- [x] Ученик нажимает «Zgłoś ocenę», видит, что работа отправлена, а мы её получаем (3)
 
 ## Для разработчика
 
