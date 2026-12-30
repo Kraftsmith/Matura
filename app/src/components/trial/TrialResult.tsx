@@ -10,7 +10,7 @@ import { emailProblem, lineKey, numberList, offerKeys, verdictKey } from '../../
 import { useSettings } from '../../useSettings';
 import { Button, buttonClass } from '../ui';
 import { EmailField } from './EmailField';
-import { TrialHeader, TrialPage } from './TrialShell';
+import { ToExams, TrialHeader, TrialPage } from './TrialShell';
 
 const POLL_MS = 2000;
 const TONE = { likely: ['text-primary', 'bg-primary'], close: ['text-ink', 'bg-ink'], low: ['text-warning', 'bg-warning'] } as const;
@@ -21,7 +21,8 @@ interface ResultProps {
   view: TrialView;
   /** The browser the trial was made in: it may change the address. Not given when the page was opened by a link. */
   secret?: string;
-  signedIn: boolean;
+  /** Undefined while the server has not said yet. */
+  signedIn: boolean | undefined;
   /** Has a subscription: nothing to offer, and every section opens. */
   fullAccess: boolean;
   onView: (view: TrialView) => void;
@@ -43,7 +44,8 @@ export const TrialResultPage: React.FC<ResultProps> = ({ view, secret, signedIn,
     <TrialPage
       header={
         <TrialHeader>
-          {!signedIn && (
+          {signedIn && <ToExams />}
+          {signedIn === false && (
             <a href="#login" className="inline-flex min-h-11 items-center font-semibold hover:text-primary">
               {t('trial.signIn')}
             </a>
@@ -133,6 +135,20 @@ export const TrialResultPage: React.FC<ResultProps> = ({ view, secret, signedIn,
             ))}
           </div>
         </section>
+
+        {view.exam && (
+          <section aria-labelledby="trial-full" className="card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-8">
+            <div>
+              <h2 id="trial-full" className="text-2xl leading-8 font-semibold heading-tight">
+                {t('trial.full.title')}
+              </h2>
+              <p className="mt-1 max-w-[60ch]">{t(signedIn ? 'trial.full.text' : 'trial.full.textGuest', { min: view.exam.minutes, n: view.exam.points })}</p>
+            </div>
+            <a href={`#egzamin/${view.exam.paperId}`} onClick={() => onLeave(view.email !== null)} className={`${buttonClass()} w-full shrink-0 sm:w-auto`}>
+              {t('trial.full.button')}
+            </a>
+          </section>
+        )}
 
         {!fullAccess && (
           <section className="flex flex-col gap-6 rounded-2xl bg-primary px-6 py-8 text-white min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between min-[901px]:gap-12 sm:p-10">

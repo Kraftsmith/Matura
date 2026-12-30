@@ -74,6 +74,9 @@ export interface ExamRecording {
   task: number;
   /** Seconds to read the items first. */
   readingSeconds: number;
+  /** Seconds before a text is played again and after its second play; without them the usual short ones. */
+  againSeconds?: number;
+  nextSeconds?: number;
   /** Each text is played twice. */
   texts: { label?: string; gapSeconds?: number; clips: ExamClip[] }[];
 }
@@ -111,6 +114,46 @@ export interface WritingPoints {
   spojnosc: number;
   zakres: number;
   poprawnosc: number;
+}
+
+export type WritingCriterion = keyof WritingPoints;
+
+/** What the AI says about a text of the basic level. Marks only: the points come from `check` by the CKE table. */
+export interface AiMarks {
+  /** Not 'ok': no points at all, and `why.tresc` says why. */
+  subject: 'ok' | 'offTopic' | 'notEnglish';
+  check: WritingCheck;
+  /** For each of the four points of the task the words of the text that show it; empty for a missing one. */
+  quotes: string[];
+  why: Record<WritingCriterion, string>;
+  errors: { place: string; right: string; whyPl: string }[];
+  /** The one thing to improve first. */
+  advice: string;
+}
+
+export interface AiReview {
+  id: string;
+  state: 'working' | 'failed' | 'done';
+  marks?: AiMarks;
+  /** From the marks by the CKE table and caps. */
+  points?: WritingPoints;
+  /** The learner has sent the marks to us as wrong. */
+  reported?: boolean;
+}
+
+/** A text of a module sent to the AI, as it was then. */
+export interface TextCheck extends AiReview {
+  at: string;
+  text: string;
+}
+
+export interface TextChecks {
+  /** The person may use the AI at all. */
+  on: boolean;
+  /** 'used': the one free check has gone; 'today': all of today's have; 'busy': a text is being marked, maybe of another task. */
+  left: 'ok' | 'used' | 'today' | 'busy';
+  /** The newest first, two with marks at most. */
+  checks: TextCheck[];
 }
 
 export interface PartResult {
@@ -196,6 +239,8 @@ export interface PaperCard {
   open: boolean;
   /** False: seen by teachers only. */
   released: boolean;
+  /** The AI will mark the text. */
+  ai: boolean;
   parts: { part: ExamPart; tasks: number; items: number }[];
   /** 'E-mail'; at the extended level the kinds of the two topics. */
   writingTypes: string[];
@@ -218,6 +263,8 @@ export interface ExamRun {
   heard: number;
   place: number;
   paused: number;
+  /** The AI will mark the text: said beside the field, before anything is sent. */
+  ai: boolean;
 }
 
 /** A finished exam in the learner's progress. */
@@ -249,6 +296,10 @@ export interface ExamReview extends ExamKeyView {
   topicIndex?: 0 | 1;
   words: number;
   check: WritingCheck | null;
+  /** null: the AI has not been asked. */
+  ai: AiReview | null;
+  /** The reader may ask the AI for marks, or ask again after a failure. */
+  aiOpen: boolean;
   teacherPoints: WritingPoints | null;
   teacherComment: string;
   /** Open answers the teacher has ruled on: counted or not. */

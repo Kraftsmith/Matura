@@ -5,6 +5,7 @@ import { LevelChip } from './LevelFilter';
 import { SaveWork } from './SaveWork';
 import { CopyLinkButton } from './CopyLinkButton';
 import { SelfCheck } from './writing/SelfCheck';
+import { TextCheckCard } from './writing/TextCheckCard';
 import { useEssayWork } from '../useTaskWork';
 import { useSettings } from '../useSettings';
 import { countWords } from '../writing';
@@ -149,6 +150,8 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
         </div>
         <p className="text-sm leading-5 text-ink-2">{t('write.countRule')}</p>
       </section>
+
+      <TextCheckCard key={prompt.id} prompt={prompt} text={text} />
 
       <SelfCheck prompt={prompt} topicIndex={topicIndex} words={words} value={selfCheck} onChange={(selfCheck) => save({ selfCheck })} />
 

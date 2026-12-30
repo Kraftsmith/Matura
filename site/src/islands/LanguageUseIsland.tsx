@@ -13,7 +13,7 @@ export interface LanguageUseIslandProps {
 }
 
 const Inner: React.FC<{ moduleId: string; exerciseId?: string; moduleTitle: string }> = ({ moduleId, exerciseId, moduleTitle }) => {
-  const { getModule, saveExerciseResult } = useProgress();
+  const { getModule } = useProgress();
   return (
     <LanguageUseView
       moduleId={moduleId}
@@ -21,7 +21,6 @@ const Inner: React.FC<{ moduleId: string; exerciseId?: string; moduleTitle: stri
       exerciseId={exerciseId}
       moduleTitle={moduleTitle}
       results={getModule(moduleId).exercises}
-      onResult={(id, score) => saveExerciseResult(moduleId, id, score)}
     />
   );
 };

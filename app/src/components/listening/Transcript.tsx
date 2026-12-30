@@ -4,7 +4,7 @@ import { useSettings } from '../../useSettings';
 import { marked } from '../exam/marked';
 
 /**
- * The words of the recordings, speaker by speaker. After checking, the places of the answers are marked, so the
+ * The words of the recordings, speaker by speaker. The places of the answers given are marked, so the
  * learner sees why the answer is what it is (§9.2). The line being played is underlined in practice mode.
  */
 export const Transcript: React.FC<{ recordings: Recording[]; evidence: string[]; current?: { recordingId: string; line: number }; plain?: boolean }> = ({ recordings, evidence, current, plain }) => {

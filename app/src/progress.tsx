@@ -10,8 +10,7 @@ import {
   opRemoveCard,
   opReset,
   opRestoreCard,
-  opSaveExerciseResult, opSaveOralMock,
-  opSaveTestResult,
+  opSaveOralMock,
   opSetCardStatus,
   opTouchDeck,
   opTouchModule,
@@ -367,11 +366,6 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const updateModule = useCallback<ProgressValue['updateModule']>((moduleId, fn) => updateUser((s) => opUpdateModule(s, moduleId, fn)), [updateUser]);
   const setCardStatus = useCallback<ProgressValue['setCardStatus']>((moduleId, cardId, status) => updateUser((s) => opSetCardStatus(s, moduleId, cardId, status)), [updateUser]);
-  const saveTestResult = useCallback<ProgressValue['saveTestResult']>((moduleId, score) => updateUser((s) => opSaveTestResult(s, moduleId, score)), [updateUser]);
-  const saveExerciseResult = useCallback<ProgressValue['saveExerciseResult']>(
-    (moduleId, exerciseId, score) => updateUser((s) => opSaveExerciseResult(s, moduleId, exerciseId, score)),
-    [updateUser],
-  );
   const saveOralMock = useCallback<ProgressValue['saveOralMock']>((result) => updateUser((s) => opSaveOralMock(s, result)), [updateUser]);
   const touchModule = useCallback<ProgressValue['touchModule']>((moduleId) => updateUser((s) => opTouchModule(s, moduleId)), [updateUser]);
   const touchDeck = useCallback<ProgressValue['touchDeck']>((moduleId) => updateUser((s) => opTouchDeck(s, moduleId)), [updateUser]);
@@ -418,8 +412,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const refresh = useCallback(() => (syncing ? pull() : Promise.resolve()), [syncing, pull]);
 
   const value = useMemo<ProgressValue>(
-    () => ({ userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed }),
-    [userId, state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveTestResult, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
+    () => ({ userId, state, loaded: !syncing || ready, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed }),
+    [userId, state, syncing, ready, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
   );
 
   return (

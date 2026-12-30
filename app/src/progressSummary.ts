@@ -8,7 +8,8 @@ import { vocabularyExercisesByText } from './data/vocabularyExercises';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE, emptyModuleProgress, type LanguageWork, type ModuleProgress, type ProgressState } from './progress-context';
 import { deckOf, type TeacherCards } from './decks';
-import { isGapCorrect, isItemCorrect, solvedAnswers } from './languageUse';
+import { isGapCorrect, isItemCorrect, itemKeys, solvedAnswers } from './languageUse';
+import { isAnswered, isOwnAnswer } from './answered';
 import type { LanguageUseExercise } from './types';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { countWords, essaysOf } from './writing';
@@ -82,7 +83,7 @@ export interface LanguageUseWork {
   answers: WorkAnswer[];
 }
 
-const letterOf = (index: number) => String.fromCharCode(97 + index);
+const letterOf = (index: number) => String.fromCharCode(65 + index);
 
 /** The answer with its mark; `key` adds the right answer to a wrong one and keeps the lines left empty in checked work. */
 export const markedAnswer = (label: string, answer: string, correct: boolean | undefined, key?: string): WorkAnswer[] => {
@@ -90,9 +91,18 @@ export const markedAnswer = (label: string, answer: string, correct: boolean | u
   return [{ label, answer, correct, ...(key !== undefined && correct === false ? { expected: key } : {}) }];
 };
 
+/** Right answers of those already checked, for an exercise begun and not finished; nothing when none is checked. */
+export const startedTally = (answers: WorkAnswer[]): { n: number; max: number } | undefined => {
+  const marked = answers.filter((a) => a.correct !== undefined);
+  return marked.length ? { n: marked.filter((a) => a.correct).length, max: marked.length } : undefined;
+};
+
 /** The learner's answers to one exercise, each with the sentence or dialogue it belongs to. `withKey`: see markedAnswer. */
-export const languageAnswers = (e: LanguageUseExercise, work: LanguageWork, withKey = false): WorkAnswer[] => {
-  const mark = (key: string, value: string) => (work.checked ? isItemCorrect(e, key, value) : undefined);
+export const languageAnswers = (e: LanguageUseExercise, saved: LanguageWork, withKey = false): WorkAnswer[] => {
+  // The key is not the learner's answer: of a revealed exercise only what was answered before is left.
+  const own = itemKeys(e).filter((key) => isOwnAnswer(saved, key));
+  const work = { ...saved, checked: saved.checked && !saved.revealed, answers: Object.fromEntries(own.flatMap((key) => (saved.answers[key] ? [[key, saved.answers[key]]] : []))) as Record<string, string> };
+  const mark = (key: string, value: string) => (isAnswered(work, key) ? isItemCorrect(e, key, value) : undefined);
   const solved = solvedAnswers(e);
   if (e.type === 'matching') {
     const reply = (id: string | undefined) => {
@@ -150,20 +160,18 @@ const summarizeWork = (module: MaturaModule, p: ModuleProgress): ModuleWork => {
     if (!saved || !items) return [];
     if (saved.best === undefined && !saved.values.some((v) => v.trim())) return [];
     const revealed = !!saved.revealed;
-    const answers = revealed
-      ? []
-      : items.flatMap((item, i): WorkAnswer[] => {
-          const answer = saved.values[i]?.trim();
-          return answer ? [{ label: item.sentence, answer, correct: saved.checked ? isGapCorrect(item, answer) : undefined }] : [];
-        });
+    const answers = items.flatMap((item, i): WorkAnswer[] => {
+      const answer = isOwnAnswer(saved, String(i)) && saved.values[i]?.trim();
+      return answer ? [{ label: item.sentence, answer, correct: isAnswered(saved, String(i)) ? isGapCorrect(item, answer) : undefined }] : [];
+    });
     return [{ id: text.id, title: text.title, total: items.length, best: saved.best, revealed, answers }];
   });
 
   const languageUse = (languageUseExercisesByModule[module.id] ?? []).flatMap((e): LanguageUseWork[] => {
     const result = p.exercises?.[e.id];
     const work = p.exerciseWork?.[e.id];
-    const typed = !!work && !work.revealed && Object.values(work.answers).some((v) => v.trim());
-    if (!result && !typed && !work?.revealed) return [];
+    const answers = work ? languageAnswers(e, work) : [];
+    if (!result && answers.length === 0 && !work?.revealed) return [];
     return [
       {
         id: e.id,
@@ -174,7 +182,7 @@ const summarizeWork = (module: MaturaModule, p: ModuleProgress): ModuleWork => {
         lastAt: [work?.at, result?.lastAt].filter((d): d is string => !!d).sort().at(-1),
         checked: !!work?.checked,
         revealed: !!work?.revealed,
-        answers: typed ? languageAnswers(e, work) : [],
+        answers,
       },
     ];
   });

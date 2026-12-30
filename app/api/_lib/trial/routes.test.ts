@@ -26,6 +26,7 @@ const { POST: AUTH } = await import('../../auth.js');
 const { issueToken } = await import('../account.js');
 const { hashPassword } = await import('../password.js');
 const { newLink } = await import('./store.js');
+const { papers } = await import('../exam/papers.js');
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const secret = (c: string) => c.repeat(43);
@@ -94,13 +95,25 @@ describe('handing in', () => {
   it('gives the same result with and without the tick, and stores when and to what', async () => {
     const without = await submit();
     const ticked = await submit({ secret: secret('b'), consent: true });
-    expect(ticked.body).toEqual(without.body);
+    expect(ticked.body).toEqual({ ...without.body, at: ticked.body.at });
     const [row] = await rows(`select consent_at, consent_version from trial_results where secret_hash = '${hash(secret('b'))}'`);
     expect(row.consent_at).toBeTruthy();
     expect(row.consent_version).toBe('2026-12');
     // Only a real yes is a yes.
     await submit({ secret: secret('c'), consent: 'true' });
     expect((await rows('select 1 from trial_results where consent_at is not null'))).toHaveLength(1);
+  });
+  it('leads to the full paper once learners may sit one', async () => {
+    const [p1] = papers;
+    const { released } = p1;
+    try {
+      p1.released = false;
+      expect((await submit()).body.exam).toBeNull();
+      p1.released = true;
+      expect((await submit({ secret: secret('b') })).body.exam).toEqual({ paperId: 'p1', minutes: 120, points: 60 });
+    } finally {
+      p1.released = released;
+    }
   });
   it('is safe to send again after a lost answer', async () => {
     await submit();
@@ -126,7 +139,7 @@ describe('handing in', () => {
   it('does not tell that an address has an account, and shows nothing of it', async () => {
     const known = await submit({ email: 'ola@x.pl', answers: {} });
     const unknown = await submit({ secret: secret('b'), email: 'nikt@x.pl', answers: {} });
-    expect({ ...known.body, email: '' }).toEqual({ ...unknown.body, email: '' });
+    expect({ ...known.body, email: '', at: '' }).toEqual({ ...unknown.body, email: '', at: '' });
     expect(known.status).toBe(unknown.status);
   });
   it('refuses a secret that is not one, and answers that are not letters change nothing', async () => {
@@ -378,5 +391,50 @@ describe('an account', () => {
     expect(file.raw).not.toContain('secret_hash');
     expect((await ask(DELETE, 'DELETE', '', { password: 'dobre-haslo-1' }, 'ola')).status).toBe(200);
     expect(await rows('select email from trial_results')).toEqual([{ email: 'inna@x.pl' }]);
+  });
+});
+
+describe('the card on the Egzamin page', () => {
+  interface Last { last: { id: string; at: string; points: number; max: number; parts: unknown[] } | null }
+  const last = (who?: string) => ask<Last>(GET, 'GET', 'resource=trial-last', undefined, who);
+  beforeAll(async () => {
+    await pg.db.query(`insert into users (id, role, email, email_verified_at) values ('iza', 'student', 'iza@x.pl', now()), ('kuba', 'student', 'kuba@x.pl', null)`);
+    for (const id of ['iza', 'kuba']) await pg.db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() + interval '1 day')`, [hash(id), id]);
+  });
+  it('shows the latest result of the account, and opens it', async () => {
+    expect((await last('iza')).body.last).toBeNull();
+    await submit({ answers: {} }, 'iza');
+    await pg.db.query(`update trial_results set created_at = now() - interval '1 day'`);
+    await submit({ secret: secret('b') }, 'iza');
+    const { body } = await last('iza');
+    expect(body.last).toMatchObject({ points: 15, max: 15 });
+    expect(body.last!.parts).toHaveLength(3);
+    const opened = await act('trial-open', { id: body.last!.id }, 'iza');
+    expect([opened.status, opened.body.result.points]).toEqual([200, 15]);
+  });
+  it('takes in what was done without signing in, only under a confirmed address', async () => {
+    await submit({ email: 'iza@x.pl' });
+    await submit({ secret: secret('b'), email: 'kuba@x.pl' });
+    const mine = (await last('iza')).body.last;
+    expect(mine).toMatchObject({ points: 15 });
+    expect((await act('trial-open', { id: mine!.id }, 'iza')).status).toBe(200);
+    expect((await last('kuba')).body.last).toBeNull();
+    const [{ id }] = await rows(`select id from trial_results where email = 'kuba@x.pl'`);
+    expect((await act('trial-open', { id }, 'kuba')).status).toBe(404);
+  });
+  it('gives the browser without an account the time of handing in, not of opening', async () => {
+    const made = await submit();
+    expect(Math.abs(Date.now() - Date.parse(made.body.at))).toBeLessThan(60_000);
+    await pg.db.query(`update trial_results set created_at = '2026-12-01T10:00:00Z'`);
+    expect((await act('trial-open', { secret: secret('a') })).body.at).toBe('2026-12-01T10:00:00.000Z');
+  });
+  it('gives nobody the result of somebody else', async () => {
+    await submit({}, 'iza');
+    const { id } = (await last('iza')).body.last!;
+    expect((await last('kuba')).body.last).toBeNull();
+    expect((await act('trial-open', { id }, 'kuba')).status).toBe(404);
+    expect((await act('trial-open', { id })).status).toBe(401);
+    expect((await last()).status).toBe(401);
+    expect((await act('trial-open', { id: 'x' }, 'iza')).status).toBe(404);
   });
 });

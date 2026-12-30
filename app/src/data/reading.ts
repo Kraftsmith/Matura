@@ -122,7 +122,7 @@ const czlowiek: ReadingSet[] = [
         answer: 'G',
         evidence: 'choose one quality from each person you know',
         explanation: {
-          pl: 'Nie trzeba mieć jednego bohatera: od każdej znanej osoby można nauczyć się czegoś innego. Nagłówek B nie pasuje: babcia, przyjaciel i nauczyciel to tylko przykłady, a akapit nie mówi, kto jest ważniejszy.',
+          pl: 'Nie trzeba mieć jednego bohatera: od każdej osoby, którą znasz, można nauczyć się czegoś innego. Nagłówek B nie pasuje: babcia, przyjaciel i nauczyciel to tylko przykłady, a akapit nie mówi, kto jest ważniejszy.',
           ru: 'Не обязательно иметь одного героя: у каждого знакомого можно научиться чему-то своему. B не подходит: бабушка, друг и учитель — лишь примеры, а абзац не говорит, кто важнее.',
         },
       },

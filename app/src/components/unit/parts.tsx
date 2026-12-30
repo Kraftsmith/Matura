@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { CheckCircle2, ChevronDown, RotateCcw } from 'lucide-react';
 import { blockAnchor } from '../../units';
 import { useSettings } from '../../useSettings';
+import type { Tally } from '../../answered';
 import type { WorkPhase } from '../../useTaskWork';
 import { AssignButton } from '../schedule/AssignButton';
-import { Button, onRadioGroupKeyDown, radioTabIndex } from '../ui';
+import { Button, InlineInput, onAnswerGroupKeyDown, radioTabIndex } from '../ui';
+import { RETRY, focusFirstAnswer } from './focus';
 import { SaveOffer } from '../SaveOffer';
 
 /** One task on the page of a section: its heading, what to do, and the task (Spec - Lekcje w tematach §5.5). */
@@ -86,42 +88,127 @@ export const Fold: React.FC<{ title: React.ReactNode; id?: string; lang?: string
   </details>
 );
 
-/** "Dobrze." or the right answer, then why. */
-export const Verdict: React.FC<{ correct: boolean; answer: string; why?: string }> = ({ correct, answer, why }) => {
+/**
+ * "Dobrze." or the right answer, then why. `mark: 'key'`: the learner did not answer, the key was shown. Stands in a
+ * `VerdictLine`, so that a screen reader says it the moment the question is answered.
+ */
+export const Verdict: React.FC<{ correct: boolean; mark?: 'answer' | 'key'; answer: string; why?: React.ReactNode }> = ({ correct, mark = 'answer', answer, why }) => {
   const { t } = useSettings();
+  const good = correct && mark === 'answer';
   return (
     <p className="text-sm leading-5 text-ink-2">
-      <b className={`font-semibold ${correct ? 'text-success' : 'text-error'}`}>{correct ? t('unit.good') : t('unit.right', { answer })}</b>
+      {!good && mark === 'answer' && <span className="sr-only">{t('unit.wrong')} </span>}
+      <b className={`font-semibold ${good || mark === 'key' ? 'text-success' : 'text-error'}`}>{good ? t('unit.good') : t('unit.right', { answer: /[.?!]$/.test(answer) ? answer : `${answer}.` })}</b>
       {why && <> {why}</>}
     </p>
   );
 };
 
-/** The end of an exercise: a hint until every question has an answer, then "Sprawdź", then the result and another try. */
-export const CheckFooter: React.FC<{ phase: WorkPhase; complete: boolean; hint: string; correct: number; total: number; onCheck: () => void; onReset: () => void }> = ({ phase, complete, hint, correct, total, onCheck, onReset }) => {
+/** The place of the verdict under a question. It is there before the answer, or a screen reader would not say what appears in it. */
+export const VerdictLine: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
+  <div aria-live="polite" className="empty:sr-only">
+    {children}
+  </div>
+);
+
+/**
+ * The end of an exercise whose questions are checked one by one: how many are right so far, and after the last one the
+ * result and another try. The exercise carries `data-exercise`, so the focus goes back to its first question.
+ */
+export const AnswerFooter: React.FC<{ tally: Tally; phase: WorkPhase; onReset: () => void; children?: React.ReactNode }> = ({ tally, phase, onReset, children }) => {
   const { t } = useSettings();
+  const ref = useRef<HTMLDivElement>(null);
+  const restart = () => {
+    const exercise = ref.current?.closest('[data-exercise]');
+    onReset();
+    focusFirstAnswer(exercise);
+  };
+  // Hidden, not absent, before the first answer: a screen reader says only what appears in a line it already knows.
+  const shown = phase !== 'idle' || tally.answered > 0 || !!children;
   return (
-    <div className="grid gap-4">
-      <div aria-live="polite">
-        {phase === 'idle' && !complete && <p className="text-base leading-6 text-ink-2">{hint}</p>}
-        {phase === 'idle' && complete && <Button onClick={onCheck}>{t('unit.check')}</Button>}
+    <div ref={ref} className={shown ? 'grid gap-4' : 'sr-only'}>
+      <div className="flex flex-wrap items-center gap-3">
+        {phase !== 'checked' && tally.answered > 0 && <span className="text-base leading-6 text-ink-2 tabular-nums">{t('unit.tally', { n: tally.correct, max: tally.answered })}</span>}
+        <span aria-live="polite" className="empty:sr-only">
+          {phase === 'checked' && (
+            <span className="inline-flex items-center gap-1.5 text-base leading-6 font-semibold text-success">
+              <CheckCircle2 className="h-5 w-5" aria-hidden />
+              {t('unit.done', { n: tally.correct, max: tally.total })}
+            </span>
+          )}
+        </span>
         {phase !== 'idle' && (
-          <div className="flex flex-wrap items-center gap-3">
-            {phase === 'checked' && (
-              <span className="inline-flex items-center gap-1.5 text-base leading-6 font-semibold text-success">
-                <CheckCircle2 className="h-5 w-5" aria-hidden />
-                {t('unit.done', { n: correct, max: total })}
-              </span>
-            )}
-            <Button variant="ghost" onClick={onReset}>
-              <RotateCcw className="h-4 w-4" aria-hidden />
-              {t('vocab.tryAgain')}
-            </Button>
-          </div>
+          <Button variant="ghost" onClick={restart} {...RETRY}>
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            {t('vocab.tryAgain')}
+          </Button>
         )}
+        {children}
       </div>
       <SaveOffer done={phase === 'checked'} />
     </div>
+  );
+};
+
+/**
+ * A sentence with a field, and "Sprawdź" after it. Enter or the button checks what is typed; an empty field is not
+ * checked. An answered field keeps the focus and can still be read.
+ */
+export const AnswerField: React.FC<{
+  before?: React.ReactNode;
+  after?: React.ReactNode;
+  value: string;
+  state: 'idle' | 'correct' | 'wrong';
+  label: string;
+  onChange: (value: string) => void;
+  onAnswer: (value: string) => void;
+  inputRef?: (el: HTMLInputElement | null) => void;
+  lang?: string;
+  placeholder?: string;
+  className?: string;
+}> = ({ before, after, value, state, label, onChange, onAnswer, inputRef, lang, placeholder, className = 'mx-1' }) => {
+  const { t } = useSettings();
+  const field = useRef<HTMLInputElement>(null);
+  const setField = (el: HTMLInputElement | null) => {
+    field.current = el;
+    inputRef?.(el);
+  };
+  const locked = state !== 'idle';
+  const answer = () => {
+    const typed = field.current?.value ?? value;
+    if (locked || !typed.trim()) return;
+    onAnswer(typed);
+    // The button goes away with the answer; the focus must not go with it.
+    field.current?.focus();
+  };
+  return (
+    <>
+      {before}
+      <InlineInput
+        ref={setField}
+        lang={lang}
+        type="text"
+        value={value}
+        state={state}
+        readOnly={locked}
+        aria-label={label}
+        placeholder={placeholder}
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        className={className}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) answer();
+        }}
+      />
+      {after}
+      {!locked && (
+        <Button size="sm" variant="secondary" className="ml-2 align-middle" disabled={!value.trim()} aria-label={`${t('unit.check')}: ${label}`} onClick={answer}>
+          {t('unit.check')}
+        </Button>
+      )}
+    </>
   );
 };
 
@@ -137,8 +224,11 @@ export const LetterList: React.FC<{ items: { id: string; text: string }[]; cardT
   </ol>
 );
 
-/** The answer to a matching question: one letter of the list. */
-export const LetterButtons: React.FC<{ label: string; options: { value: string; text: string }[]; value?: string; right: string; locked: boolean; onPick: (value: string) => void }> = ({ label, options, value, right, locked, onPick }) => {
+/**
+ * The answer to a matching question: one letter of the list, checked when pressed. `taken`: the letters whose place is
+ * known from the questions answered before. A letter that was a wrong answer is not among them, it may fit elsewhere.
+ */
+export const LetterButtons: React.FC<{ label: string; options: { value: string; text: string }[]; value?: string; right: string; locked: boolean; taken: Set<string>; onPick: (value: string) => void }> = ({ label, options, value, right, locked, taken, onPick }) => {
   const anyChosen = options.some((o) => o.value === value);
   const tone = (option: string) => {
     const chosen = option === value;
@@ -146,10 +236,11 @@ export const LetterButtons: React.FC<{ label: string; options: { value: string; 
       if (option === right) return 'border-success bg-success-tint text-success';
       return chosen ? 'border-error bg-error-tint text-error' : 'border-line-soft text-ink-3';
     }
+    if (taken.has(option)) return 'border-line-soft text-ink-3';
     return chosen ? 'cursor-pointer border-primary bg-primary-tint text-primary' : 'cursor-pointer border-line text-ink hover:border-ink-2';
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onRadioGroupKeyDown} className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label={label} onKeyDown={onAnswerGroupKeyDown} className="flex flex-wrap gap-2">
       {options.map((o, i) => (
         <button
           key={o.value}
@@ -158,8 +249,8 @@ export const LetterButtons: React.FC<{ label: string; options: { value: string; 
           aria-checked={o.value === value}
           aria-label={`${String.fromCharCode(65 + i)}. ${o.text}`}
           tabIndex={radioTabIndex(o.value === value, i, anyChosen)}
-          disabled={locked}
-          onClick={() => onPick(o.value)}
+          aria-disabled={locked || taken.has(o.value) || undefined}
+          onClick={locked || taken.has(o.value) ? undefined : () => onPick(o.value)}
           className={`grid h-11 w-11 place-items-center rounded-lg border text-base leading-6 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${tone(o.value)}`}
         >
           {String.fromCharCode(65 + i)}

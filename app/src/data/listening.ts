@@ -275,6 +275,7 @@ const czlowiek: ListeningSet[] = [
         answer: ['half past two', 'half past 2', '2:30', '2.30', '14:30', '14.30', 'two thirty', 'half two', '2:30 pm', '2.30 pm', '2:30pm', '2.30pm', '2:30 p.m.', '2.30 p.m.', 'half past two in the afternoon', '2:30 in the afternoon', '2.30 in the afternoon', 'half past 2 in the afternoon', 'half two in the afternoon', 'two thirty in the afternoon', 'half past two pm', 'half past two p.m.', 'two thirty pm', 'two thirty p.m.', 'half two pm', 'half two p.m.'],
         strict: true,
         evidence: 'come to the first meeting this Thursday at half past two in the library',
+        explanation: { pl: '„Half past two” to wpół do trzeciej, czyli 14:30, a nie 15:30.', ru: '«Half past two» — половина третьего, то есть 14:30, а не 15:30.' },
       },
       {
         id: '2',
@@ -296,12 +297,14 @@ const czlowiek: ListeningSet[] = [
         prompt: 'At the end of the year: a ___ signed by the head teacher',
         answer: ['certificate', 'study buddy certificate', 'buddy certificate'],
         evidence: 'every study buddy will get a certificate signed by the head teacher',
+        explanation: { pl: '„Certificate” to zaświadczenie. Dyrektor podpisze je każdemu, kto pomagał.', ru: '«Certificate» — свидетельство. Директор подпишет его каждому, кто помогал.' },
       },
       {
         id: '5',
         prompt: 'More information: Ms Collins, the ___ teacher',
         answer: ['English', 'English language'],
         evidence: 'talk to Ms Collins, the English teacher',
+        explanation: { pl: 'O przedmiocie mówią słowa zaraz po nazwisku: „the English teacher”, nauczycielka angielskiego.', ru: 'Предмет назван сразу после фамилии: «the English teacher» — учительница английского.' },
       },
     ],
   },
@@ -402,7 +405,7 @@ const czlowiek: ListeningSet[] = [
         answer: 'D',
         evidence: 'I wish I’d just taken notes and gone to talk to her afterwards.',
         explanation: {
-          pl: '„I wish I’d…” wyraża żal: mówiąca żałuje, że zareagowała na krytykę szefowej zbyt emocjonalnie. Nikt nie dał jej rady, więc zdanie C nie pasuje.',
+          pl: '„I wish I’d…” wyraża żal: mówiąca żałuje, że zareagowała na krytykę szefowej zbyt emocjonalnie. Nikt niczego jej nie doradził, więc zdanie C nie pasuje.',
           ru: '«I wish I’d…» выражает сожаление: она жалеет, что слишком эмоционально отреагировала на критику. Совета ей никто не давал, поэтому C не подходит.',
         },
       },

@@ -3,6 +3,7 @@ import { marksComplete, type OralMockResult, type OralWorkKey, type SpeakingWork
 import { emptyModuleProgress, emptyProgressState, type CardStatus, type EssayWork, type GapWork, type ModuleProgress, type ProgressState, type SetResult, type TaskResult, type TestWork } from './progress-context';
 import { essaysOf } from './writing';
 import { normalise } from './text';
+import { gapsDoneAt } from './answered';
 
 /**
  * Pure operations on a learner's progress. The two providers (the account one, synced with the server,
@@ -37,12 +38,10 @@ export const opUpdateModule = (s: ProgressState, moduleId: string, fn: (m: Modul
 export const opSetCardStatus = (s: ProgressState, moduleId: string, cardId: string, status: CardStatus) =>
   opUpdateModule(s, moduleId, (m) => withStatus(m, cardId, status));
 
-export const opSaveTestResult = (s: ProgressState, moduleId: string, scorePercent: number) => {
+/** One more attempt on the module test. */
+export const withTestResult = (m: ModuleProgress, scorePercent: number, at = new Date().toISOString()): ModuleProgress => {
   const score = clampScore(scorePercent);
-  return opUpdateModule(s, moduleId, (m) => ({
-    ...m,
-    test: { best: Math.max(m.test?.best ?? 0, score), last: score, attempts: (m.test?.attempts ?? 0) + 1, lastAt: new Date().toISOString() },
-  }));
+  return { ...m, test: { best: Math.max(m.test?.best ?? 0, score), last: score, attempts: (m.test?.attempts ?? 0) + 1, lastAt: at } };
 };
 
 /** A checked listening set: best of all checks, and the last one. `attempt: false` when the learner only counted an answer of theirs. */
@@ -51,7 +50,7 @@ export const opSaveTestResult = (s: ProgressState, moduleId: string, scorePercen
  * `selfAccepted` are the items the learner counted themselves in this check; they stay with the best result they
  * raised, so "Spróbuj ponownie" does not leave a best without its marks (Spec - Egzamin i luki §8.3).
  */
-export const withSetResult = (m: ModuleProgress, part: 'listening' | 'reading', setId: string, scorePercent: number, attempt = true, selfAccepted: string[] = []): ModuleProgress => {
+export const withSetResult = (m: ModuleProgress, part: 'listening' | 'reading', setId: string, scorePercent: number, attempt = true, selfAccepted: string[] = [], at = new Date().toISOString()): ModuleProgress => {
   const score = clampScore(scorePercent);
   const previous = m[part]?.[setId];
   const newBest = score >= (previous?.best ?? 0);
@@ -60,25 +59,24 @@ export const withSetResult = (m: ModuleProgress, part: 'listening' | 'reading', 
     ...m,
     [part]: {
       ...m[part],
-      [setId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + (attempt ? 1 : 0), lastAt: new Date().toISOString(), ...(marks.length ? { selfAccepted: marks } : {}) },
+      [setId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + (attempt ? 1 : 0), lastAt: at, ...(marks.length ? { selfAccepted: marks } : {}) },
     },
   };
 };
 
 export const withListeningResult = (m: ModuleProgress, setId: string, scorePercent: number, attempt = true, selfAccepted: string[] = []) => withSetResult(m, 'listening', setId, scorePercent, attempt, selfAccepted);
 
-export const opSaveExerciseResult = (s: ProgressState, moduleId: string, exerciseId: string, scorePercent: number) => {
+/** One more attempt on an exercise of "Środki językowe". */
+export const withExerciseResult = (m: ModuleProgress, exerciseId: string, scorePercent: number, at = new Date().toISOString()): ModuleProgress => {
   const score = clampScore(scorePercent);
-  return opUpdateModule(s, moduleId, (m) => {
-    const previous = m.exercises?.[exerciseId];
-    return {
-      ...m,
-      exercises: {
-        ...m.exercises,
-        [exerciseId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + 1, lastAt: new Date().toISOString() },
-      },
-    };
-  });
+  const previous = m.exercises?.[exerciseId];
+  return {
+    ...m,
+    exercises: {
+      ...m.exercises,
+      [exerciseId]: { best: Math.max(previous?.best ?? 0, score), last: score, attempts: (previous?.attempts ?? 0) + 1, lastAt: at },
+    },
+  };
 };
 
 /** Files the answers of the tasks just checked, each with its own time. A task checked empty was not attempted. */
@@ -152,10 +150,54 @@ export const opReset = (s: ProgressState): ProgressState => (s.cards ? { ...empt
 
 /* ---------- Guest progress: merging into an account ---------- */
 
+/**
+ * Later of two versions of an exercise, but the one with more questions answered comes first: a few answers given
+ * later never hide a finished exercise, nor one that got further.
+ */
+const furtherOf = <T extends { at: string; checked: boolean; revealed?: boolean; answered?: string[] }>(account: T, guest: T, hasWork: (w: T) => boolean): T => {
+  const done = (w: T) => (w.checked && !w.revealed ? Infinity : (w.answered?.length ?? 0));
+  if (hasWork(account) && hasWork(guest) && done(account) !== done(guest)) return done(account) > done(guest) ? account : guest;
+  return laterOf(account, guest, hasWork);
+};
+
 /** Later of two versions of the same task. A version that holds nothing of the learner's own never hides one that does. */
 const laterOf = <T extends { at: string }>(account: T, guest: T, hasWork: (w: T) => boolean): T => {
   if (hasWork(account) !== hasWork(guest)) return hasWork(account) ? account : guest;
   return guest.at > account.at ? guest : account;
+};
+
+/** An exercise's work with its answers by question; `selfAccepted` only in reading and listening. */
+interface AnsweredWork {
+  answers: Record<string, string>;
+  checked: boolean;
+  revealed?: boolean;
+  answered?: string[];
+  selfAccepted?: string[];
+  at: string;
+}
+
+/**
+ * Two versions of an exercise in one. A finished one stays as it is. Otherwise the one that got further stays and the
+ * other fills the questions it has not answered: with an answer and its mark, or with what was only typed. The two
+ * halves may make a whole: its result is saved by `with…Settled` (itemWork.ts), which knows the questions.
+ */
+const joinAnswers = <T extends AnsweredWork>(account: T, guest: T): T => {
+  const base = furtherOf(account, guest, ownAnswers);
+  if (base.checked && !base.revealed) return base;
+  const other = base === account ? guest : account;
+  const had = base.answered ?? [];
+  const added = (other.answered ?? []).filter((id) => !had.includes(id) && other.answers[id]?.trim());
+  // Behind a shown key there is nothing typed: neither side's key is an answer to fill in, nor a gap to fill.
+  const drafts = base.revealed || other.revealed ? [] : Object.keys(other.answers).filter((id) => !added.includes(id) && !base.answers[id]?.trim() && other.answers[id].trim());
+  if (!added.length && !drafts.length) return base;
+  const selfAccepted = [...(base.selfAccepted ?? []), ...(other.selfAccepted ?? []).filter((id) => added.includes(id))];
+  return {
+    ...base,
+    answers: { ...base.answers, ...Object.fromEntries([...added, ...drafts].map((id) => [id, other.answers[id]])) },
+    ...(added.length ? { answered: [...had, ...added] } : {}),
+    ...(selfAccepted.length ? { selfAccepted } : {}),
+    at: other.at > base.at ? other.at : base.at,
+  };
 };
 
 /** Joins two sets of tasks by id: a task of one side comes as it is, a task of both goes through `pick`. */
@@ -166,7 +208,8 @@ const joinWork = <T>(account: Record<string, T> | undefined, guest: Record<strin
 };
 
 const typed = (values: string[]) => values.some((v) => v.trim());
-const ownAnswers = (w: { answers: Record<string, string>; revealed?: boolean }) => !w.revealed && typed(Object.values(w.answers));
+/** Something of the learner's own: with the key shown, only what was answered before it. */
+const ownAnswers = (w: { answers: Record<string, string>; revealed?: boolean; answered?: string[] }) => (w.revealed ? !!w.answered?.length : typed(Object.values(w.answers)));
 
 /**
  * Results of the same exercise or set on both sides: the later check, the better best with the marks of the check that
@@ -181,7 +224,12 @@ const mergeResult = <T extends SetResult>(a: T, g: T): T => {
 
 const mergeGap = (a: GapWork, g: GapWork): GapWork => {
   const bests = [a.best, g.best].filter((b) => b !== undefined);
-  return { ...laterOf(a, g, (w) => !w.revealed && typed(w.values)), ...(bests.length ? { best: Math.max(...bests) } : {}) };
+  const byIndex = ({ values, ...w }: GapWork) => ({ ...w, answers: Object.fromEntries(values.map((v, i) => [String(i), v])) });
+  const { answers, ...joined } = joinAnswers(byIndex(a), byIndex(g));
+  const work: GapWork = { ...joined, values: Array.from({ length: Math.max(0, ...Object.keys(answers).map((i) => Number(i) + 1)) }, (_, i) => answers[String(i)] ?? '') };
+  // Finished on either side stays finished, whichever answers are kept.
+  const doneAt = [gapsDoneAt(a), gapsDoneAt(g)].filter((d) => d !== undefined).sort().at(-1);
+  return { ...work, ...(bests.length ? { best: Math.max(...bests) } : {}), ...(doneAt && doneAt !== gapsDoneAt(work) ? { doneAt } : {}) };
 };
 
 const mergeTask = (a: TaskResult, g: TaskResult): TaskResult => ({ ...(g.lastAt > a.lastAt ? g : a), attempts: a.attempts + g.attempts });
@@ -190,18 +238,23 @@ const mergeTask = (a: TaskResult, g: TaskResult): TaskResult => ({ ...(g.lastAt 
 export const testTaken = (m: ModuleProgress): boolean => !!m.test && (m.test.best > 0 || Object.keys(m.testTasks ?? {}).length > 0);
 
 /** The running test has no dates: the account's answers stay and the guest's fill the tasks it left empty. The run stays the account's own: finished or not. */
-const mergeTestWork = (a: TestWork | undefined, g: TestWork | undefined): TestWork | undefined => {
+const mergeTestWork = (a: TestWork | undefined, g: TestWork | undefined, attempted: Record<string, TaskResult> = {}): TestWork | undefined => {
   // "Check all" on an empty test leaves a finished run with nothing in it.
   if (!g || !typed(Object.values(g.answers))) return a;
-  if (!a || !typed(Object.values(a.answers))) return g;
+  // Nothing typed, yet tried before: the account is about to try again, and its first tries still count.
+  const tried = Object.keys(a?.first ?? {}).some((id) => attempted[id]);
+  if (!a || (!typed(Object.values(a.answers)) && !tried)) return g;
   const merged: TestWork = { ...a, answers: { ...a.answers }, checked: { ...a.checked }, first: { ...a.first } };
   for (const id of new Set([...Object.keys(g.answers), ...Object.keys(g.checked)])) {
-    if (a.answers[id]?.trim() || !g.answers[id]?.trim()) continue;
+    // An answer already checked comes before one that is only typed.
+    if (!g.answers[id]?.trim() || (a.answers[id]?.trim() && (a.checked[id] || !g.checked[id]))) continue;
     // The answer comes with its own marks: a task the account checked empty is not checked with the guest's answer in it.
     merged.answers[id] = g.answers[id];
     delete merged.checked[id];
-    delete merged.first![id];
     if (g.checked[id]) merged.checked[id] = true;
+    // The account's own first try counts, also when it is being tried again; a check of nothing was not a try.
+    if (a.first?.[id] !== undefined && attempted[id]) continue;
+    delete merged.first![id];
     if (g.first?.[id] !== undefined) merged.first![id] = g.first[id];
   }
   return merged;
@@ -230,16 +283,16 @@ const mergeModule = (moduleId: string, account: ModuleProgress, guest: ModulePro
     mastered: [...account.mastered, ...guest.mastered.filter((id) => !known.has(id))],
     review: [...account.review, ...guest.review.filter((id) => !known.has(id))],
     gapWork: joinWork(account.gapWork, guest.gapWork, mergeGap),
-    exerciseWork: joinWork(account.exerciseWork, guest.exerciseWork, (a, g) => laterOf(a, g, ownAnswers)),
+    exerciseWork: joinWork(account.exerciseWork, guest.exerciseWork, joinAnswers),
     exercises: joinWork(account.exercises, guest.exercises, mergeResult),
-    listeningWork: joinWork(account.listeningWork, guest.listeningWork, (a, g) => laterOf(a, g, ownAnswers)),
+    listeningWork: joinWork(account.listeningWork, guest.listeningWork, joinAnswers),
     listening: joinWork(account.listening, guest.listening, mergeResult),
-    readingWork: joinWork(account.readingWork, guest.readingWork, (a, g) => laterOf(a, g, ownAnswers)),
+    readingWork: joinWork(account.readingWork, guest.readingWork, joinAnswers),
     reading: joinWork(account.reading, guest.reading, mergeResult),
     testTasks: joinWork(account.testTasks, guest.testTasks, mergeTask),
   };
   if (guest.test && testTaken(guest)) merged.test = account.test && testTaken(account) ? mergeResult(account.test, guest.test) : guest.test;
-  const testWork = mergeTestWork(account.testWork, guest.testWork);
+  const testWork = mergeTestWork(account.testWork, guest.testWork, account.testTasks);
   if (testWork) merged.testWork = testWork;
   // Both sides read through essaysOf, so the old single essay of one is not hidden behind the other's text of the same task.
   if (guest.essays || guest.essay) {
@@ -264,7 +317,7 @@ const mergeCard = (a: UserFlashcard, g: UserFlashcard): UserFlashcard => {
 
 /**
  * The account's progress and the guest's in one. Nothing either side has is dropped: a task only one of them did comes
- * as it is; of two versions of the same task the later one stays; where the work has no date the account's stays and
+ * as it is; of two versions of the same task the later one stays, of an exercise the one that got further, with the other's answers to the questions it lacks; where the work has no date the account's stays and
  * the guest's fills the gaps. A card whose front is already in the deck joins that card.
  */
 export const mergeGuestProgress = (account: ProgressState, guest: ProgressState): ProgressState => {

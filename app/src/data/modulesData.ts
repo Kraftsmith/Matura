@@ -531,7 +531,7 @@ const baseModules: MaturaModule[] = [
     grammarRules: [
       {
         id: 'praca-g1',
-        title: 'Mowa zależna: czasowniki zaawansowane (Reporting Verbs)',
+        title: 'Mowa zależna: czasowniki wprowadzające (Reporting Verbs)',
         level: 'R',
         formula: 'verb + that... | verb + sb + to inf | verb + preposition + -ing',
         ruleSummary: 'Zastąp standardowe "said that" precyzyjnymi czasownikami: recommend, insist, persuade, apologize for.',

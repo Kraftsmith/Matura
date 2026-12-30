@@ -5,12 +5,16 @@ import { ApiError } from '../../accountApi';
 import { creditAnswer, fetchExams, fetchReview, saveCheck, saveTeacherMark } from '../../exam/api';
 import { PARTS, WRITING_WORDS, dayMonth, hourMinute } from '../../exam/facts';
 import { sendAll, unsent } from '../../exam/outbox';
+import { useAiMarks } from '../../exam/useAiMarks';
 import type { ExamMark, ExamReview, WritingCheck, WritingPoints } from '../../exam/types';
 import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { maxScore } from '../../writing';
 import { Button, Chip } from '../ui';
+import { AiMarks, TextWithErrors } from '../writing/AiMarks';
+import { AiFailed, AiWorking } from '../writing/AiState';
+import { ReportMarks } from '../writing/ReportMarks';
 import { TaskAnswers } from './ExamAnswers';
 import { ExamHeader, ScoreBar } from './ExamShell';
 import { TeacherMarks } from './TeacherMarks';
@@ -148,9 +152,7 @@ export const WritingCard: React.FC<{ review: ExamReview; children: React.ReactNo
           </details>
           {words > 0 ? (
             <>
-              <p lang="en" className="[overflow-wrap:anywhere] whitespace-pre-line">
-                {text}
-              </p>
+              <TextWithErrors text={text} marks={review.ai?.marks} />
               <p className="text-ink-2">
                 <b className="font-semibold text-ink tabular-nums">{words}</b> {t('exam.wordsOf', { range: WRITING_WORDS[paper.level] })}
               </p>
@@ -238,6 +240,7 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
   const [review, setReview] = useState(first);
   const [busy, setBusy] = useState(false);
   const { markSignedOut, refreshClass } = useUser();
+  const { refresh } = useProgress();
   /** The answer whose point was not saved. */
   const [failed, setFailed] = useState<string | null>(null);
   const signedOut = (e: unknown) => e instanceof ApiError && e.status === 401 && markSignedOut();
@@ -248,6 +251,14 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
     // The points of the class are on the teacher's other pages too.
     if (learner) void refreshClass();
   };
+
+  const ai = useAiMarks(review, set, signedOut);
+  const marks = review.ai?.marks;
+  const pointsKnown = result.percent !== null;
+  useEffect(() => {
+    // The points of the text come while the page is open: the home page and the homework count them too.
+    if (marks && pointsKnown) void refresh();
+  }, [marks, pointsKnown, refresh]);
 
   const credit = async (item: string, on: boolean) => {
     setBusy(true);
@@ -284,6 +295,22 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
   // The points on this page may have changed since the list was read.
   const same = attempts.filter((a) => a.paperId === attempt.paperId).map((a) => (a.id === attempt.id ? { ...a, points: result.points, max: result.max } : a));
   const waits = result.percent === null;
+  const { points: aiPoints, id: aiId, reported } = review.ai ?? {};
+  const aiMarks = marks && aiPoints && aiId && paper.writing.level === 'P' && (
+    <>
+      {/* Beside the teacher's points these have a sum of their own. */}
+      <AiMarks marks={marks} points={aiPoints} bullets={paper.writing.bullets} total={!!learner || review.teacherPoints !== null} />
+      {!learner && <ReportMarks key={aiId} id={aiId} reported={reported} />}
+    </>
+  );
+  const askFirst = review.aiOpen && !review.ai && (
+    <div className="grid justify-items-start gap-2 text-base leading-6">
+      <Button variant="secondary" onClick={ai.ask}>
+        {t('ai.ask')}
+      </Button>
+      <p className="text-ink-2">{t('ai.notice')}</p>
+    </div>
+  );
   const teacher = review.teacherPoints !== null;
   const handedIn = attempt.submittedAt ?? attempt.endsAt;
   const date = dayMonth(handedIn, uiLang);
@@ -298,7 +325,9 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
       />
       {same.length > 1 && <Attempts list={same} current={attempt.id} teacherView={!!learner} />}
       <ScoreCard review={review}>
-        {waits && !learner && (
+        {marks && !teacher && <p className="text-base leading-6 text-ink-2">{t('ai.labelShort')}</p>}
+        {waits && ai.working && <p className="text-base leading-6">{t('ai.workingScore')}</p>}
+        {waits && !learner && !ai.working && (
           <>
             <p className="text-base leading-6">{t('exam.markToAdd')}</p>
             <Button variant="secondary" className="justify-self-start" onClick={() => document.getElementById(TEXT)?.scrollIntoView()}>
@@ -336,7 +365,10 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
         {review.words === 0 ? (
           <p className="text-base leading-6">{t(learner ? 'exam.noTextHanded' : 'exam.noTextPoints')}</p>
         ) : learner ? (
-          <TeacherMarks review={review} onSave={grade} />
+          <>
+            <TeacherMarks review={review} onSave={grade} />
+            {aiMarks}
+          </>
         ) : teacher ? (
           <>
             <Criteria review={review} title={t('exam.teacherMark')} />
@@ -346,16 +378,25 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
                 <p className="text-base leading-6 whitespace-pre-wrap">{review.teacherComment}</p>
               </div>
             )}
+            {aiMarks}
           </>
+        ) : aiMarks ? (
+          aiMarks
+        ) : ai.working ? (
+          <AiWorking />
         ) : review.check && !marking ? (
           <>
+            {review.ai?.state === 'failed' && <AiFailed tooMany={ai.tooMany} onAgain={review.aiOpen ? ai.ask : undefined} />}
             <Criteria review={review} title={t('exam.ownMark')} />
             <Button variant="secondary" className="justify-self-start" onClick={() => setMarking(true)}>
               {t('exam.changeMark')}
             </Button>
+            {askFirst}
           </>
         ) : (
           <>
+            {review.ai?.state === 'failed' && <AiFailed tooMany={ai.tooMany} onAgain={review.aiOpen ? ai.ask : undefined} />}
+            {askFirst}
             <div>
               <h4 className="text-xl leading-7 font-semibold">{t('exam.markText')}</h4>
               <p className="mt-1 text-base leading-6 text-ink-2">{t('exam.markHow')}</p>

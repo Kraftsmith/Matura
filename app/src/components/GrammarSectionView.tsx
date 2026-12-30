@@ -18,7 +18,6 @@ interface GrammarSectionViewProps {
   questions: TestQuestion[];
   passages?: TestPassage[];
   moduleTitle: string;
-  onScoreSave?: (score: number) => void;
 }
 
 /** An element of the page, with the folded block of R tasks it sits in opened, so it can be scrolled to (§6.2). */
@@ -34,7 +33,7 @@ const scrollTo = (id: string) => revealed(id)?.scrollIntoView({ behavior: 'smoot
  * One section for grammar: the rules of the module first, then the test that checks them.
  * Rules and tasks are linked both ways through grammarRef.ruleId.
  */
-export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId, focusId, focusTask, rules, questions, passages, moduleTitle, onScoreSave }) => {
+export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId, focusId, focusTask, rules, questions, passages, moduleTitle }) => {
   const { tr, t } = useSettings();
   const sectionRoute = `${moduleId}/gramatyka`;
 
@@ -163,7 +162,7 @@ export const GrammarSectionView: React.FC<GrammarSectionViewProps> = ({ moduleId
               </Button>
             </div>
           </div>
-          <InteractiveTestView moduleId={moduleId} questions={questions} rules={rules} passages={passages} moduleTitle={moduleTitle} onScoreSave={onScoreSave} embedded />
+          <InteractiveTestView moduleId={moduleId} questions={questions} rules={rules} passages={passages} moduleTitle={moduleTitle} embedded />
         </section>
       )}
     </div>

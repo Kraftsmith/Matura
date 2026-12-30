@@ -9,26 +9,24 @@ import { PassageBox, TaskBody } from '../InteractiveTestView';
 import { LevelChip } from '../LevelFilter';
 import { AssignButton } from '../schedule/AssignButton';
 import { KeyTag } from '../ui';
-import { CardTitle, CheckFooter, Columns, Verdict } from './parts';
+import { AnswerFooter, CardTitle, Columns, Verdict, VerdictLine } from './parts';
 
 export interface TestRun {
   moduleId: string;
   /** The tasks the score of the module test is counted from. */
   runTasks: TestQuestion[];
-  onScoreSave: (score: number) => void;
 }
 
 /**
- * Questions of the module test as one exercise of a lesson, checked together. The answers and results are those of the
+ * Questions of the module test as one exercise of a lesson, each checked as it is answered. The answers and results are those of the
  * test, so what was done before the lessons stays done. The exercise is homework as a whole.
  */
-export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExercise }> = ({ moduleId, runTasks, onScoreSave, number, exercise }) => {
+export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExercise }> = ({ moduleId, runTasks, number, exercise }) => {
   const { t } = useSettings();
   const { questions, passage } = exercise;
   const own = exerciseTarget(moduleId, exercise);
-  const { answers, checkedIds, isCorrect, setAnswer, check, tryAgain } = useTestWork(moduleId, runTasks, onScoreSave);
+  const { answers, checkedIds, isCorrect, tallyOf, setAnswer, answer, tryAgain } = useTestWork(moduleId, runTasks);
   const phase: WorkPhase = questions.every((q) => checkedIds[q.id]) ? 'checked' : 'idle';
-  const complete = questions.every((q) => checkedIds[q.id] || answers[q.id]?.trim());
 
   // The questions of one text often share their instruction: it is said once, above them.
   const same = questions.length > 1 && questions.every((q) => q.prompt === questions[0].prompt);
@@ -37,7 +35,7 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
   const shared = same && !plain ? questions[0].prompt : undefined;
 
   const card = (
-    <section id={passage ? undefined : blockAnchor(own)} className="card grid scroll-mt-20 gap-4 p-6">
+    <section id={passage ? undefined : blockAnchor(own)} data-exercise className="card grid scroll-mt-20 gap-4 p-6">
       <div className="grid gap-1">
         <CardTitle action={<AssignButton target={own} />}>{t('unit.exercise', { n: number })}</CardTitle>
         {shared && <p className="text-base leading-6 text-ink-2">{shared}</p>}
@@ -52,7 +50,7 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
               <KeyTag>{q.words ? q.words.join(' / ') : q.targetWord}</KeyTag>
             </div>
           );
-          const body = <TaskBody q={q} answer={answers[q.id] ?? ''} isChecked={checked} isCorrect={checked && isCorrect(q)} onAnswer={(v) => setAnswer(q.id, v)} onEnter={() => complete && check(questions)} />;
+          const body = <TaskBody q={q} answer={answers[q.id] ?? ''} isChecked={checked} isCorrect={checked && isCorrect(q)} onAnswer={(v) => setAnswer(q, v)} onCheck={(v) => answer(q, v)} />;
           return (
             <li key={q.id} id={blockAnchor(target)} className="grid scroll-mt-20 gap-3 py-5 first:pt-0">
               {same || plain ? (
@@ -79,20 +77,12 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
                   <div className="text-base leading-relaxed text-ink">{body}</div>
                 </>
               )}
-              {checked && <Verdict correct={isCorrect(q)} answer={answersToShow(q)} why={q.explanation} />}
+              <VerdictLine>{checked && <Verdict correct={isCorrect(q)} answer={answersToShow(q)} why={q.explanation} />}</VerdictLine>
             </li>
           );
         })}
       </ol>
-      <CheckFooter
-        phase={phase}
-        complete={complete}
-        hint={t('unit.answerAll')}
-        correct={questions.filter(isCorrect).length}
-        total={questions.length}
-        onCheck={() => check(questions)}
-        onReset={() => tryAgain(questions.map((q) => q.id))}
-      />
+      <AnswerFooter tally={tallyOf(questions)} phase={phase} onReset={() => tryAgain(questions.map((q) => q.id))} />
     </section>
   );
 

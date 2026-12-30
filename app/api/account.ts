@@ -5,10 +5,11 @@ import { sendMail } from './_lib/mail.js';
 import { hashPassword, passwordProblem, verifyPassword } from './_lib/password.js';
 import { addHit, clientIp, hitCount } from './_lib/rateLimit.js';
 import { publicTrial } from './_lib/trial/score.js';
-import { trialActions } from './_lib/trial/store.js';
+import { lastTrial, trialActions } from './_lib/trial/store.js';
 
 // POST /api/account?action=change-password|change-email|join|leave, GET /api/account (own data as a file), DELETE /api/account
 // Without a session (the public site's forms, Spec - Landing §10): POST /api/account?action=lead-subscribe|lead-confirm|lead-unsubscribe|contact
+// The latest trial of the account: GET /api/account?resource=trial-last
 // The short trial matura, also without a session: GET /api/account?resource=trial, POST ?action=trial-… (./_lib/trial/store.ts)
 // They share this file because the Hobby plan allows 12 functions and all 12 exist.
 
@@ -219,17 +220,20 @@ export const GET = guarded(async (req) => {
   if (new URL(req.url).searchParams.get('resource') === 'trial') return json(publicTrial());
   const user = await requireUser(req);
   if (!user) return unauthorized();
+  if (new URL(req.url).searchParams.get('resource') === 'trial-last') return json({ last: await lastTrial(user.id) });
   const sql = db();
   const progress = await sql`select module_id, data, updated_at from progress where user_id = ${user.id}`;
   const exams = await sql`
-    select paper_id, started_at, submitted_at, aborted_at, answers, body as text, topic_index, credited, self_check, teacher_points, teacher_comment, teacher_credits
+    select paper_id, started_at, submitted_at, aborted_at, answers, body as text, topic_index, credited, self_check, teacher_points, teacher_comment, teacher_credits,
+      (select jsonb_build_object('status', w.status, 'model', w.model, 'sent_at', w.started_at, 'marks', w.marks) from writing_ai w where w.attempt_id = exam_attempts.id) as ai
     from exam_attempts where user_id = ${user.id} order by started_at`;
+  const checkedTexts = await sql`select task_id, body as text, status, model, started_at as sent_at, marks from writing_ai where user_id = ${user.id} and task_id is not null order by started_at`;
   const oralMarks = await sql`select at, points from oral_marks where student_id = ${user.id} order by at`;
   // Also those made without signing in, under the address of the account: the address is confirmed.
   const trials = await sql`
     select t.created_at, t.answers, t.email, t.consent_at, t.consent_version from trial_results t join users u on u.id = ${user.id}
     where t.user_id = u.id or (t.email = lower(u.email) and u.email_verified_at is not null) order by t.created_at`;
-  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, oralMarks, trials }, 200, {
+  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, checkedTexts, oralMarks, trials }, 200, {
     'content-disposition': 'attachment; filename="matura-english-dane.json"',
   });
 });

@@ -83,7 +83,8 @@ export const useItemResult = () => {
           return { text: t(form === 'One' ? 'work.wordsOne' : form === 'Few' ? 'work.wordsFew' : 'work.words', { n }), tone: 'neutral' };
         }
         if (evidence.kind === 'deck' && evidence.score) return { text: t('hw.mastered', { k: evidence.score.value, n: evidence.score.of ?? 0 }), tone: 'neutral' };
-        if (work?.score) return { text: t('hwp.countOf', { done: work.score.correct, total: work.score.total }), tone: passTone((100 * work.score.correct) / work.score.total) };
+        // Of an exercise not answered to the end there is no result yet: the saved one from an earlier try, or none.
+        if (work?.score && !work.score.partial) return { text: t('hwp.countOf', { done: work.score.correct, total: work.score.total }), tone: passTone((100 * work.score.correct) / work.score.total) };
         if (evidence.at && evidence.score?.unit === 'percent') return { text: `${evidence.score.value}%`, tone: passTone(evidence.score.value) };
         if (evidence.at && evidence.score) return { text: t('hwp.countOf', { done: evidence.score.value, total: evidence.score.of ?? 0 }), tone: 'neutral' };
       }

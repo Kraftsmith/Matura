@@ -34,6 +34,18 @@ describe('the papers', () => {
       expect([p.id, sizes('listening'), sizes('reading'), sizes('language')]).toEqual([p.id, [5, 6, 4], [4, 7, 5, 4], [3, 4, 3, 3]]);
     }
   });
+  it('have the task sizes of the extended paper', () => {
+    for (const p of papers.filter((x) => x.level === 'R')) {
+      const sizes = (part: string) => p.tasks.filter((t) => t.part === part).map((t) => t.items.length);
+      expect([p.id, sizes('listening'), sizes('language')]).toEqual([p.id, [6, 5, 4], [6, 4, 4]]);
+      // The shares of the three reading tasks change from year to year; the sum does not.
+      expect([p.id, sizes('reading').length, sizes('reading').reduce((a, b) => a + b, 0)]).toEqual([p.id, 3, 18]);
+    }
+  });
+  it('repeat nothing of one another', () => {
+    const own = papers.map((p) => ({ id: p.id, runs: new Set([...taskRuns(p), ...strings([p.models, p.writing.level === 'P' ? p.writing.bullets : p.writing.topics]).flatMap(runs)]) }));
+    for (const [i, a] of own.entries()) for (const b of own.slice(i + 1)) expect([a.id, b.id, [...a.runs].filter((r) => b.runs.has(r))]).toEqual([a.id, b.id, []]);
+  });
   it('repeat no text of the modules', () => {
     const course = courseRuns();
     for (const p of papers) {

@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { GrammarRule, TestPassage, TestQuestion } from '../types';
 import { CheckCircle2, XCircle, RotateCcw, BookOpen } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Button, Chip, KeyTag, OptionCard, InlineInput, onRadioGroupKeyDown, radioTabIndex } from './ui';
+import { Button, Chip, KeyTag, OptionCard, onAnswerGroupKeyDown, radioTabIndex } from './ui';
 import { SaveWork } from './SaveWork';
 import { AssignButton } from './schedule/AssignButton';
 import { answersToShow } from '../progressSummary';
 import { useSettings } from '../useSettings';
+import { GRAMMAR_PASS_SCORE } from '../progress-context';
 import { useProgress } from '../useProgress';
 import { useTestWork } from '../useTaskWork';
 import { normalise } from '../text';
@@ -16,7 +17,8 @@ import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
 import { splitByLevel } from '../levelFilter';
 import { FoldedLevel, LevelChip, LevelFilter } from './LevelFilter';
 import { useLevelFilter } from '../useLevelFilter';
-import { SaveOffer } from './SaveOffer';
+import { focusFirstAnswer } from './unit/focus';
+import { AnswerField, AnswerFooter, VerdictLine } from './unit/parts';
 
 interface InteractiveTestViewProps {
   moduleId: string;
@@ -26,36 +28,42 @@ interface InteractiveTestViewProps {
   /** Texts with gaps; their tasks are shown under them. */
   passages?: TestPassage[];
   moduleTitle: string;
-  onScoreSave?: (score: number) => void;
   /** Inside the grammar section: no own page header. */
   embedded?: boolean;
 }
 
-export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ moduleId, questions, rules = [], passages = [], moduleTitle, onScoreSave, embedded = false }) => {
+export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ moduleId, questions, rules = [], passages = [], moduleTitle, embedded = false }) => {
   const { t } = useSettings();
-  const { updateModule } = useProgress();
+  const { getModule, updateModule } = useProgress();
   const [onlyIncorrectFilter, setOnlyIncorrectFilter] = useState(false);
   const [levelFilter, setLevelFilter] = useLevelFilter();
   const hasBothLevels = questions.some((q) => q.level === 'R') && questions.some((q) => q.level !== 'R');
 
   const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
   const runTasks = foldedTasks.length ? mainTasks : questions;
-  const { answers, checkedIds, isCorrect: isQuestionCorrect, setAnswer, check, tryAgain } = useTestWork(moduleId, runTasks, onScoreSave);
+  const { answers, checkedIds, isCorrect: isQuestionCorrect, tallyOf, setAnswer, answer, tryAgain } = useTestWork(moduleId, runTasks);
 
-  const checkAllQuestions = () => {
-    const score = check(runTasks);
-    if (score !== undefined && score >= 80) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-  };
+  // The run's score is saved with its last answer: a good one is celebrated when it is given, not when the page opens.
+  const { test } = getModule(moduleId);
+  const attempts = test?.attempts ?? 0;
+  const last = test?.last ?? 0;
+  const attemptsBefore = useRef<number>(undefined);
+  useEffect(() => {
+    if (attemptsBefore.current === undefined || attempts <= attemptsBefore.current) return;
+    attemptsBefore.current = undefined;
+    if (last >= GRAMMAR_PASS_SCORE) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+  }, [attempts, last]);
 
+  const root = useRef<HTMLDivElement>(null);
   const resetTest = () => {
     updateModule(moduleId, (m) => ({ ...m, testWork: undefined }));
     setOnlyIncorrectFilter(false);
+    focusFirstAnswer(root.current);
   };
 
-  // The score shown is the score the run saves: of the run's tasks.
-  const checkedCount = runTasks.filter((q) => checkedIds[q.id]).length;
-  const correctCount = runTasks.filter((q) => checkedIds[q.id] && isQuestionCorrect(q)).length;
-  const scorePercent = checkedCount > 0 ? Math.round((correctCount / runTasks.length) * 100) : 0;
+  const { answered: checkedCount, correct: correctCount, total } = tallyOf(runTasks);
+  const complete = checkedCount === total;
+  const scorePercent = Math.round((correctCount / total) * 100);
   const wrongCount = questions.filter((q) => checkedIds[q.id] && !isQuestionCorrect(q)).length;
 
   // The exercises of the test, each with a heading: by the rule they check, by their text, the rest last.
@@ -80,7 +88,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
   const visible = (q: TestQuestion) => !onlyIncorrectFilter || (checkedIds[q.id] && !isQuestionCorrect(q));
 
   return (
-    <div className={embedded ? 'grid gap-6' : 'grid gap-8 py-6'}>
+    <div ref={root} className={embedded ? 'grid gap-6' : 'grid gap-8 py-6'}>
       <div className="flex flex-col items-start justify-between gap-6 card p-6 sm:p-8 md:flex-row md:items-center">
         <div>
           {!embedded && (
@@ -99,32 +107,32 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
           <div className="mr-2">
             <div className="text-sm text-ink-2">{t('test.score')}</div>
             <div className="text-2xl leading-8 font-semibold tabular-nums text-ink">
-              {correctCount} / {runTasks.length}
-              <span className={`ml-2 text-base font-normal ${checkedCount > 0 && scorePercent >= 80 ? 'text-success' : 'text-ink-2'}`}>{scorePercent}%</span>
+              {correctCount} / {checkedCount}
+              {complete && <span className={`ml-2 text-base font-normal ${scorePercent >= GRAMMAR_PASS_SCORE ? 'text-success' : 'text-ink-2'}`}>{scorePercent}%</span>}
             </div>
           </div>
-          <Button onClick={checkAllQuestions}>{t('test.checkAll')}</Button>
-          <Button variant="secondary" size="icon" onClick={resetTest} title={t('test.restart')} aria-label={t('test.restart')}>
-            <RotateCcw className="h-5 w-5" />
-          </Button>
+          {complete && (
+            <Button variant="secondary" size="icon" onClick={resetTest} title={t('test.restart')} aria-label={t('test.restart')}>
+              <RotateCcw className="h-5 w-5" />
+            </Button>
+          )}
         </div>
       </div>
 
-      {questions.some((q) => checkedIds[q.id]) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant={!onlyIncorrectFilter ? 'primary' : 'secondary'} onClick={() => setOnlyIncorrectFilter(false)}>
-              {t('test.all')} ({questions.length})
-            </Button>
-            <Button size="sm" variant={onlyIncorrectFilter ? 'primary' : 'secondary'} onClick={() => setOnlyIncorrectFilter(true)}>
-              {t('test.onlyWrong')} ({wrongCount})
-            </Button>
-          </div>
-          <span className="text-ink-2">
-            {t('test.checked')}: {checkedCount} / {runTasks.length}
-          </span>
+      {/* Always here: appearing with the first answer it would push the questions down. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant={!onlyIncorrectFilter ? 'primary' : 'secondary'} onClick={() => setOnlyIncorrectFilter(false)}>
+            {t('test.all')} ({questions.length})
+          </Button>
+          <Button size="sm" variant={onlyIncorrectFilter ? 'primary' : 'secondary'} disabled={!wrongCount && !onlyIncorrectFilter} onClick={() => setOnlyIncorrectFilter(true)}>
+            {t('test.onlyWrong')} ({wrongCount})
+          </Button>
         </div>
-      )}
+        <span className="text-ink-2">
+          {t('test.checked')}: {checkedCount} / {runTasks.length}
+        </span>
+      </div>
 
       {hasBothLevels && <LevelFilter value={levelFilter} onChange={setLevelFilter} />}
 
@@ -138,7 +146,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
         const shown = g.questions.filter(visible);
         if (shown.length === 0) return null;
         return (
-          <section key={g.id} id={taskAnchor(g.id)} className="grid gap-4 scroll-mt-24">
+          <section key={g.id} id={taskAnchor(g.id)} data-exercise className="grid gap-4 scroll-mt-24">
             <div id={g.rule && firstOfRule.get(g.rule.id) === g.id ? tasksAnchor(g.rule.id) : undefined} className="flex scroll-mt-24 flex-wrap items-center gap-3 border-b border-line pb-2">
               <h3 className="text-lg leading-7 font-semibold text-ink">{titleOf(g)}</h3>
               {hasBothLevels && <LevelChip level={g.level} />}
@@ -212,57 +220,59 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
                         answer={currentAnswer}
                         isChecked={isChecked}
                         isCorrect={isCorrect}
-                        onAnswer={(v) => setAnswer(q.id, v)}
-                        onEnter={() => check([q])}
+                        onAnswer={(v) => setAnswer(q, v)}
+                        onCheck={(v) => {
+                          attemptsBefore.current = attempts;
+                          answer(q, v);
+                        }}
                       />
                     </div>
 
-                    {!isChecked && (
-                      <div className="flex justify-end">
-                        <Button size="sm" variant="secondary" onClick={() => check([q])} disabled={!currentAnswer.trim()}>
-                          {t('test.check')}
-                        </Button>
-                      </div>
-                    )}
-
-                    {isChecked && (
-                      <div className="mt-4 grid gap-2 border-t border-line-soft pt-4 text-sm leading-5">
-                        <p>
-                          <span className="text-ink-2">{t('test.correctAnswer')}: </span>
-                          <span className="font-semibold text-success">{answersToShow(q)}</span>
-                        </p>
-                        <p className="text-ink-2">
-                          <span className="font-semibold text-ink">{t('test.explanation')}: </span>
-                          {q.explanation}
-                        </p>
-                        {q.grammarRef && (
-                          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="inline-flex items-center gap-1.5 text-ink-2">
-                              <BookOpen className="h-4 w-4" />
-                              {t('test.rule')}: {ruleTitle(q)}
-                            </span>
-                            {q.grammarRef.ruleId && (
-                              <button
-                                type="button"
-                                onClick={() => document.getElementById(ruleAnchor(q.grammarRef!.ruleId!))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                                className="cursor-pointer font-semibold text-primary hover:underline"
-                              >
-                                {t('test.seeRule')}
-                              </button>
-                            )}
+                    <VerdictLine>
+                      {isChecked && (
+                        <div className="mt-4 grid gap-2 border-t border-line-soft pt-4 text-sm leading-5">
+                          <p className="sr-only">{t(isCorrect ? 'unit.good' : 'unit.wrong')}</p>
+                          <p>
+                            <span className="text-ink-2">{t('test.correctAnswer')}: </span>
+                            <span className="font-semibold text-success">{answersToShow(q)}</span>
                           </p>
-                        )}
-                        <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => tryAgain([q.id])}>
-                          <RotateCcw className="h-4 w-4" />
-                          {t('srodki.tryAgain')}
-                        </Button>
-                      </div>
-                    )}
+                          <p className="text-ink-2">
+                            <span className="font-semibold text-ink">{t('test.explanation')}: </span>
+                            {q.explanation}
+                          </p>
+                          {q.grammarRef && (
+                            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <span className="inline-flex items-center gap-1.5 text-ink-2">
+                                <BookOpen className="h-4 w-4" />
+                                {t('test.rule')}: {ruleTitle(q)}
+                              </span>
+                              {q.grammarRef.ruleId && (
+                                <button
+                                  type="button"
+                                  onClick={() => document.getElementById(ruleAnchor(q.grammarRef!.ruleId!))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                                  className="cursor-pointer font-semibold text-primary hover:underline"
+                                >
+                                  {t('test.seeRule')}
+                                </button>
+                              )}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </VerdictLine>
                   </div>
                 );
               })}
             </div>
-            <SaveOffer done={g.questions.every((q) => checkedIds[q.id] && answers[q.id]?.trim())} />
+            <AnswerFooter
+              tally={tallyOf(g.questions)}
+              phase={g.questions.every((q) => checkedIds[q.id]) ? 'checked' : 'idle'}
+              onReset={() => {
+                tryAgain(g.questions.map((q) => q.id));
+                // The questions to answer again are not wrong ones any more: the filter would hide them.
+                setOnlyIncorrectFilter(false);
+              }}
+            />
           </section>
         );
       });
@@ -271,22 +281,21 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
 const hasOptions = (q: TestQuestion) => !!q.options?.length;
 
-/** The task itself: options for the closed formats, a gap for the open ones (Spec - Egzamin i luki §10). */
-export const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; isCorrect: boolean; onAnswer: (v: string) => void; onEnter: () => void }> = ({ q, answer, isChecked, isCorrect, onAnswer, onEnter }) => {
+/** The task itself: options for the closed formats, a gap for the open ones (Spec - Egzamin i luki §10). An option is checked when pressed, a gap by Enter or its button. */
+export const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: boolean; isCorrect: boolean; onAnswer: (v: string) => void; onCheck: (v: string) => void }> = ({ q, answer, isChecked, isCorrect, onAnswer, onCheck }) => {
   const { t } = useSettings();
-  const gap = (
-    <InlineInput
-      type="text"
+  const gap = (before?: React.ReactNode, after?: React.ReactNode) => (
+    <AnswerField
+      before={before}
+      after={after}
+      lang="en"
       value={answer}
-      onChange={(e) => onAnswer(e.target.value)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') onEnter();
-      }}
-      disabled={isChecked}
-      placeholder={t('test.placeholder')}
-      aria-label={t('test.answer')}
       state={isChecked ? (isCorrect ? 'correct' : 'wrong') : 'idle'}
+      label={t('test.answer')}
+      placeholder={t('test.placeholder')}
       className="mx-1.5"
+      onChange={onAnswer}
+      onAnswer={onCheck}
     />
   );
   const limit = q.maxWords ? <p className="mt-2 text-sm leading-5 text-ink-2">{t('test.maxWords', { n: q.maxWords, word: t(`plural.word${pluralForm(q.maxWords)}`) })}</p> : null;
@@ -303,14 +312,14 @@ export const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: bo
           )}
           {q.sentenceSuffix}
         </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={q.prompt} onKeyDown={onRadioGroupKeyDown}>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={q.prompt} onKeyDown={onAnswerGroupKeyDown}>
           {q.options!.map((option, i) => {
             const selected = answer === option;
             // The same comparison as the check (isTestAnswerCorrect), so the card and the verdict agree.
             const right = q.correctAnswers.some((a) => normalise(a) === normalise(option));
             const state = !isChecked ? (selected ? 'selected' : 'idle') : right ? 'correct' : selected ? 'wrong' : 'idle';
             return (
-              <OptionCard key={i} letter={String.fromCharCode(65 + i)} state={state} checked={selected} tabIndex={radioTabIndex(selected, i, q.options!.includes(answer))} disabled={isChecked} onSelect={() => onAnswer(option)}>
+              <OptionCard key={i} letter={String.fromCharCode(65 + i)} state={state} checked={selected} tabIndex={radioTabIndex(selected, i, q.options!.includes(answer))} locked={isChecked} onSelect={() => onCheck(option)}>
                 {option}
               </OptionCard>
             );
@@ -330,7 +339,7 @@ export const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: bo
         </ol>
         <div className="flex flex-wrap items-center gap-1">
           <span className="text-sm text-ink-2">{t('test.oneWord')}</span>
-          {gap}
+          {gap()}
         </div>
         {limit}
       </div>
@@ -340,9 +349,7 @@ export const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: bo
   return (
     <div>
       <div className="whitespace-pre-line">
-        <span>{q.sentencePrefix}</span>
-        {gap}
-        <span>{q.sentenceSuffix}</span>
+        {gap(<span>{q.sentencePrefix}</span>, <span>{q.sentenceSuffix}</span>)}
       </div>
       {limit}
     </div>

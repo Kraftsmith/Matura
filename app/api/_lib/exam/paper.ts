@@ -29,6 +29,8 @@ export interface ExamPaper {
   tasks: ExamTask[];
   keys: Record<string, ExamKey>;
   recordings: PaperRecording[];
+  /** Seconds to check the answers before a text is played again and after its second play: they bring the recording to the length of the real one. */
+  pauses?: { again: number; next: number };
   writing: ExamWriting;
   /** One model text, or one for each topic of the extended level. */
   models: string[];
@@ -67,6 +69,8 @@ export const publicPaper = (p: ExamPaper, say = false): PublicPaper => ({
   recording: p.recordings.map(({ task, readingSeconds, texts }) => ({
     task,
     readingSeconds,
+    againSeconds: p.pauses?.again,
+    nextSeconds: p.pauses?.next,
     texts: texts.map(({ label, gapSeconds, lines }, i) => ({
       label,
       gapSeconds,

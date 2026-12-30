@@ -3,7 +3,8 @@ import { ApiError } from '../accountApi';
 import { useNow } from '../useNow';
 import { abortExam } from './api';
 import { addUnsent, dropUnsent, send, unsent, type Unsent } from './outbox';
-import { ExamPlayer, recordingSteps, type RecordingStatus } from './recording';
+import { ExamPlayer, type RecordingStatus } from './recording';
+import { recordingSteps } from './recordingSteps';
 import { dropSpot, keepSpot, readSpot } from './spot';
 import type { AttemptPatch, ExamRun } from './types';
 

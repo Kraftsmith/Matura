@@ -9,6 +9,7 @@ import { useExamRun } from '../../exam/useExamRun';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { countWords } from '../../writing';
+import { setTold } from '../../exam/aiTold';
 import { Button, Dialog } from '../ui';
 import { fieldClass } from '../ui/TextField';
 import { onRadioGroupKeyDown, radioTabIndex } from '../ui/radioGroup';
@@ -42,6 +43,10 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
   const [abortFailed, setAbortFailed] = useState(false);
   const part = PARTS[exam.place] ?? 'listening';
   const words = countWords(text);
+  const told = run.ai && part === 'writing';
+  useEffect(() => {
+    if (told) setTold(id);
+  }, [told, id]);
 
   const missing = useMemo(
     () => PARTS.filter((p) => p !== 'writing').map((p) => ({ part: p, ids: paper.tasks.filter((x) => x.part === p).flatMap((x) => x.items.map((i) => i.id)).filter((i) => !answers[i]?.trim()) })),
@@ -246,6 +251,7 @@ const ExamScreen: React.FC<{ run: ExamRun; loadedAt: number; userId: string }> =
               <p className="mt-2 text-base leading-6 text-ink-2">
                 <b className="font-semibold text-ink tabular-nums">{words}</b> {t('exam.wordsOf', { range: WRITING_WORDS[paper.level] })}
               </p>
+              {run.ai && <p className="mt-2 text-base leading-6 text-ink-2">{t('ai.notice')}</p>}
             </section>
           </div>
         )}

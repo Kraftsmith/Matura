@@ -65,8 +65,8 @@ export const hasGuestWork = (guest: ProgressState | undefined): guest is Progres
       m.review.length > 0 ||
       !!m.test?.best ||
       [m.exercises, m.listening, m.reading, m.testTasks, m.speaking].some((x) => Object.keys(x ?? {}).length > 0) ||
-      Object.values(m.gapWork ?? {}).some((w) => w.best !== undefined || (!w.revealed && typed(w.values))) ||
-      [m.exerciseWork, m.listeningWork, m.readingWork].some((x) => Object.values(x ?? {}).some((w) => !w.revealed && typed(Object.values(w.answers)))) ||
+      Object.values(m.gapWork ?? {}).some((w) => w.best !== undefined || (w.revealed ? !!w.answered?.length : typed(w.values))) ||
+      [m.exerciseWork, m.listeningWork, m.readingWork].some((x) => Object.values(x ?? {}).some((w) => (w.revealed ? !!w.answered?.length : typed(Object.values(w.answers))))) ||
       typed(Object.values(m.testWork?.answers ?? {})) ||
       typed(Object.values(m.pictureNotes ?? {})) ||
       Object.values(essaysOf(m, id)).some((e) => e.text.trim() || e.selfCheck),

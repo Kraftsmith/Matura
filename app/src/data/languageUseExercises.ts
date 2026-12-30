@@ -13,7 +13,7 @@ import { normalise } from '../text.ts';
  * validateLanguageUseExercises() below stops the build on a broken key.
  */
 
-const MATCH = 'Dobierz do zdań 1–5 odpowiednie reakcje a–e.';
+const MATCH = 'Dobierz do zdań 1–5 odpowiednie reakcje A–E.';
 const BANK = 'Uzupełnij zdania wyrazami z ramki.';
 const BANK_EXTRA = 'Uzupełnij zdania wyrazami z ramki. Jeden wyraz został podany dodatkowo i nie pasuje do żadnej luki.';
 const MINI = (n: number) => `Uzupełnij minidialogi 1–${n}. Wybierz spośród podanych opcji brakującą wypowiedź A, B lub C.`;

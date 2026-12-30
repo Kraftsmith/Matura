@@ -45,7 +45,7 @@ describe('section components rendered to HTML without a browser', () => {
   });
 
   it('środki językowe: the tasks, but not their explanations', () => {
-    const html = render(createElement(LanguageUseView, { moduleId: MODULE_ID, exercises, moduleTitle: module.titlePl, onResult: () => {} }));
+    const html = render(createElement(LanguageUseView, { moduleId: MODULE_ID, exercises, moduleTitle: module.titlePl }));
     expect(html).toContain(exercises[0].instruction);
     expect(html).not.toContain(explanationOf());
   });

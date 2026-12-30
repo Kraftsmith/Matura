@@ -1,4 +1,5 @@
-import type { AttemptPatch, AttemptState, WritingCheck, WritingPoints } from '../../../src/exam/types.js';
+import type { AiReview, AttemptPatch, AttemptState, WritingCheck, WritingPoints } from '../../../src/exam/types.js';
+import { toAiReview } from '../ai/store.js';
 import { db } from '../http.js';
 import { EXAM_MINUTES, type ExamPaper } from './paper.js';
 
@@ -30,6 +31,7 @@ export interface Attempt {
   paused: number;
   credited: string[];
   check: WritingCheck | null;
+  ai: AiReview | null;
   teacherPoints: WritingPoints | null;
   teacherComment: string;
   /** Open answers the teacher has ruled on. */
@@ -56,6 +58,7 @@ export const toAttempt = (r: Row): Attempt => ({
   paused: r.paused_seconds as number,
   credited: r.credited as string[],
   check: (r.self_check ?? null) as WritingCheck | null,
+  ai: toAiReview(r.ai, new Date(r.now as string)),
   teacherPoints: (r.teacher_points ?? null) as WritingPoints | null,
   teacherComment: r.teacher_comment as string,
   teacherCredits: r.teacher_credits as Record<string, boolean>,
@@ -68,14 +71,16 @@ export const effectiveCredits = (a: Attempt): string[] => [...new Set([...a.cred
 
 export const loadAttempt = async (id: string): Promise<Attempt | null> => {
   const [row] = await db()`
-    select *, started_at + make_interval(mins => minutes, secs => paused_seconds) as ends_at, now() as now
+    select *, started_at + make_interval(mins => minutes, secs => paused_seconds) as ends_at, now() as now,
+      (select to_jsonb(w) from writing_ai w where w.attempt_id = exam_attempts.id) as ai
     from exam_attempts where id = ${id}`;
   return row ? toAttempt(row) : null;
 };
 
 export const attemptsOf = async (userId: string): Promise<Attempt[]> => {
   const rows = await db()`
-    select *, started_at + make_interval(mins => minutes, secs => paused_seconds) as ends_at, now() as now
+    select *, started_at + make_interval(mins => minutes, secs => paused_seconds) as ends_at, now() as now,
+      (select to_jsonb(w) from writing_ai w where w.attempt_id = exam_attempts.id) as ai
     from exam_attempts where user_id = ${userId} order by started_at, id`;
   return rows.map(toAttempt);
 };

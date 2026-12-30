@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { ExamSetItem, GapFillItem, ListeningSet, ReadingSet, VocabularyText } from '../../types';
 import { vocabularyExercisesByText } from '../../data/vocabularyExercises';
 import { isGapCorrect } from '../../languageUse';
+import { evidenceOf } from '../../listeningCheck';
 import { useTranscriptEarly } from '../../listeningPrefs';
 import { useExamSetWork, useGapWork } from '../../useTaskWork';
 import { useSettings } from '../../useSettings';
@@ -11,16 +12,16 @@ import { ListeningPlayer, type ListeningMode } from '../listening/ListeningPlaye
 import { Transcript } from '../listening/Transcript';
 import { TextPanel } from '../reading/ReadingSetCard';
 import { ListenButton } from '../speaking/parts';
-import { ContentPicture, InlineInput } from '../ui';
+import { ContentPicture } from '../ui';
 import { Paragraph } from '../VocabularyView';
-import { CardTitle, CheckFooter, Column, Columns, Fold, FoldCard, LetterList, TaskBlock, Verdict } from './parts';
+import { GapWhy } from './GapWhy';
+import { AnswerField, AnswerFooter, CardTitle, Column, Columns, Fold, FoldCard, LetterList, TaskBlock, Verdict, VerdictLine } from './parts';
 
-const GapFill: React.FC<{ moduleId: string; textId: string; items: GapFillItem[]; number: number }> = ({ moduleId, textId, items, number }) => {
+const GapFill: React.FC<{ moduleId: string; text: VocabularyText; items: GapFillItem[]; number: number }> = ({ moduleId, text, items, number }) => {
   const { t } = useSettings();
-  const { values, correct, complete, phase, setValue, check, reset } = useGapWork(moduleId, textId, items);
-  const locked = phase !== 'idle';
+  const { values, phase, tally, isAnswered, isOwn, setValue, answer, reset } = useGapWork(moduleId, text.id, items);
   return (
-    <section className="card grid gap-4 p-6">
+    <section data-exercise className="card grid gap-4 p-6">
       <div className="grid gap-1">
         <CardTitle>{t('unit.exercise', { n: number })}</CardTitle>
         <p className="text-base leading-6 text-ink-2">{t('unit.gapFill')}</p>
@@ -29,34 +30,28 @@ const GapFill: React.FC<{ moduleId: string; textId: string; items: GapFillItem[]
         {items.map((item, i) => {
           const [before, after] = item.sentence.split('___');
           const right = isGapCorrect(item, values[i]);
+          const locked = isAnswered(i);
           return (
             <li key={item.sentence} className="grid gap-1.5 py-3 text-base leading-9 text-ink first:pt-0">
               <p>
                 <span className="mr-1.5 font-semibold tabular-nums">{i + 1}.</span>
-                <span lang="en">{before}</span>
-                <InlineInput
+                <AnswerField
                   lang="en"
+                  before={<span lang="en">{before}</span>}
+                  after={<span lang="en">{after}</span>}
                   value={values[i]}
                   state={!locked ? 'idle' : right ? 'correct' : 'wrong'}
-                  disabled={locked}
-                  aria-label={`${t('vocab.gapLabel')} ${i + 1}`}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  className="mx-1"
-                  onChange={(e) => setValue(i, e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && complete) check();
-                  }}
+                  label={`${t('vocab.gapLabel')} ${i + 1}`}
+                  onChange={(v) => setValue(i, v)}
+                  onAnswer={(v) => answer(i, v)}
                 />
-                <span lang="en">{after}</span>
               </p>
-              {locked && <Verdict correct={right} answer={item.answer} />}
+              <VerdictLine>{locked && <Verdict correct={right} mark={isOwn(i) ? 'answer' : 'key'} answer={item.answer} why={<GapWhy item={item} glossary={text.glossary} />} />}</VerdictLine>
             </li>
           );
         })}
       </ol>
-      <CheckFooter phase={phase} complete={complete} hint={t('unit.fillAll')} correct={correct} total={items.length} onCheck={check} onReset={reset} />
+      <AnswerFooter tally={tally} phase={phase} onReset={reset} />
     </section>
   );
 };
@@ -102,7 +97,7 @@ export const TextBlock: React.FC<{ moduleId: string; text: VocabularyText; numbe
             </Fold>
           </FoldCard>
         </Column>
-        {exercise && <GapFill moduleId={moduleId} textId={text.id} items={exercise.items} number={number} />}
+        {exercise && <GapFill moduleId={moduleId} text={text} items={exercise.items} number={number} />}
       </Columns>
     </TaskBlock>
   );
@@ -113,18 +108,7 @@ type SetWork = ReturnType<typeof useExamSetWork>;
 const Items: React.FC<{ set: ReadingSet | ListeningSet; items: ExamSetItem[]; work: SetWork }> = ({ set, items, work }) => (
   <ol className="grid gap-6">
     {items.map((item) => (
-      <ExamItemRow
-        key={item.id}
-        set={set}
-        item={item}
-        value={work.answers[item.id] ?? ''}
-        phase={work.phase}
-        accepted={work.selfAccepted.includes(item.id)}
-        onChange={(v) => work.setAnswer(item.id, v)}
-        onAccept={() => work.accept(item.id)}
-        showTranslations={false}
-        verdictLine
-      />
+      <ExamItemRow key={item.id} set={set} item={item} work={work} showTranslations={false} />
     ))}
   </ol>
 );
@@ -133,12 +117,11 @@ const Items: React.FC<{ set: ReadingSet | ListeningSet; items: ExamSetItem[]; wo
 export const ReadingBlock: React.FC<{ moduleId: string; set: ReadingSet; number: number }> = ({ moduleId, set, number }) => {
   const { t } = useSettings();
   const work = useExamSetWork(moduleId, 'reading', set);
-  const locked = work.phase !== 'idle';
   return (
     <TaskBlock target={`${moduleId}/czytanie/${set.id}`} title={set.title} instruction={set.instructionPl}>
       <Columns>
         <div lang="en">
-          <TextPanel set={set} texts={set.texts} evidence={locked ? set.items.map((i) => i.evidence) : []} answers={work.answers} className="card p-6" />
+          <TextPanel set={set} texts={set.texts} evidence={evidenceOf(set, work.isAnswered)} answers={work.answers} className="card p-6" />
         </div>
         <Column>
           {set.options && (
@@ -147,10 +130,10 @@ export const ReadingBlock: React.FC<{ moduleId: string; set: ReadingSet; number:
               <LetterList items={set.options} />
             </section>
           )}
-          <section className="card grid gap-5 p-6">
+          <section data-exercise className="card grid gap-5 p-6">
             <CardTitle>{t('unit.exercise', { n: number })}</CardTitle>
             <Items set={set} items={set.items} work={work} />
-            <CheckFooter phase={work.phase} complete={work.complete} hint={t('unit.answerAll')} correct={work.score.correct} total={work.score.total} onCheck={work.check} onReset={work.reset} />
+            <AnswerFooter tally={work.tally} phase={work.phase} onReset={work.reset} />
           </section>
         </Column>
       </Columns>
@@ -158,12 +141,12 @@ export const ReadingBlock: React.FC<{ moduleId: string; set: ReadingSet; number:
   );
 };
 
-/** A listening set: the player and the statements on the left, the answers on the right, the transcript once checked. */
+/** A listening set: the player and the statements on the left, the answers on the right, the transcript after the last answer. */
 export const ListeningBlock: React.FC<{ moduleId: string; set: ListeningSet }> = ({ moduleId, set }) => {
   const { t } = useSettings();
   const work = useExamSetWork(moduleId, 'listening', set);
   const transcriptEarly = useTranscriptEarly();
-  const locked = work.phase !== 'idle';
+  const finished = work.phase === 'checked';
   const [mode, setMode] = useState<ListeningMode>('exam');
   // A new key remounts the player: exam mode plays once per mount.
   const [playerKey, setPlayerKey] = useState(0);
@@ -204,7 +187,7 @@ export const ListeningBlock: React.FC<{ moduleId: string; set: ListeningSet }> =
           )}
         </Column>
         <Column>
-          <section className="card grid gap-5 p-6">
+          <section data-exercise className="card grid gap-5 p-6">
             <CardTitle>{t('unit.answers')}</CardTitle>
             {groupItems(set).map((g) => (
               <div key={g.label ?? 'all'} className="grid gap-4">
@@ -212,13 +195,13 @@ export const ListeningBlock: React.FC<{ moduleId: string; set: ListeningSet }> =
                 <Items set={set} items={g.items} work={work} />
               </div>
             ))}
-            <CheckFooter phase={work.phase} complete={work.complete} hint={t('unit.answerAll')} correct={work.score.correct} total={work.score.total} onCheck={work.check} onReset={reset} />
+            <AnswerFooter tally={work.tally} phase={work.phase} onReset={reset} />
           </section>
-          {(locked || transcriptEarly) && (
+          {(finished || transcriptEarly) && (
             <FoldCard>
               <Fold title={t('unit.transcript')}>
                 <div lang="en">
-                  <Transcript plain recordings={set.recordings} evidence={locked ? set.items.map((i) => i.evidence) : []} current={mode === 'practice' ? current : undefined} />
+                  <Transcript plain recordings={set.recordings} evidence={evidenceOf(set, work.isAnswered)} current={mode === 'practice' ? current : undefined} />
                 </div>
               </Fold>
             </FoldCard>

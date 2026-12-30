@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { GapFillItem, GlossaryEntry as GlossaryEntryData, VocabularyItem, VocabularyText } from '../types';
-import { Volume2, ImageIcon, MessageCircle, Languages, Maximize2, ChevronDown, ChevronUp, PenLine, RotateCcw, Eye, CheckCircle2, ArrowLeft, Plus, Check } from 'lucide-react';
-import { Button, Chip, InlineInput, SectionTitle } from './ui';
+import { Volume2, ImageIcon, MessageCircle, Languages, Maximize2, ChevronDown, ChevronUp, PenLine, Eye, CheckCircle2, ArrowLeft, Plus, Check } from 'lucide-react';
+import { Button, Chip, SectionTitle } from './ui';
 import { ImageLightbox } from './ImageLightbox';
 import { useSettings } from '../useSettings';
 import { vocabularyExercisesByText } from '../data/vocabularyExercises';
@@ -14,28 +14,29 @@ import { LessonBar } from './LessonBar';
 import { SelectionCardBar } from './SelectionCardBar';
 import { speak } from '../speech';
 import { useAddFlashcard, useFlashcardDialog } from '../useAddFlashcard';
-import { SaveOffer } from './SaveOffer';
+import { focusRetry } from './unit/focus';
+import { GapWhy } from './unit/GapWhy';
+import { AnswerField, AnswerFooter, Verdict, VerdictLine } from './unit/parts';
 
-/** Gap-fill sentences under a text: type the key word, check, see the answers, try again. */
-const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFillItem[] }> = ({ moduleId, textId, items }) => {
+/** Gap-fill sentences under a text: type the key word, check it, see the answer and what the word means. */
+const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFillItem[]; glossary: GlossaryEntryData[] }> = ({ moduleId, textId, items, glossary }) => {
   const { t } = useSettings();
-  const { values, correct: correctCount, typed, phase, setValue, check, reset, reveal } = useGapWork(moduleId, textId, items);
-  const checked = phase !== 'idle';
+  const { values, typed, phase, tally, isAnswered, isOwn, setValue, answer, reset, reveal } = useGapWork(moduleId, textId, items);
   const [bankOpen, setBankOpen] = useState(false);
   const wordBank = [...new Set(items.map((item) => item.answer))].sort((a, b) => a.localeCompare(b));
 
   return (
-    <section className="grid gap-3 border-t border-line-soft pt-5" aria-labelledby={`${textId}-practice`}>
+    <section data-exercise className="grid gap-3 border-t border-line-soft pt-5" aria-labelledby={`${textId}-practice`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 id={`${textId}-practice`} className="flex items-center gap-2 text-base leading-6 font-semibold">
           <PenLine className="h-5 w-5 text-primary" />
           {t('vocab.practice')}
         </h4>
         <div className="flex flex-wrap items-center gap-2">
-          {checked && (
-            <Chip tone={correctCount === items.length ? 'success' : 'primary'}>
-              {correctCount === items.length && <CheckCircle2 className="h-4 w-4" />}
-              {correctCount} / {items.length}
+          {phase === 'checked' && (
+            <Chip tone={tally.correct === items.length ? 'success' : 'primary'}>
+              {tally.correct === items.length && <CheckCircle2 className="h-4 w-4" />}
+              {tally.correct} / {items.length}
             </Chip>
           )}
           <AssignButton target={`${moduleId}/slownictwo/${textId}`} />
@@ -47,56 +48,47 @@ const GapFillExercise: React.FC<{ moduleId: string; textId: string; items: GapFi
         {items.map((item, i) => {
           const [before, after] = item.sentence.split('___');
           const correct = isGapCorrect(item, values[i]);
-          const state = !checked ? 'idle' : correct ? 'correct' : 'wrong';
+          const locked = isAnswered(i);
           return (
-            <li key={item.sentence} className="text-base leading-7 text-ink">
-              <span className="mr-1.5 tabular-nums text-ink-3">{i + 1}.</span>
-              {before}
-              <InlineInput
-                value={values[i]}
-                state={state}
-                disabled={checked}
-                aria-label={`${t('vocab.gapLabel')} ${i + 1}`}
-                autoComplete="off"
-                spellCheck={false}
-                className="mx-1 my-0.5 align-baseline"
-                onChange={(e) => setValue(i, e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') check();
-                }}
-              />
-              {after}
-              {checked && !correct && (
-                <span className="ml-2 text-sm font-semibold text-success">
-                  {t('vocab.answer')}: {item.answer}
-                </span>
-              )}
+            <li key={item.sentence} className="grid gap-1 text-base leading-7 text-ink">
+              <p>
+                <span className="mr-1.5 tabular-nums text-ink-3">{i + 1}.</span>
+                <AnswerField
+                  before={before}
+                  after={after}
+                  value={values[i]}
+                  state={!locked ? 'idle' : correct ? 'correct' : 'wrong'}
+                  label={`${t('vocab.gapLabel')} ${i + 1}`}
+                  className="mx-1 my-0.5 align-baseline"
+                  onChange={(v) => setValue(i, v)}
+                  onAnswer={(v) => answer(i, v)}
+                />
+              </p>
+              <VerdictLine>{locked && <Verdict correct={correct} mark={isOwn(i) ? 'answer' : 'key'} answer={item.answer} why={<GapWhy item={item} glossary={glossary} />} />}</VerdictLine>
             </li>
           );
         })}
       </ol>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {checked ? (
-          <Button size="sm" variant="secondary" onClick={reset}>
-            <RotateCcw className="h-4 w-4" />
-            {t('vocab.tryAgain')}
-          </Button>
-        ) : (
-          <Button size="sm" onClick={check}>
-            {t('vocab.check')}
+      <AnswerFooter tally={tally} phase={phase} onReset={reset}>
+        {phase !== 'revealed' && items.some((_, i) => !isAnswered(i) || !values[i].trim()) && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={(e) => {
+              reveal();
+              focusRetry(e.currentTarget);
+            }}
+          >
+            <Eye className="h-4 w-4" />
+            {t('vocab.showAnswers')}
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={reveal} disabled={checked && correctCount === items.length}>
-          <Eye className="h-4 w-4" />
-          {t('vocab.showAnswers')}
-        </Button>
         <Button size="sm" variant={bankOpen ? 'secondary' : 'ghost'} onClick={() => setBankOpen((o) => !o)} aria-pressed={bankOpen}>
           {t('vocab.wordBank')}
         </Button>
         <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
-      </div>
-      <SaveOffer done={phase === 'checked' && typed} />
+      </AnswerFooter>
 
       {bankOpen && (
         <div className="flex flex-wrap gap-1.5">
@@ -281,7 +273,7 @@ const TextCard: React.FC<TextCardProps> = ({ moduleId, text, route, showTranslat
         </section>
 
         {vocabularyExercisesByText[text.id] && (
-          <GapFillExercise moduleId={moduleId} textId={text.id} items={vocabularyExercisesByText[text.id].items} />
+          <GapFillExercise moduleId={moduleId} textId={text.id} items={vocabularyExercisesByText[text.id].items} glossary={text.glossary} />
         )}
 
         <section className="grid gap-2 rounded-lg border border-line border-l-4 border-l-primary bg-surface px-5 py-4">

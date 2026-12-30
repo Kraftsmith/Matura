@@ -387,12 +387,14 @@ export const sets: ListeningSet[] = [
         answer: ['bed'],
         strict: true,
         evidence: 'Always start with the bed.',
+        explanation: { pl: '„Make the bed” znaczy pościelić łóżko. Od tego trzeba zacząć sprzątanie sypialni.', ru: '«Make the bed» — заправить кровать. С этого начинают уборку в спальне.' },
       },
       {
         id: '3',
         prompt: 'Kitchen sink: use salt and ___',
         answer: ['lemon', 'a lemon', 'lemons', 'lemon juice'],
         evidence: 'My grandmother always cleaned her sink with lemon and salt',
+        explanation: { pl: 'W zdaniu do uzupełnienia jest już sól, więc brakuje drugiego składnika: cytryny.', ru: 'Соль в предложении уже есть, не хватает второго средства: лимона.' },
       },
       {
         id: '4',
@@ -407,6 +409,7 @@ export const sets: ListeningSet[] = [
         answer: ['Friday', 'this Friday', 'Friday this week'],
         strict: true,
         evidence: 'Write to us by Friday.',
+        explanation: { pl: '„By Friday” znaczy najpóźniej w piątek.', ru: '«By Friday» — не позднее пятницы.' },
       },
     ],
   },

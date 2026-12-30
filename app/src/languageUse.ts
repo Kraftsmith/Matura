@@ -1,4 +1,4 @@
-import type { GapFillItem, LanguageUseExercise } from './types';
+import type { GapFillItem, GlossaryEntry, LanguageUseExercise, MatchingExercise } from './types';
 import { normalise } from './text';
 
 export const isGapCorrect = (item: GapFillItem, value = ''): boolean => {
@@ -8,6 +8,12 @@ export const isGapCorrect = (item: GapFillItem, value = ''): boolean => {
 
 /** The learner's answers: promptId → replyId (matching), gap index → word (bank), item id → option index (dialogues). */
 export type ExerciseAnswers = Record<string, string>;
+
+const findTerm = (glossary: GlossaryEntry[], term: string) => glossary.find((g) => normalise(g.term) === normalise(term));
+
+/** What the word of a gap means: its entry in the glossary of the text, or the one written for the gap. */
+export const gapMeaning = (item: GapFillItem, glossary: GlossaryEntry[]) =>
+  typeof item.means === 'object' ? item.means : findTerm(glossary, item.means ?? item.answer);
 
 /** One key per scored item of the exercise. */
 export const itemKeys = (ex: LanguageUseExercise): string[] => {
@@ -35,3 +41,7 @@ export const scoreOf = (ex: LanguageUseExercise, answers: ExerciseAnswers) => {
   const correct = keys.filter((k) => isItemCorrect(ex, k, answers[k])).length;
   return { correct, total: keys.length, percent: Math.round((correct / keys.length) * 100) };
 };
+
+/** The replies whose sentence is known from the answered ones. A reply that was a wrong answer is not among them. */
+export const placedReplies = (ex: MatchingExercise, isAnswered: (promptId: string) => boolean): Set<string> =>
+  new Set(ex.prompts.filter((p) => isAnswered(p.id)).map((p) => ex.answers[p.id]));

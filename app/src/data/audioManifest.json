@@ -415,6 +415,334 @@
     "file": "audio/egzamin/exam-p1-3-1-4.mp3",
     "hash": "f2051883b142ea9e"
   },
+  "exam-p2-1-1/0": {
+    "file": "audio/egzamin/exam-p2-1-1-0.mp3",
+    "hash": "3bbb63b517384b2c"
+  },
+  "exam-p2-1-1/1": {
+    "file": "audio/egzamin/exam-p2-1-1-1.mp3",
+    "hash": "ea1260ed577061ed"
+  },
+  "exam-p2-1-1/10": {
+    "file": "audio/egzamin/exam-p2-1-1-10.mp3",
+    "hash": "5d472db85e0e7f5b"
+  },
+  "exam-p2-1-1/11": {
+    "file": "audio/egzamin/exam-p2-1-1-11.mp3",
+    "hash": "7b74186834afc436"
+  },
+  "exam-p2-1-1/2": {
+    "file": "audio/egzamin/exam-p2-1-1-2.mp3",
+    "hash": "6fad9074b4ade437"
+  },
+  "exam-p2-1-1/3": {
+    "file": "audio/egzamin/exam-p2-1-1-3.mp3",
+    "hash": "c32075345b1da0cc"
+  },
+  "exam-p2-1-1/4": {
+    "file": "audio/egzamin/exam-p2-1-1-4.mp3",
+    "hash": "e1351c1b558ad425"
+  },
+  "exam-p2-1-1/5": {
+    "file": "audio/egzamin/exam-p2-1-1-5.mp3",
+    "hash": "858ee89e331a16fc"
+  },
+  "exam-p2-1-1/6": {
+    "file": "audio/egzamin/exam-p2-1-1-6.mp3",
+    "hash": "c371b769cfd508b1"
+  },
+  "exam-p2-1-1/7": {
+    "file": "audio/egzamin/exam-p2-1-1-7.mp3",
+    "hash": "3324e5373a1f2e3b"
+  },
+  "exam-p2-1-1/8": {
+    "file": "audio/egzamin/exam-p2-1-1-8.mp3",
+    "hash": "45ba51b13455f450"
+  },
+  "exam-p2-1-1/9": {
+    "file": "audio/egzamin/exam-p2-1-1-9.mp3",
+    "hash": "f3e6330f1491cfe8"
+  },
+  "exam-p2-2-1/0": {
+    "file": "audio/egzamin/exam-p2-2-1-0.mp3",
+    "hash": "48cfd38ce48b30a7"
+  },
+  "exam-p2-2-1/1": {
+    "file": "audio/egzamin/exam-p2-2-1-1.mp3",
+    "hash": "4d7a5a46be6adfda"
+  },
+  "exam-p2-2-1/2": {
+    "file": "audio/egzamin/exam-p2-2-1-2.mp3",
+    "hash": "f66b69063fb690b3"
+  },
+  "exam-p2-2-1/3": {
+    "file": "audio/egzamin/exam-p2-2-1-3.mp3",
+    "hash": "62fa0017250492fe"
+  },
+  "exam-p2-2-1/4": {
+    "file": "audio/egzamin/exam-p2-2-1-4.mp3",
+    "hash": "e852ecc87de164aa"
+  },
+  "exam-p2-2-1/5": {
+    "file": "audio/egzamin/exam-p2-2-1-5.mp3",
+    "hash": "8cd6c3743215abca"
+  },
+  "exam-p2-2-1/6": {
+    "file": "audio/egzamin/exam-p2-2-1-6.mp3",
+    "hash": "7009133f6c67561d"
+  },
+  "exam-p2-2-1/7": {
+    "file": "audio/egzamin/exam-p2-2-1-7.mp3",
+    "hash": "2cd79f64ba0e505d"
+  },
+  "exam-p2-2-2/0": {
+    "file": "audio/egzamin/exam-p2-2-2-0.mp3",
+    "hash": "caf1ac4c912144be"
+  },
+  "exam-p2-2-3/0": {
+    "file": "audio/egzamin/exam-p2-2-3-0.mp3",
+    "hash": "dda1382238bdcbcb"
+  },
+  "exam-p2-2-4/0": {
+    "file": "audio/egzamin/exam-p2-2-4-0.mp3",
+    "hash": "e748f246e1ebeb8d"
+  },
+  "exam-p2-2-4/1": {
+    "file": "audio/egzamin/exam-p2-2-4-1.mp3",
+    "hash": "b195bd074290be20"
+  },
+  "exam-p2-2-4/2": {
+    "file": "audio/egzamin/exam-p2-2-4-2.mp3",
+    "hash": "12ee5f49ec792834"
+  },
+  "exam-p2-2-4/3": {
+    "file": "audio/egzamin/exam-p2-2-4-3.mp3",
+    "hash": "9a6023f8ac83260a"
+  },
+  "exam-p2-2-4/4": {
+    "file": "audio/egzamin/exam-p2-2-4-4.mp3",
+    "hash": "57eeead9f0680c5b"
+  },
+  "exam-p2-2-4/5": {
+    "file": "audio/egzamin/exam-p2-2-4-5.mp3",
+    "hash": "9cc57168307f1100"
+  },
+  "exam-p2-2-4/6": {
+    "file": "audio/egzamin/exam-p2-2-4-6.mp3",
+    "hash": "ae12c11d6c0d3c51"
+  },
+  "exam-p2-2-4/7": {
+    "file": "audio/egzamin/exam-p2-2-4-7.mp3",
+    "hash": "e93da1624288cafb"
+  },
+  "exam-p2-2-4/8": {
+    "file": "audio/egzamin/exam-p2-2-4-8.mp3",
+    "hash": "fab550a28494b90c"
+  },
+  "exam-p2-2-5/0": {
+    "file": "audio/egzamin/exam-p2-2-5-0.mp3",
+    "hash": "230a0430ca8dd9df"
+  },
+  "exam-p2-2-5/1": {
+    "file": "audio/egzamin/exam-p2-2-5-1.mp3",
+    "hash": "4e82d8d8fd4577ca"
+  },
+  "exam-p2-2-5/2": {
+    "file": "audio/egzamin/exam-p2-2-5-2.mp3",
+    "hash": "2b9a4db5a783ecf3"
+  },
+  "exam-p2-2-5/3": {
+    "file": "audio/egzamin/exam-p2-2-5-3.mp3",
+    "hash": "8fb3ea05d06853a3"
+  },
+  "exam-p2-2-5/4": {
+    "file": "audio/egzamin/exam-p2-2-5-4.mp3",
+    "hash": "79dd9c1524e37b3f"
+  },
+  "exam-p2-2-5/5": {
+    "file": "audio/egzamin/exam-p2-2-5-5.mp3",
+    "hash": "b850bea76194c631"
+  },
+  "exam-p2-2-5/6": {
+    "file": "audio/egzamin/exam-p2-2-5-6.mp3",
+    "hash": "8a3c6060a4447214"
+  },
+  "exam-p2-2-5/7": {
+    "file": "audio/egzamin/exam-p2-2-5-7.mp3",
+    "hash": "d0fd1ff57d00cd22"
+  },
+  "exam-p2-2-5/8": {
+    "file": "audio/egzamin/exam-p2-2-5-8.mp3",
+    "hash": "84919c5c9dbe8fb1"
+  },
+  "exam-p2-2-6/0": {
+    "file": "audio/egzamin/exam-p2-2-6-0.mp3",
+    "hash": "bc022ed9348a37b2"
+  },
+  "exam-p2-3-1/0": {
+    "file": "audio/egzamin/exam-p2-3-1-0.mp3",
+    "hash": "afce94fe70506f70"
+  },
+  "exam-p2-3-1/1": {
+    "file": "audio/egzamin/exam-p2-3-1-1.mp3",
+    "hash": "5d247525ac3f7558"
+  },
+  "exam-p2-3-1/2": {
+    "file": "audio/egzamin/exam-p2-3-1-2.mp3",
+    "hash": "6834ac243d88bd04"
+  },
+  "exam-p2-3-1/3": {
+    "file": "audio/egzamin/exam-p2-3-1-3.mp3",
+    "hash": "deeb4a6b9318499b"
+  },
+  "exam-p2-3-1/4": {
+    "file": "audio/egzamin/exam-p2-3-1-4.mp3",
+    "hash": "bb25559eb7d4bc05"
+  },
+  "exam-p2-3-1/5": {
+    "file": "audio/egzamin/exam-p2-3-1-5.mp3",
+    "hash": "f9dbfdd44c98ae23"
+  },
+  "exam-p3-1-1/0": {
+    "file": "audio/egzamin/exam-p3-1-1-0.mp3",
+    "hash": "009297be562e4dc2"
+  },
+  "exam-p3-1-1/1": {
+    "file": "audio/egzamin/exam-p3-1-1-1.mp3",
+    "hash": "0f6c87891efc4098"
+  },
+  "exam-p3-1-1/2": {
+    "file": "audio/egzamin/exam-p3-1-1-2.mp3",
+    "hash": "29ff5009c8b23149"
+  },
+  "exam-p3-1-1/3": {
+    "file": "audio/egzamin/exam-p3-1-1-3.mp3",
+    "hash": "aab691ee03a71115"
+  },
+  "exam-p3-1-1/4": {
+    "file": "audio/egzamin/exam-p3-1-1-4.mp3",
+    "hash": "2f4f645e21397529"
+  },
+  "exam-p3-2-1/0": {
+    "file": "audio/egzamin/exam-p3-2-1-0.mp3",
+    "hash": "4127866dae6fdde8"
+  },
+  "exam-p3-2-1/1": {
+    "file": "audio/egzamin/exam-p3-2-1-1.mp3",
+    "hash": "9bd69d96063cf251"
+  },
+  "exam-p3-2-1/10": {
+    "file": "audio/egzamin/exam-p3-2-1-10.mp3",
+    "hash": "4b7c7b464979d2d3"
+  },
+  "exam-p3-2-1/11": {
+    "file": "audio/egzamin/exam-p3-2-1-11.mp3",
+    "hash": "d89fc816bbd90fa5"
+  },
+  "exam-p3-2-1/12": {
+    "file": "audio/egzamin/exam-p3-2-1-12.mp3",
+    "hash": "d7a9d7b626d46136"
+  },
+  "exam-p3-2-1/13": {
+    "file": "audio/egzamin/exam-p3-2-1-13.mp3",
+    "hash": "dcebce53bb3f0070"
+  },
+  "exam-p3-2-1/14": {
+    "file": "audio/egzamin/exam-p3-2-1-14.mp3",
+    "hash": "0db8c188a97379cb"
+  },
+  "exam-p3-2-1/15": {
+    "file": "audio/egzamin/exam-p3-2-1-15.mp3",
+    "hash": "8b686dd25a619eac"
+  },
+  "exam-p3-2-1/16": {
+    "file": "audio/egzamin/exam-p3-2-1-16.mp3",
+    "hash": "cef34da286548f9a"
+  },
+  "exam-p3-2-1/17": {
+    "file": "audio/egzamin/exam-p3-2-1-17.mp3",
+    "hash": "3cdb20e543a3d2b1"
+  },
+  "exam-p3-2-1/18": {
+    "file": "audio/egzamin/exam-p3-2-1-18.mp3",
+    "hash": "f047f59a5969e09d"
+  },
+  "exam-p3-2-1/2": {
+    "file": "audio/egzamin/exam-p3-2-1-2.mp3",
+    "hash": "93411a36e5d3dbb7"
+  },
+  "exam-p3-2-1/3": {
+    "file": "audio/egzamin/exam-p3-2-1-3.mp3",
+    "hash": "cfd4c1f7fab95b89"
+  },
+  "exam-p3-2-1/4": {
+    "file": "audio/egzamin/exam-p3-2-1-4.mp3",
+    "hash": "5c2c83b3c48e4acb"
+  },
+  "exam-p3-2-1/5": {
+    "file": "audio/egzamin/exam-p3-2-1-5.mp3",
+    "hash": "b202a87c51ebea88"
+  },
+  "exam-p3-2-1/6": {
+    "file": "audio/egzamin/exam-p3-2-1-6.mp3",
+    "hash": "883387b129e8f2fb"
+  },
+  "exam-p3-2-1/7": {
+    "file": "audio/egzamin/exam-p3-2-1-7.mp3",
+    "hash": "99fb751bd83cfdad"
+  },
+  "exam-p3-2-1/8": {
+    "file": "audio/egzamin/exam-p3-2-1-8.mp3",
+    "hash": "2edc9ed573c4e9a9"
+  },
+  "exam-p3-2-1/9": {
+    "file": "audio/egzamin/exam-p3-2-1-9.mp3",
+    "hash": "59a47386f2f0f3ba"
+  },
+  "exam-p3-2-2/0": {
+    "file": "audio/egzamin/exam-p3-2-2-0.mp3",
+    "hash": "912ef0be1c452421"
+  },
+  "exam-p3-2-2/1": {
+    "file": "audio/egzamin/exam-p3-2-2-1.mp3",
+    "hash": "43e83ad28bdb8c7d"
+  },
+  "exam-p3-2-2/2": {
+    "file": "audio/egzamin/exam-p3-2-2-2.mp3",
+    "hash": "f3e0bc5dd1ccfd04"
+  },
+  "exam-p3-2-2/3": {
+    "file": "audio/egzamin/exam-p3-2-2-3.mp3",
+    "hash": "d72c3553ef5a43fe"
+  },
+  "exam-p3-2-2/4": {
+    "file": "audio/egzamin/exam-p3-2-2-4.mp3",
+    "hash": "bb83e6172a6df223"
+  },
+  "exam-p3-3-1/0": {
+    "file": "audio/egzamin/exam-p3-3-1-0.mp3",
+    "hash": "a96ee612d1690a38"
+  },
+  "exam-p3-3-1/1": {
+    "file": "audio/egzamin/exam-p3-3-1-1.mp3",
+    "hash": "af5726c75e89b93b"
+  },
+  "exam-p3-3-1/2": {
+    "file": "audio/egzamin/exam-p3-3-1-2.mp3",
+    "hash": "4b0230f490fa5fc4"
+  },
+  "exam-p3-3-1/3": {
+    "file": "audio/egzamin/exam-p3-3-1-3.mp3",
+    "hash": "d4c744bb50d7f1ce"
+  },
+  "exam-p3-3-1/4": {
+    "file": "audio/egzamin/exam-p3-3-1-4.mp3",
+    "hash": "d3a60ce792170ea1"
+  },
+  "exam-p3-3-1/5": {
+    "file": "audio/egzamin/exam-p3-3-1-5.mp3",
+    "hash": "ef7794057382fb32"
+  },
   "exam-probna-1-1/0": {
     "file": "audio/egzamin/exam-probna-1-1-0.mp3",
     "hash": "fe3d4305708132ae"
@@ -426,6 +754,258 @@
   "exam-probna-1-1/2": {
     "file": "audio/egzamin/exam-probna-1-1-2.mp3",
     "hash": "16d8f08ab736c528"
+  },
+  "exam-r1-1-1/0": {
+    "file": "audio/egzamin/exam-r1-1-1-0.mp3",
+    "hash": "6e3857a38b68ec19"
+  },
+  "exam-r1-1-1/1": {
+    "file": "audio/egzamin/exam-r1-1-1-1.mp3",
+    "hash": "d860865cc693ffd7"
+  },
+  "exam-r1-1-1/2": {
+    "file": "audio/egzamin/exam-r1-1-1-2.mp3",
+    "hash": "e82a6d08805c3c6c"
+  },
+  "exam-r1-1-1/3": {
+    "file": "audio/egzamin/exam-r1-1-1-3.mp3",
+    "hash": "92a28f74cb650090"
+  },
+  "exam-r1-1-1/4": {
+    "file": "audio/egzamin/exam-r1-1-1-4.mp3",
+    "hash": "f2991b2727c98488"
+  },
+  "exam-r1-1-1/5": {
+    "file": "audio/egzamin/exam-r1-1-1-5.mp3",
+    "hash": "64b225d9007939f3"
+  },
+  "exam-r1-1-1/6": {
+    "file": "audio/egzamin/exam-r1-1-1-6.mp3",
+    "hash": "8d06c8ab67a30a3a"
+  },
+  "exam-r1-1-1/7": {
+    "file": "audio/egzamin/exam-r1-1-1-7.mp3",
+    "hash": "802322e3e2d97066"
+  },
+  "exam-r1-1-1/8": {
+    "file": "audio/egzamin/exam-r1-1-1-8.mp3",
+    "hash": "7f5ef38858d4baa0"
+  },
+  "exam-r1-1-1/9": {
+    "file": "audio/egzamin/exam-r1-1-1-9.mp3",
+    "hash": "71aaceeac6221cbe"
+  },
+  "exam-r1-1-2/0": {
+    "file": "audio/egzamin/exam-r1-1-2-0.mp3",
+    "hash": "6cc995c4e3607d5c"
+  },
+  "exam-r1-1-2/1": {
+    "file": "audio/egzamin/exam-r1-1-2-1.mp3",
+    "hash": "442e2056c7e432b9"
+  },
+  "exam-r1-1-2/2": {
+    "file": "audio/egzamin/exam-r1-1-2-2.mp3",
+    "hash": "4770e7f72dea89dc"
+  },
+  "exam-r1-1-2/3": {
+    "file": "audio/egzamin/exam-r1-1-2-3.mp3",
+    "hash": "c2f0c801e14cd57a"
+  },
+  "exam-r1-1-3/0": {
+    "file": "audio/egzamin/exam-r1-1-3-0.mp3",
+    "hash": "ea3a1e4f7cae2d5b"
+  },
+  "exam-r1-1-3/1": {
+    "file": "audio/egzamin/exam-r1-1-3-1.mp3",
+    "hash": "51bd84f435d21c7a"
+  },
+  "exam-r1-1-3/10": {
+    "file": "audio/egzamin/exam-r1-1-3-10.mp3",
+    "hash": "8329809a34589218"
+  },
+  "exam-r1-1-3/11": {
+    "file": "audio/egzamin/exam-r1-1-3-11.mp3",
+    "hash": "8977c17b4787c0b4"
+  },
+  "exam-r1-1-3/12": {
+    "file": "audio/egzamin/exam-r1-1-3-12.mp3",
+    "hash": "f6ae718a913c1b7c"
+  },
+  "exam-r1-1-3/13": {
+    "file": "audio/egzamin/exam-r1-1-3-13.mp3",
+    "hash": "fc5afb6ee87a070a"
+  },
+  "exam-r1-1-3/14": {
+    "file": "audio/egzamin/exam-r1-1-3-14.mp3",
+    "hash": "e8dc8f2998a6a13d"
+  },
+  "exam-r1-1-3/2": {
+    "file": "audio/egzamin/exam-r1-1-3-2.mp3",
+    "hash": "58c2ce265222948e"
+  },
+  "exam-r1-1-3/3": {
+    "file": "audio/egzamin/exam-r1-1-3-3.mp3",
+    "hash": "7ce9517d38702c40"
+  },
+  "exam-r1-1-3/4": {
+    "file": "audio/egzamin/exam-r1-1-3-4.mp3",
+    "hash": "2968c2fde4289cb5"
+  },
+  "exam-r1-1-3/5": {
+    "file": "audio/egzamin/exam-r1-1-3-5.mp3",
+    "hash": "7a4af8484ed7eaea"
+  },
+  "exam-r1-1-3/6": {
+    "file": "audio/egzamin/exam-r1-1-3-6.mp3",
+    "hash": "26c0efd04a6d7b4c"
+  },
+  "exam-r1-1-3/7": {
+    "file": "audio/egzamin/exam-r1-1-3-7.mp3",
+    "hash": "e9f4986e75e47576"
+  },
+  "exam-r1-1-3/8": {
+    "file": "audio/egzamin/exam-r1-1-3-8.mp3",
+    "hash": "b0a330a1d4c6a3fa"
+  },
+  "exam-r1-1-3/9": {
+    "file": "audio/egzamin/exam-r1-1-3-9.mp3",
+    "hash": "205c90dd6c0c4ba3"
+  },
+  "exam-r1-2-1/0": {
+    "file": "audio/egzamin/exam-r1-2-1-0.mp3",
+    "hash": "eb64feb542ea05d7"
+  },
+  "exam-r1-2-1/1": {
+    "file": "audio/egzamin/exam-r1-2-1-1.mp3",
+    "hash": "49e04e2c7d51b53b"
+  },
+  "exam-r1-2-1/2": {
+    "file": "audio/egzamin/exam-r1-2-1-2.mp3",
+    "hash": "e7bb87f367125b84"
+  },
+  "exam-r1-2-1/3": {
+    "file": "audio/egzamin/exam-r1-2-1-3.mp3",
+    "hash": "9bdd55e21aaf3175"
+  },
+  "exam-r1-2-1/4": {
+    "file": "audio/egzamin/exam-r1-2-1-4.mp3",
+    "hash": "7dc94adeed7f8032"
+  },
+  "exam-r1-3-1/0": {
+    "file": "audio/egzamin/exam-r1-3-1-0.mp3",
+    "hash": "97d8860d1fa5bf0c"
+  },
+  "exam-r1-3-1/1": {
+    "file": "audio/egzamin/exam-r1-3-1-1.mp3",
+    "hash": "9ebe074ddc3f7526"
+  },
+  "exam-r1-3-1/2": {
+    "file": "audio/egzamin/exam-r1-3-1-2.mp3",
+    "hash": "776ef6fa1b00db61"
+  },
+  "exam-r1-3-1/3": {
+    "file": "audio/egzamin/exam-r1-3-1-3.mp3",
+    "hash": "58431cd832c2e7fd"
+  },
+  "exam-r1-3-1/4": {
+    "file": "audio/egzamin/exam-r1-3-1-4.mp3",
+    "hash": "c0fbc3f19d7723f5"
+  },
+  "exam-r1-3-1/5": {
+    "file": "audio/egzamin/exam-r1-3-1-5.mp3",
+    "hash": "df4c055025fd8e38"
+  },
+  "exam-r2-1-1/0": {
+    "file": "audio/egzamin/exam-r2-1-1-0.mp3",
+    "hash": "2f5ecceea09d6f80"
+  },
+  "exam-r2-1-1/1": {
+    "file": "audio/egzamin/exam-r2-1-1-1.mp3",
+    "hash": "78e8c66b332d3c76"
+  },
+  "exam-r2-1-1/10": {
+    "file": "audio/egzamin/exam-r2-1-1-10.mp3",
+    "hash": "fa70d71059badce5"
+  },
+  "exam-r2-1-1/11": {
+    "file": "audio/egzamin/exam-r2-1-1-11.mp3",
+    "hash": "8c66af66ab2ba89e"
+  },
+  "exam-r2-1-1/12": {
+    "file": "audio/egzamin/exam-r2-1-1-12.mp3",
+    "hash": "6035c3ec6f4c71ef"
+  },
+  "exam-r2-1-1/2": {
+    "file": "audio/egzamin/exam-r2-1-1-2.mp3",
+    "hash": "b9ccea2f288e153e"
+  },
+  "exam-r2-1-1/3": {
+    "file": "audio/egzamin/exam-r2-1-1-3.mp3",
+    "hash": "2011fdc82d8d44d3"
+  },
+  "exam-r2-1-1/4": {
+    "file": "audio/egzamin/exam-r2-1-1-4.mp3",
+    "hash": "37d24662dd57c1e6"
+  },
+  "exam-r2-1-1/5": {
+    "file": "audio/egzamin/exam-r2-1-1-5.mp3",
+    "hash": "7b6861f7d1e9e991"
+  },
+  "exam-r2-1-1/6": {
+    "file": "audio/egzamin/exam-r2-1-1-6.mp3",
+    "hash": "e48a51c29d0ef718"
+  },
+  "exam-r2-1-1/7": {
+    "file": "audio/egzamin/exam-r2-1-1-7.mp3",
+    "hash": "4b691941b8bd754e"
+  },
+  "exam-r2-1-1/8": {
+    "file": "audio/egzamin/exam-r2-1-1-8.mp3",
+    "hash": "51576193dc8b9bf5"
+  },
+  "exam-r2-1-1/9": {
+    "file": "audio/egzamin/exam-r2-1-1-9.mp3",
+    "hash": "47356a5680e58ccb"
+  },
+  "exam-r2-2-1/0": {
+    "file": "audio/egzamin/exam-r2-2-1-0.mp3",
+    "hash": "6cdd55dbaaa427b8"
+  },
+  "exam-r2-2-1/1": {
+    "file": "audio/egzamin/exam-r2-2-1-1.mp3",
+    "hash": "f646b705cfb5a05e"
+  },
+  "exam-r2-2-1/2": {
+    "file": "audio/egzamin/exam-r2-2-1-2.mp3",
+    "hash": "c973753846c6edd1"
+  },
+  "exam-r2-2-1/3": {
+    "file": "audio/egzamin/exam-r2-2-1-3.mp3",
+    "hash": "04b668761cc04fc4"
+  },
+  "exam-r2-2-1/4": {
+    "file": "audio/egzamin/exam-r2-2-1-4.mp3",
+    "hash": "31c23f65c62c75da"
+  },
+  "exam-r2-3-1/0": {
+    "file": "audio/egzamin/exam-r2-3-1-0.mp3",
+    "hash": "6cf5d4a7b0668951"
+  },
+  "exam-r2-3-1/1": {
+    "file": "audio/egzamin/exam-r2-3-1-1.mp3",
+    "hash": "2b6a85455f2fcafa"
+  },
+  "exam-r2-3-1/2": {
+    "file": "audio/egzamin/exam-r2-3-1-2.mp3",
+    "hash": "5f465a4bc5f9cf4c"
+  },
+  "exam-r2-3-1/3": {
+    "file": "audio/egzamin/exam-r2-3-1-3.mp3",
+    "hash": "dd3be8e4eed68b05"
+  },
+  "exam-r2-3-1/4": {
+    "file": "audio/egzamin/exam-r2-3-1-4.mp3",
+    "hash": "3b998cb4e94b31a5"
   },
   "kul-sl-1-r1/0": {
     "file": "audio/kultura/kul-sl-1-r1-0.mp3",

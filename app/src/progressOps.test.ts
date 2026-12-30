@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyModuleProgress, emptyProgressState, type ModuleProgress, type ProgressState } from './progress-context';
 import { mergeGuestProgress, opSetCardStatus, withTaskResults } from './progressOps';
 import type { ElementMark, UserFlashcard } from './types';
-import { checkRun } from './useTaskWork';
+import { checkRun } from './itemWork';
 import { allModules } from './data/modulesData';
 import { essaysOf, legacyPromptId } from './writing';
 
@@ -192,7 +192,8 @@ describe('merging guest work into an account, nothing lost', () => {
       { testWork: { answers: { t1: '', t2: 'mine' }, checked: { t1: true }, first: { t1: false } } },
       { testWork: { answers: { t1: 'draft', t2: 'guest', t3: ' ' }, checked: { t2: true, t3: true }, finished: true } },
     );
-    expect(m.testWork).toEqual({ answers: { t1: 'draft', t2: 'mine' }, checked: {}, first: {} });
+    // A checked answer comes before one that is only typed.
+    expect(m.testWork).toEqual({ answers: { t1: 'draft', t2: 'guest' }, checked: { t2: true }, first: {} });
     expect(merge({}, { testWork: { answers: { t1: 'guest' }, checked: { t1: true }, finished: true } }).testWork?.finished).toBe(true);
   });
 
