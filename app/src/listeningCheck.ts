@@ -102,3 +102,15 @@ export const scoreOfSet = (set: ExamSet, answers: SetAnswers, selfAccepted: read
   const total = set.items.length;
   return { correct, total, percent: total ? Math.round((correct / total) * 100) : 0 };
 };
+
+/**
+ * The letters of a matching set whose question is known from the answered ones. A letter that was a wrong answer is not
+ * among them. In a set where one letter answers several questions no letter is ever spent.
+ */
+export const placedLetters = (set: ExamSet, isAnswered: (itemId: string) => boolean): Set<string> => {
+  const key = set.items.map((i) => i.answer as string);
+  return new Set(key.length === new Set(key).size ? set.items.filter((i) => isAnswered(i.id)).map((i) => i.answer as string) : []);
+};
+
+/** The places of the answers that may be marked: those of the answered questions, the others would be told in advance. */
+export const evidenceOf = (set: ExamSet, isAnswered: (itemId: string) => boolean): string[] => set.items.filter((i) => isAnswered(i.id)).map((i) => i.evidence);

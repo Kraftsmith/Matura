@@ -16,8 +16,8 @@ describe('workForItem', () => {
     const s = state({ exerciseWork: { 'czl-sj-1': { answers: { '1': 'c', '2': 'a' }, checked: true, at: '2026-11-02T10:00:00Z' } } });
     const work = workForItem(item('czlowiek/srodki/czl-sj-1'), s);
     expect(work?.answers?.slice(0, 2)).toEqual([
-      { label: 'Thank you very much for your help.', answer: "c. Don't mention it.", correct: true },
-      { label: 'Could you help me for a second?', answer: "a. It's OK, don't worry about it.", correct: false, expected: 'e. With pleasure.' },
+      { label: 'Thank you very much for your help.', answer: "C. Don't mention it.", correct: true },
+      { label: 'Could you help me for a second?', answer: "A. It's OK, don't worry about it.", correct: false, expected: 'E. With pleasure.' },
     ]);
     expect(work?.answers?.slice(2).every((a) => a.answer === '' && a.correct === false && !!a.expected)).toBe(true);
     expect(work?.score).toEqual({ correct: 1, total: 5 });

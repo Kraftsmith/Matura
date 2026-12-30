@@ -212,34 +212,6 @@ export const AnswerField: React.FC<{
   );
 };
 
-/** The end of an exercise: a hint until every question has an answer, then "Sprawdź", then the result and another try. */
-export const CheckFooter: React.FC<{ phase: WorkPhase; complete: boolean; hint: string; correct: number; total: number; onCheck: () => void; onReset: () => void }> = ({ phase, complete, hint, correct, total, onCheck, onReset }) => {
-  const { t } = useSettings();
-  return (
-    <div className="grid gap-4">
-      <div aria-live="polite">
-        {phase === 'idle' && !complete && <p className="text-base leading-6 text-ink-2">{hint}</p>}
-        {phase === 'idle' && complete && <Button onClick={onCheck}>{t('unit.check')}</Button>}
-        {phase !== 'idle' && (
-          <div className="flex flex-wrap items-center gap-3">
-            {phase === 'checked' && (
-              <span className="inline-flex items-center gap-1.5 text-base leading-6 font-semibold text-success">
-                <CheckCircle2 className="h-5 w-5" aria-hidden />
-                {t('unit.done', { n: correct, max: total })}
-              </span>
-            )}
-            <Button variant="ghost" onClick={onReset}>
-              <RotateCcw className="h-4 w-4" aria-hidden />
-              {t('vocab.tryAgain')}
-            </Button>
-          </div>
-        )}
-      </div>
-      <SaveOffer done={phase === 'checked'} />
-    </div>
-  );
-};
-
 /** Sentences, replies or headings to choose from, under their letters. */
 export const LetterList: React.FC<{ items: { id: string; text: string }[]; cardText?: string }> = ({ items, cardText }) => (
   <ol lang="en" className="grid divide-y divide-line-soft">

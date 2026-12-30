@@ -60,6 +60,11 @@ export const withSelfAccepted = (m: ModuleProgress, part: SetPart, set: AnySet, 
   return work.checked ? withSetResult(next, part, set.id, scoreOfSet(set, work.answers, selfAccepted).percent, false, selfAccepted, at) : next;
 };
 
+export const withSetReset = (m: ModuleProgress, part: SetPart, set: AnySet): ModuleProgress => {
+  const { [set.id]: _again, ...rest } = m[workField[part]] ?? {};
+  return { ...m, [workField[part]]: rest };
+};
+
 export const withSetRevealed = (m: ModuleProgress, part: SetPart, set: AnySet, at = now()): ModuleProgress => {
   const work = setWork(m, part, set);
   if (work.revealed) return m;

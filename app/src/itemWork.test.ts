@@ -4,7 +4,7 @@ import { homeworkItemStatus, workForItem } from './homework';
 import { isAnswered, tally } from './answered';
 import * as W from './itemWork';
 import { gapMeaning, itemKeys, placedReplies, solvedAnswers } from './languageUse';
-import { isOpen, solvedAnswers as solvedSet } from './listeningCheck';
+import { evidenceOf, isOpen, placedLetters, solvedAnswers as solvedSet } from './listeningCheck';
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { readingSetsByModule } from './data/reading';
@@ -270,6 +270,34 @@ describe('matching', () => {
     const work = W.withExerciseAnswer(empty, ex, keys[0], wrong, T1).exerciseWork![ex.id];
     expect([...placedReplies(ex, (k) => isAnswered(work, k))]).toEqual([ex.answers[keys[0]]]);
     expect(W.withExerciseReset({ ...empty, exerciseWork: { [ex.id]: work, other: work } }, ex).exerciseWork).toEqual({ other: work });
+  });
+});
+
+describe('a reading or listening set', () => {
+  const [first] = set.items;
+
+  it('marks only the places of the answered questions', () => {
+    const work = W.withSetAnswer(empty, part, set, first.id, 'x', T1)[field]![set.id];
+    expect(evidenceOf(set, (k) => isAnswered(work, k))).toEqual([first.evidence]);
+    expect(evidenceOf(set, (k) => isAnswered(undefined, k))).toEqual([]);
+  });
+
+  it('spends a letter only where each has one question', () => {
+    const item = (id: string, answer: string) => ({ id, answer, evidence: '' });
+    const options = ['a', 'b', 'c'].map((id) => ({ id, text: id }));
+    const only1 = (id: string) => id === '1';
+    expect([...placedLetters({ options, items: [item('1', 'B'), item('2', 'C')] }, only1)]).toEqual(['B']);
+    expect([...placedLetters({ options, items: [item('1', 'B'), item('2', 'B')] }, only1)]).toEqual([]);
+  });
+
+  it('starts again without touching the other sets', () => {
+    const work = W.withSetAnswer(empty, part, set, first.id, 'x', T1)[field]![set.id];
+    expect(W.withSetReset({ ...empty, [field]: { [set.id]: work, other: work } }, part, set)[field]).toEqual({ other: work });
+  });
+
+  it('explains every question', () => {
+    const sets = [...Object.values(readingSetsByModule), ...Object.values(listeningSetsByModule)].flat();
+    expect(sets.flatMap((s) => s.items.filter((i) => !i.explanation?.pl).map((i) => `${s.id}/${i.id}`))).toEqual([]);
   });
 });
 

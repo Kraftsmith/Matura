@@ -1,8 +1,7 @@
 import type { GapFillItem, LanguageUseExercise, ReadingSet, ListeningSet, TestQuestion, WritingPrompt } from './types';
-import type { EssayWork, ListeningWork } from './progress-context';
+import type { EssayWork } from './progress-context';
 import { isGapCorrect, isItemCorrect, itemKeys, scoreOf, type ExerciseAnswers } from './languageUse';
-import { isItemCorrect as isSetItemCorrect, scoreOfSet, type SetAnswers } from './listeningCheck';
-import { withSetResult } from './progressOps';
+import { isItemCorrect as isSetItemCorrect, type SetAnswers } from './listeningCheck';
 import { useEffect } from 'react';
 import { isAnswered, isOwnAnswer, tally, type Tally } from './answered';
 import {
@@ -18,6 +17,7 @@ import {
   withSelfAccepted,
   withSetAnswer,
   withSetDraft,
+  withSetReset,
   withSetRevealed,
   withTestAnswer,
   withTestDraft,
@@ -50,31 +50,19 @@ export const useExamSetWork = (moduleId: string, part: 'reading' | 'listening', 
   const selfAccepted = work?.selfAccepted ?? NO_IDS;
   const typed = hasText(Object.values(answers));
 
-  const save = (patch: Partial<ListeningWork> | undefined, score?: { percent: number; attempt: boolean; selfAccepted?: string[] }) =>
-    updateModule(moduleId, (m) => {
-      const next = { ...m[field] };
-      if (patch) next[set.id] = { ...(next[set.id] ?? { answers: {}, checked: false }), ...patch, at: new Date().toISOString() };
-      else delete next[set.id];
-      const withWork = { ...m, [field]: next };
-      return score ? withSetResult(withWork, part, set.id, score.percent, score.attempt, score.selfAccepted) : withWork;
-    });
-
   return {
     answers,
     selfAccepted,
     typed,
     phase: phaseOf(work),
-    complete: set.items.every((i) => answers[i.id]?.trim()),
-    score: scoreOfSet(set, answers, selfAccepted),
     tally: tally(work, set.items.map((i) => i.id), (id) => isSetItemCorrect(set, set.items.find((i) => i.id === id)!, answers[id], selfAccepted)),
     isAnswered: (itemId: string) => isAnswered(work, itemId),
+    isOwn: (itemId: string) => !!work && isOwnAnswer(work, itemId),
     /** Typed, not checked. */
     setAnswer: (itemId: string, value: string) => updateModule(moduleId, (m) => withSetDraft(m, part, set, itemId, value)),
     /** The learner's answer to one question: checked at once, for good. */
     answer: (itemId: string, value: string) => updateModule(moduleId, (m) => withSetAnswer(m, part, set, itemId, value)),
-    // Pressing the button with nothing answered shows the marks but is not an attempt.
-    check: () => save({ checked: true, selfAccepted: [] }, typed ? { percent: scoreOfSet(set, answers).percent, attempt: true } : undefined),
-    reset: () => save(undefined),
+    reset: () => updateModule(moduleId, (m) => withSetReset(m, part, set)),
     reveal: () => updateModule(moduleId, (m) => withSetRevealed(m, part, set)),
     accept: (itemId: string) => updateModule(moduleId, (m) => withSelfAccepted(m, part, set, itemId)),
   };

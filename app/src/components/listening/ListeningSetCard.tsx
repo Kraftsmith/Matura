@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Eye, FileText, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Eye, FileText } from 'lucide-react';
 import type { ListeningSet } from '../../types';
 import { EXERCISE_PASS_SCORE, type ExerciseResult } from '../../progress-context';
 import { ExamItemRow } from '../exam/ExamItemRow';
 import { listeningRequirementsOf } from '../../data/listening';
+import { evidenceOf } from '../../listeningCheck';
 import { useTranscriptEarly } from '../../listeningPrefs';
 import { useExamSetWork } from '../../useTaskWork';
 import { useSettings } from '../../useSettings';
@@ -13,8 +14,8 @@ import { SaveWork } from '../SaveWork';
 import { groupItems } from './groupItems';
 import { ListeningPlayer, type ListeningMode } from './ListeningPlayer';
 import { Transcript } from './Transcript';
-import { SaveOffer } from '../SaveOffer';
-
+import { focusRetry } from '../unit/focus';
+import { AnswerFooter } from '../unit/parts';
 
 interface ListeningSetCardProps {
   moduleId: string;
@@ -26,13 +27,12 @@ interface ListeningSetCardProps {
   showTranslations: boolean;
 }
 
-/** One listening set: the player, the items, checking, the key and the transcript (Spec - Egzamin i luki §9.2). */
+/** One listening set: the player, the items, each checked on its own, and the transcript after the last answer (Spec - Egzamin i luki §9.2). */
 export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, set, number, route, result, showTranslations }) => {
   const { t } = useSettings();
   const transcriptEarly = useTranscriptEarly();
   const work = useExamSetWork(moduleId, 'listening', set);
-  const { answers, selfAccepted, phase, score, typed, setAnswer, check, reveal, accept } = work;
-  const locked = phase !== 'idle';
+  const { phase } = work;
 
   const [mode, setMode] = useState<ListeningMode>('exam');
   // A new key remounts the player: exam mode plays once per mount.
@@ -41,7 +41,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
   const [current, setCurrent] = useState<{ recordingId: string; line: number }>();
 
   const passed = !!result && result.best >= EXERCISE_PASS_SCORE;
-  const transcriptAllowed = locked || transcriptEarly;
+  const transcriptAllowed = phase !== 'idle' || transcriptEarly;
 
   const reset = () => {
     work.reset();
@@ -56,7 +56,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
   const groups = groupItems(set);
 
   return (
-    <article className="grid gap-5 card p-6 sm:p-8">
+    <article data-exercise className="grid gap-5 card p-6 sm:p-8">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid min-w-0 gap-2">
           <h3 className="text-xl leading-7 font-semibold">
@@ -73,8 +73,8 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {phase === 'checked' ? (
-            <Chip tone={score.percent >= EXERCISE_PASS_SCORE ? 'success' : 'primary'}>
-              {score.correct} / {score.total}
+            <Chip tone={(100 * work.tally.correct) / work.tally.total >= EXERCISE_PASS_SCORE ? 'success' : 'primary'}>
+              {work.tally.correct} / {work.tally.total}
             </Chip>
           ) : (
             result &&
@@ -136,17 +136,7 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
             {g.label && <h4 className="text-base leading-6 font-semibold text-ink-2">{g.label}</h4>}
             <ol className="grid gap-5">
               {g.items.map((item) => (
-                <ExamItemRow
-                  key={item.id}
-                  set={set}
-                  item={item}
-                  value={answers[item.id] ?? ''}
-                  phase={phase}
-                  accepted={selfAccepted.includes(item.id)}
-                  onChange={(v) => setAnswer(item.id, v)}
-                  onAccept={() => accept(item.id)}
-                  showTranslations={showTranslations}
-                />
+                <ExamItemRow key={item.id} set={set} item={item} work={work} showTranslations={showTranslations} />
               ))}
             </ol>
           </div>
@@ -162,29 +152,27 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
         ) : (
           <p className="text-sm leading-5 text-ink-3">{t('listen.transcriptAfter')}</p>
         )}
-        {transcriptAllowed && transcriptOpen && <Transcript recordings={set.recordings} evidence={locked ? set.items.map((i) => i.evidence) : []} current={mode === 'practice' ? current : undefined} />}
+        {transcriptAllowed && transcriptOpen && <Transcript recordings={set.recordings} evidence={evidenceOf(set, work.isAnswered)} current={mode === 'practice' ? current : undefined} />}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-line-soft pt-5">
-        {phase === 'idle' ? (
-          <Button size="sm" onClick={check}>
-            {t('srodki.check')}
-          </Button>
-        ) : (
-          <Button size="sm" variant="secondary" onClick={reset}>
-            <RotateCcw className="h-4 w-4" />
-            {t('srodki.tryAgain')}
-          </Button>
-        )}
-        {phase !== 'revealed' && (
-          <Button size="sm" variant="ghost" onClick={reveal} disabled={phase === 'checked' && score.correct === score.total}>
-            <Eye className="h-4 w-4" />
-            {t('srodki.showAnswers')}
-          </Button>
-        )}
-        <SaveWork active={typed && phase !== 'revealed'} className="ml-auto" />
+      <div className="border-t border-line-soft pt-5">
+        <AnswerFooter tally={work.tally} phase={phase} onReset={reset}>
+          {phase !== 'revealed' && set.items.some((i) => !work.isAnswered(i.id) || !work.answers[i.id]?.trim()) && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={(e) => {
+                work.reveal();
+                focusRetry(e.currentTarget);
+              }}
+            >
+              <Eye className="h-4 w-4" />
+              {t('srodki.showAnswers')}
+            </Button>
+          )}
+          <SaveWork active={work.typed && phase !== 'revealed'} className="ml-auto" />
+        </AnswerFooter>
       </div>
-      <SaveOffer done={phase === 'checked' && typed} />
     </article>
   );
 };

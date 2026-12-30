@@ -83,7 +83,7 @@ export interface LanguageUseWork {
   answers: WorkAnswer[];
 }
 
-const letterOf = (index: number) => String.fromCharCode(97 + index);
+const letterOf = (index: number) => String.fromCharCode(65 + index);
 
 /** The answer with its mark; `key` adds the right answer to a wrong one and keeps the lines left empty in checked work. */
 export const markedAnswer = (label: string, answer: string, correct: boolean | undefined, key?: string): WorkAnswer[] => {
