@@ -1,4 +1,4 @@
-import type { GapFillItem, GlossaryEntry, LanguageUseExercise } from './types';
+import type { GapFillItem, GlossaryEntry, LanguageUseExercise, MatchingExercise } from './types';
 import { normalise } from './text';
 
 export const isGapCorrect = (item: GapFillItem, value = ''): boolean => {
@@ -41,3 +41,7 @@ export const scoreOf = (ex: LanguageUseExercise, answers: ExerciseAnswers) => {
   const correct = keys.filter((k) => isItemCorrect(ex, k, answers[k])).length;
   return { correct, total: keys.length, percent: Math.round((correct / keys.length) * 100) };
 };
+
+/** The replies whose sentence is known from the answered ones. A reply that was a wrong answer is not among them. */
+export const placedReplies = (ex: MatchingExercise, isAnswered: (promptId: string) => boolean): Set<string> =>
+  new Set(ex.prompts.filter((p) => isAnswered(p.id)).map((p) => ex.answers[p.id]));

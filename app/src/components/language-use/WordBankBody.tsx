@@ -20,14 +20,14 @@ export const WordBankBody: React.FC<ExerciseBodyProps<WordBankExercise>> = ({ ex
       .map(([, word]) => normalise(word)),
   );
 
-  const insert = (word: string) => {
+  const insert = (word: string, byKeyboard: boolean) => {
     const open = (i: number) => !isAnswered(String(i));
     const focused = inputs.current.findIndex((el, i) => el === document.activeElement && open(i));
     const target = focused >= 0 ? focused : items.findIndex((_, i) => open(i) && !answers[String(i)]?.trim());
     if (target < 0) return;
     onChange({ ...answers, [String(target)]: word });
-    // The word waits in the gap; Enter checks it.
-    inputs.current[target]?.focus();
+    // The word waits in the gap; Enter checks it. The pressed word is spent, so it cannot keep the focus; a tap leaves it alone, or a phone would open its keyboard.
+    if (byKeyboard) inputs.current[target]?.focus();
   };
 
   return (
@@ -41,7 +41,7 @@ export const WordBankBody: React.FC<ExerciseBodyProps<WordBankExercise>> = ({ ex
               type="button"
               disabled={done || isUsed}
               onMouseDown={(e) => e.preventDefault() /* keeps the focus in the gap */}
-              onClick={() => insert(word)}
+              onClick={(e) => insert(word, e.detail === 0)}
               className={`rounded-full border px-3 py-1 text-base leading-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 isUsed || done ? 'border-line-soft text-ink-3' : 'cursor-pointer border-line bg-surface text-ink hover:border-ink-2'
               }`}

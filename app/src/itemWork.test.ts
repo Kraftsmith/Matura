@@ -3,7 +3,7 @@ import { countGuestWork, hasGuestWork } from './guest/guestWork';
 import { homeworkItemStatus, workForItem } from './homework';
 import { isAnswered, tally } from './answered';
 import * as W from './itemWork';
-import { gapMeaning, itemKeys, solvedAnswers } from './languageUse';
+import { gapMeaning, itemKeys, placedReplies, solvedAnswers } from './languageUse';
 import { isOpen, solvedAnswers as solvedSet } from './listeningCheck';
 import { allModules } from './data/modulesData';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
@@ -260,6 +260,16 @@ describe('work from before, and a guest\'s work', () => {
     const typed = W.withTestDraft(empty, q, 'mine');
     const checked = W.withTestAnswer(empty, q, 'zzz', module.testQuestions, T1);
     for (const [a, g] of [[typed, checked], [checked, typed]]) expect(mergeGuestProgress(state(a), state(g)).modules.czlowiek.testWork).toMatchObject({ answers: { [q.id]: 'zzz' }, checked: { [q.id]: true }, first: { [q.id]: false } });
+  });
+});
+
+describe('matching', () => {
+  it('spends the replies whose sentence is known, not the wrong ones', () => {
+    if (ex.type !== 'matching') throw new Error('not a matching exercise');
+    const wrong = ex.replies.find((r) => r.id !== ex.answers[keys[0]])!.id;
+    const work = W.withExerciseAnswer(empty, ex, keys[0], wrong, T1).exerciseWork![ex.id];
+    expect([...placedReplies(ex, (k) => isAnswered(work, k))]).toEqual([ex.answers[keys[0]]]);
+    expect(W.withExerciseReset({ ...empty, exerciseWork: { [ex.id]: work, other: work } }, ex).exerciseWork).toEqual({ other: work });
   });
 });
 

@@ -5,7 +5,7 @@ import { useSettings } from '../../useSettings';
 import type { Tally } from '../../answered';
 import type { WorkPhase } from '../../useTaskWork';
 import { AssignButton } from '../schedule/AssignButton';
-import { Button, InlineInput, onRadioGroupKeyDown, radioTabIndex } from '../ui';
+import { Button, InlineInput, onAnswerGroupKeyDown, radioTabIndex } from '../ui';
 import { RETRY, focusFirstAnswer } from './focus';
 import { SaveOffer } from '../SaveOffer';
 
@@ -252,8 +252,11 @@ export const LetterList: React.FC<{ items: { id: string; text: string }[]; cardT
   </ol>
 );
 
-/** The answer to a matching question: one letter of the list. */
-export const LetterButtons: React.FC<{ label: string; options: { value: string; text: string }[]; value?: string; right: string; locked: boolean; onPick: (value: string) => void }> = ({ label, options, value, right, locked, onPick }) => {
+/**
+ * The answer to a matching question: one letter of the list, checked when pressed. `taken`: the letters whose place is
+ * known from the questions answered before. A letter that was a wrong answer is not among them, it may fit elsewhere.
+ */
+export const LetterButtons: React.FC<{ label: string; options: { value: string; text: string }[]; value?: string; right: string; locked: boolean; taken: Set<string>; onPick: (value: string) => void }> = ({ label, options, value, right, locked, taken, onPick }) => {
   const anyChosen = options.some((o) => o.value === value);
   const tone = (option: string) => {
     const chosen = option === value;
@@ -261,10 +264,11 @@ export const LetterButtons: React.FC<{ label: string; options: { value: string; 
       if (option === right) return 'border-success bg-success-tint text-success';
       return chosen ? 'border-error bg-error-tint text-error' : 'border-line-soft text-ink-3';
     }
+    if (taken.has(option)) return 'border-line-soft text-ink-3';
     return chosen ? 'cursor-pointer border-primary bg-primary-tint text-primary' : 'cursor-pointer border-line text-ink hover:border-ink-2';
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onRadioGroupKeyDown} className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label={label} onKeyDown={onAnswerGroupKeyDown} className="flex flex-wrap gap-2">
       {options.map((o, i) => (
         <button
           key={o.value}
@@ -273,8 +277,8 @@ export const LetterButtons: React.FC<{ label: string; options: { value: string; 
           aria-checked={o.value === value}
           aria-label={`${String.fromCharCode(65 + i)}. ${o.text}`}
           tabIndex={radioTabIndex(o.value === value, i, anyChosen)}
-          disabled={locked}
-          onClick={() => onPick(o.value)}
+          aria-disabled={locked || taken.has(o.value) || undefined}
+          onClick={locked || taken.has(o.value) ? undefined : () => onPick(o.value)}
           className={`grid h-11 w-11 place-items-center rounded-lg border text-base leading-6 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${tone(o.value)}`}
         >
           {String.fromCharCode(65 + i)}

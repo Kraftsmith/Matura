@@ -78,7 +78,7 @@ export function App() {
   const [oralRunning, setOralRunning] = useState(false);
   const { user, students, classLoaded, markSignedOut } = useUser();
   const { t } = useSettings();
-  const { state: progress, setCardStatus, saveExerciseResult, touchModule } = useProgress();
+  const { state: progress, setCardStatus, touchModule } = useProgress();
   const schedule = useSchedule();
   const now = useNow();
   const isTeacher = user.role === 'teacher';
@@ -445,7 +445,6 @@ export function App() {
               exerciseId={route.item}
               moduleTitle={currentModule.titlePl}
               results={currentProgress?.exercises}
-              onResult={(exerciseId, score) => saveExerciseResult(currentModule.id, exerciseId, score)}
               teacherSignedIn={isTeacher}
             />
           )}

@@ -79,9 +79,6 @@ export const withExerciseResult = (m: ModuleProgress, exerciseId: string, scoreP
   };
 };
 
-export const opSaveExerciseResult = (s: ProgressState, moduleId: string, exerciseId: string, scorePercent: number) =>
-  opUpdateModule(s, moduleId, (m) => withExerciseResult(m, exerciseId, scorePercent));
-
 /** Files the answers of the tasks just checked, each with its own time. A task checked empty was not attempted. */
 export const withTaskResults = (m: ModuleProgress, tasks: { id: string; answer: string; correct: boolean }[], at = new Date().toISOString()): ModuleProgress => {
   const attempted = tasks.filter((x) => x.answer.trim());

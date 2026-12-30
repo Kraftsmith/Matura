@@ -17,11 +17,10 @@ interface LanguageUseViewProps {
   exerciseId?: string;
   moduleTitle: string;
   results?: Record<string, ExerciseResult>;
-  onResult: (exerciseId: string, scorePercent: number) => void;
   teacherSignedIn?: boolean;
 }
 
-export const LanguageUseView: React.FC<LanguageUseViewProps> = ({ moduleId, exercises, exerciseId, moduleTitle, results, onResult, teacherSignedIn }) => {
+export const LanguageUseView: React.FC<LanguageUseViewProps> = ({ moduleId, exercises, exerciseId, moduleTitle, results, teacherSignedIn }) => {
   const { t, translationLang } = useSettings();
   const { lessonStudent, chooseStudent } = useFlashcardDialog();
   const [showTranslations, setShowTranslations] = useState(false);
@@ -41,7 +40,6 @@ export const LanguageUseView: React.FC<LanguageUseViewProps> = ({ moduleId, exer
       number={exercises.indexOf(exercise) + 1}
       route={`${sectionRoute}/${exercise.id}`}
       result={results?.[exercise.id]}
-      onResult={(score) => onResult(exercise.id, score)}
       showTranslations={showTranslations}
     />
   );

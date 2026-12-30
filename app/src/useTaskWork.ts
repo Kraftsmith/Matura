@@ -1,5 +1,5 @@
 import type { GapFillItem, LanguageUseExercise, ReadingSet, ListeningSet, TestQuestion, WritingPrompt } from './types';
-import type { EssayWork, LanguageWork, ListeningWork } from './progress-context';
+import type { EssayWork, ListeningWork } from './progress-context';
 import { isGapCorrect, isItemCorrect, itemKeys, scoreOf, type ExerciseAnswers } from './languageUse';
 import { isItemCorrect as isSetItemCorrect, scoreOfSet, type SetAnswers } from './listeningCheck';
 import { withSetResult } from './progressOps';
@@ -9,6 +9,7 @@ import {
   withRunSettled,
   withExerciseAnswer,
   withExerciseDraft,
+  withExerciseReset,
   withExerciseRevealed,
   withGapAnswer,
   withGapDraft,
@@ -80,20 +81,12 @@ export const useExamSetWork = (moduleId: string, part: 'reading' | 'listening', 
 };
 
 /** An exercise of "Środki językowe". */
-export const useExerciseWork = (moduleId: string, exercise: LanguageUseExercise, onResult: (scorePercent: number) => void) => {
+export const useExerciseWork = (moduleId: string, exercise: LanguageUseExercise) => {
   const { getModule, updateModule } = useProgress();
   const work = getModule(moduleId).exerciseWork?.[exercise.id];
   const answers: ExerciseAnswers = work?.answers ?? NO_ANSWERS;
   const typed = hasText(Object.values(answers));
   const score = scoreOf(exercise, answers);
-
-  const save = (patch: Partial<LanguageWork> | undefined) =>
-    updateModule(moduleId, (m) => {
-      const next = { ...m.exerciseWork };
-      if (patch) next[exercise.id] = { ...(next[exercise.id] ?? { answers: {}, checked: false }), ...patch, at: new Date().toISOString() };
-      else delete next[exercise.id];
-      return { ...m, exerciseWork: next };
-    });
 
   return {
     answers,
@@ -106,12 +99,7 @@ export const useExerciseWork = (moduleId: string, exercise: LanguageUseExercise,
     setAnswers: (next: ExerciseAnswers) => updateModule(moduleId, (m) => withExerciseDraft(m, exercise, next)),
     /** The learner's answer to one question: checked at once, for good. */
     answer: (key: string, value: string) => updateModule(moduleId, (m) => withExerciseAnswer(m, exercise, key, value)),
-    check: () => {
-      save({ checked: true });
-      // Pressing the button on an empty exercise shows the key's marks but is not an attempt.
-      if (typed) onResult(score.percent);
-    },
-    reset: () => save(undefined),
+    reset: () => updateModule(moduleId, (m) => withExerciseReset(m, exercise)),
     reveal: () => updateModule(moduleId, (m) => withExerciseRevealed(m, exercise)),
   };
 };

@@ -109,7 +109,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'He was caught trying to ___ in the maths exam.', answer: 'cheat' },
       { sentence: "I missed two weeks of school and now I can't ___ the rest of the class.", answer: 'keep up with' },
       { sentence: 'You must ___ your essay by Friday at the latest.', answer: 'hand in' },
-      { sentence: 'My parents pay a private ___ to help me with chemistry.', answer: 'tutor' },
+      { sentence: 'My parents pay a private ___ to help me with chemistry.', answer: 'tutor', means: { term: 'tutor', definition: 'a teacher who gives private lessons to one student or a small group', polish: 'korepetytor', russian: 'репетитор' } },
     ],
   },
   'edu-txt-2': {
@@ -176,7 +176,7 @@ export const vocabularyExercisesByText: Record<string, VocabularyExercise> = {
       { sentence: 'Students get a 10% ___ with their student card.', answer: 'discount' },
       { sentence: 'The ___ delivered the parcel while I was at school.', answer: 'courier' },
       { sentence: 'My aunt is a real ___: she never pays the full price for anything.', answer: 'bargain hunter' },
-      { sentence: "Twenty złoty for a bottle of water? That's a ___!", answer: 'rip-off', alternatives: ['rip off'] },
+      { sentence: "Twenty złoty for a bottle of water? That's a ___!", answer: 'rip-off', alternatives: ['rip off'], means: { term: 'rip-off', definition: 'something that costs far more than it is worth (informal)', polish: 'zdzierstwo', russian: 'обдираловка' } },
       { sentence: "Check the ___ before you buy: some shops don't take clothes back.", answer: 'returns policy' },
     ],
   },

@@ -389,7 +389,7 @@ export interface GapFillItem {
   answer: string;
   /** Other spellings or forms that also count as correct. */
   alternatives?: string[];
-  /** What the word means, said once the gap is answered: the glossary term the answer is a form of, or an entry of its own when the glossary has none. Not needed when the answer is a glossary term itself. */
+  /** What the word means, said once the gap is answered: the glossary term the answer is a form of, or an entry of its own when the glossary has none or has another sense. Not needed when the answer is a glossary term itself. */
   means?: string | Pick<GlossaryEntry, 'term' | 'definition' | 'polish' | 'russian'>;
 }
 

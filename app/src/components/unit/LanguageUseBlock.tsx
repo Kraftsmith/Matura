@@ -1,23 +1,17 @@
 import React from 'react';
 import type { LanguageUseExercise, MatchingExercise, MiniDialogueExercise } from '../../types';
-import { itemKeys } from '../../languageUse';
-import { useProgress } from '../../useProgress';
+import { placedReplies } from '../../languageUse';
 import { useSettings } from '../../useSettings';
 import { useExerciseWork } from '../../useTaskWork';
 import { WordBankBody } from '../language-use/WordBankBody';
 import { OptionCard, onAnswerGroupKeyDown, radioTabIndex, type OptionState } from '../ui';
-import { AnswerFooter, CardTitle, CheckFooter, Columns, LetterButtons, LetterList, TaskBlock, Verdict, VerdictLine } from './parts';
+import { AnswerFooter, CardTitle, Columns, LetterButtons, LetterList, TaskBlock, Verdict, VerdictLine } from './parts';
 
 /** An exercise of "Środki językowe" on the page of a lesson. */
 export const LanguageUseBlock: React.FC<{ moduleId: string; exercise: LanguageUseExercise; number: number }> = ({ moduleId, exercise, number }) => {
   const { t } = useSettings();
-  const { saveExerciseResult } = useProgress();
-  const work = useExerciseWork(moduleId, exercise, (score) => saveExerciseResult(moduleId, exercise.id, score));
-  const { answers, phase, score, setAnswers, check, reset } = work;
-  const complete = itemKeys(exercise).every((k) => answers[k]?.trim());
+  const work = useExerciseWork(moduleId, exercise);
   const heading = t('unit.exercise', { n: number });
-  const footer = <CheckFooter phase={phase} complete={complete} hint={t('unit.answerAll')} correct={score.correct} total={score.total} onCheck={check} onReset={reset} />;
-  const body = { answers, locked: phase !== 'idle', setAnswers };
 
   return (
     <TaskBlock
@@ -31,13 +25,13 @@ export const LanguageUseBlock: React.FC<{ moduleId: string; exercise: LanguageUs
             : exercise.instruction
       }
     >
-      {exercise.type === 'matching' && <Matching exercise={exercise} heading={heading} footer={footer} {...body} />}
+      {exercise.type === 'matching' && <Matching exercise={exercise} heading={heading} work={work} />}
       {exercise.type === 'mini-dialogue' && <MiniDialogues exercise={exercise} heading={heading} work={work} />}
       {exercise.type === 'word-bank' && (
         <section data-exercise className="card grid gap-5 p-6">
           <CardTitle>{heading}</CardTitle>
-          <WordBankBody exercise={exercise} answers={answers} phase={phase} onChange={setAnswers} onCheck={check} onAnswer={work.answer} isAnswered={work.isAnswered} isOwn={work.isOwn} showTranslations={false} />
-          <AnswerFooter tally={work.tally} phase={phase} onReset={reset} />
+          <WordBankBody exercise={exercise} answers={work.answers} phase={work.phase} onChange={work.setAnswers} onAnswer={work.answer} isAnswered={work.isAnswered} isOwn={work.isOwn} showTranslations={false} />
+          <AnswerFooter tally={work.tally} phase={work.phase} onReset={work.reset} />
         </section>
       )}
     </TaskBlock>
@@ -47,31 +41,25 @@ export const LanguageUseBlock: React.FC<{ moduleId: string; exercise: LanguageUs
 interface BodyProps<E> {
   exercise: E;
   heading: string;
-  footer: React.ReactNode;
-  answers: Record<string, string>;
-  locked: boolean;
-  setAnswers: (answers: Record<string, string>) => void;
+  work: ReturnType<typeof useExerciseWork>;
 }
 
-const Matching: React.FC<BodyProps<MatchingExercise>> = ({ exercise, heading, footer, answers, locked, setAnswers }) => {
+const Matching: React.FC<BodyProps<MatchingExercise>> = ({ exercise, heading, work: { answers, phase, tally, isAnswered, isOwn, answer, reset } }) => {
   const { t } = useSettings();
   const { prompts, replies } = exercise;
-  /** A reply answers one line, so picking it again moves it. */
-  const pick = (promptId: string, replyId: string) => {
-    const rest = Object.fromEntries(Object.entries(answers).filter(([p, r]) => r !== replyId && p !== promptId));
-    setAnswers(answers[promptId] === replyId ? rest : { ...rest, [promptId]: replyId });
-  };
+  const taken = placedReplies(exercise, isAnswered);
   return (
     <Columns narrowLeft>
       <section className="card grid gap-4 p-6">
         <CardTitle>{t('unit.replies')}</CardTitle>
         <LetterList items={replies} cardText={exercise.id} />
       </section>
-      <section className="card grid gap-4 p-6">
+      <section data-exercise className="card grid gap-4 p-6">
         <CardTitle>{heading}</CardTitle>
         <ol className="grid divide-y divide-line-soft">
           {prompts.map((p, i) => {
             const right = exercise.answers[p.id];
+            const locked = isAnswered(p.id);
             const rightIndex = replies.findIndex((r) => r.id === right);
             return (
               <li key={p.id} className="grid gap-2.5 py-4 first:pt-0">
@@ -81,19 +69,19 @@ const Matching: React.FC<BodyProps<MatchingExercise>> = ({ exercise, heading, fo
                     {p.text}
                   </span>
                 </p>
-                <LetterButtons label={`${t('srodki.chooseReply')} ${i + 1}`} options={replies.map((r) => ({ value: r.id, text: r.text }))} value={answers[p.id]} right={right} locked={locked} onPick={(r) => pick(p.id, r)} />
-                {locked && <Verdict correct={answers[p.id] === right} answer={String.fromCharCode(65 + rightIndex)} why={exercise.explanations?.[p.id]?.pl} />}
+                <LetterButtons label={`${t('srodki.chooseReply')} ${i + 1}`} options={replies.map((r) => ({ value: r.id, text: r.text }))} value={answers[p.id]} right={right} locked={locked} taken={taken} onPick={(r) => answer(p.id, r)} />
+                <VerdictLine>{locked && <Verdict correct={answers[p.id] === right} mark={isOwn(p.id) ? 'answer' : 'key'} answer={String.fromCharCode(65 + rightIndex)} why={exercise.explanations?.[p.id]?.pl} />}</VerdictLine>
               </li>
             );
           })}
         </ol>
-        {footer}
+        <AnswerFooter tally={tally} phase={phase} onReset={reset} />
       </section>
     </Columns>
   );
 };
 
-const MiniDialogues: React.FC<{ exercise: MiniDialogueExercise; heading: string; work: ReturnType<typeof useExerciseWork> }> = ({ exercise, heading, work: { answers, phase, tally, isAnswered, isOwn, answer, reset } }) => (
+const MiniDialogues: React.FC<BodyProps<MiniDialogueExercise>> = ({ exercise, heading, work: { answers, phase, tally, isAnswered, isOwn, answer, reset } }) => (
   <div data-exercise className="grid gap-5">
     <h3 className="text-xl leading-7 font-semibold text-ink">{heading}</h3>
     <ol className="grid items-start gap-5 lg:grid-cols-2">

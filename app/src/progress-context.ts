@@ -159,7 +159,6 @@ export interface ProgressValue {
   /** Saves the signed-in user's work in one module. */
   updateModule: (moduleId: string, fn: (m: ModuleProgress) => ModuleProgress) => void;
   setCardStatus: (moduleId: string, cardId: string, status: CardStatus) => void;
-  saveExerciseResult: (moduleId: string, exerciseId: string, scorePercent: number) => void;
   /** A finished mock oral exam (Spec - Egzamin i luki §7.5). */
   saveOralMock: (result: OralMockResult) => void;
   touchModule: (moduleId: string) => void;

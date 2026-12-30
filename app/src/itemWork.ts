@@ -92,6 +92,11 @@ export const withExerciseAnswer = (m: ModuleProgress, ex: LanguageUseExercise, k
   return checked ? withExerciseResult(next, ex.id, scoreOf(ex, answers).percent, at) : next;
 };
 
+export const withExerciseReset = (m: ModuleProgress, ex: LanguageUseExercise): ModuleProgress => {
+  const { [ex.id]: _again, ...exerciseWork } = m.exerciseWork ?? {};
+  return { ...m, exerciseWork };
+};
+
 export const withExerciseRevealed = (m: ModuleProgress, ex: LanguageUseExercise, at = now()): ModuleProgress => {
   const work = exerciseWork(m, ex);
   if (work.revealed) return m;

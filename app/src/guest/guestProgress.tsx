@@ -7,7 +7,7 @@ import {
   opRemoveCard,
   opReset,
   opRestoreCard,
-  opSaveExerciseResult, opSaveOralMock,
+  opSaveOralMock,
   opSetCardStatus,
   opTouchDeck,
   opTouchModule,
@@ -93,10 +93,6 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
 
   const updateModule = useCallback<ProgressValue['updateModule']>((moduleId, fn) => change(moduleId, (s) => opUpdateModule(s, moduleId, fn)), [change]);
   const setCardStatus = useCallback<ProgressValue['setCardStatus']>((moduleId, cardId, status) => change(moduleId, (s) => opSetCardStatus(s, moduleId, cardId, status)), [change]);
-  const saveExerciseResult = useCallback<ProgressValue['saveExerciseResult']>(
-    (moduleId, exerciseId, score) => change(moduleId, (s) => opSaveExerciseResult(s, moduleId, exerciseId, score)),
-    [change],
-  );
   const saveOralMock = useCallback<ProgressValue['saveOralMock']>((result) => setState((s) => opSaveOralMock(s, result)), []);
   const touchModule = useCallback<ProgressValue['touchModule']>((moduleId) => change(moduleId, (s) => opTouchModule(s, moduleId)), [change]);
   const touchDeck = useCallback<ProgressValue['touchDeck']>((moduleId) => change(moduleId, (s) => opTouchDeck(s, moduleId)), [change]);
@@ -143,7 +139,6 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
       getModuleFor,
       updateModule,
       setCardStatus,
-      saveExerciseResult,
       saveOralMock,
       touchModule,
       touchDeck,
@@ -157,7 +152,7 @@ export const GuestProgressProvider: React.FC<GuestProgressProviderProps> = ({ al
       refresh,
       saveFailed,
     }),
-    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveExerciseResult, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
+    [state, allStates, getModule, getModuleFor, updateModule, setCardStatus, saveOralMock, touchModule, touchDeck, addCard, updateCard, removeCard, restoreCard, moveCard, resetUser, flush, refresh, saveFailed],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
