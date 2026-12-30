@@ -41,7 +41,8 @@ export const ListeningSetCard: React.FC<ListeningSetCardProps> = ({ moduleId, se
   const [current, setCurrent] = useState<{ recordingId: string; line: number }>();
 
   const passed = !!result && result.best >= EXERCISE_PASS_SCORE;
-  const transcriptAllowed = phase !== 'idle' || transcriptEarly;
+  // After the last answer; showing the key is not one.
+  const transcriptAllowed = phase === 'checked' || transcriptEarly;
 
   const reset = () => {
     work.reset();

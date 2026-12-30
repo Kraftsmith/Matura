@@ -166,6 +166,40 @@ const laterOf = <T extends { at: string }>(account: T, guest: T, hasWork: (w: T)
   return guest.at > account.at ? guest : account;
 };
 
+/** An exercise's work with its answers by question; `selfAccepted` only in reading and listening. */
+interface AnsweredWork {
+  answers: Record<string, string>;
+  checked: boolean;
+  revealed?: boolean;
+  answered?: string[];
+  selfAccepted?: string[];
+  at: string;
+}
+
+/**
+ * Two versions of an exercise in one. A finished one stays as it is. Otherwise the one that got further stays and the
+ * other fills the questions it has not answered: with an answer and its mark, or with what was only typed. The two
+ * halves may make a whole: its result is saved by `with…Settled` (itemWork.ts), which knows the questions.
+ */
+const joinAnswers = <T extends AnsweredWork>(account: T, guest: T): T => {
+  const base = furtherOf(account, guest, ownAnswers);
+  if (base.checked && !base.revealed) return base;
+  const other = base === account ? guest : account;
+  const had = base.answered ?? [];
+  const added = (other.answered ?? []).filter((id) => !had.includes(id) && other.answers[id]?.trim());
+  // Behind a shown key there is nothing typed: neither side's key is an answer to fill in, nor a gap to fill.
+  const drafts = base.revealed || other.revealed ? [] : Object.keys(other.answers).filter((id) => !added.includes(id) && !base.answers[id]?.trim() && other.answers[id].trim());
+  if (!added.length && !drafts.length) return base;
+  const selfAccepted = [...(base.selfAccepted ?? []), ...(other.selfAccepted ?? []).filter((id) => added.includes(id))];
+  return {
+    ...base,
+    answers: { ...base.answers, ...Object.fromEntries([...added, ...drafts].map((id) => [id, other.answers[id]])) },
+    ...(added.length ? { answered: [...had, ...added] } : {}),
+    ...(selfAccepted.length ? { selfAccepted } : {}),
+    at: other.at > base.at ? other.at : base.at,
+  };
+};
+
 /** Joins two sets of tasks by id: a task of one side comes as it is, a task of both goes through `pick`. */
 const joinWork = <T>(account: Record<string, T> | undefined, guest: Record<string, T> | undefined, pick: (a: T, g: T) => T): Record<string, T> => {
   const joined: Record<string, T> = { ...guest, ...account };
@@ -190,7 +224,9 @@ const mergeResult = <T extends SetResult>(a: T, g: T): T => {
 
 const mergeGap = (a: GapWork, g: GapWork): GapWork => {
   const bests = [a.best, g.best].filter((b) => b !== undefined);
-  const work = furtherOf(a, g, (w) => (w.revealed ? !!w.answered?.length : typed(w.values)));
+  const byIndex = ({ values, ...w }: GapWork) => ({ ...w, answers: Object.fromEntries(values.map((v, i) => [String(i), v])) });
+  const { answers, ...joined } = joinAnswers(byIndex(a), byIndex(g));
+  const work: GapWork = { ...joined, values: Array.from({ length: Math.max(0, ...Object.keys(answers).map((i) => Number(i) + 1)) }, (_, i) => answers[String(i)] ?? '') };
   // Finished on either side stays finished, whichever answers are kept.
   const doneAt = [gapsDoneAt(a), gapsDoneAt(g)].filter((d) => d !== undefined).sort().at(-1);
   return { ...work, ...(bests.length ? { best: Math.max(...bests) } : {}), ...(doneAt && doneAt !== gapsDoneAt(work) ? { doneAt } : {}) };
@@ -247,11 +283,11 @@ const mergeModule = (moduleId: string, account: ModuleProgress, guest: ModulePro
     mastered: [...account.mastered, ...guest.mastered.filter((id) => !known.has(id))],
     review: [...account.review, ...guest.review.filter((id) => !known.has(id))],
     gapWork: joinWork(account.gapWork, guest.gapWork, mergeGap),
-    exerciseWork: joinWork(account.exerciseWork, guest.exerciseWork, (a, g) => furtherOf(a, g, ownAnswers)),
+    exerciseWork: joinWork(account.exerciseWork, guest.exerciseWork, joinAnswers),
     exercises: joinWork(account.exercises, guest.exercises, mergeResult),
-    listeningWork: joinWork(account.listeningWork, guest.listeningWork, (a, g) => furtherOf(a, g, ownAnswers)),
+    listeningWork: joinWork(account.listeningWork, guest.listeningWork, joinAnswers),
     listening: joinWork(account.listening, guest.listening, mergeResult),
-    readingWork: joinWork(account.readingWork, guest.readingWork, (a, g) => furtherOf(a, g, ownAnswers)),
+    readingWork: joinWork(account.readingWork, guest.readingWork, joinAnswers),
     reading: joinWork(account.reading, guest.reading, mergeResult),
     testTasks: joinWork(account.testTasks, guest.testTasks, mergeTask),
   };
@@ -281,7 +317,7 @@ const mergeCard = (a: UserFlashcard, g: UserFlashcard): UserFlashcard => {
 
 /**
  * The account's progress and the guest's in one. Nothing either side has is dropped: a task only one of them did comes
- * as it is; of two versions of the same task the later one stays, of an exercise the one that got further; where the work has no date the account's stays and
+ * as it is; of two versions of the same task the later one stays, of an exercise the one that got further, with the other's answers to the questions it lacks; where the work has no date the account's stays and
  * the guest's fills the gaps. A card whose front is already in the deck joins that card.
  */
 export const mergeGuestProgress = (account: ProgressState, guest: ProgressState): ProgressState => {

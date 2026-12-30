@@ -3,6 +3,7 @@ import type { EssayWork } from './progress-context';
 import { isGapCorrect, isItemCorrect, itemKeys, scoreOf, type ExerciseAnswers } from './languageUse';
 import { isItemCorrect as isSetItemCorrect, type SetAnswers } from './listeningCheck';
 import { useEffect } from 'react';
+import type { ModuleProgress } from './progress-context';
 import { isAnswered, isOwnAnswer, tally, type Tally } from './answered';
 import {
   withRunSettled,
@@ -10,15 +11,18 @@ import {
   withExerciseDraft,
   withExerciseReset,
   withExerciseRevealed,
+  withExerciseSettled,
   withGapAnswer,
   withGapDraft,
   withGapsReset,
   withGapsRevealed,
+  withGapsSettled,
   withSelfAccepted,
   withSetAnswer,
   withSetDraft,
   withSetReset,
   withSetRevealed,
+  withSetSettled,
   withTestAnswer,
   withTestDraft,
   withTestReset,
@@ -41,6 +45,19 @@ const hasText = (values: string[]) => values.some((v) => v.trim());
 const NO_ANSWERS: Record<string, string> = {};
 const NO_IDS: string[] = [];
 
+/**
+ * Two halves of an exercise, a guest's and the account's, joined into a whole one: nothing is left to answer, its
+ * result is still to be saved. `settle` gives the module back as it was when there is nothing to do.
+ */
+const useSettled = (moduleId: string, settle: (m: ModuleProgress) => ModuleProgress) => {
+  const { getModule, updateModule } = useProgress();
+  const module = getModule(moduleId);
+  const unsettled = settle(module) !== module;
+  useEffect(() => {
+    if (unsettled) updateModule(moduleId, settle);
+  });
+};
+
 /** A reading or listening set in the exam's format. */
 export const useExamSetWork = (moduleId: string, part: 'reading' | 'listening', set: ReadingSet | ListeningSet) => {
   const { getModule, updateModule } = useProgress();
@@ -49,6 +66,7 @@ export const useExamSetWork = (moduleId: string, part: 'reading' | 'listening', 
   const answers: SetAnswers = work?.answers ?? NO_ANSWERS;
   const selfAccepted = work?.selfAccepted ?? NO_IDS;
   const typed = hasText(Object.values(answers));
+  useSettled(moduleId, (m) => withSetSettled(m, part, set));
 
   return {
     answers,
@@ -75,6 +93,7 @@ export const useExerciseWork = (moduleId: string, exercise: LanguageUseExercise)
   const answers: ExerciseAnswers = work?.answers ?? NO_ANSWERS;
   const typed = hasText(Object.values(answers));
   const score = scoreOf(exercise, answers);
+  useSettled(moduleId, (m) => withExerciseSettled(m, exercise));
 
   return {
     answers,
@@ -97,6 +116,7 @@ export const useGapWork = (moduleId: string, textId: string, items: GapFillItem[
   const { getModule, updateModule } = useProgress();
   const saved = getModule(moduleId).gapWork?.[textId];
   const values = items.map((_, i) => saved?.values[i] ?? '');
+  useSettled(moduleId, (m) => withGapsSettled(m, textId, items));
 
   return {
     values,
@@ -125,11 +145,7 @@ export const useTestWork = (moduleId: string, runTasks: TestQuestion[]) => {
   const checkedIds: Record<string, boolean> = work?.checked ?? {};
   const isCorrect = (q: TestQuestion): boolean => isTestAnswerCorrect(q, answers[q.id]);
 
-  // Two halves of a test, a guest's and the account's, joined into a whole one: nothing is left to answer, its score is.
-  const unsettled = withRunSettled(module, runTasks) !== module;
-  useEffect(() => {
-    if (unsettled) updateModule(moduleId, (m) => withRunSettled(m, runTasks));
-  }, [unsettled, moduleId, runTasks, updateModule]);
+  useSettled(moduleId, (m) => withRunSettled(m, runTasks));
 
   return {
     answers,

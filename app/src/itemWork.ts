@@ -45,10 +45,14 @@ export const withSetAnswer = (m: ModuleProgress, part: SetPart, set: AnySet, ite
   const work = setWork(m, part, set);
   if (!value.trim() || isAnswered(work, itemId)) return m;
   const answers = { ...work.answers, [itemId]: value };
-  const answered = [...(work.answered ?? []), itemId];
-  const checked = set.items.every((i) => answered.includes(i.id));
-  const next = withSetWork(m, part, set, { ...work, answers, answered, checked }, at);
-  return checked ? withSetResult(next, part, set.id, scoreOfSet(set, answers, work.selfAccepted).percent, true, work.selfAccepted, at) : next;
+  return withSetSettled(withSetWork(m, part, set, { ...work, answers, answered: [...(work.answered ?? []), itemId] }, at), part, set);
+};
+
+/** Closes a set whose every question has its answer and saves the result: with the last answer, or when a guest's half joins the account's. */
+export const withSetSettled = (m: ModuleProgress, part: SetPart, set: AnySet): ModuleProgress => {
+  const work = setWork(m, part, set);
+  if (work.checked || !set.items.every((i) => isAnswered(work, i.id))) return m;
+  return withSetResult(withSetWork(m, part, set, { ...work, checked: true }, work.at), part, set.id, scoreOfSet(set, work.answers, work.selfAccepted).percent, true, work.selfAccepted, work.at);
 };
 
 /** "Uznaję swoją odpowiedź", right after the question is checked; a finished set gets its result corrected. */
@@ -91,10 +95,14 @@ export const withExerciseAnswer = (m: ModuleProgress, ex: LanguageUseExercise, k
   const work = exerciseWork(m, ex);
   if (!value.trim() || isAnswered(work, key)) return m;
   const answers = { ...work.answers, [key]: value };
-  const answered = [...(work.answered ?? []), key];
-  const checked = itemKeys(ex).every((k) => answered.includes(k));
-  const next = withWork(m, ex, { ...work, answers, answered, checked }, at);
-  return checked ? withExerciseResult(next, ex.id, scoreOf(ex, answers).percent, at) : next;
+  return withExerciseSettled(withWork(m, ex, { ...work, answers, answered: [...(work.answered ?? []), key] }, at), ex);
+};
+
+/** As withSetSettled. */
+export const withExerciseSettled = (m: ModuleProgress, ex: LanguageUseExercise): ModuleProgress => {
+  const work = exerciseWork(m, ex);
+  if (work.checked || !itemKeys(ex).every((k) => isAnswered(work, k))) return m;
+  return withExerciseResult(withWork(m, ex, { ...work, checked: true }, work.at), ex.id, scoreOf(ex, work.answers).percent, work.at);
 };
 
 export const withExerciseReset = (m: ModuleProgress, ex: LanguageUseExercise): ModuleProgress => {
@@ -124,10 +132,15 @@ export const withGapAnswer = (m: ModuleProgress, textId: string, items: GapFillI
   const work = gapWork(m, textId);
   if (!value.trim() || isAnswered(work, String(index))) return m;
   const values = items.map((_, i) => (i === index ? value : (work.values[i] ?? '')));
-  const answered = [...(work.answered ?? []), String(index)];
-  const checked = items.every((_, i) => answered.includes(String(i)));
-  const best = checked ? Math.max(work.best ?? 0, items.filter((item, i) => isGapCorrect(item, values[i])).length) : work.best;
-  return withGaps(m, textId, { ...work, values, answered, checked, ...(best === undefined ? {} : { best }), ...(checked ? { doneAt: at } : {}) }, at);
+  return withGapsSettled(withGaps(m, textId, { ...work, values, answered: [...(work.answered ?? []), String(index)] }, at), textId, items);
+};
+
+/** As withSetSettled. */
+export const withGapsSettled = (m: ModuleProgress, textId: string, items: GapFillItem[]): ModuleProgress => {
+  const work = gapWork(m, textId);
+  if (work.checked || !items.every((_, i) => isAnswered(work, String(i)))) return m;
+  const best = Math.max(work.best ?? 0, items.filter((item, i) => isGapCorrect(item, work.values[i])).length);
+  return withGaps(m, textId, { ...work, checked: true, best, doneAt: work.at }, work.at);
 };
 
 export const withGapsRevealed = (m: ModuleProgress, textId: string, items: GapFillItem[], at = now()): ModuleProgress => {

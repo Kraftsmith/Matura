@@ -229,6 +229,46 @@ describe('work from before, and a guest\'s work', () => {
     expect(mergeGuestProgress(state(shown), state(further)).modules.czlowiek.exerciseWork).toEqual(further.exerciseWork);
   });
 
+  it('joins two started halves: every answer comes with its mark, a question of both keeps one of them', () => {
+    const [k0, k1, k2] = keys;
+    const mine = W.withExerciseAnswer(empty, ex, k0, right[k0], T1);
+    const theirs = W.withExerciseDraft(W.withExerciseAnswer(empty, ex, k1, 'wrong', T2), ex, { [k2]: 'draft' }, T2);
+    for (const [a, g] of [[mine, theirs], [theirs, mine]]) {
+      const work = mergeGuestProgress(state(a), state(g)).modules.czlowiek.exerciseWork![ex.id];
+      expect(work).toMatchObject({ answers: { [k0]: right[k0], [k1]: 'wrong', [k2]: 'draft' }, checked: false, at: T2 });
+      expect([...work.answered!].sort()).toEqual([k0, k1].sort());
+    }
+    const both = W.withExerciseAnswer(W.withExerciseAnswer(empty, ex, k0, 'wrong', T1), ex, k1, right[k1], T1);
+    expect(mergeGuestProgress(state(mine), state(both)).modules.czlowiek.exerciseWork![ex.id].answers).toEqual({ [k0]: 'wrong', [k1]: right[k1] });
+  });
+
+  it('takes no key for an answer when one half had it shown', () => {
+    const shown = W.withExerciseRevealed(W.withExerciseAnswer(empty, ex, keys[0], 'wrong', T1), ex, T3);
+    const other = [1, 2].reduce((x, i) => W.withExerciseAnswer(x, ex, keys[i], 'x', T2), empty);
+    expect(mergeGuestProgress(state(other), state(shown)).modules.czlowiek.exerciseWork![ex.id].answers).toEqual({ [keys[0]]: 'wrong', [keys[1]]: 'x', [keys[2]]: 'x' });
+  });
+
+  it('saves the result of an exercise joined from two halves, once, with the marks of both', () => {
+    const only = (i: number) => (_: unknown, n: number) => n % 2 === i;
+    const merged = (a: ModuleProgress, g: ModuleProgress) => mergeGuestProgress(state(a), state(g)).modules.czlowiek;
+    const half = (i: number, at: string) => keys.filter(only(i)).reduce((x, k) => W.withExerciseAnswer(x, ex, k, right[k], at), empty);
+    const whole = W.withExerciseSettled(merged(half(0, T1), half(1, T2)), ex);
+    expect(whole.exerciseWork?.[ex.id].checked).toBe(true);
+    expect(whole.exercises?.[ex.id]).toMatchObject({ best: 100, attempts: 1, lastAt: T2 });
+    expect(W.withExerciseSettled(whole, ex)).toBe(whole);
+    expect(W.withExerciseSettled(half(0, T1), ex)).toEqual(half(0, T1));
+
+    const gapHalf = (i: number, at: string) => gaps.reduce((x, g, n) => (n % 2 === i ? W.withGapAnswer(x, textId, gaps, n, g.answer, at) : x), empty);
+    expect(W.withGapsSettled(merged(gapHalf(0, T1), gapHalf(1, T2)), textId, gaps).gapWork?.[textId]).toMatchObject({ values: gaps.map((g) => g.answer), checked: true, best: gaps.length, doneAt: T2 });
+
+    const open = set.items.find((i) => isOpen(set, i) && !i.strict)!;
+    const accepted = W.withSelfAccepted(W.withSetAnswer(empty, part, set, open.id, 'zzz', T1), part, set, open.id, T1);
+    const rest = set.items.filter((i) => i !== open).reduce((x, i) => W.withSetAnswer(x, part, set, i.id, solvedSet(set)[i.id], T2), empty);
+    const settled = W.withSetSettled(merged(accepted, rest), part, set);
+    expect(settled[field]?.[set.id]).toMatchObject({ checked: true, selfAccepted: [open.id] });
+    expect(settled[part]?.[set.id]).toMatchObject({ best: 100, attempts: 1 });
+  });
+
   it('keeps the later date a gap-fill was finished on, of old work too', () => {
     const old = { ...empty, gapWork: { [textId]: { values: gaps.map((g) => g.answer), checked: true, best: gaps.length, at: T3 } } };
     const merged = mergeGuestProgress(state(old), state(gapsAll(empty, undefined, T1))).modules.czlowiek;

@@ -145,7 +145,7 @@ export const ListeningBlock: React.FC<{ moduleId: string; set: ListeningSet }> =
   const { t } = useSettings();
   const work = useExamSetWork(moduleId, 'listening', set);
   const transcriptEarly = useTranscriptEarly();
-  const locked = work.phase !== 'idle';
+  const finished = work.phase === 'checked';
   const [mode, setMode] = useState<ListeningMode>('exam');
   // A new key remounts the player: exam mode plays once per mount.
   const [playerKey, setPlayerKey] = useState(0);
@@ -196,7 +196,7 @@ export const ListeningBlock: React.FC<{ moduleId: string; set: ListeningSet }> =
             ))}
             <AnswerFooter tally={work.tally} phase={work.phase} onReset={reset} />
           </section>
-          {(locked || transcriptEarly) && (
+          {(finished || transcriptEarly) && (
             <FoldCard>
               <Fold title={t('unit.transcript')}>
                 <div lang="en">
