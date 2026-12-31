@@ -34,7 +34,7 @@ import { routeOf } from './userRoute';
 export const moduleSections: SectionType[] = ['opis-foto', 'rola', 'material', 'gramatyka', 'slownictwo', 'srodki', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'];
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
-export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura', 'egzamin'];
+export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura', 'egzamin', 'admin'];
 /** 'lekcja' is a page of a module but not a task of the course: it has no homework address and no page on the site. */
 const validSections: SectionType[] = [...moduleSections, 'lekcja', ...standaloneSections];
 export const DEFAULT_MODULE = allModules[0].id;
@@ -114,6 +114,9 @@ export interface Route {
   unitSection?: UnitSection;
 }
 
+/** The admin panel opens for the administrator only; the server decides who that is. */
+export const opensPanel = (section: SectionType, user: { admin?: boolean }) => section === 'admin' && user.admin === true;
+
 export const isStandalone = (s: SectionType) => standaloneSections.includes(s);
 export const isModuleId = (id: string) => allModules.some((m) => m.id === id);
 
@@ -176,6 +179,7 @@ export const parseHash = (hash: string, sees?: boolean): Route => {
     return { moduleId: DEFAULT_MODULE, section: 'egzamin', item: b && isExamItem(b) ? b : undefined };
   }
   if (a === 'matura') return b === OLD_ORAL_MOCK ? { moduleId: DEFAULT_MODULE, section: 'egzamin', item: ORAL_MOCK_ITEM } : { moduleId: DEFAULT_MODULE, section: 'matura' };
+  if (a === 'admin') return { moduleId: DEFAULT_MODULE, section: 'admin' };
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
   if (a === 'profile') return { moduleId: DEFAULT_MODULE, section: 'profile' };
   if (isModuleId(a)) {

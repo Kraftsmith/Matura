@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Menu, Palette, LayoutDashboard, ChevronDown, LogIn, LogOut, Settings, UserRound } from 'lucide-react';
+import { BookOpen, Menu, Palette, LayoutDashboard, ChevronDown, LogIn, LogOut, ChartColumn, Settings, UserRound } from 'lucide-react';
 import type { SectionType } from '../types';
 import { Button } from './ui';
 import { useSettings } from '../useSettings';
@@ -150,6 +150,18 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                   >
                     <UserRound className="h-5 w-5 text-ink-2" />
                     {t('nav.profile')}
+                  </a>
+                )}
+                {user.admin && (
+                  <a
+                    href="#admin"
+                    role="menuitem"
+                    lang="en"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
+                  >
+                    <ChartColumn className="h-5 w-5 text-ink-2" />
+                    Admin panel
                   </a>
                 )}
                 <div className="my-1 border-t border-line-soft" />

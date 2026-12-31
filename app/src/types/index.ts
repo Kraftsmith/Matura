@@ -32,7 +32,9 @@ export type SectionType =
   /** The exam in one place: dates, what passing needs, the exam map, rules (Spec - Egzamin i luki §12). */
   | 'matura'
   /** The mock exams: the papers, an attempt, a result, the oral exam. */
-  | 'egzamin';
+  | 'egzamin'
+  /** The owner's panel (src/admin): the administrator only. */
+  | 'admin';
 
 export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb' | 'idiom' | 'phrasal_verb' | 'phrase';
 

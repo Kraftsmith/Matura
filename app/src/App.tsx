@@ -16,6 +16,7 @@ import { UnitSectionPage } from './components/unit/UnitSectionPage';
 import { learnersHaveUnits } from './data/courseUnits';
 import { hasUnits, placeOf, unitsOf } from './units';
 import { AccountNeeded } from './components/AccountNeeded';
+import { AdminState } from './admin/AdminState';
 import { DashboardView } from './components/DashboardView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { DeckPage, DeckTabActions, FlashcardsHubView, ReviewSession } from './components/FlashcardsHubView';
@@ -54,7 +55,7 @@ import { myHomeworkProgress } from './homework';
 import { useNow } from './useNow';
 import { pictureOf, pictureTarget } from './pictureAnchors';
 import { routeOf } from './userRoute';
-import { DEFAULT_MODULE, ORAL_MOCK_ITEM, PANEL_MODULES_ITEM, REVIEW_ITEM, TEACHER_FILTER_ITEM, defaultSectionOf, isSpeakingSection, isStandalone, pageTargets, parseHash, toHash, type Route } from './routing';
+import { DEFAULT_MODULE, ORAL_MOCK_ITEM, PANEL_MODULES_ITEM, REVIEW_ITEM, TEACHER_FILTER_ITEM, defaultSectionOf, isSpeakingSection, isStandalone, opensPanel, pageTargets, parseHash, toHash, type Route } from './routing';
 
 // Loaded only for the role the server gave: a learner's browser never receives this code.
 const TeacherStudentPage = lazy(() => import('./components/notes/TeacherStudentPage'));
@@ -62,6 +63,9 @@ const TeacherPanelPage = lazy(() => import('./components/teacher/TeacherPanelPag
 const CalendarPage = lazy(() => import('./components/schedule/CalendarPage'));
 const HomeworkListPage = lazy(() => import('./components/teacher/HomeworkListPage'));
 const StudentLessonsPage = lazy(() => import('./components/schedule/StudentLessonsPage'));
+
+/** The administrator's: nobody else's browser receives it. */
+const AdminApp = lazy(() => import('./admin/AdminApp').catch(() => ({ default: () => <AdminState failed onRetry={() => window.location.reload()} /> })));
 
 const ExamHomePage = lazy(() => import('./components/exam/ExamHomePage'));
 const ExamResultPage = lazy(() => import('./components/exam/ExamResultPage'));
@@ -129,6 +133,13 @@ export function App() {
 
   // Pages that are about an account: a guest has none and reads why it is needed.
   const forAccount = guest && ACCOUNT_PAGES.includes(activeSection);
+
+  // The admin panel does not exist for anybody else: the address becomes their usual home.
+  const noPanel = activeSection === 'admin' && !opensPanel(activeSection, user);
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    if (noPanel) setRoute({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
+  }, [noPanel]);
 
   // The calendar is the teacher's, the lessons page the learner's: the other role lands on its dashboard.
   useEffect(() => {
@@ -275,6 +286,13 @@ export function App() {
     window.addEventListener('online', go);
     return () => window.removeEventListener('online', go);
   }, [guest, user.id]);
+
+  if (opensPanel(activeSection, user))
+    return (
+      <Suspense fallback={<AdminState failed={false} />}>
+        <AdminApp />
+      </Suspense>
+    );
 
   // The exam has a screen of its own: no menu, no dictionary, no cards.
   if (activeSection === 'egzamin' && route.examPage === 'proba' && route.item && !guest)
