@@ -1,5 +1,6 @@
 import type { AttemptMeta, ExamHome, ExamKeyView, ExamPart, ExamReview, ExamRun, ExamStanding, PaperCard } from '../../../src/exam/types.js';
 import { hasFullAccess } from '../access.js';
+import { recordActivity } from '../activity.js';
 import { aiReport, underDailyBound, writingAiGet, writingAiPost } from '../ai/routes.js';
 import { aiFor, markAttempt, otherExamMarked } from '../ai/store.js';
 import { badRequest, db, json, notFound, requireUser, unauthorized, type SessionUser } from '../http.js';
@@ -200,6 +201,7 @@ const oralMark = async (user: SessionUser, { student, at, points }: Record<strin
 export const examPost = async (req: Request, params: URLSearchParams): Promise<Response> => {
   const user = await requireUser(req);
   if (!user) return unauthorized();
+  await recordActivity(user.id);
   const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const resource = params.get('resource');
 

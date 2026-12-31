@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../time';
-import { chartLabels, chartText } from './chart';
+import { chartLabels, chartText, peopleText } from './chart';
 import type { DayCount } from './types';
 
 /** 30 days up to 14 February 2027, as on the design. */
@@ -26,6 +26,9 @@ describe('labels of a chart by day', () => {
     expect(aside([1, 1, 15, 14])).toEqual([false, false, true, false]);
     expect(aside([1, 1, 14, 15])).toEqual([false, false, false, false]);
     expect(aside([15, 1, 1, 14])).toEqual([false, false, false, false]);
+  });
+  it('counts people in words', () => {
+    expect([0, 1, 186].map(peopleText)).toEqual(['0 people in the last 30 days', '1 person in the last 30 days', '186 people in the last 30 days']);
   });
   it('reads out every day', () => {
     expect(chartText('New sign-ups', days.slice(0, 2))).toBe('New sign-ups. 16 Jan: 9, 17 Jan: 14');

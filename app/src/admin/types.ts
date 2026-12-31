@@ -9,4 +9,8 @@ export interface DayCount {
 export interface AdminUsers {
   /** Accounts with a confirmed address by the day they were created: the last 30 days, the oldest first, today last. */
   signUps: DayCount[];
+  /** Different people who were here on each of those days. */
+  active: DayCount[];
+  /** Different people over all of them: not the sum of the bars. */
+  activePeople: number;
 }

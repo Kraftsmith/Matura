@@ -1,3 +1,4 @@
+import { recordActivity } from './_lib/activity.js';
 import { examGet, examPost } from './_lib/exam/routes.js';
 import { badRequest, db, guarded, json, requireUser, unauthorized } from './_lib/http.js';
 import { attemptsOf } from './_lib/exam/attempts.js';
@@ -23,6 +24,8 @@ export const GET = guarded(async (req) => {
 export const PUT = guarded(async (req) => {
   const user = await requireUser(req);
   if (!user) return unauthorized();
+  // A tab left open overnight saves without opening the service again.
+  await recordActivity(user.id);
   if (user.role !== 'student') return json({ ok: true });
 
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;

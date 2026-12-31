@@ -13,6 +13,11 @@ vi.mock('@neondatabase/serverless', () => ({
 }));
 
 const { GET } = await import('../../me.js');
+const { PUT, POST: examPOST } = await import('../../progress.js');
+const { POST: authPOST } = await import('../../auth.js');
+const { GET: exportData } = await import('../../account.js');
+const { trialActions } = await import('../trial/store.js');
+const { hashPassword } = await import('../password.js');
 const { addDays, todayInWarsaw } = await import('../schedule.js');
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
@@ -31,6 +36,9 @@ beforeAll(async () => {
   pg.db = new PGlite();
   vi.spyOn(console, 'log').mockImplementation(() => {});
   const migration = '../../../scripts/db-migrate.mjs';
+  await import(migration);
+  // Safe to run again.
+  vi.resetModules();
   await import(migration);
 }, 60_000);
 beforeEach(async () => {
@@ -66,6 +74,110 @@ describe('who gets the data', () => {
     const { user } = (await get<{ user: object }>('ola', '')).body;
     expect(user).toMatchObject({ id: 'ola' });
     expect(user).not.toHaveProperty('admin');
+  });
+});
+
+const as = (who: string, url: string, method = 'GET', body?: unknown) =>
+  new Request(`http://localhost/api/${url}`, { method, headers: { cookie: `matura_session=${who}` }, body: body === undefined ? undefined : JSON.stringify(body) });
+const daysOf = async (id: string) => (await pg.db.query<{ day: string }>(`select to_char(day, 'YYYY-MM-DD') as day from activity_days where user_id = $1 order by day`, [id])).rows.map((r) => r.day);
+const wasHere = (id: string, ago: number) => pg.db.query(`insert into activity_days (user_id, day) values ($1, $2)`, [id, addDays(todayInWarsaw(), -ago)]);
+
+describe('active people', () => {
+  const load = async () => (await get<AdminUsers>('boss', '?resource=admin-users')).body;
+
+  it('records a day once, however many times the person comes', async () => {
+    await addUser('ola');
+    for (let i = 0; i < 5; i++) await get('ola', '');
+    expect(await daysOf('ola')).toEqual([todayInWarsaw()]);
+    expect((await load()).active[29].n).toBe(1);
+  });
+  it('takes the day in Warsaw, in winter and in summer', async () => {
+    await addUser('ola');
+    // The database in memory takes its clock from Date too.
+    await pg.db.query(`update sessions set expires_at = '2030-01-01' where user_id = 'ola'`);
+    try {
+      for (const moment of ['2027-01-14T22:59:00Z', '2027-01-14T23:30:00Z', '2027-07-14T21:59:00Z', '2027-07-14T22:30:00Z']) {
+        vi.useFakeTimers({ toFake: ['Date'], now: new Date(moment) });
+        await get('ola', '');
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await daysOf('ola')).toEqual(['2027-01-14', '2027-01-15', '2027-07-14', '2027-07-15']);
+  });
+  it('writes the last moment at most once a minute', async () => {
+    await addUser('ola');
+    await get('ola', '');
+    await pg.db.query(`update activity_days set last_at = now() - interval '30 seconds'`);
+    await get('ola', '');
+    const [row] = (await pg.db.query<{ kept: boolean }>(`select last_at < now() - interval '20 seconds' as kept from activity_days`)).rows;
+    expect(row.kept).toBe(true);
+  });
+  it('leaves out an address nobody confirmed and a day the chart does not show', async () => {
+    await addUser('ghost', { verified: false });
+    await addUser('ahead');
+    await wasHere('ghost', 0);
+    await wasHere('ahead', -1);
+    const { active, activePeople } = await load();
+    expect([active[29].n, activePeople]).toEqual([0, 0]);
+  });
+  it('keeps the last moment of the day', async () => {
+    await addUser('ola');
+    await get('ola', '');
+    await pg.db.query(`update activity_days set last_at = now() - interval '2 hours'`);
+    await get('ola', '');
+    const [row] = (await pg.db.query<{ fresh: boolean }>(`select last_at > now() - interval '1 minute' as fresh from activity_days`)).rows;
+    expect(row.fresh).toBe(true);
+  });
+  it('counts saved work, exam work and signing in, not the bell and not the panel', async () => {
+    for (const id of ['work', 'exam', 'trial', 'bell']) await addUser(id);
+    await PUT(as('work', 'progress', 'PUT', { lastModuleId: 'czlowiek' }));
+    await examPOST(as('exam', 'progress?resource=exam-save', 'POST', {}));
+    expect((await trialActions['trial-submit'](as('trial', 'account?action=trial-submit', 'POST', { secret: 'a'.repeat(43), answers: {} }))).status).toBe(200);
+    await get('bell', '?resource=notifications');
+    await get('boss', '?resource=admin-users');
+    await addUser('login');
+    await pg.db.query(`update users set password_hash = $1 where id = 'login'`, [await hashPassword('dobre-haslo-77')]);
+    expect((await authPOST(new Request('http://localhost/api/auth?action=login', { method: 'POST', body: JSON.stringify({ email: 'login@x.pl', password: 'dobre-haslo-77' }) }))).status).toBe(200);
+    expect(await Promise.all(['work', 'exam', 'trial', 'login', 'bell', 'boss'].map(async (id) => (await daysOf(id)).length))).toEqual([1, 1, 1, 1, 0, 0]);
+  });
+  it('does not count a guest', async () => {
+    expect((await get(null, '')).status).toBe(401);
+    expect((await load()).activePeople).toBe(0);
+  });
+  it('puts a person into every bar of theirs and once into the number of people', async () => {
+    await addUser('ola');
+    await addUser('jan');
+    await wasHere('ola', 0);
+    await wasHere('ola', 1);
+    await wasHere('jan', 1);
+    await wasHere('jan', 29);
+    // Before the chart begins.
+    await addUser('old');
+    await wasHere('old', 30);
+    const { active, activePeople } = await load();
+    expect(active).toHaveLength(30);
+    expect([active[0].n, active[27].n, active[28].n, active[29].n]).toEqual([1, 0, 2, 1]);
+    expect(activePeople).toBe(2);
+  });
+  it('does not stop a request when the day cannot be written', async () => {
+    await addUser('ola');
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await pg.db.query('alter table activity_days rename to away');
+    try {
+      expect((await get('ola', '')).status).toBe(200);
+      expect(log).toHaveBeenCalled();
+    } finally {
+      await pg.db.query('alter table away rename to activity_days');
+      log.mockRestore();
+    }
+  });
+  it('is in the file with the own data and goes with the account', async () => {
+    await addUser('ola');
+    await wasHere('ola', 1);
+    expect(((await (await exportData(as('ola', 'account'))).json()) as { activeDays: unknown[] }).activeDays).toMatchObject([{ day: addDays(todayInWarsaw(), -1) }]);
+    await pg.db.query(`delete from users where id = 'ola'`);
+    expect(await daysOf('ola')).toEqual([]);
   });
 });
 

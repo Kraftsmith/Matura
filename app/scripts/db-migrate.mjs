@@ -396,4 +396,14 @@ await sql`
   )`;
 await sql`create index if not exists trial_steps_day on trial_steps (day)`;
 
+// The days a person was here, for the admin panel (Claude Doc "Панель администратора"): one row for a person and a Warsaw day.
+await sql`
+  create table if not exists activity_days (
+    user_id text not null references users (id) on delete cascade,
+    day date not null,
+    last_at timestamptz not null default now(),
+    primary key (user_id, day)
+  )`;
+await sql`create index if not exists activity_days_day on activity_days (day)`;
+
 console.log('Database is up to date.');

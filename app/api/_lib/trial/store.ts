@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import type { TrialStanding, TrialView } from '../../../src/trial/types.js';
 import { normalizeEmail } from '../account.js';
+import { recordActivity } from '../activity.js';
 import { badRequest, db, json, requireUser, tokenHash, unauthorized } from '../http.js';
 import { deliver, MAX_PER_HOUR } from '../mail.js';
 import { addHit, clientIp, hitCount } from '../rateLimit.js';
@@ -164,6 +165,7 @@ const submit = async (req: Request) => {
   if (before) return json(viewOf(before));
 
   const user = await requireUser(req);
+  if (user) await recordActivity(user.id);
   const email = user ? null : normalizeEmail(body.email);
   if (!user && !email) return json({ error: 'bad_email' }, 400);
   const ipKey = `trial:ip:${clientIp(req)}`;

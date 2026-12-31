@@ -32,5 +32,8 @@ export const chartLabels = (days: DayCount[]): ChartLabel[] => {
   });
 };
 
+/** "186 people in the last 30 days". */
+export const peopleText = (n: number): string => `${n} ${n === 1 ? 'person' : 'people'} in the last 30 days`;
+
 /** The same data in words, for a screen reader. */
 export const chartText = (title: string, days: DayCount[]): string => `${title}. ${days.map((d) => `${Number(d.day.slice(8))} ${monthOf(d.day)}: ${d.n}`).join(', ')}`;

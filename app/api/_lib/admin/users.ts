@@ -16,4 +16,23 @@ const signUps = async (today: string): Promise<DayCount[]> =>
     today,
   );
 
-export const adminUsers = async (): Promise<AdminUsers> => ({ signUps: await signUps(todayInWarsaw()) });
+const activity = async (today: string): Promise<Pick<AdminUsers, 'active' | 'activePeople'>> => {
+  const sql = db();
+  const from = firstDay(today);
+  const [rows, [all]] = await Promise.all([
+    sql`
+      select to_char(a.day, 'YYYY-MM-DD') as day, count(*)::int as n from activity_days a join users u on u.id = a.user_id
+      where u.email_verified_at is not null and a.day between ${from}::date and ${today}::date
+      group by 1`,
+    sql`
+      select count(distinct a.user_id)::int as n from activity_days a join users u on u.id = a.user_id
+      where u.email_verified_at is not null and a.day between ${from}::date and ${today}::date`,
+  ]);
+  return { active: fillDays(rows, today), activePeople: all.n as number };
+};
+
+export const adminUsers = async (): Promise<AdminUsers> => {
+  const today = todayInWarsaw();
+  const [created, active] = await Promise.all([signUps(today), activity(today)]);
+  return { signUps: created, ...active };
+};

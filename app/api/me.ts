@@ -1,4 +1,5 @@
 import { TERMS_VERSION, dateOnly, loadAccount, validDate, validGoal, validLevel, validName, validTranslationLang, validUiLang } from './_lib/account.js';
+import { recordActivity } from './_lib/activity.js';
 import { adminGet } from './_lib/admin/routes.js';
 import { runDigest } from './_lib/digest.js';
 import { badRequest, db, guarded, json, renewSession, requireUser, unauthorized } from './_lib/http.js';
@@ -33,6 +34,7 @@ export const GET = guarded(async (req) => {
     return json(await listNotifications(user.id, before, limit));
   }
 
+  if (!params.has('resource')) await recordActivity(user.id);
   const renewed = await renewSession(req);
   return json({ user: await loadAccount(user.id) }, 200, renewed ? { 'set-cookie': renewed } : {});
 });

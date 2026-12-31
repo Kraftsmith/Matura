@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { TERMS_VERSION, issueToken, joinClass, loadAccount, normalizeEmail, takeToken, validName, validUiLang } from './_lib/account.js';
+import { recordActivity } from './_lib/activity.js';
 import { badRequest, clearSessionCookie, createSession, db, endAllSessions, endSession, guarded, json, notFound, requireUser, tokenHash, unauthorized } from './_lib/http.js';
 import { sendMail } from './_lib/mail.js';
 import { burnPasswordCheck, hashPassword, passwordProblem, verifyPassword } from './_lib/password.js';
@@ -24,6 +25,12 @@ const accepted = () => json({ ok: true }, 202);
 const linkGone = () => json({ error: 'link_expired' }, 410);
 
 const readBody = async (req: Request) => ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+
+/** Signing in opens the service: the app gets the account with this answer and does not ask for it again. */
+const startSession = async (userId: string): Promise<string> => {
+  await recordActivity(userId);
+  return createSession(userId);
+};
 
 const register = async (req: Request) => {
   const body = await readBody(req);
@@ -111,7 +118,7 @@ const verify = async (req: Request) => {
       await sql`update users set pending_invite = null where id = ${userId}`;
     }
   }
-  return json({ user: await loadAccount(userId) }, 200, { 'set-cookie': await createSession(userId) });
+  return json({ user: await loadAccount(userId) }, 200, { 'set-cookie': await startSession(userId) });
 };
 
 const login = async (req: Request) => {
@@ -138,7 +145,7 @@ const login = async (req: Request) => {
 
   await clearHits(pairKey);
   const userId = user.id as string;
-  return json({ user: await loadAccount(userId) }, 200, { 'set-cookie': await createSession(userId) });
+  return json({ user: await loadAccount(userId) }, 200, { 'set-cookie': await startSession(userId) });
 };
 
 const logout = async (req: Request) => {
@@ -182,7 +189,7 @@ const reset = async (req: Request) => {
   await endAllSessions(userId);
   const account = await loadAccount(userId);
   sendMail('passwordChanged', email, (account?.uiLang as string) ?? 'pl');
-  return json({ user: account }, 200, { 'set-cookie': await createSession(userId) });
+  return json({ user: account }, 200, { 'set-cookie': await startSession(userId) });
 };
 
 const actions: Record<string, (req: Request) => Promise<Response>> = { register, resend, verify, login, logout, forgot, reset };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { fetchAdminUsers } from './api';
+import { peopleText } from './chart';
 import { DayChart } from './DayChart';
 import { AdminState } from './AdminState';
 import { useAdminData } from './useAdminData';
@@ -7,5 +8,15 @@ import { useAdminData } from './useAdminData';
 export const UsersPage: React.FC = () => {
   const { data, failed, retry } = useAdminData(fetchAdminUsers);
   if (!data) return <AdminState failed={failed} onRetry={retry} />;
-  return <DayChart title="New sign-ups" total={`${data.signUps.reduce((sum, d) => sum + d.n, 0)} in the last 30 days`} days={data.signUps} />;
+  return (
+    <>
+      <DayChart title="New sign-ups" total={`${data.signUps.reduce((sum, d) => sum + d.n, 0)} in the last 30 days`} days={data.signUps} />
+      <DayChart
+        title="Active users"
+        total={peopleText(data.activePeople)}
+        note="An active person opened the site while signed in or did an exercise. Each person counts once a day."
+        days={data.active}
+      />
+    </>
+  );
 };
