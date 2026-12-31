@@ -11,13 +11,14 @@ import { GRAMMAR_PASS_SCORE } from '../progress-context';
 import { useProgress } from '../useProgress';
 import { useTestWork } from '../useTaskWork';
 import { normalise } from '../text';
-import { PASSAGE_GAP, exerciseTarget, testExercises, type TestExercise } from '../testOrder';
+import { exerciseTarget, testExercises, type TestExercise } from '../testOrder';
 import { pluralForm } from '../i18n';
 import { ruleAnchor, taskAnchor, tasksAnchor } from '../grammarAnchors';
 import { splitByLevel } from '../levelFilter';
 import { FoldedLevel, LevelChip, LevelFilter } from './LevelFilter';
 import { useLevelFilter } from '../useLevelFilter';
 import { focusFirstAnswer } from './unit/focus';
+import { PassageExercise } from './unit/PassageExercise';
 import { AnswerField, AnswerFooter, VerdictLine } from './unit/parts';
 
 interface InteractiveTestViewProps {
@@ -41,7 +42,8 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
 
   const { shown: mainTasks, folded: foldedTasks } = splitByLevel(questions, hasBothLevels ? levelFilter : 'all');
   const runTasks = foldedTasks.length ? mainTasks : questions;
-  const { answers, checkedIds, isCorrect: isQuestionCorrect, tallyOf, setAnswer, answer, tryAgain } = useTestWork(moduleId, runTasks);
+  const work = useTestWork(moduleId, runTasks);
+  const { answers, checkedIds, isCorrect: isQuestionCorrect, tallyOf, setAnswer, answer, tryAgain } = work;
 
   // The run's score is saved with its last answer: a good one is celebrated when it is given, not when the page opens.
   const { test } = getModule(moduleId);
@@ -164,115 +166,131 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
               </div>
             </div>
 
-            {g.passage && <PassageBox passage={g.passage} number={(id) => numberOf.get(id)} answers={answers} />}
+            {g.passage ? (
+              <div className="card p-6">
+                <PassageExercise
+                  moduleId={moduleId}
+                  passage={g.passage}
+                  questions={g.questions}
+                  work={work}
+                  anchorOf={(q) => taskAnchor(q.id)}
+                  onCheck={() => {
+                    attemptsBefore.current = attempts;
+                  }}
+                  onReset={() => setOnlyIncorrectFilter(false)}
+                />
+              </div>
+            ) : (
+              <>
+                <div className="grid gap-6">
+                  {shown.map((q) => {
+                    const isChecked = !!checkedIds[q.id];
+                    const isCorrect = isChecked && isQuestionCorrect(q);
+                    const currentAnswer = answers[q.id] || '';
 
-            <div className="grid gap-6">
-              {shown.map((q) => {
-                const isChecked = !!checkedIds[q.id];
-                const isCorrect = isChecked && isQuestionCorrect(q);
-                const currentAnswer = answers[q.id] || '';
-
-                return (
-                  <div key={q.id} id={taskAnchor(q.id)} className={`card scroll-mt-24 border p-6 ${isChecked ? (isCorrect ? 'border-success' : 'border-error') : 'border-line'}`}>
-                    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
-                          <span className="font-semibold text-ink">
-                            {t('test.task')} {numberOf.get(q.id)}
-                          </span>
-                          <Chip size="sm">{t(`type.${q.type}` as const)}</Chip>
-                          <LevelChip level={q.level} />
-                        </div>
-                        <h4 className="pt-1 text-base font-semibold text-ink">{q.prompt}</h4>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-end">
-                        {isChecked &&
-                          (isCorrect ? (
-                            <Chip tone="success">
-                              <CheckCircle2 className="h-4 w-4" /> {t('test.correct')}
-                            </Chip>
-                          ) : (
-                            <Chip tone="error">
-                              <XCircle className="h-4 w-4" /> {t('test.wrong')}
-                            </Chip>
-                          ))}
-                        <AssignButton markOnly target={exerciseTarget(moduleId, q)} />
-                      </div>
-                    </div>
-
-                    {q.words && (
-                      <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-2">
-                        <span>{t('test.words')}</span>
-                        <KeyTag>{q.words.join(' / ')}</KeyTag>
-                      </div>
-                    )}
-
-                    {q.targetWord && (
-                      <div className="mb-3 flex items-center gap-2 text-sm text-ink-2">
-                        <span>{q.type === 'key-word-transformation' ? t('test.keyWord') : t('test.baseWord')}</span>
-                        <KeyTag>{q.targetWord}</KeyTag>
-                      </div>
-                    )}
-
-                    <div className="mb-4 text-base leading-relaxed text-ink">
-                      <TaskBody
-                        q={q}
-                        answer={currentAnswer}
-                        isChecked={isChecked}
-                        isCorrect={isCorrect}
-                        onAnswer={(v) => setAnswer(q, v)}
-                        onCheck={(v) => {
-                          attemptsBefore.current = attempts;
-                          answer(q, v);
-                        }}
-                      />
-                    </div>
-
-                    <VerdictLine>
-                      {isChecked && (
-                        <div className="mt-4 grid gap-2 border-t border-line-soft pt-4 text-sm leading-5">
-                          <p className="sr-only">{t(isCorrect ? 'unit.good' : 'unit.wrong')}</p>
-                          <p>
-                            <span className="text-ink-2">{t('test.correctAnswer')}: </span>
-                            <span className="font-semibold text-success">{answersToShow(q)}</span>
-                          </p>
-                          <p className="text-ink-2">
-                            <span className="font-semibold text-ink">{t('test.explanation')}: </span>
-                            {q.explanation}
-                          </p>
-                          {q.grammarRef && (
-                            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                              <span className="inline-flex items-center gap-1.5 text-ink-2">
-                                <BookOpen className="h-4 w-4" />
-                                {t('test.rule')}: {ruleTitle(q)}
+                    return (
+                      <div key={q.id} id={taskAnchor(q.id)} className={`card scroll-mt-24 border p-6 ${isChecked ? (isCorrect ? 'border-success' : 'border-error') : 'border-line'}`}>
+                        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+                              <span className="font-semibold text-ink">
+                                {t('test.task')} {numberOf.get(q.id)}
                               </span>
-                              {q.grammarRef.ruleId && (
-                                <button
-                                  type="button"
-                                  onClick={() => document.getElementById(ruleAnchor(q.grammarRef!.ruleId!))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                                  className="cursor-pointer font-semibold text-primary hover:underline"
-                                >
-                                  {t('test.seeRule')}
-                                </button>
-                              )}
-                            </p>
-                          )}
+                              <Chip size="sm">{t(`type.${q.type}` as const)}</Chip>
+                              <LevelChip level={q.level} />
+                            </div>
+                            <h4 className="pt-1 text-base font-semibold text-ink">{q.prompt}</h4>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-end">
+                            {isChecked &&
+                              (isCorrect ? (
+                                <Chip tone="success">
+                                  <CheckCircle2 className="h-4 w-4" /> {t('test.correct')}
+                                </Chip>
+                              ) : (
+                                <Chip tone="error">
+                                  <XCircle className="h-4 w-4" /> {t('test.wrong')}
+                                </Chip>
+                              ))}
+                            <AssignButton markOnly target={exerciseTarget(moduleId, q)} />
+                          </div>
                         </div>
-                      )}
-                    </VerdictLine>
-                  </div>
-                );
-              })}
-            </div>
-            <AnswerFooter
-              tally={tallyOf(g.questions)}
-              phase={g.questions.every((q) => checkedIds[q.id]) ? 'checked' : 'idle'}
-              onReset={() => {
-                tryAgain(g.questions.map((q) => q.id));
-                // The questions to answer again are not wrong ones any more: the filter would hide them.
-                setOnlyIncorrectFilter(false);
-              }}
-            />
+
+                        {q.words && (
+                          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-2">
+                            <span>{t('test.words')}</span>
+                            <KeyTag>{q.words.join(' / ')}</KeyTag>
+                          </div>
+                        )}
+
+                        {q.targetWord && (
+                          <div className="mb-3 flex items-center gap-2 text-sm text-ink-2">
+                            <span>{q.type === 'key-word-transformation' ? t('test.keyWord') : t('test.baseWord')}</span>
+                            <KeyTag>{q.targetWord}</KeyTag>
+                          </div>
+                        )}
+
+                        <div className="mb-4 text-base leading-relaxed text-ink">
+                          <TaskBody
+                            q={q}
+                            answer={currentAnswer}
+                            isChecked={isChecked}
+                            isCorrect={isCorrect}
+                            onAnswer={(v) => setAnswer(q, v)}
+                            onCheck={(v) => {
+                              attemptsBefore.current = attempts;
+                              answer(q, v);
+                            }}
+                          />
+                        </div>
+
+                        <VerdictLine>
+                          {isChecked && (
+                            <div className="mt-4 grid gap-2 border-t border-line-soft pt-4 text-sm leading-5">
+                              <p className="sr-only">{t(isCorrect ? 'unit.good' : 'unit.wrong')}</p>
+                              <p>
+                                <span className="text-ink-2">{t('test.correctAnswer')}: </span>
+                                <span className="font-semibold text-success">{answersToShow(q)}</span>
+                              </p>
+                              <p className="text-ink-2">
+                                <span className="font-semibold text-ink">{t('test.explanation')}: </span>
+                                {q.explanation}
+                              </p>
+                              {q.grammarRef && (
+                                <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                  <span className="inline-flex items-center gap-1.5 text-ink-2">
+                                    <BookOpen className="h-4 w-4" />
+                                    {t('test.rule')}: {ruleTitle(q)}
+                                  </span>
+                                  {q.grammarRef.ruleId && (
+                                    <button
+                                      type="button"
+                                      onClick={() => document.getElementById(ruleAnchor(q.grammarRef!.ruleId!))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                                      className="cursor-pointer font-semibold text-primary hover:underline"
+                                    >
+                                      {t('test.seeRule')}
+                                    </button>
+                                  )}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </VerdictLine>
+                      </div>
+                    );
+                  })}
+                </div>
+                <AnswerFooter
+                  tally={tallyOf(g.questions)}
+                  phase={g.questions.every((q) => checkedIds[q.id]) ? 'checked' : 'idle'}
+                  onReset={() => {
+                    tryAgain(g.questions.map((q) => q.id));
+                    // The questions to answer again are not wrong ones any more: the filter would hide them.
+                    setOnlyIncorrectFilter(false);
+                  }}
+                />
+              </>
+            )}
           </section>
         );
       });
@@ -352,35 +370,6 @@ export const TaskBody: React.FC<{ q: TestQuestion; answer: string; isChecked: bo
         {gap(<span>{q.sentencePrefix}</span>, <span>{q.sentenceSuffix}</span>)}
       </div>
       {limit}
-    </div>
-  );
-};
-
-/** A text of the test with its gaps numbered like the tasks, showing what the learner wrote. */
-export const PassageBox: React.FC<{ passage: TestPassage; number: (id: string) => number | undefined; answers: Record<string, string>; title?: string }> = ({ passage, number, answers, title }) => {
-  const { t } = useSettings();
-  const parts = passage.body.split(PASSAGE_GAP);
-  return (
-    <div className="grid gap-3 card p-6">
-      {title && <h3 className="text-xl leading-7 font-semibold text-ink">{title}</h3>}
-      {passage.words && (
-        <div className="flex flex-wrap items-center gap-2" aria-label={t('test.wordBox')}>
-          {passage.words.map((w) => (
-            <KeyTag key={w}>{w}</KeyTag>
-          ))}
-        </div>
-      )}
-      <p className="text-base leading-8 whitespace-pre-line text-ink">
-            {parts.map((part, i) =>
-              i % 2 === 0 ? (
-                <React.Fragment key={i}>{part}</React.Fragment>
-              ) : (
-                <span key={i} className="mx-0.5 inline-flex items-center rounded-md border border-dashed border-primary bg-primary-tint px-2 text-sm leading-6 font-semibold text-primary">
-                  {number(part)}. {answers[part] || '…'}
-                </span>
-              ),
-            )}
-          </p>
     </div>
   );
 };

@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Headphones, TriangleAlert, Volume2 } from 'lucide-react';
+import { Headphones, TriangleAlert, Volume2 } from 'lucide-react';
 import type { ExamItem, ExamTask } from '../../exam/types';
 import { pluralForm } from '../../i18n';
 import { TRIAL_PARTS, type Attempt } from '../../trial/attempt';
 import type { PublicTrial, TrialPart } from '../../trial/types';
 import { useTrialRecording, type TrialSound } from '../../trial/useTrialRecording';
 import { useSettings } from '../../useSettings';
-import { Button, Dialog } from '../ui';
+import { Button, Dialog, InlineSelect } from '../ui';
 import { PAGE_TITLE, TrialPage } from './TrialShell';
 
 interface RunProps {
@@ -228,31 +228,17 @@ const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: 
   );
 };
 
-/** A gap with its options in a native list: a phone opens its own picker. As wide as the longest option, so the text does not move. */
-const Gap: React.FC<{ n: number; item: ExamItem; chosen?: string; onPick: (letter: string) => void }> = ({ n, item, chosen, onPick }) => {
+const Gap: React.FC<{ n: number; item: ExamItem; chosen?: string; onPick: (letter: string) => void }> = ({ n, item, chosen = '', onPick }) => {
   const { t } = useSettings();
   return (
-    <span className="relative my-1 inline-block max-w-full align-middle text-base leading-6">
-      <select
-        id={questionId(item.id)}
-        aria-label={t('trial.question', { n })}
-        value={chosen ?? ''}
-        onChange={(e) => {
-          const letter = e.target.value;
-          // Picking the chosen letter again takes it back (withAnswer): that is what the dash does.
-          if (letter !== (chosen ?? '')) onPick(letter || (chosen as string));
-        }}
-        className={`h-11 max-w-full cursor-pointer appearance-none rounded-lg border py-0 pr-9 pl-3 text-base text-ink transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${chosen ? 'border-primary bg-primary-tint' : 'border-[#8E9193] bg-surface'}`}
-      >
-        <option value="">—</option>
-        {item.options?.map((option, i) => (
-          <option key={option} value={LETTERS[i]}>
-            {option}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-ink-2" />
-    </span>
+    <InlineSelect
+      id={questionId(item.id)}
+      label={t('trial.question', { n })}
+      value={chosen}
+      options={(item.options ?? []).map((text, i) => ({ value: LETTERS[i], text }))}
+      // Picking the chosen letter again takes it back (withAnswer): that is what the dash does.
+      onChange={(letter) => letter !== chosen && onPick(letter || chosen)}
+    />
   );
 };
 
