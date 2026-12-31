@@ -4,7 +4,6 @@ import type { ExamItem, ExamTask } from '../../exam/types';
 import { pluralForm } from '../../i18n';
 import { TRIAL_PARTS, type Attempt } from '../../trial/attempt';
 import type { PublicTrial, TrialPart } from '../../trial/types';
-import { numberList } from '../../trial/words';
 import { useTrialRecording, type TrialSound } from '../../trial/useTrialRecording';
 import { useSettings } from '../../useSettings';
 import { Button, Dialog } from '../ui';
@@ -20,6 +19,7 @@ interface RunProps {
 }
 
 const LETTERS = 'ABCD';
+const questionId = (id: string) => `trial-${id}`;
 
 /** The exam: three parts in any order. Nothing here says what is right. */
 export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart, onHeard, onFinish }) => {
@@ -44,8 +44,16 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
     heading.current?.focus({ preventScroll: true });
   }, [part]);
 
-  const list = blank.map((x) => numberOf(x.item.id));
-  const listed = numberList(list, t('trial.and'));
+  // "Back to the questions" lands on the first one without an answer: the questions have no numbers to look for.
+  const firstBlank = useRef<string>(undefined);
+  useEffect(() => {
+    if (asking || !firstBlank.current) return;
+    const group = document.getElementById(questionId(firstBlank.current));
+    firstBlank.current = undefined;
+    group?.scrollIntoView({ block: 'center' });
+    (group?.matches('select') ? group : group?.querySelector('button'))?.focus({ preventScroll: true });
+  }, [asking, part]);
+
   const questions = (columns: string) => (
     <ul className="divide-y divide-line-soft">
       {task.items.map((item) => (
@@ -156,6 +164,7 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
             <>
               <Button
                 onClick={() => {
+                  firstBlank.current = blank[0].item.id;
                   setAsking(false);
                   onPart(blank[0].part);
                 }}
@@ -168,7 +177,15 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
             </>
           }
         >
-          <p>{t(blank.length === 1 ? 'trial.blankWhich1' : 'trial.blankWhich', { list: listed })}</p>
+          <ul>
+            {TRIAL_PARTS.map((p) => ({ p, n: blank.filter((x) => x.part === p).length }))
+              .filter(({ n }) => n > 0)
+              .map(({ p, n }) => (
+                <li key={p}>
+                  {t(`trial.${p}`)}: {n}
+                </li>
+              ))}
+          </ul>
         </Dialog>
       )}
     </TrialPage>
@@ -186,10 +203,9 @@ const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: 
   return (
     <li className="py-5">
       <p lang="en" className="mb-3 text-lg leading-[26px]">
-        <b className="mr-2.5 font-semibold">{n}</b>
         {item.prompt}
       </p>
-      <div role="group" aria-label={t('trial.question', { n })} className={`grid gap-2 ${columns}`}>
+      <div id={questionId(item.id)} role="group" aria-label={t('trial.question', { n })} className={`grid gap-2 ${columns}`}>
         {item.options?.map((option, i) => {
           const letter = LETTERS[i];
           const on = chosen === letter;
@@ -216,30 +232,26 @@ const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: 
 const Gap: React.FC<{ n: number; item: ExamItem; chosen?: string; onPick: (letter: string) => void }> = ({ n, item, chosen, onPick }) => {
   const { t } = useSettings();
   return (
-    <span className="my-1 inline-flex max-w-full items-center gap-1 align-middle text-base leading-6">
-      <span aria-hidden className="shrink-0 text-xs text-ink-2 tabular-nums">
-        {n}
-      </span>
-      <span className="relative min-w-0">
-        <select
-          aria-label={t('trial.question', { n })}
-          value={chosen ?? ''}
-          onChange={(e) => {
-            const letter = e.target.value;
-            // Picking the chosen letter again takes it back (withAnswer): that is what the dash does.
-            if (letter !== (chosen ?? '')) onPick(letter || (chosen as string));
-          }}
-          className={`h-11 max-w-full cursor-pointer appearance-none rounded-lg border py-0 pr-9 pl-3 text-base text-ink transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${chosen ? 'border-primary bg-primary-tint' : 'border-[#8E9193] bg-surface'}`}
-        >
-          <option value="">—</option>
-          {item.options?.map((option, i) => (
-            <option key={option} value={LETTERS[i]}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-ink-2" />
-      </span>
+    <span className="relative my-1 inline-block max-w-full align-middle text-base leading-6">
+      <select
+        id={questionId(item.id)}
+        aria-label={t('trial.question', { n })}
+        value={chosen ?? ''}
+        onChange={(e) => {
+          const letter = e.target.value;
+          // Picking the chosen letter again takes it back (withAnswer): that is what the dash does.
+          if (letter !== (chosen ?? '')) onPick(letter || (chosen as string));
+        }}
+        className={`h-11 max-w-full cursor-pointer appearance-none rounded-lg border py-0 pr-9 pl-3 text-base text-ink transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${chosen ? 'border-primary bg-primary-tint' : 'border-[#8E9193] bg-surface'}`}
+      >
+        <option value="">—</option>
+        {item.options?.map((option, i) => (
+          <option key={option} value={LETTERS[i]}>
+            {option}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-ink-2" />
     </span>
   );
 };
