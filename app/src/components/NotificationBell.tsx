@@ -5,6 +5,7 @@ import { formatAgo, notificationByline, notificationHref, notificationText, type
 import { useNotifications } from '../useNotifications';
 import { useNow } from '../useNow';
 import { useSettings } from '../useSettings';
+import { pluralForm } from '../i18n';
 
 const ICONS: Record<NotificationKind, React.FC<{ className?: string }>> = {
   homework_done: ClipboardCheck,
@@ -74,7 +75,7 @@ export const NotificationBell: React.FC = () => {
     setOpen(false);
   };
 
-  const label = unread > 0 ? t('ntf.bell', { n: unread }) : t('ntf.title');
+  const label = unread > 0 ? t(`ntf.bell${pluralForm(unread)}`, { n: unread }) : t('ntf.title');
   return (
     <div className="relative" ref={ref}>
       <button

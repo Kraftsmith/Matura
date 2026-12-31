@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { SectionTitle } from './ui';
 import { useSettings } from '../useSettings';
+import { pluralForm } from '../i18n';
 import { EXERCISE_PASS_SCORE } from '../progress-context';
 import { formatRelative, startedTally, type ModuleSummary, type ModuleWork, type WorkAnswer } from '../progressSummary';
 import { COMMUNICATION_MAX, oralScore, oralTaskPoints, type OralMockResult } from '../speaking';
@@ -146,7 +147,7 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) =>
                           <p className="text-ink-2">
                             {[
                               e.best !== undefined ? t('work.srodkiBest', { p: e.best }) : started(e.answers),
-                              e.attempts > 0 ? (e.attempts === 1 ? t('dash.attempt', { n: e.attempts }) : t('dash.attempts', { n: e.attempts })) : '',
+                              e.attempts > 0 ? t(`dash.attempt${pluralForm(e.attempts)}`, { n: e.attempts }) : '',
                               e.revealed ? t('work.revealed') : '',
                               formatRelative(e.lastAt, t, locale),
                             ]

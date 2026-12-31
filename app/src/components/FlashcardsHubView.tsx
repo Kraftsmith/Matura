@@ -41,7 +41,7 @@ const useCardsLabel = () => {
 
 const useOwnLabel = () => {
   const { t } = useSettings();
-  return (n: number) => (n === 1 ? t('fiszki.ownOne') : t('fiszki.ownMany', { n }));
+  return (n: number) => t(`fiszki.own${pluralForm(n)}`, { n });
 };
 
 const useHref = () => {
@@ -108,13 +108,13 @@ export const FlashcardsHubView: React.FC<{ modules: MaturaModule[]; closed: numb
             <b className="font-semibold text-ink">{cardsLabel(total)}</b>
           </span>
           <span>
-            <b className="font-semibold text-ink">{mastered}</b> {t('fiszki.metaMastered')}
+            <b className="font-semibold text-ink">{mastered}</b> {t(`fiszki.metaMastered${pluralForm(mastered)}`)}
           </span>
           <span>
             <b className="font-semibold text-ink">{review}</b> {t('fiszki.metaReview')}
           </span>
           <span>
-            <b className="font-semibold text-ink">{own}</b> {t('fiszki.metaOwn')}
+            <b className="font-semibold text-ink">{own}</b> {t(`fiszki.metaOwn${pluralForm(own)}`)}
           </span>
         </p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -171,7 +171,7 @@ export const FlashcardsHubView: React.FC<{ modules: MaturaModule[]; closed: numb
                   </p>
                   <div className="grid gap-1">
                     <Meter value={deck.length ? (done / deck.length) * 100 : 0} tone="primary" label={m.titlePl} />
-                    <p className="text-sm leading-5 text-ink-2">{touched ? t('fiszki.stats', { m: done, r: toReview }) : t('fiszki.notStarted')}</p>
+                    <p className="text-sm leading-5 text-ink-2">{touched ? t(`fiszki.stats${pluralForm(done)}`, { m: done, r: toReview }) : t('fiszki.notStarted')}</p>
                   </div>
                   <span className={`${buttonClass(toReview > 0 ? 'primary' : 'secondary', 'sm')} justify-self-start`}>{touched ? t('fiszki.learn') : t('fiszki.start')}</span>
                 </Card>
