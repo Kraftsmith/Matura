@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 interface FieldShellProps {
   label?: React.ReactNode;
@@ -81,5 +82,48 @@ export const InlineInput: React.FC<React.ComponentProps<'input'> & { state?: 'id
       className={`inline-block min-w-[180px] rounded border px-3 py-1.5 text-base leading-6 font-semibold ${tone} focus:outline-2 focus:outline-offset-2 focus:outline-primary ${className}`}
       {...rest}
     />
+  );
+};
+
+interface InlineSelectProps extends Omit<React.ComponentProps<'select'>, 'onChange' | 'value' | 'children'> {
+  label: string;
+  value: string;
+  options: { value: string; text: string }[];
+  state?: 'idle' | 'correct' | 'wrong';
+  /** An empty value takes the answer back. */
+  onChange: (value: string) => void;
+}
+
+/**
+ * A gap in a text with its options in a native list: a phone opens its own picker. As wide as the longest option, so the
+ * text does not move. An answered one keeps the focus and only the answer: a native list cannot be read-only.
+ */
+export const InlineSelect: React.FC<InlineSelectProps> = ({ label, value, options, state = 'idle', onChange, ...rest }) => {
+  const locked = state !== 'idle';
+  const tone =
+    state === 'correct' ? 'border-success bg-success-tint font-semibold text-success' :
+    state === 'wrong' ? 'border-error bg-error-tint font-semibold text-error' :
+    `cursor-pointer text-ink hover:border-primary ${value ? 'border-primary bg-primary-tint' : 'border-[#8E9193] bg-surface'}`;
+  return (
+    <span className="relative my-1 inline-block max-w-full align-middle text-base leading-6">
+      <select
+        aria-label={label}
+        aria-disabled={locked || undefined}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`h-11 max-w-full appearance-none rounded-lg border py-0 pl-3 text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${locked ? 'pr-3' : 'pr-9'} ${tone}`}
+        {...rest}
+      >
+        {!locked && <option value="">—</option>}
+        {options
+          .filter((o) => !locked || o.value === value)
+          .map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.text}
+            </option>
+          ))}
+      </select>
+      {!locked && <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-ink-2" />}
+    </span>
   );
 };

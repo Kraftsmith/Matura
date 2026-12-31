@@ -5,11 +5,12 @@ import { blockAnchor } from '../../units';
 import { useSettings } from '../../useSettings';
 import { useTestWork, type WorkPhase } from '../../useTaskWork';
 import { answersToShow } from '../../progressSummary';
-import { PassageBox, TaskBody } from '../InteractiveTestView';
+import { TaskBody } from '../InteractiveTestView';
 import { LevelChip } from '../LevelFilter';
 import { AssignButton } from '../schedule/AssignButton';
 import { KeyTag } from '../ui';
-import { AnswerFooter, CardTitle, Columns, Verdict, VerdictLine } from './parts';
+import { PassageExercise } from './PassageExercise';
+import { AnswerFooter, CardTitle, Verdict, VerdictLine } from './parts';
 
 export interface TestRun {
   moduleId: string;
@@ -25,7 +26,21 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
   const { t } = useSettings();
   const { questions, passage } = exercise;
   const own = exerciseTarget(moduleId, exercise);
-  const { answers, checkedIds, isCorrect, tallyOf, setAnswer, answer, tryAgain } = useTestWork(moduleId, runTasks);
+  const work = useTestWork(moduleId, runTasks);
+  const { answers, checkedIds, isCorrect, tallyOf, setAnswer, answer, tryAgain } = work;
+
+  if (passage) {
+    return (
+      <section id={blockAnchor(own)} data-exercise className="card grid scroll-mt-20 gap-4 p-6">
+        <CardTitle action={<AssignButton target={own} />}>
+          {t('unit.exercise', { n: number })}
+          {passage.title && <span lang="en">: {passage.title}</span>} {exercise.level === 'R' && <LevelChip level="R" />}
+        </CardTitle>
+        <PassageExercise moduleId={moduleId} passage={passage} questions={questions} work={work} anchorOf={(q) => blockAnchor(exerciseTarget(moduleId, q))} />
+      </section>
+    );
+  }
+
   const phase: WorkPhase = questions.every((q) => checkedIds[q.id]) ? 'checked' : 'idle';
 
   // The questions of one text often share their instruction: it is said once, above them.
@@ -34,8 +49,8 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
   const plain = questions.every((q) => q.grammarRef?.part && q.type !== 'key-word-transformation');
   const shared = same && !plain ? questions[0].prompt : undefined;
 
-  const card = (
-    <section id={passage ? undefined : blockAnchor(own)} data-exercise className="card grid scroll-mt-20 gap-4 p-6">
+  return (
+    <section id={blockAnchor(own)} data-exercise className="card grid scroll-mt-20 gap-4 p-6">
       <div className="grid gap-1">
         <CardTitle action={<AssignButton target={own} />}>{t('unit.exercise', { n: number })}</CardTitle>
         {shared && <p className="text-base leading-6 text-ink-2">{shared}</p>}
@@ -84,16 +99,5 @@ export const QuestionSet: React.FC<TestRun & { number: number; exercise: TestExe
       </ol>
       <AnswerFooter tally={tallyOf(questions)} phase={phase} onReset={() => tryAgain(questions.map((q) => q.id))} />
     </section>
-  );
-
-  if (!passage) return card;
-  const numberOf = (id: string) => questions.findIndex((q) => q.id === id) + 1 || undefined;
-  return (
-    <div id={blockAnchor(own)} className="scroll-mt-20">
-      <Columns>
-        <PassageBox passage={passage} title={passage.title} number={numberOf} answers={answers} />
-        {card}
-      </Columns>
-    </div>
   );
 };

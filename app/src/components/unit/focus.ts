@@ -2,7 +2,7 @@
 export const RETRY = { 'data-retry': '' };
 
 /** The first question still to answer: its options' tab stop or its field, not a switch of the player. */
-const FIRST_ANSWER = '[data-exercise] [role="radio"][tabindex="0"], [data-exercise] input:not([readonly], [type="checkbox"])';
+const FIRST_ANSWER = '[data-exercise] [role="radio"][tabindex="0"], [data-exercise] input:not([readonly], [type="checkbox"]), [data-exercise] select:not([aria-disabled])';
 
 /** After the next paint, so that what the press puts on the page is there already. */
 const focusIn = (root: Element | null | undefined, selector: string) =>
