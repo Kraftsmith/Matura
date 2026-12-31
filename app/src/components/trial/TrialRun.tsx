@@ -46,10 +46,10 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
 
   const list = blank.map((x) => numberOf(x.item.id));
   const listed = numberList(list, t('trial.and'));
-  const questions = (columns: string, row?: boolean) => (
+  const questions = (columns: string) => (
     <ul className="divide-y divide-line-soft">
       {task.items.map((item) => (
-        <Question key={item.id} n={numberOf(item.id)} item={item} chosen={answers[item.id]} columns={columns} row={row} onPick={(letter) => onAnswer(item.id, letter)} />
+        <Question key={item.id} n={numberOf(item.id)} item={item} chosen={answers[item.id]} columns={columns} onPick={(letter) => onAnswer(item.id, letter)} />
       ))}
     </ul>
   );
@@ -122,22 +122,24 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
         {part === 'language' && (
           <section className="card p-6 sm:p-8">
             <Instruction task={task} />
-            <div lang="en" className="mt-4 mb-3 grid gap-3 text-lg leading-[34px]">
+            <div lang="en" className="mt-4 grid gap-5 text-lg leading-[34px]">
               {task.texts?.[0].body.split('\n\n').map((p) => (
                 <p key={p}>
-                  {p.split(/\[\[([\d.]+)\]\]/).map((bit, i) =>
-                    i % 2 ? (
-                      <b key={bit} className="inline-block min-w-16 border-b-2 border-ink-2 px-2 text-center font-semibold">
-                        {numberOf(bit)}
-                      </b>
-                    ) : (
-                      bit
-                    ),
-                  )}
+                  {/* A full stop or comma after a gap stays on its line. */}
+                  {p.split(/(\[\[[\d.]+\]\][.,]?)/).map((bit) => {
+                    const gap = /^\[\[([\d.]+)\]\](.?)$/.exec(bit);
+                    const item = gap && task.items.find((x) => x.id === gap[1]);
+                    if (!item) return bit;
+                    return (
+                      <span key={bit} className="whitespace-nowrap">
+                        <Gap n={numberOf(item.id)} item={item} chosen={answers[item.id]} onPick={(letter) => onAnswer(item.id, letter)} />
+                        {gap[2]}
+                      </span>
+                    );
+                  })}
                 </p>
               ))}
             </div>
-            <div className="border-t border-line-soft">{questions('min-[901px]:grid-cols-3', true)}</div>
           </section>
         )}
         <div className="flex justify-end">
@@ -179,19 +181,15 @@ const Instruction: React.FC<{ task: ExamTask }> = ({ task }) => (
   </p>
 );
 
-const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: string; row?: boolean; onPick: (letter: string) => void }> = ({ n, item, chosen, columns, row, onPick }) => {
+const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: string; onPick: (letter: string) => void }> = ({ n, item, chosen, columns, onPick }) => {
   const { t } = useSettings();
   return (
-    <li className={row ? 'flex items-center gap-3 py-4' : 'py-5'}>
-      {row ? (
-        <b className="w-6 shrink-0 text-lg leading-[26px] font-semibold">{n}</b>
-      ) : (
-        <p lang="en" className="mb-3 text-lg leading-[26px]">
-          <b className="mr-2.5 font-semibold">{n}</b>
-          {item.prompt}
-        </p>
-      )}
-      <div role="group" aria-label={t('trial.question', { n })} className={`grid flex-1 gap-2 ${columns}`}>
+    <li className="py-5">
+      <p lang="en" className="mb-3 text-lg leading-[26px]">
+        <b className="mr-2.5 font-semibold">{n}</b>
+        {item.prompt}
+      </p>
+      <div role="group" aria-label={t('trial.question', { n })} className={`grid gap-2 ${columns}`}>
         {item.options?.map((option, i) => {
           const letter = LETTERS[i];
           const on = chosen === letter;
@@ -211,6 +209,33 @@ const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: 
         })}
       </div>
     </li>
+  );
+};
+
+/** A gap with its options in the text itself: all are in view, and the text does not move when one is chosen. */
+const Gap: React.FC<{ n: number; item: ExamItem; chosen?: string; onPick: (letter: string) => void }> = ({ n, item, chosen, onPick }) => {
+  const { t } = useSettings();
+  return (
+    <span role="group" aria-label={t('trial.question', { n })} className="my-1 inline-flex max-w-full items-stretch overflow-hidden rounded-lg border border-[#8E9193] align-middle text-base leading-6">
+      <b aria-hidden className="grid shrink-0 place-items-center bg-tile px-1.5 text-sm font-semibold text-ink-2 tabular-nums sm:px-2.5">
+        {n}
+      </b>
+      {item.options?.map((option, i) => {
+        const letter = LETTERS[i];
+        const on = chosen === letter;
+        return (
+          <button
+            key={letter}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(letter)}
+            className={`min-h-11 min-w-11 cursor-pointer border-l border-[#8E9193] px-2 whitespace-normal transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 sm:px-4 ${on ? 'bg-primary text-white focus-visible:outline-white' : 'bg-surface hover:bg-primary-tint focus-visible:outline-primary'}`}
+          >
+            {option}
+          </button>
+        );
+      })}
+    </span>
   );
 };
 
