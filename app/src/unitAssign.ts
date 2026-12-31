@@ -8,7 +8,7 @@ import { UNIT_DECK_PREFIX } from './routing';
 import { exerciseTarget, testExercises } from './testOrder';
 import { unitsOf } from './units';
 
-/** A line of "Zadaj lekcję": one task of the lesson, or one exercise made of questions of the module test. */
+/** A line of what can be homework from a lesson: one task of the lesson, or one exercise made of questions of the module test. */
 export interface AssignRow {
   key: string;
   section: UnitSection;

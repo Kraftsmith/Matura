@@ -45,7 +45,7 @@ export const fetchOneHomework = (id: string) => request<{ homework: Homework[] }
 export const checkHomework = (homeworkId: string, studentId: string, body: { comment: string; items: string[] }) => request<{ ok: true }>('POST', 'check', { homework: homeworkId, student: studentId }, body);
 export const uncheckHomework = (homeworkId: string, studentId: string) => request<{ ok: true }>('DELETE', 'check', { homework: homeworkId, student: studentId });
 /** "Zadaj" next to an exercise: it joins the homework these learners have for that date, or starts a new one. */
-export const assignFromCourse = (body: { studentIds: string[]; target?: string; targets?: string[]; text: string; dueAt: string }) =>
+export const assignFromCourse = (body: { studentIds: string[]; target: string; text: string; dueAt: string }) =>
   request<{ homework: Homework[] }>('POST', 'assign', {}, body).then((r) => r.homework);
 
 // Learner
