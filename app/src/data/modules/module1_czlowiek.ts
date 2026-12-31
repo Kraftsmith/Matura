@@ -1,4 +1,5 @@
 import type { MaturaModule, TensePart, TestQuestion } from '../../types';
+import { usedTo } from '../guides/czlowiek';
 import { presentContinuous } from '../tenses/presentContinuous';
 import { robotPicture, stationPicture } from '../pictures/czlowiek';
 
@@ -1706,12 +1707,20 @@ export const module1Czlowiek: MaturaModule = {
       id: 'gram-2',
       title: 'Przeszłe nawyki i stany: used to vs would vs be/get used to',
       level: 'P/R',
-      formula: 'used to + infinitive | be/get used to + -ing / noun | would + infinitive (R, tylko czynności!)',
-      ruleSummary: 'Konstrukcja "used to" służy do opisywania zarówno przeszłych nawyków, jak i stanów, które już minęły. "Would" (poziom rozszerzony) opisuje powtarzające się czynności z przeszłości. Nie używamy go zamiast "used to" do opisu dawnych stałych stanów (stative verbs)! Z kolei "be used to + -ing" oznacza "być przyzwyczajonym do czegoś", a "get used to + -ing" to proces przyzwyczajania się.',
+      formula: 'used to + bezokolicznik | didn’t use to + bezokolicznik | Did + osoba + use to + bezokolicznik? | be / get used to + -ing lub rzeczownik | would + bezokolicznik (R, tylko czynności)',
+      ruleSummary: 'Konstrukcja „used to” opisuje dawne nawyki i stany, które już minęły. Odmienia się jak zwykły czasownik w Past Simple: w przeczeniu dodajemy „didn’t”, w pytaniu „did”, a końcówka -d znika („didn’t use to”, „did you use to”). „Would” (poziom rozszerzony) opisuje tylko powtarzające się czynności z przeszłości, zwykle z określeniem czasu, np. „every Sunday”. Nie używamy go do dawnych stanów. „Be used to” + -ing lub rzeczownik znaczy „być przyzwyczajonym do czegoś” (stan), a „get used to” + -ing lub rzeczownik „przyzwyczajać się” (proces).',
       examples: [
         {
           english: 'I used to have long curly hair when I was younger. (Stan — NIE WOLNO użyć would!)',
           polish: 'Kiedy byłem młodszy, miałem długie kręcone włosy.', russian: 'Когда я был младше, у меня были длинные кудрявые волосы.'
+        },
+        {
+          english: 'We didn’t use to like each other. (Przeczenie: use bez -d)',
+          polish: 'Kiedyś się nie lubiliśmy.', russian: 'Раньше мы друг другу не нравились.'
+        },
+        {
+          english: 'Did your dad use to play chess? (Pytanie: use bez -d)',
+          polish: 'Czy twój tata grał kiedyś w szachy?', russian: 'Твой папа раньше играл в шахматы?'
         },
         {
           english: 'Every Sunday, my grandfather would take us to the amusement park. (Powtarzająca się czynność)',
@@ -1723,7 +1732,8 @@ export const module1Czlowiek: MaturaModule = {
           polish: 'Stopniowo przyzwyczajam się do wstawania o 6 rano.', russian: 'Я постепенно привыкаю вставать в 6 утра.'
         }
       ],
-      maturaTrap: 'Na maturze w transformacjach częstym błędem jest zapomnienie o końcówce -ing po "be/get used to". Pamiętaj: "get used to living", a nie "get used to live"!'
+      maturaTrap: 'Po „did” i „didn’t” piszemy „use to”, bez -d. Po „be / get used to” czasownik ma końcówkę -ing: „get used to living”, a nie „get used to live”.',
+      guide: usedTo
     },
     {
       id: 'gram-3',
