@@ -33,6 +33,8 @@ export interface AccountUser extends UserProfile, ExamPlan {
   notifyMailDone: boolean;
   /** Opens every module; without it only the free one. The server decides (api/_lib/access.ts); absent means no. */
   fullAccess?: boolean;
+  /** Sees the admin panel. The server decides (api/_lib/access.ts) and checks again for its data; absent means no. */
+  admin?: boolean;
 }
 
 /** A learner who joined the teacher's class. */

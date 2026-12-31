@@ -1,10 +1,12 @@
 import { TERMS_VERSION, dateOnly, loadAccount, validDate, validGoal, validLevel, validName, validTranslationLang, validUiLang } from './_lib/account.js';
+import { adminGet } from './_lib/admin/routes.js';
 import { runDigest } from './_lib/digest.js';
 import { badRequest, db, guarded, json, renewSession, requireUser, unauthorized } from './_lib/http.js';
 import { listNotifications, markRead } from './_lib/notify.js';
 import { isUuid, validInstant } from './_lib/schedule.js';
 
 // GET /api/me: the account. GET /api/me?resource=notifications, POST /api/me?resource=notifications-read: the bell.
+// GET /api/me?resource=admin-…: the admin panel (./_lib/admin/routes.ts), here because the Hobby plan has twelve functions.
 // The daily digest also comes in here: Vercel Cron calls GET /api/me with the CRON_SECRET (Spec - Powiadomienia §10).
 
 const DEFAULT_PAGE = 20;
@@ -19,9 +21,10 @@ const fromCron = (req: Request): boolean => {
 
 export const GET = guarded(async (req) => {
   if (fromCron(req)) return json(await runDigest());
+  const params = new URL(req.url).searchParams;
+  if (params.get('resource')?.startsWith('admin')) return adminGet(req, params);
   const user = await requireUser(req);
   if (!user) return unauthorized();
-  const params = new URL(req.url).searchParams;
 
   if (params.get('resource') === 'notifications') {
     const before = params.get('before') ?? undefined;

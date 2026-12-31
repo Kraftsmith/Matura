@@ -46,6 +46,7 @@ Add a learner to a class from the start with `--student-of teacher`. Without `RE
 | `APP_URL` | Base of every link in mail. Never taken from the request |
 | `RESEND_API_KEY`, `MAIL_FROM` | Sending mail; needs a verified domain |
 | `FULL_ACCESS_EMAILS` | Addresses with full access until payments exist, separated by commas. Unset: every account opens only the free module |
+| `ADMIN_EMAILS` | Addresses whose accounts open the admin panel at `/app#admin`, separated by commas; the address must be confirmed. Unset: nobody does |
 | `CONTACT_TO` | Where the contact form's copy goes; unset means the message is only stored |
 
 Each file in `app/api` (outside `_lib`) is one function and the Hobby plan allows 12, so related routes share a file and pick the action from the query string.

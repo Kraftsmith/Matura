@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { hasFullAccess } from './access.js';
+import { hasFullAccess, isAdmin } from './access.js';
 import { db, tokenHash } from './http.js';
 import { notify } from './notify.js';
 
@@ -59,6 +59,8 @@ export const toAccount = (r: Record<string, unknown>, teacherName?: string) => (
   notifyMailDigest: r.notify_mail_digest !== false,
   notifyMailDone: r.notify_mail_done !== false,
   fullAccess: hasFullAccess(r.email),
+  // Left out for everybody else: the answer does not say that there is such a thing.
+  ...(isAdmin(r) ? { admin: true } : {}),
 });
 
 export const loadAccount = async (userId: string) => {
