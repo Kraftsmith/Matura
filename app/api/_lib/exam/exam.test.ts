@@ -205,3 +205,29 @@ describe('the recordings', () => {
     }
   });
 });
+
+describe('the released papers', () => {
+  it('are paper 1 of both levels, open to any account', () => {
+    expect(papers.map((p) => [p.id, p.released, p.free])).toEqual([
+      ['p1', true, true],
+      ['p2', false, false],
+      ['p3', false, false],
+      ['r1', true, true],
+      ['r2', false, false],
+    ]);
+  });
+  it.each([
+    ['p1', '3.2', 'parents’ organization'],
+    ['p1', '3.3', 'a blanket to keep warm'],
+    ['p1', '3.4', 'watch a film on Mars'],
+    ['r1', '3.3', 'never leave'],
+    ['p1', '3.3', 'their blanket'],
+    ['r1', '3.4', 'someone walks on the pavement'],
+    ['r1', '6.6', 'the cleaning lady'],
+    ['r1', '6.6', 'the janitor'],
+  ])('accept another right answer: %s %s %s', (paper, id, answer) => {
+    const p = papers.find((x) => x.id === paper)!;
+    const task = p.tasks.find((x) => x.items.some((i) => i.id === id))!;
+    expect(verdictOf(p, task, task.items.find((i) => i.id === id)!, answer)).toBe('right');
+  });
+});

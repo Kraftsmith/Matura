@@ -79,7 +79,7 @@ const { tasks, keys } = assemble([
       {
         prompt: 'The school in the Spanish village has not been closed because some of the tourists decided to ___ .',
         open: { maxWords: 5, lang: 'en' },
-        answer: ['live there', 'move there', 'stay there', 'settle there', 'stay', 'settle', 'move in', 'settle down', 'settle down there', ...pairs(['live', 'stay', 'settle'], ['in the village', 'there permanently', 'permanently', 'there for good', 'for good']), 'move to the village', 'move there permanently', 'move there for good', 'live there forever', 'stay there forever', 'stay forever', 'live there for ever', 'stay for ever', 'move', 'buy houses there', 'buy a house there', 'make it their home', 'remain there', 'remain', 'remain in the village', 'not go home', 'never go home'],
+        answer: ['live there', 'move there', 'stay there', 'settle there', 'stay', 'settle', 'move in', 'settle down', 'settle down there', ...pairs(['live', 'stay', 'settle'], ['in the village', 'there permanently', 'permanently', 'there for good', 'for good']), 'move to the village', 'move there permanently', 'move there for good', 'live there forever', 'stay there forever', 'stay forever', 'live there for ever', 'stay for ever', 'move', 'buy houses there', 'buy a house there', 'make it their home', 'remain there', 'remain', 'remain in the village', 'not go home', 'never go home', 'not go back home', 'not return home', 'never return home', 'never leave', 'not leave', 'never leave the village', 'not leave the village', 'never leave again', 'stay on', 'stay on there'],
         evidence: 'Three families who’d come for one night have never really gone home again',
         why: 'Trzy rodziny przyjechały na jedną noc i zostały na stałe, więc w szkole przybyło uczniów.',
         review: SENTENCES,
@@ -90,7 +90,7 @@ const { tasks, keys } = assemble([
         answer: [
           ...pairs(['someone', 'somebody', 'a person', 'a pedestrian', 'a walker', 'anyone', 'anybody'], ['walks past', 'walks past it', 'walks by', 'walks near it', 'passes', 'passes by', 'passes it', 'approaches', 'approaches it', 'comes', 'comes near', 'comes near it', 'comes close', 'appears', 'is near', 'is near it', 'is nearby', 'is there', 'is walking', 'is walking past', 'is walking by', 'is passing', 'is passing by', 'is approaching', 'is coming', 'needs it']),
           ...pairs(['people'], ['walk past', 'walk past it', 'walk by', 'pass', 'pass by', 'pass it', 'approach', 'approach it', 'come', 'come near', 'come near it', 'are near', 'are near it', 'are nearby', 'are walking', 'are walking past', 'are passing', 'are passing by', 'are approaching', 'need it']),
-          'someone is on the pavement', 'somebody is on the pavement', 'people are on the pavement', 'someone steps onto the pavement', 'somebody steps onto the pavement', 'someone steps on the pavement', 'somebody steps on the pavement', 'it is needed', 'it’s needed', 'needed',
+          ...pairs(['someone', 'somebody', 'anyone', 'anybody'], ['walks on the pavement', 'walks along the pavement']), ...pairs(['people'], ['walk on the pavement', 'walk along the pavement']), 'someone is on the pavement', 'somebody is on the pavement', 'people are on the pavement', 'someone steps onto the pavement', 'somebody steps onto the pavement', 'someone steps on the pavement', 'somebody steps on the pavement', ...pairs(['someone', 'somebody', 'a person', 'a pedestrian'], ['walks under it', 'is under it']), 'there is someone nearby', 'there is somebody nearby', 'it is needed', 'it’s needed', 'needed',
         ],
         evidence: 'When somebody steps onto the pavement, the lamp in front of them wakes up',
         why: 'Lampy są zwykle zgaszone i zapalają się tylko wtedy, gdy ktoś idzie chodnikiem.',
@@ -214,7 +214,7 @@ I have gone back to my phone, naturally. But wherever there is a queue, the firs
       {
         prompt: 'Jonah only starts to notice them after he has talked to a woman who works in the building as ___ .',
         open: { maxWords: 5, lang: 'en' },
-        answer: ['a cleaner', 'cleaner', 'the cleaner', 'a cleaning lady', 'cleaning lady', 'a cleaning woman', 'a cleaning person', 'a second floor cleaner', 'a second-floor cleaner'],
+        answer: ['a cleaner', 'cleaner', 'the cleaner', 'a cleaning lady', 'the cleaning lady', 'cleaning lady', 'a cleaning woman', 'a cleaning person', 'a janitor', 'the janitor', 'a second floor cleaner', 'a second-floor cleaner'],
         evidence: 'I clean the second floor.',
         why: 'Kobieta mówi, że sprząta drugie piętro. W luce potrzebna jest nazwa zawodu.',
         review: GAPS,
@@ -287,9 +287,9 @@ export const r1: ExamPaper = {
   id: 'r1',
   level: 'R',
   number: 1,
-  free: false,
-  // Shown to learners once a teacher has sat it against the clock.
-  released: false,
+  // Open to every account while the users are testers (owner, 2026-12-31); full access only again before payments start.
+  free: true,
+  released: true,
   tasks,
   keys,
   pauses: { again: 20, next: 30 },

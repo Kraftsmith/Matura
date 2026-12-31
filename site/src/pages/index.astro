@@ -72,14 +72,14 @@ const map: [string, number, number][] = [['Słuchanie', 9, 11], ['Czytanie', 12,
 
 const mocks = [
   {
-    name: 'Próbna matura ustna', soon: false, summary: `Do 15 minut, ${oral} punktów, próg ${pass(oral)}`,
+    name: 'Próbna matura ustna', summary: `Do 15 minut, ${oral} punktów, próg ${pass(oral)}`,
     rows: [['Rozmowa wstępna', 'ok. 2 min'], ['Zadanie 1. Odgrywanie roli', minutes('oralTask1')], ['Zadanie 2. Opis ilustracji i trzy pytania', minutes('oralTask2')], ['Zadanie 3. Wybór, uzasadnienie i dwa pytania', minutes('oralTask3')]],
     note: 'Odpowiedzi oceniasz według kryteriów egzaminu.',
   },
   {
-    name: 'Próbna matura pisemna', soon: true, summary: `${examFacts.ppMinutes.value}, ${written} punktów, próg ${pass(written)}`,
+    name: 'Próbna matura pisemna', summary: `${examFacts.ppMinutes.value}, ${written} punktów, próg ${pass(written)}`,
     rows: [['Rozumienie ze słuchu', examFacts.ppListening.value], ['Rozumienie tekstów pisanych', examFacts.ppReading.value], ['Znajomość środków językowych', examFacts.ppLanguage.value], ['Wypowiedź pisemna', examFacts.ppWriting.value]],
-    note: 'Słuchanie, czytanie i środki językowe sprawdzimy od razu, a tekst oceni AI. Wynik będzie przybliżony.',
+    note: 'Słuchanie, czytanie i środki językowe sprawdzimy od razu, a tekst ocenisz według kryteriów CKE. Arkusz 1 na poziomie podstawowym jest za darmo, wystarczy konto.',
   },
 ];
 
@@ -100,7 +100,7 @@ const extended = {
 
 /* The names and prices are the plans' own. */
 const included: Record<PlanId, string[]> = {
-  student: [`Wszystkie ${allModules.length} modułów w całości`, 'Każdy tekst, ćwiczenie, test i talia fiszek', 'Próbna matura ustna, a wkrótce także pisemna', 'Postęp na koncie, na każdym urządzeniu'],
+  student: [`Wszystkie ${allModules.length} modułów w całości`, 'Każdy tekst, ćwiczenie, test i talia fiszek', 'Próbna matura ustna i pisemna', 'Postęp na koncie, na każdym urządzeniu'],
   parent: ['Pełny dostęp dla jednego dziecka', 'Panel rodzica: moduły, wyniki, ostatnia aktywność, zadania domowe', 'E-mail z podsumowaniem raz w tygodniu'],
   teacher: ['Pełny dostęp dla Ciebie i miejsce dla jednego ucznia', 'Klasa, kalendarz, zadania domowe i notatki: zawsze za darmo', 'Uczeń może też płacić sam albo dostać miejsce od rodzica'],
 };
@@ -198,7 +198,7 @@ const textLink = 'font-semibold text-primary underline underline-offset-4 hover:
     <div class="mt-8 grid gap-4 lg:grid-cols-2">
       {mocks.map((m) => (
         <div class="tile p-7">
-          <h3 class="flex items-center justify-between gap-4 text-xl leading-7">{m.name}{m.soon && <span class="rounded-full bg-surface px-3 py-1 text-sm font-normal">wkrótce</span>}</h3>
+          <h3 class="text-xl leading-7">{m.name}</h3>
           <p class="mt-1 mb-4 text-ink-2">{m.summary}</p>
           <dl>
             {m.rows.map(([name, value]) => (

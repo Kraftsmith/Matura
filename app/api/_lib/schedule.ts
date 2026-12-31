@@ -70,7 +70,7 @@ export const parseItems = (v: unknown, had: readonly unknown[] = []): ItemInput[
   return items;
 };
 
-/** A paper nobody has sat against the clock yet, or one that does not exist, opens for no learner. */
+/** A paper that is not released yet, or one that does not exist, opens for no learner. */
 const givable = (target: unknown): boolean => {
   const t = parseTarget(target);
   return !!t && (t.section !== 'egzamin' || t.item === 'ustny' || paperById(t.item)?.released === true);

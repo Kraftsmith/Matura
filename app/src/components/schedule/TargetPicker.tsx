@@ -8,7 +8,7 @@ import { assignRows } from '../../unitAssign';
 import { unitsOf } from '../../units';
 import { Button, fieldClass } from '../ui';
 import { useSettings } from '../../useSettings';
-import { itemName } from './scheduleFormat';
+import { freePaperNames, itemName } from './scheduleFormat';
 
 interface TargetPickerProps {
   onPick: (target: string) => void;
@@ -39,12 +39,12 @@ export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }
   const unit = unitId === WHOLE_MODULE ? undefined : (units.find((u) => u.id === unitId) ?? units[0]);
   const [chosen, setChosen] = useState<string>();
   const exams = moduleId === EXAMS;
-  const [papers, setPapers] = useState<string[]>([]);
+  const [papers, setPapers] = useState<{ id: string; free: boolean }[]>([]);
   useEffect(() => {
     if (!exams) return;
     let on = true;
     // A learner does not see an unreleased paper.
-    fetchExams().then((home) => on && setPapers(home.papers.filter((p) => p.released).map((p) => p.id)), () => undefined);
+    fetchExams().then((home) => on && setPapers(home.papers.filter((p) => p.released)), () => undefined);
     return () => {
       on = false;
     };
@@ -56,8 +56,10 @@ export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }
     return { value: targetString(x), label: label?.item ? itemName(t, label.item) : t('hw.wholeSection'), group };
   };
 
+  const examOption = (item: string) => pageOption({ moduleId: EXAMS, section: 'egzamin', item });
+
   const options: Option[] = exams
-    ? [...papers, ORAL_MOCK_ITEM].map((item) => pageOption({ moduleId: EXAMS, section: 'egzamin', item }))
+    ? [...papers.map((p) => p.id), ORAL_MOCK_ITEM].map(examOption)
     : unit
     ? assignRows(module, unit).map((r) => {
         const name = [r.nameKey && t(r.nameKey), r.title].filter(Boolean).join(': ');
@@ -152,7 +154,7 @@ export const TargetPicker: React.FC<TargetPickerProps> = ({ onPick, taken = [] }
           {t('hw.addItem')}
         </Button>
       </div>
-      {exams ? papers.length > 1 && <p className="text-sm leading-5 text-ink-2">{t('exam.assignPaidN')}</p> : !isFreeAccountModule(moduleId) && <p className="text-sm leading-5 text-ink-2">{t('closed.assign')}</p>}
+      {exams ? papers.some((p) => !p.free) && <p className="text-sm leading-5 text-ink-2">{t('exam.assignPaidN', { free: freePaperNames(t, papers) })}</p> : !isFreeAccountModule(moduleId) && <p className="text-sm leading-5 text-ink-2">{t('closed.assign')}</p>}
     </div>
   );
 };

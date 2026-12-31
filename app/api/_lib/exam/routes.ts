@@ -31,7 +31,7 @@ const fullAccess = async (user: SessionUser | null): Promise<boolean> => {
   return hasFullAccess(row?.email);
 };
 
-/** A paper nobody has sat against the clock yet is seen by teachers only. */
+/** A paper that is not released yet is seen by teachers only. */
 const visible = (paper: ExamPaper, user: SessionUser | null): boolean => paper.released || user?.role === 'teacher';
 
 const metaOf = (a: Attempt, all: readonly Attempt[]): AttemptMeta => ({

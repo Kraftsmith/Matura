@@ -222,7 +222,7 @@ export const r2: ExamPaper = {
   level: 'R',
   number: 2,
   free: false,
-  // Shown to learners once a teacher has sat it against the clock.
+  // Hidden from learners until the owner opens it.
   released: false,
   tasks,
   keys,

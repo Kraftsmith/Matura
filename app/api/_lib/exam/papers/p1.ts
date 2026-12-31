@@ -58,10 +58,10 @@ const { tasks, keys } = assemble([
     title: 'Night at the Planetarium',
     instructionPl: 'Usłyszysz dwukrotnie ogłoszenie dotyczące szkolnej wycieczki. Na podstawie informacji zawartych w nagraniu uzupełnij luki 3.1–3.4 w poniższej notatce. Luki należy uzupełnić w języku angielskim, używając maksymalnie pięciu wyrazów.',
     items: [
-      { prompt: 'The coach will be waiting ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['behind the sports hall', 'behind the school sports hall', 'behind the sport hall', 'behind the gym', 'behind the school gym', 'behind sports hall', 'behind a sports hall'], evidence: 'the coach will be waiting for us behind the sports hall', why: 'Główne wejście jest w remoncie, dlatego autokar stanie za halą sportową.', review: NOTES },
-      { prompt: 'The food is paid for by ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['the parents’ association', 'parents’ association', 'the parents association', 'parents association', 'the parents’ organisation'], evidence: 'paid for by the parents’ association', why: 'Zupę i kanapki opłaca rada rodziców.', review: NOTES },
-      { prompt: 'Every student should take ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['a warm blanket', 'a blanket', 'warm blanket', 'blanket', 'warm blankets'], evidence: 'What you do need is a warm blanket.', why: 'Na dachu bywa zimno. Jedzenia ani teleskopu nie trzeba zabierać.', review: NOTES },
-      { prompt: 'If the sky is cloudy, they will ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['watch a film about Mars', 'watch a film', 'see a film about Mars', 'see a film', 'watch a movie about Mars', 'watch a movie', 'see a movie about Mars', 'see a movie', 'watch a Mars film', 'see a Mars film', 'watch a film inside', 'stay inside', 'stay indoors'], evidence: 'We’ll stay inside and watch a film about Mars instead.', why: 'Wycieczka się odbędzie, ale zamiast obserwować niebo uczniowie obejrzą film.', review: NOTES },
+      { prompt: 'The place where the coach will be waiting is ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['behind the sports hall', 'behind the school sports hall', 'behind the sport hall', 'behind the gym', 'behind the school gym', 'behind sports hall', 'behind a sports hall'], evidence: 'the coach will be waiting for us behind the sports hall', why: 'Główne wejście jest w remoncie, dlatego autokar stanie za halą sportową.', review: NOTES },
+      { prompt: 'The food is paid for by ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['the parents’ association', 'parents’ association', 'the parents association', 'parents association', 'the parent association', 'parent association', 'the parents’ organisation', 'parents’ organisation', 'the parents’ organization', 'parents’ organization', 'the parents organisation', 'parents organisation', 'the parents organization', 'parents organization'], evidence: 'paid for by the parents’ association', why: 'Zupę i kanapki opłaca rada rodziców.', review: NOTES },
+      { prompt: 'Every student should take ___ .', open: { maxWords: 5, lang: 'en' }, answer: ['a warm blanket', 'a blanket', 'warm blanket', 'blanket', 'warm blankets', 'their blanket', 'their warm blanket', 'their own blanket', 'their own warm blanket', 'a blanket to keep warm', 'a blanket to stay warm', 'something warm like a blanket'], evidence: 'What you do need is a warm blanket.', why: 'Na dachu bywa zimno. Jedzenia ani teleskopu nie trzeba zabierać.', review: NOTES },
+      { prompt: 'If the sky is cloudy, they will ___ instead.', open: { maxWords: 5, lang: 'en' }, answer: ['watch a film about Mars', 'watch a film', 'see a film about Mars', 'see a film', 'watch a movie about Mars', 'watch a movie', 'see a movie about Mars', 'see a movie', 'watch a Mars film', 'watch a film on Mars', 'see a film on Mars', 'watch a movie on Mars', 'see a movie on Mars', 'see a Mars film', 'watch a film inside', 'stay inside', 'stay indoors', 'stay in', 'stay inside the planetarium'], evidence: 'We’ll stay inside and watch a film about Mars instead.', why: 'Wycieczka się odbędzie, ale zamiast obserwować niebo uczniowie obejrzą film.', review: NOTES },
     ],
   },
   {
@@ -216,8 +216,7 @@ export const p1: ExamPaper = {
   level: 'P',
   number: 1,
   free: true,
-  // Shown to learners once a teacher has sat it against the clock.
-  released: false,
+  released: true,
   tasks,
   keys,
   // 15 minutes of speech and 10 of silence.
