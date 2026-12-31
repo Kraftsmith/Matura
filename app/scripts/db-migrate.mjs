@@ -406,4 +406,11 @@ await sql`
   )`;
 await sql`create index if not exists activity_days_day on activity_days (day)`;
 
+// The first time a person without full access met something closed, for the admin panel: one row for a person, for ever.
+await sql`
+  create table if not exists paywall_hits (
+    user_id text primary key references users (id) on delete cascade,
+    hit_at timestamptz not null default now()
+  )`;
+
 console.log('Database is up to date.');

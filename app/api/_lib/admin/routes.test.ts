@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AdminUsers } from '../../../src/admin/types.js';
+import type { AdminPayments, AdminUsers } from '../../../src/admin/types.js';
 
 // The real migration and the real queries on a Postgres in memory; the live database is not touched.
 const { pg } = vi.hoisted(() => ({ pg: { db: undefined as unknown as PGlite } }));
@@ -12,7 +12,7 @@ vi.mock('@neondatabase/serverless', () => ({
   },
 }));
 
-const { GET } = await import('../../me.js');
+const { GET, POST } = await import('../../me.js');
 const { PUT, POST: examPOST } = await import('../../progress.js');
 const { POST: authPOST } = await import('../../auth.js');
 const { GET: exportData } = await import('../../account.js');
@@ -59,7 +59,8 @@ describe('who gets the data', () => {
     await addUser('ewa', { role: 'teacher' });
     // Registered with an address of the list and never confirmed it.
     await addUser('fake', { verified: false });
-    for (const who of ['ola', 'ewa', 'fake', 'nobody', null]) expect(await get(who, '?resource=admin-users')).toEqual({ status: 404, body: { error: 'not_found' } });
+    for (const page of ['users', 'payments'])
+      for (const who of ['ola', 'ewa', 'fake', 'nobody', null]) expect(await get(who, `?resource=admin-${page}`)).toEqual({ status: 404, body: { error: 'not_found' } });
   });
   it('has no administrator without the variable', async () => {
     vi.stubEnv('ADMIN_EMAILS', '');
@@ -211,5 +212,52 @@ describe('new sign-ups', () => {
     expect((await days())[29].n).toBe(0);
     await pg.db.query(`update users set email_verified_at = now() where id = 'ola'`);
     expect((await days())[29].n).toBe(1);
+  });
+});
+
+describe('people who hit the paywall', () => {
+  const hit = async (who: string) => (await POST(as(who, 'me?resource=paywall-hit', 'POST'))).status;
+  const load = async () => (await get<AdminPayments>('boss', '?resource=admin-payments')).body.paywall;
+  const hitAt = (id: string, moment: string) => pg.db.query(`insert into paywall_hits (user_id, hit_at) values ($1, ${moment})`, [id]);
+
+  it('counts a person once, on their first day', async () => {
+    await addUser('ola');
+    expect(await hit('ola')).toBe(200);
+    expect((await load())[29].n).toBe(1);
+    await pg.db.query(`update paywall_hits set hit_at = ${warsaw(4, '12:00')}`);
+    expect(await hit('ola')).toBe(200);
+    const list = await load();
+    expect(list).toHaveLength(30);
+    expect([list[25].n, list[29].n, list.reduce((sum, d) => sum + d.n, 0)]).toEqual([1, 0, 1]);
+  });
+  it('does not count whoever has full access, whatever the browser says', async () => {
+    vi.stubEnv('FULL_ACCESS_EMAILS', 'iza@x.pl');
+    await addUser('iza');
+    expect(await hit('iza')).toBe(200);
+    expect((await pg.db.query('select 1 from paywall_hits')).rows).toEqual([]);
+  });
+  it('does not count a guest', async () => {
+    expect(await hit('nobody')).toBe(401);
+  });
+  it('takes the day in Warsaw and leaves out what is older or not confirmed', async () => {
+    for (const id of ['late', 'early', 'first', 'old']) await addUser(id);
+    await addUser('ghost', { verified: false });
+    await hitAt('late', warsaw(3, '23:30'));
+    await hitAt('early', warsaw(2, '00:30'));
+    await hitAt('first', warsaw(29, '00:10'));
+    await hitAt('old', warsaw(30, '23:50'));
+    await hitAt('ghost', 'now()');
+    const list = await load();
+    expect([list[0].n, list[26].n, list[27].n, list[29].n]).toEqual([1, 1, 1, 0]);
+    expect(list.reduce((sum, d) => sum + d.n, 0)).toBe(3);
+  });
+  it('is in the file with the own data and goes with the account', async () => {
+    await addUser('ola');
+    const own = async () => ((await (await exportData(as('ola', 'account'))).json()) as { firstPaywallHitAt: string | null }).firstPaywallHitAt;
+    expect(await own()).toBeNull();
+    await hit('ola');
+    expect(await own()).not.toBeNull();
+    await pg.db.query(`delete from users where id = 'ola'`);
+    expect((await pg.db.query('select 1 from paywall_hits')).rows).toEqual([]);
   });
 });

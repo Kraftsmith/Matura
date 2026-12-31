@@ -290,7 +290,7 @@ export function App() {
   if (opensPanel(activeSection, user))
     return (
       <Suspense fallback={<AdminState failed={false} />}>
-        <AdminApp />
+        <AdminApp item={route.item} />
       </Suspense>
     );
 

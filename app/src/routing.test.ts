@@ -142,6 +142,7 @@ describe('the admin panel', () => {
   it('has an address of its own and is no page of a module or of the site', () => {
     expect(toHash(parseHash('#admin'))).toBe('admin');
     expect(toHash(parseHash('#admin/anything'))).toBe('admin');
+    expect(toHash(parseHash('#admin/payments'))).toBe('admin/payments');
     expect(pageTargets(parseHash('#admin'))).toEqual([]);
     expect(siteUrl(parseHash('#admin'))).toBe('/app/#admin');
   });

@@ -234,7 +234,8 @@ export const GET = guarded(async (req) => {
     select t.created_at, t.answers, t.email, t.consent_at, t.consent_version from trial_results t join users u on u.id = ${user.id}
     where t.user_id = u.id or (t.email = lower(u.email) and u.email_verified_at is not null) order by t.created_at`;
   const activeDays = await sql`select to_char(day, 'YYYY-MM-DD') as day, last_at from activity_days where user_id = ${user.id} order by day`;
-  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, checkedTexts, oralMarks, trials, activeDays }, 200, {
+  const [paywallHit] = await sql`select hit_at from paywall_hits where user_id = ${user.id}`;
+  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, checkedTexts, oralMarks, trials, activeDays, firstPaywallHitAt: paywallHit?.hit_at ?? null }, 200, {
     'content-disposition': 'attachment; filename="matura-english-dane.json"',
   });
 });

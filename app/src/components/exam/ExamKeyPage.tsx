@@ -4,6 +4,7 @@ import { ApiError } from '../../accountApi';
 import { fetchKey } from '../../exam/api';
 import { LETTERS, PARTS, WRITING_WORDS, answerText } from '../../exam/facts';
 import type { ExamItem, ExamKeyView, ExamTask } from '../../exam/types';
+import { usePaywallHit } from '../../paywallHit';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { Button, buttonClass } from '../ui';
@@ -140,6 +141,16 @@ const View: React.FC<{ view: ExamKeyView }> = ({ view }) => {
   );
 };
 
+const ClosedKeyLink: React.FC<{ paperId: string }> = ({ paperId }) => {
+  const { t } = useSettings();
+  usePaywallHit(paperId);
+  return (
+    <a href="/cennik" className={buttonClass('secondary')}>
+      {t('closed.pricing')}
+    </a>
+  );
+};
+
 /** #egzamin/odpowiedzi/p1: the teacher reads a paper with its answers, without sitting it. */
 const ExamKeyPage: React.FC<{ paperId: string }> = ({ paperId }) => {
   const { t } = useSettings();
@@ -166,9 +177,7 @@ const ExamKeyPage: React.FC<{ paperId: string }> = ({ paperId }) => {
         <div role="alert" className="card grid justify-items-start gap-4 p-6 text-base leading-6">
           <p>{t(state === 'closed' ? 'exam.keyClosed' : state === 'missing' ? 'exam.keyMissing' : 'exam.loadFailed')}</p>
           {state === 'closed' ? (
-            <a href="/cennik" className={buttonClass('secondary')}>
-              {t('closed.pricing')}
-            </a>
+            <ClosedKeyLink paperId={paperId} />
           ) : state === 'missing' ? (
             <a href="#egzamin" className="font-semibold text-primary hover:underline">
               {t('exam.toExams')}

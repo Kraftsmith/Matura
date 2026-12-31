@@ -6,6 +6,11 @@ export interface DayCount {
   n: number;
 }
 
+export interface AdminPayments {
+  /** People who met something closed for the first time in their life on that day, so nobody is in two bars. */
+  paywall: DayCount[];
+}
+
 export interface AdminUsers {
   /** Accounts with a confirmed address by the day they were created: the last 30 days, the oldest first, today last. */
   signUps: DayCount[];

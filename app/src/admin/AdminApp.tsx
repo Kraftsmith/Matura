@@ -1,16 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { AdminHeader } from './AdminHeader';
+import { PaymentsPage } from './PaymentsPage';
 import { UsersPage } from './UsersPage';
 
 /**
  * The owner's panel (Spec "Панель администратора"): a frame of its own, in English only, so its texts stand here and not
  * in i18n.ts. It only shows data. App.tsx opens it for the administrator; the server checks again for every request.
  */
-const PAGES = [{ hash: '#admin', title: 'Users', Page: UsersPage }];
+const PAGES = [
+  { item: undefined, title: 'Users', Page: UsersPage },
+  { item: 'payments', title: 'Payments', Page: PaymentsPage },
+];
 
-const AdminApp: React.FC = () => {
+/** `item`: the page, from the address (routing.ts). */
+const AdminApp: React.FC<{ item?: string }> = ({ item }) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const page = PAGES[0];
+  const page = PAGES.find((p) => p.item === item) ?? PAGES[0];
+
+  // In braces: Chrome gives back a promise, and React would take it for the clean-up.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -29,8 +39,8 @@ const AdminApp: React.FC = () => {
           <div className="lg:sticky lg:top-16">
             {PAGES.map((p) => (
               <a
-                key={p.hash}
-                href={p.hash}
+                key={p.title}
+                href={p.item ? `#admin/${p.item}` : '#admin'}
                 onClick={() => setMenuOpen(false)}
                 aria-current={p === page ? 'page' : undefined}
                 className={`block border-b border-l-4 border-b-side-line py-3.5 pr-5 pl-4 text-white hover:bg-side-2 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white ${
