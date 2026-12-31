@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Headphones, TriangleAlert, Volume2 } from 'lucide-react';
+import { ChevronDown, Headphones, TriangleAlert, Volume2 } from 'lucide-react';
 import type { ExamItem, ExamTask } from '../../exam/types';
 import { pluralForm } from '../../i18n';
 import { TRIAL_PARTS, type Attempt } from '../../trial/attempt';
@@ -212,29 +212,34 @@ const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: 
   );
 };
 
-/** A gap with its options in the text itself: all are in view, and the text does not move when one is chosen. */
+/** A gap with its options in a native list: a phone opens its own picker. As wide as the longest option, so the text does not move. */
 const Gap: React.FC<{ n: number; item: ExamItem; chosen?: string; onPick: (letter: string) => void }> = ({ n, item, chosen, onPick }) => {
   const { t } = useSettings();
   return (
-    <span role="group" aria-label={t('trial.question', { n })} className="my-1 inline-flex max-w-full items-stretch overflow-hidden rounded-lg border border-[#8E9193] align-middle text-base leading-6">
-      <b aria-hidden className="grid shrink-0 place-items-center bg-tile px-1.5 text-sm font-semibold text-ink-2 tabular-nums sm:px-2.5">
+    <span className="my-1 inline-flex max-w-full items-center gap-1 align-middle text-base leading-6">
+      <span aria-hidden className="shrink-0 text-xs text-ink-2 tabular-nums">
         {n}
-      </b>
-      {item.options?.map((option, i) => {
-        const letter = LETTERS[i];
-        const on = chosen === letter;
-        return (
-          <button
-            key={letter}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onPick(letter)}
-            className={`min-h-11 min-w-11 cursor-pointer border-l border-[#8E9193] px-2 whitespace-normal transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 sm:px-4 ${on ? 'bg-primary text-white focus-visible:outline-white' : 'bg-surface hover:bg-primary-tint focus-visible:outline-primary'}`}
-          >
-            {option}
-          </button>
-        );
-      })}
+      </span>
+      <span className="relative min-w-0">
+        <select
+          aria-label={t('trial.question', { n })}
+          value={chosen ?? ''}
+          onChange={(e) => {
+            const letter = e.target.value;
+            // Picking the chosen letter again takes it back (withAnswer): that is what the dash does.
+            if (letter !== (chosen ?? '')) onPick(letter || (chosen as string));
+          }}
+          className={`h-11 max-w-full cursor-pointer appearance-none rounded-lg border py-0 pr-9 pl-3 text-base text-ink transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${chosen ? 'border-primary bg-primary-tint' : 'border-[#8E9193] bg-surface'}`}
+        >
+          <option value="">—</option>
+          {item.options?.map((option, i) => (
+            <option key={option} value={LETTERS[i]}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-ink-2" />
+      </span>
     </span>
   );
 };
