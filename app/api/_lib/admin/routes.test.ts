@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AdminPayments, AdminUsers } from '../../../src/admin/types.js';
+import type { AdminPayments, AdminPerson, AdminUsers } from '../../../src/admin/types.js';
 
 // The real migration and the real queries on a Postgres in memory; the live database is not touched.
 const { pg } = vi.hoisted(() => ({ pg: { db: undefined as unknown as PGlite } }));
@@ -59,7 +59,7 @@ describe('who gets the data', () => {
     await addUser('ewa', { role: 'teacher' });
     // Registered with an address of the list and never confirmed it.
     await addUser('fake', { verified: false });
-    for (const page of ['users', 'payments'])
+    for (const page of ['users', 'payments', 'people'])
       for (const who of ['ola', 'ewa', 'fake', 'nobody', null]) expect(await get(who, `?resource=admin-${page}`)).toEqual({ status: 404, body: { error: 'not_found' } });
   });
   it('has no administrator without the variable', async () => {
@@ -259,5 +259,81 @@ describe('people who hit the paywall', () => {
     expect(await own()).not.toBeNull();
     await pg.db.query(`delete from users where id = 'ola'`);
     expect((await pg.db.query('select 1 from paywall_hits')).rows).toEqual([]);
+  });
+});
+
+describe('the table of users', () => {
+  const load = async () => (await get<{ people: AdminPerson[] }>('boss', '?resource=admin-people')).body.people;
+  const person = async (id: string) => (await load()).find((p) => p.id === id)!;
+  const save = (id: string, module: unknown, updated = 'now()') => pg.db.query(`insert into progress (user_id, module_id, data, updated_at) values ($1, 'czlowiek', $2, ${updated})`, [id, JSON.stringify({ module })]);
+  const exam = (id: string, columns = '', values = '', started = 'now()') => pg.db.query(`insert into exam_attempts (user_id, paper_id, minutes, started_at${columns}) values ($1, 'p1', 120, ${started}${values})`, [id]);
+
+  it('gives everybody with a confirmed address, the newest first', async () => {
+    await addUser('ola');
+    await addUser('ewa', { role: 'teacher', created: warsaw(3, '12:00') });
+    await addUser('ghost', { verified: false });
+    await save('ewa', { test: { best: 90 } });
+    await pg.db.query(`update users set level = 'rozszerzona' where id = 'ola'`);
+    const list = await load();
+    expect(list.map((p) => p.id)).toEqual(['ola', 'ewa', 'boss']);
+    expect(list[0].level).toBe('rozszerzona');
+    expect(list[1]).toMatchObject({ name: 'ewa', email: 'ewa@x.pl', role: 'teacher', exams: 0, modules: {} });
+  });
+  it('has the last moment here, from the saved work for whoever was here before the days were recorded', async () => {
+    for (const id of ['never', 'before', 'exam', 'now']) await addUser(id);
+    await save('before', {}, `'2026-12-01T10:00:00Z'`);
+    await exam('exam', ', submitted_at', `, '2026-12-02T12:00:00Z'`, `'2026-12-02T10:00:00Z'`);
+    await save('now', {}, `'2026-12-01T10:00:00Z'`);
+    await pg.db.query(`insert into activity_days (user_id, day, last_at) values ('now', '2026-12-05', '2026-12-05T13:20:00Z'), ('now', '2026-12-04', '2026-12-04T13:20:00Z')`);
+    expect((await Promise.all(['never', 'before', 'exam', 'now'].map(person))).map((p) => p.lastActive)).toEqual([null, '2026-12-01T10:00:00.000Z', '2026-12-02T12:00:00.000Z', '2026-12-05T13:20:00.000Z']);
+  });
+  it('takes an oral exam and one broken off for saved work too, but not a moment that is no date or has not come', async () => {
+    await addUser('ola');
+    await save('ola', {}, `'2026-12-01T10:00:00Z'`);
+    await pg.db.query(`update users set progress_meta = $1 where id = 'ola'`, [JSON.stringify({ oralMocks: [{ at: '2026-12-03T10:00:00.000Z', tasks: [] }, { at: 'x', tasks: [] }, { at: '2099-01-01T00:00:00.000Z', tasks: [] }] })]);
+    expect((await person('ola')).lastActive).toBe('2026-12-03T10:00:00.000Z');
+    await exam('ola', ', aborted_at', `, '2026-12-04T10:20:00Z'`, `'2026-12-04T10:00:00Z'`);
+    expect((await person('ola')).lastActive).toBe('2026-12-04T10:20:00.000Z');
+  });
+  it('counts finished exams, written and oral, the repeated ones too', async () => {
+    await addUser('ola');
+    await exam('ola', ', submitted_at', ', now()');
+    await exam('ola', ', submitted_at', ', now()');
+    await exam('ola', '', '', `now() - interval '3 hours'`);
+    await exam('ola', ', aborted_at', ', now()');
+    await pg.db.query(`update exam_attempts set submitted_at = started_at + interval '2 hours' where submitted_at is null and aborted_at is null`);
+    await exam('ola');
+    expect((await person('ola')).exams).toBe(3);
+    await pg.db.query(`update exam_attempts set started_at = now() - interval '121 minutes' where submitted_at is null and aborted_at is null`);
+    expect((await person('ola')).exams).toBe(4);
+    await pg.db.query(`update users set progress_meta = '{"oralMocks":[{"at":"a","tasks":[]},{"at":"b","tasks":[]}]}' where id = 'ola'`);
+    expect((await person('ola')).exams).toBe(6);
+  });
+  it('sends numbers and no word the learner wrote', async () => {
+    await addUser('ola');
+    await save('ola', {
+      mastered: ['card'],
+      review: [],
+      test: { best: 85 },
+      testTasks: { t1: { answer: 'sekret', correct: true }, t2: { answer: 'sekret', correct: false } },
+      listening: { l1: { best: 100, selfAccepted: ['sekret'] } },
+      listeningWork: { l1: { answers: ['sekret'] } },
+      speaking: { rola: { marks: ['none', 'developed', null, 'addressed'] } },
+      pictureNotes: { 1: 'sekret' },
+      essays: { 'czlowiek-p': { text: 'to jest sekret', at: 'x', selfCheck: {} } },
+      essay: { text: 'dawny sekret' },
+      gapWork: 'sekret',
+    });
+    const { modules } = await person('ola');
+    expect(modules).toEqual({ czlowiek: { test: 85, right: ['t1'], listening: { l1: 100 }, reading: {}, exercises: {}, speaking: { rola: 3 }, essays: { 'czlowiek-p': 3 }, essay: 2 } });
+    expect(JSON.stringify(await load())).not.toContain('sekret');
+  });
+  it('survives saved work of another shape', async () => {
+    await addUser('ola');
+    await save('ola', { test: 5, testTasks: [1], listening: 'x', reading: { a: null, b: { best: '7' } }, speaking: { rola: { marks: 'x' } }, essays: { a: { text: 5 } }, essay: 'x' });
+    await addUser('jan');
+    await save('jan', 'x');
+    expect((await person('ola')).modules.czlowiek).toEqual({ right: [], listening: {}, reading: {}, exercises: {}, speaking: {}, essays: { a: 0 } });
+    expect((await person('jan')).modules).toEqual({});
   });
 });
