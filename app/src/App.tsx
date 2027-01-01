@@ -347,7 +347,7 @@ export function App() {
           {activeSection === 'design-system' && (
             <nav className="mb-6 flex items-center gap-1.5 text-sm text-ink-2" aria-label={t('misc.path')}>
               <a href="#dashboard" className="hover:text-primary hover:underline">
-                {isTeacher ? t('side.teacherPanel') : t('nav.progress')}
+                {isTeacher ? t('side.teacherPanel') : t('dash.title')}
               </a>
               <ChevronRight className="h-3.5 w-3.5" />
               <a href="#ustawienia" className="hover:text-primary hover:underline">
