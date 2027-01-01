@@ -1,6 +1,6 @@
 # Illustrations for module Miejsce zamieszkania: brief for Antigravity
 
-The module gets three lessons (Spec - Lekcje w 13 modułach §4). Ten new pictures are needed: two for the topic texts and eight for the page of Present Perfect. The module opens to learners only when all ten are in place. **Status: to do (2026-12-28).**
+The module gets three lessons (Spec - Lekcje w 13 modułach §4). Ten new pictures are needed: two for the topic texts and eight for the page of Present Perfect. The module opens to learners only when all ten are in place. **Status: pictures ready (2027-01-01), drawn in Gemini.**
 
 ## Deliverables
 

@@ -1,6 +1,6 @@
 # Illustrations for module Edukacja: brief for Antigravity
 
-The module gets three lessons (Spec - Lekcje w 13 modułach §4). Two new pictures are needed, one for each new topic text. Lesson 2 uses the ready picture `edukacja-1-exams.webp`. The module opens to learners only when both are in place. **Status: to do (2026-12-28).**
+The module gets three lessons (Spec - Lekcje w 13 modułach §4). Two new pictures are needed, one for each new topic text. Lesson 2 uses the ready picture `edukacja-1-exams.webp`. The module opens to learners only when both are in place. **Status: pictures ready (2027-01-01), drawn in Gemini.**
 
 ## Deliverables
 
