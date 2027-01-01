@@ -537,11 +537,11 @@ export const module1Czlowiek: MaturaModule = {
         stepNamePl: 'Wprowadzenie ogólne', stepNameRu: 'Общее вступление',
         description: 'Zacznij od jednego jasnego zdania określającego ogólny temat i nastrój zdjęcia.',
         recommendedPhrases: [
-          'In this photograph, I can see...',
+          'In this picture, I can see...',
           'The picture depicts a group of young people...',
           'At first glance, the image shows...'
         ],
-        modelExample: 'In this photograph, I can see a young man and woman happily cooking and preparing food together in a stylish, modern kitchen.'
+        modelExample: 'In this picture, I can see a young man and woman happily cooking and preparing food together in a stylish, modern kitchen.'
       },
       {
         stepName: 'Where & Location',
@@ -594,7 +594,7 @@ export const module1Czlowiek: MaturaModule = {
         recommendedPhrases: [
           'Personally, I find this picture very heartwarming because...',
           'In my opinion, cooking together is one of the best ways to bond with loved ones...',
-          'To sum up, the photograph highlights the beauty of simple daily moments...'
+          'To sum up, the picture highlights the beauty of simple daily moments...'
         ],
         modelExample: 'Personally, I find this picture very heartwarming because in my view, cooking together is one of the most effective and genuine ways to bond with people you care about.'
       }
@@ -649,7 +649,7 @@ export const module1Czlowiek: MaturaModule = {
         modelAnswer: 'I wholeheartedly agree that teenagers should learn how to cook. While food delivery apps offer convenient shortcuts, relying exclusively on takeaways often leads to consuming unhealthy amounts of salt, sugar, and processed ingredients. Furthermore, cooking at home saves a substantial amount of money and teaches independence, which is vital when moving away for university.'
       }
     ],
-    fullModelAnswer: 'In this photograph, I can see a young man and woman happily cooking and preparing food together in a stylish, modern kitchen. The scene is set indoors, in a bright, well-equipped room with open wooden shelves and white tiled walls. In the foreground, on the wooden kitchen counter, there are colourful pots, jars, and bottles of olive oil. The man is wearing fashionable spectacles and a navy apron, and he is holding a spoon to taste the dish. The woman standing beside him has long dark hair, is dressed in a cosy cream sweater, and has a warm, radiant smile. Judging by their playful expressions, they are enjoying each other\'s company immensely. The atmosphere feels cosy, intimate, and harmonious. Personally, I really appreciate this scene because cooking together is a wonderful way to build meaningful relationships and relax.'
+    fullModelAnswer: 'In this picture, I can see a young man and woman happily cooking and preparing food together in a stylish, modern kitchen. The scene is set indoors, in a bright, well-equipped room with open wooden shelves and white tiled walls. In the foreground, on the wooden kitchen counter, there are colourful pots, jars, and bottles of olive oil. The man is wearing fashionable spectacles and a navy apron, and he is holding a spoon to taste the dish. The woman standing beside him has long dark hair, is dressed in a cosy cream sweater, and has a warm, radiant smile. Judging by their playful expressions, they are enjoying each other\'s company immensely. The atmosphere feels cosy, intimate, and harmonious. Personally, I really appreciate this scene because cooking together is a wonderful way to build meaningful relationships and relax.'
   }, stationPicture, robotPicture],
 
   // ==========================================
