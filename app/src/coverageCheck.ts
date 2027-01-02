@@ -144,3 +144,4 @@ export const validateOral = (modules: MaturaModule[] = allModules): string[] => 
 
 /** The lessons of the modules: loaded by the build together with the checks above. */
 export { validateUnits } from './unitsCheck';
+export { validateHandbook } from './grammarHandbook';
