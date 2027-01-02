@@ -141,8 +141,7 @@ const mailLink = ({ id, email, lang, attempt }: Send) => {
     if ((await hitCount(limitKey, 60)) >= MAX_PER_HOUR) return false;
     await addHit(limitKey);
     const token = await newLink(id, email);
-    const send = () => deliver('trialResult', email, lang, `probna-matura/wynik/${token}`);
-    await send().catch(send);
+    await deliver('trialResult', email, lang, `probna-matura/wynik/${token}`, {}, { again: true });
     return true;
   };
   waitUntil(

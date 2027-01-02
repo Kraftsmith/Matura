@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Menu, Palette, LayoutDashboard, ChevronDown, LogIn, LogOut, ChartColumn, Settings, UserRound } from 'lucide-react';
+import { Menu, Palette, LayoutDashboard, ChevronDown, LogIn, LogOut, ChartColumn, Settings, UserRound } from 'lucide-react';
 import type { SectionType } from '../types';
 import { Button } from './ui';
 import { useSettings } from '../useSettings';
@@ -12,12 +12,11 @@ import { NotificationBell } from './NotificationBell';
 
 interface NavbarProps {
   activeSection: SectionType;
-  onOpenHandbook: () => void;
   onOpenSidebar: () => void;
   onSectionChange: (section: SectionType) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, onOpenSidebar, onSectionChange }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenSidebar, onSectionChange }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -127,20 +126,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                     <div className="my-1 border-t border-line-soft" />
                   </>
                 )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setUserMenuOpen(false);
-                    // The menu item is gone once the menu closes: the drawer returns focus to the menu button instead.
-                    userMenuButtonRef.current?.focus();
-                    onOpenHandbook();
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-base leading-6 text-ink hover:bg-hero focus-visible:bg-hero focus-visible:outline-none"
-                >
-                  <BookOpen className="h-5 w-5 text-ink-2" />
-                  {t('nav.handbook')}
-                </button>
                 {!guest && (
                   <a
                     href="#profile"
@@ -164,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
                     Admin panel
                   </a>
                 )}
-                <div className="my-1 border-t border-line-soft" />
+                {(!guest || user.admin) && <div className="my-1 border-t border-line-soft" />}
                 <a
                   href="#ustawienia"
                   role="menuitem"

@@ -3,7 +3,7 @@
 Status: draft
 Backlog: MT-92
 Spec: [Панель администратора](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#29a117a4-f6ee), AD-44.0, AD-51.0…AD-57.0, AD-58.0; design: [макеты](https://claude.ai/artifact/8BdpAfmCZyeReoJNMerrw2#page-9jnfkl), экраны 138, 142
-Compared with: main `5c9631f`, 2026-12-31
+Compared with: main `324d328`, 2027-01-01
 Depends on: 05, 08, MT-69 (согласие и отписка), MT-75, MT-80
 
 **Как** владелец, **я хочу** сравнить рассылки по оплатам, **чтобы** оставить те, что продают, и убрать лишние.

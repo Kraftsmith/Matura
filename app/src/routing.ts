@@ -1,5 +1,6 @@
 import type { SectionType } from './types';
 import { allModules } from './data/modulesData';
+import { entryBySlug } from './grammarHandbook';
 import { vocabularyTextsByModule } from './data/vocabularyTexts';
 import { languageUseExercisesByModule } from './data/languageUseExercises';
 import { listeningSetsByModule } from './data/listening';
@@ -27,6 +28,7 @@ import { routeOf } from './userRoute';
  * #egzamin/proba/<attempt> (the exam itself), #egzamin/wynik/<attempt> (its result), #egzamin/odpowiedzi/p1 (a paper with its answers, for the teacher), #egzamin/ustny (the mock oral exam),
  * #fiszki (all decks), #fiszki/powtorka (review of all decks), #fiszki/<moduleId>[/<cardId>] (one deck),
  * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework),
+ * #repetytorium (the grammar handbook), #repetytorium/present-continuous (one rule of it),
  * #zadania (the homework of the class), #zadania/<homeworkId>/<studentId> (one learner's work on it).
  * An empty hash opens the dashboard.
  */
@@ -34,7 +36,7 @@ import { routeOf } from './userRoute';
 export const moduleSections: SectionType[] = ['opis-foto', 'rola', 'material', 'gramatyka', 'slownictwo', 'srodki', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'];
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
-export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura', 'egzamin', 'admin'];
+export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura', 'egzamin', 'repetytorium', 'admin'];
 /** 'lekcja' is a page of a module but not a task of the course: it has no homework address and no page on the site. */
 const validSections: SectionType[] = [...moduleSections, 'lekcja', ...standaloneSections];
 export const DEFAULT_MODULE = allModules[0].id;
@@ -100,7 +102,7 @@ export interface Route {
   section: SectionType;
   /** Dashboard and homework: a learner's id when the teacher opens that learner's page or their work. */
   viewUserId?: string;
-  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id, a question of the examiner, a calendar date, or the homework a learner's work belongs to. */
+  /** One item inside the section: a vocabulary text id, a grammar rule id, "test", an exercise id, a flashcard id, a question of the examiner, a calendar date, a rule of the handbook, or the homework a learner's work belongs to. */
   item?: string;
   /** The deck was opened inside the Fiszki module, not from its topic. */
   fromHub?: boolean;
@@ -115,7 +117,7 @@ export interface Route {
 }
 
 /** Pages of the admin panel besides the first one, Users. */
-const ADMIN_PAGES = ['payments'];
+const ADMIN_PAGES = ['payments', 'emails'];
 
 /** The admin panel opens for the administrator only; the server decides who that is. */
 export const opensPanel = (section: SectionType, user: { admin?: boolean }) => section === 'admin' && user.admin === true;
@@ -183,6 +185,7 @@ export const parseHash = (hash: string, sees?: boolean): Route => {
   }
   if (a === 'matura') return b === OLD_ORAL_MOCK ? { moduleId: DEFAULT_MODULE, section: 'egzamin', item: ORAL_MOCK_ITEM } : { moduleId: DEFAULT_MODULE, section: 'matura' };
   if (a === 'admin') return { moduleId: DEFAULT_MODULE, section: 'admin', item: b && ADMIN_PAGES.includes(b) ? b : undefined };
+  if (a === 'repetytorium') return { moduleId: DEFAULT_MODULE, section: 'repetytorium', item: entryBySlug(b)?.slug };
   if (a === 'design-system') return { moduleId: DEFAULT_MODULE, section: 'design-system' };
   if (a === 'profile') return { moduleId: DEFAULT_MODULE, section: 'profile' };
   if (isModuleId(a)) {
@@ -211,6 +214,7 @@ export const toHash = (r: Route): string => {
   if (r.section === 'zadania') return r.item && r.viewUserId ? `zadania/${r.item}/${r.viewUserId}` : 'zadania';
   if (r.section === 'egzamin') return ['egzamin', r.examPage, r.item].filter(Boolean).join('/');
   if (r.section === 'admin') return r.item ? `admin/${r.item}` : 'admin';
+  if (r.section === 'repetytorium') return r.item ? `repetytorium/${r.item}` : 'repetytorium';
   if (r.fromHub) return r.item ? `fiszki/${r.moduleId}/${r.item}` : `fiszki/${r.moduleId}`;
   if (isStandalone(r.section)) return r.section;
   if (r.unitSection) return `${r.moduleId}/${r.section}/${r.item}/${UNIT_SECTION_SLUGS[r.unitSection]}`;

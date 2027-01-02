@@ -20,14 +20,18 @@ const crumbs = [{ name: 'Potwierdzenie zapisu', href: '/potwierdz' }];
 </Page>
 
 <script>
+  import { takeMailMark, tellMailOpened } from '../../../app/src/mailOpen';
+
   const box = document.getElementById('status')!;
   const show = (which: 'ok' | 'bad') => {
     box.querySelector('[data-working]')?.setAttribute('hidden', '');
     box.querySelector(`[data-${which}]`)?.removeAttribute('hidden');
   };
   const token = new URLSearchParams(window.location.search).get('token');
+  const mail = takeMailMark(window.location.href);
   // The token must not travel on in the referrer: the next page may run Google Analytics.
   window.history.replaceState(null, '', window.location.pathname);
+  if (mail) tellMailOpened(mail.id);
   if (!token) show('bad');
   else {
     fetch('/api/account?action=lead-confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) })

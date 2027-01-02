@@ -7,7 +7,7 @@ import { useCanOpen } from '../access';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
 import { useUser } from '../useUser';
-import type { I18nKey } from '../i18n';
+import { pluralForm, type I18nKey } from '../i18n';
 import { Callout, Chip, buttonClass } from './ui';
 import { PickLevelCard } from './LevelFilter';
 
@@ -166,7 +166,7 @@ export const MaturaView: React.FC = () => {
             <dt className="text-sm leading-5 text-ink-2">{t('matura.written')}</dt>
             <dd className="text-base leading-6 font-semibold text-ink">
               {longDate(writtenDate)}, {matura.writtenTime}
-              {!isTeacher && !!days && <Chip size="sm" tone="primary" className="ml-2">{t('matura.daysLeft', { n: days })}</Chip>}
+              {!isTeacher && !!days && <Chip size="sm" tone="primary" className="ml-2">{t(days === 1 ? 'matura.dayLeft' : 'matura.daysLeft', { n: days })}</Chip>}
             </dd>
           </div>
           <div className="grid gap-0.5">
@@ -233,7 +233,7 @@ export const MaturaView: React.FC = () => {
                         <span className="text-ink-3">{t('matura.soon')}</span>
                       ) : (
                         <span className="flex flex-wrap items-center gap-2">
-                          {isTeacher ? t('matura.tasks', { n: c.total }) : t('matura.doneOf', { k: c.done, n: c.total })}
+                          {isTeacher ? `${c.total} ${t(`plural.task${pluralForm(c.total)}`)}` : t('matura.doneOf', { k: c.done, n: c.total })}
                           {!isTeacher && c.next && (
                             <a href={`#${c.next}`} className="font-semibold text-primary hover:underline">
                               {t('matura.practice')}

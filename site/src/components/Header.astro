@@ -5,7 +5,7 @@ import Countdown from './Countdown.astro';
 import Logo from './Logo.astro';
 
 interface Props {
-  /** The landing: the wordmark instead of the square, the countdown instead of the button. */
+  /** The landing: the whole logo on a phone too, the countdown instead of the button. */
   landing?: boolean;
   /** No countdown and no menu button: the page has one thing to do. */
   plain?: boolean;
@@ -23,24 +23,26 @@ const current = Astro.url.pathname.replace(/\.html$/, '');
 const isActive = (href: string) => current === href || current.startsWith(`${href}/`);
 ---
 
+{/* Between md and lg the inner pages have tighter gaps: the logo, the menu and both buttons just fit in one line. */}
 <header class="sticky top-0 z-40 border-b border-line-soft bg-surface/95 backdrop-blur">
-  <div class="wrap flex h-16 items-center justify-between gap-4">
-    <a href="/" class="flex items-center gap-2 text-lg font-bold text-ink" aria-label={`${SITE_NAME}: strona główna`}>
+  <div class:list={['wrap flex h-16 items-center justify-between gap-4', !landing && 'md:gap-2 lg:gap-4']}>
+    <a href="/" class="shrink-0" aria-label={`${SITE_NAME}: strona główna`}>
       {landing ? (
         <Logo />
       ) : (
         <>
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">MA</span>
-          <span class="hidden sm:inline">{SITE_NAME}</span>
+          {/* Next to the button and the menu a phone has room for the sign only. */}
+          <img src="/favicon.svg" alt="" width="36" height="36" class="block shrink-0 sm:hidden" />
+          <Logo class="h-[26px] w-[127px] max-sm:hidden lg:h-[33.3px] lg:w-[162px]" />
         </>
       )}
     </a>
 
-    <nav class:list={['hidden items-center gap-1 md:flex', landing && 'mr-auto']} aria-label="Główna nawigacja">
+    <nav class:list={['hidden items-center md:flex', landing ? 'mr-auto gap-1' : 'lg:gap-1']} aria-label="Główna nawigacja">
       {nav.map((n) => (
         <a
           href={n.href}
-          class:list={['rounded-lg px-3 py-2 hover:bg-hero', landing ? 'text-base text-ink' : 'text-sm font-semibold', !landing && (isActive(n.href) ? 'text-primary' : 'text-ink-2')]}
+          class:list={['rounded-lg px-3 py-2 hover:bg-hero', landing ? 'text-base text-ink' : 'text-sm font-semibold whitespace-nowrap md:px-2 lg:px-3', !landing && (isActive(n.href) ? 'text-primary' : 'text-ink-2')]}
           aria-current={isActive(n.href) ? 'page' : undefined}
         >
           {n.label}
@@ -50,8 +52,8 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
 
     <div class="flex items-center gap-2">
       {landing && !plain && <div class="hidden lg:block"><Countdown plain /></div>}
-      <a href={appLink('login')} class:list={['rounded-lg px-3 py-2 font-semibold hover:bg-hero', !plain && 'hidden sm:inline-block', landing ? 'text-base text-ink' : 'text-sm text-ink-2']} data-event="cta_login">Zaloguj się</a>
-      {!landing && <a href={startLink} class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover" data-event="cta_start" data-block="header">Zacznij za darmo</a>}
+      <a href={appLink('login')} class:list={['rounded-lg px-3 py-2 font-semibold hover:bg-hero', !plain && 'hidden sm:inline-block', landing ? 'text-base text-ink' : 'text-sm whitespace-nowrap text-ink-2 md:px-2 lg:px-3']} data-event="cta_login">Zaloguj się</a>
+      {!landing && <a href={startLink} class="rounded-lg bg-primary px-4 py-2 text-sm font-bold whitespace-nowrap text-white hover:bg-primary-hover md:px-3 lg:px-4" data-event="cta_start" data-block="header">Zacznij za darmo</a>}
       {!plain && (
         <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 hover:bg-hero md:hidden" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle aria-label="Menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>

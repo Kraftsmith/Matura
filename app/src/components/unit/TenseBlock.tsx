@@ -226,11 +226,18 @@ const Exceptions: React.FC<{ data: NonNullable<TenseGuide['exceptions']> }> = ({
 };
 
 /** The page of a tense: when we use it, how we build it, its exceptions, an exercise after each (Spec - Lekcje w tematach §5.9). */
-export const TenseBlock: React.FC<{ target: string; title: string; tense: TenseGuide; exercise: (part: TensePart) => React.ReactNode }> = ({ target, title, tense, exercise }) => {
+export const TenseBlock: React.FC<{ target: string; title: string; tense: TenseGuide; exercise: (part: TensePart) => React.ReactNode }> = ({ target, title, tense, exercise }) => (
+  <TaskBlock target={target} title={title}>
+    <TenseNotes tense={tense} exercise={exercise} />
+  </TaskBlock>
+);
+
+/** The same page without its title, for the grammar handbook; `exercise`: what stands after each part. */
+export const TenseNotes: React.FC<{ tense: TenseGuide; exercise?: (part: TensePart) => React.ReactNode }> = ({ tense, exercise }) => {
   const { t } = useSettings();
   const { extendedNote } = tense;
   return (
-    <TaskBlock target={target} title={title}>
+    <>
       <section className="card grid gap-7 p-4 text-base leading-6 text-ink sm:p-6">
         <CardTitle>{t('tense.use')}</CardTitle>
         <div className={`grid gap-7 sm:grid-cols-2 xl:gap-4 ${tense.uses.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-5'}`}>
@@ -277,7 +284,7 @@ export const TenseBlock: React.FC<{ target: string; title: string; tense: TenseG
           </div>
         )}
       </section>
-      {exercise('use')}
+      {exercise?.('use')}
 
       <section className="card grid gap-7 p-4 text-base leading-6 text-ink sm:p-6">
         <div className="grid gap-4">
@@ -313,14 +320,14 @@ export const TenseBlock: React.FC<{ target: string; title: string; tense: TenseG
         </Part>
         <Mistake mistake={tense.mistake} />
       </section>
-      {exercise('form')}
+      {exercise?.('form')}
 
       {tense.exceptions && (
         <>
           <Exceptions data={tense.exceptions} />
-          {exercise('exceptions')}
+          {exercise?.('exceptions')}
         </>
       )}
-    </TaskBlock>
+    </>
   );
 };

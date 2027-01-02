@@ -1,7 +1,6 @@
 import { allModules } from '../data/modulesData';
 import { moduleTaskCount } from '../maturaCoverage';
 import type { ModuleProgress } from '../progress-context';
-import { plain } from '../text';
 import { addDays, clockOf, dayOf, today } from '../time';
 import { monthOf } from './chart';
 import type { AdminPerson, ModuleResults } from './types';
@@ -38,32 +37,7 @@ export const rowsOf = (people: AdminPerson[]): PersonRow[] =>
   }));
 
 export type SortKey = 'name' | 'role' | 'signedUp' | 'lastActive' | 'exams' | 'exercises';
-export interface Sort {
-  key: SortKey;
-  up: boolean;
-}
-export const NEWEST_FIRST: Sort = { key: 'signedUp', up: false };
-
-/** The same header turns the order round; a new one starts with what is looked for first: A to Z, the latest, the most. */
-export const nextSort = (sort: Sort, key: SortKey): Sort => (sort.key === key ? { key, up: !sort.up } : { key, up: key === 'name' || key === 'role' });
-
-const compare = (a: PersonRow, b: PersonRow, key: SortKey): number => {
-  const [x, y] = [a[key], b[key]];
-  if (typeof x === 'number' && typeof y === 'number') return x - y;
-  if (key === 'name' || key === 'role') return String(x).localeCompare(String(y), 'pl');
-  // ISO moments; "never" is the earliest of all.
-  const [s, t] = [String(x ?? ''), String(y ?? '')];
-  return s < t ? -1 : s > t ? 1 : 0;
-};
-
-/** Equal ones stay the newest first. */
-export const sortRows = (rows: PersonRow[], { key, up }: Sort): PersonRow[] =>
-  [...rows].sort((a, b) => (up ? compare(a, b, key) : compare(b, a, key)) || compare(b, a, 'signedUp'));
-
-export const searchRows = (rows: PersonRow[], query: string): PersonRow[] => {
-  const q = plain(query);
-  return q ? rows.filter((r) => plain(`${r.name} ${r.email}`).includes(q)) : rows;
-};
+export const textOfPerson = (r: PersonRow) => `${r.name} ${r.email}`;
 
 /** "today", "yesterday", "12 Feb 2027". */
 export const dayText = (iso: string): string => {

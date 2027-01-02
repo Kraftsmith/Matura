@@ -72,7 +72,7 @@ export interface ModuleCounts {
 }
 
 export const countsOf = (m: MaturaModule): ModuleCounts => ({
-  words: m.vocabularyList.length,
+  words: m.flashcards.length,
   texts: (vocabularyTextsByModule[m.id] ?? []).length,
   exercises: (languageUseExercisesByModule[m.id] ?? []).length,
   rules: m.grammarRules.length,

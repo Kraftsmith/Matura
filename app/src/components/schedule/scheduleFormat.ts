@@ -93,8 +93,7 @@ export const useItemResult = () => {
         if (evidence.revealed) return { text: t(teacher ? 'hwp.keySeen' : 'work.revealed'), tone: 'warning' };
         if (evidence.kind === 'essay' && work?.text) {
           const n = countWords(work.text);
-          const form = pluralForm(n);
-          return { text: t(form === 'One' ? 'work.wordsOne' : form === 'Few' ? 'work.wordsFew' : 'work.words', { n }), tone: 'neutral' };
+          return { text: t(`work.words${pluralForm(n)}`, { n }), tone: 'neutral' };
         }
         if (evidence.kind === 'deck' && evidence.score) return { text: t('hw.mastered', { k: evidence.score.value, n: evidence.score.of ?? 0 }), tone: 'neutral' };
         // Of an exercise not answered to the end there is no result yet: the saved one from an earlier try, or none.
@@ -135,7 +134,7 @@ export const useEvidenceText = () => {
         if (evidence.kind === 'deck') bits.push(t('hw.mastered', { k: evidence.score.value, n: evidence.score.of ?? 0 }));
         else if (evidence.kind === 'task') bits.push(t(evidence.score.value > 0 ? 'work.correct' : 'work.wrong'));
         else if (evidence.score.unit === 'percent') bits.push(`${evidence.score.value}%`);
-        else if (evidence.score.unit === 'words') bits.push(evidence.score.of ? t('hw.wordsOf', { n: evidence.score.value, min: evidence.score.of }) : t('work.words', { n: evidence.score.value }));
+        else if (evidence.score.unit === 'words') bits.push(evidence.score.of ? t('hw.wordsOf', { n: evidence.score.value, min: evidence.score.of }) : t(`work.words${pluralForm(evidence.score.value)}`, { n: evidence.score.value }));
         else bits.push(`${evidence.score.value}/${evidence.score.of ?? 0}`);
       }
       if (evidence.revealed) bits.push(t('hw.withHint'));

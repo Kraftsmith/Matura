@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { SectionTitle } from './ui';
 import { useSettings } from '../useSettings';
+import { pluralForm } from '../i18n';
 import { EXERCISE_PASS_SCORE } from '../progress-context';
 import { formatRelative, startedTally, type ModuleSummary, type ModuleWork, type WorkAnswer } from '../progressSummary';
 import { COMMUNICATION_MAX, oralScore, oralTaskPoints, type OralMockResult } from '../speaking';
@@ -45,7 +46,7 @@ export const WorkLine: React.FC<{ work: ModuleWork }> = ({ work }) => {
     work.exercises.length > 0 && `${t('work.exercises')}: ${work.exercises.length}`,
     work.languageUse.length > 0 && `${t('work.srodki')}: ${work.languageUse.length}`,
     work.notes.length > 0 && `${t('work.notes')}: ${work.notes.length}`,
-    ...work.essays.map((e) => `${t('work.essay')} ${e.level}: ${t('work.words', { n: e.words })}`),
+    ...work.essays.map((e) => `${t('work.essay')} ${e.level}: ${t(`work.words${pluralForm(e.words)}`, { n: e.words })}`),
     ...work.speaking.map((w) => `${t(ORAL_LABEL[w.task])}: ${w.score}/${COMMUNICATION_MAX}`),
   ].filter(Boolean);
   return <p className="text-xs leading-4 text-ink-2">{parts.join(' · ')}</p>;
@@ -146,7 +147,7 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) =>
                           <p className="text-ink-2">
                             {[
                               e.best !== undefined ? t('work.srodkiBest', { p: e.best }) : started(e.answers),
-                              e.attempts > 0 ? (e.attempts === 1 ? t('dash.attempt', { n: e.attempts }) : t('dash.attempts', { n: e.attempts })) : '',
+                              e.attempts > 0 ? t(`dash.attempt${pluralForm(e.attempts)}`, { n: e.attempts }) : '',
                               e.revealed ? t('work.revealed') : '',
                               formatRelative(e.lastAt, t, locale),
                             ]
@@ -184,7 +185,7 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) =>
                 <Task
                   key={e.title}
                   title={`${t('work.essay')} ${e.level}: ${e.title}`}
-                  result={`${t('work.words', { n: e.words })} · ${formatRelative(e.at, t, locale)}`}
+                  result={`${t(`work.words${pluralForm(e.words)}`, { n: e.words })} · ${formatRelative(e.at, t, locale)}`}
                 >
                   <p className="mt-2 max-w-[72ch] text-sm leading-6 whitespace-pre-wrap text-ink">{e.text}</p>
                 </Task>

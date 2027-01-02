@@ -45,6 +45,15 @@ describe('routes for the calendar and the lessons page', () => {
     expect(siteUrl(parseHash('#ustawienia'))).toBe('/app/#ustawienia');
   });
 
+  it('parses the grammar handbook, which is a page of no module', () => {
+    expect(parseHash('#repetytorium')).toMatchObject({ section: 'repetytorium' });
+    expect(toHash(parseHash('#repetytorium'))).toBe('repetytorium');
+    expect(parseHash('#repetytorium/present-continuous')).toMatchObject({ section: 'repetytorium', item: 'present-continuous' });
+    expect(toHash(parseHash('#repetytorium/present-continuous'))).toBe('repetytorium/present-continuous');
+    for (const gone of ['#repetytorium/nie-ma', '#repetytorium/gram-1', '#repetytorium/']) expect(toHash(parseHash(gone))).toBe('repetytorium');
+    expect(parseHash('#czlowiek/repetytorium').section).not.toBe('repetytorium');
+  });
+
   it('writes the same addresses back', () => {
     for (const hash of ['kalendarz', 'kalendarz/2026-11-16', `kalendarz/z/${LESSON}`, 'zadania', `zadania/${LESSON}/maria`, 'dashboard/moduly', 'dashboard/maria/czlowiek', 'zajecia', 'czlowiek/slownictwo/czl-txt-1', 'fiszki/czlowiek']) {
       expect(toHash(parseHash(`#${hash}`))).toBe(hash);
@@ -143,6 +152,7 @@ describe('the admin panel', () => {
     expect(toHash(parseHash('#admin'))).toBe('admin');
     expect(toHash(parseHash('#admin/anything'))).toBe('admin');
     expect(toHash(parseHash('#admin/payments'))).toBe('admin/payments');
+    expect(toHash(parseHash('#admin/emails'))).toBe('admin/emails');
     expect(pageTargets(parseHash('#admin'))).toEqual([]);
     expect(siteUrl(parseHash('#admin'))).toBe('/app/#admin');
   });

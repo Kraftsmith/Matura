@@ -1,15 +1,8 @@
-import React, { lazy, Suspense, useContext, useState } from 'react';
-import { ClipboardList } from 'lucide-react';
+import React from 'react';
 import type { MaturaModule } from '../../types';
 import { UNIT_SECTIONS, type CourseUnit, type UnitSection } from '../../data/courseUnits';
 import { UNIT_SECTION_SLUGS } from '../../routing';
-import { ScheduleContext } from '../../schedule-context';
 import { useSettings } from '../../useSettings';
-import { useUser } from '../../useUser';
-import { Button } from '../ui';
-
-// The dialog reaches only the teacher's browser.
-const AssignUnitDialog = lazy(() => import('../schedule/AssignUnitDialog'));
 
 const FRAME = '-mx-4 -mt-4 mb-6 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8';
 const SIDES = 'px-4 sm:px-6 lg:px-8';
@@ -60,28 +53,6 @@ export const UnitModuleHeader: React.FC<{ module: MaturaModule; active?: 'units'
   );
 };
 
-/** The teacher assigns the lesson as homework. */
-const AssignUnit: React.FC<{ module: MaturaModule; unit: CourseUnit }> = ({ module, unit }) => {
-  const { t } = useSettings();
-  const { user } = useUser();
-  const schedule = useContext(ScheduleContext);
-  const [open, setOpen] = useState(false);
-  if (!schedule || user.role !== 'teacher') return null;
-  return (
-    <>
-      <Button size="sm" className="shrink-0" onClick={() => setOpen(true)}>
-        <ClipboardList className="h-4 w-4 shrink-0" />
-        {t('unit.assign')}
-      </Button>
-      {open && (
-        <Suspense fallback={null}>
-          <AssignUnitDialog module={module} unit={unit} onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
-    </>
-  );
-};
-
 /** The header of a lesson: "module › lesson" and the seven sections. On a phone the names take one small line. */
 export const UnitHeader: React.FC<{ module: MaturaModule; unit: CourseUnit; section: UnitSection }> = ({ module, unit, section }) => {
   const { t } = useSettings();
@@ -89,8 +60,7 @@ export const UnitHeader: React.FC<{ module: MaturaModule; unit: CourseUnit; sect
   const home = `#${module.id}/lekcja/${unit.id}`;
   return (
     <div className={FRAME}>
-      <div className={`flex flex-wrap items-start justify-between gap-3 pt-4 sm:bg-hero sm:pt-6 sm:pb-5 ${SIDES}`}>
-        <div className="min-w-0">
+      <div className={`pt-4 sm:bg-hero sm:pt-6 sm:pb-5 ${SIDES}`}>
         <h1 className="text-base leading-6 font-normal text-ink-2 sm:text-4xl sm:leading-12">
           <a href={`#${module.id}/lekcja`} className="hover:text-primary hover:underline">
             {module.titlePl}
@@ -101,8 +71,6 @@ export const UnitHeader: React.FC<{ module: MaturaModule; unit: CourseUnit; sect
           </a>
         </h1>
         <p className="mt-2 text-sm leading-5 text-ink-2 max-sm:hidden">{level}</p>
-        </div>
-        <AssignUnit module={module} unit={unit} />
       </div>
       <div className={SIDES}>
         <LinkTabs label={t('unit.sections')} items={UNIT_SECTIONS.map((s) => ({ href: `${home}/${UNIT_SECTION_SLUGS[s]}`, text: t(`unit.section.${s}`), active: s === section }))} />

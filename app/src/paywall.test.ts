@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { canOpenModule } from './access';
+import { HandbookRulePage } from './components/HandbookRulePage';
 import { moduleTargets, targetString } from './courseTargets';
 import { allModules } from './data/modulesData';
 import { GuestProviders } from './guest/GuestProviders';
@@ -15,10 +16,13 @@ import { NotificationsContext } from './notifications-context';
 import { ScheduleContext } from './schedule-context';
 import type { ScheduleValue } from './schedule-context';
 import { drawOralSet } from './speaking';
-import { unitsOf } from './units';
+import { learnersHaveUnits } from './data/courseUnits';
+import { blockAnchor, unitOfTarget, unitsOf } from './units';
 import { UserContext, type UserValue } from './user-context';
 import type { AccountUser } from './users';
-import { GrammarHandbook } from './components/GrammarHandbook';
+import { exercisesOf, handbookEntries } from './grammarHandbook';
+import { taskAnchor } from './grammarAnchors';
+import { exerciseTarget } from './testOrder';
 import { emptyModuleProgress, emptyProgressState, type ProgressState } from './progress-context';
 import { GuestProgressProvider } from './guest/guestProgress';
 import { GUEST_KEY } from './guest/guestStorage';
@@ -26,7 +30,7 @@ import { GUEST_KEY } from './guest/guestStorage';
 const LOCK = dictionaries.pl['closed.title'];
 const learner: AccountUser = { ...GUEST_USER, id: 'u1', name: 'Ania', fullAccess: false };
 
-const render = (hash: string, user: AccountUser = GUEST_USER, schedule: ScheduleValue = NO_SCHEDULE, work?: ProgressState): string => {
+const renderPage = (hash: string, user: AccountUser = GUEST_USER, schedule: ScheduleValue = NO_SCHEDULE, work?: ProgressState): string => {
   vi.stubGlobal('window', { location: { hash: `#${hash}` }, localStorage: { getItem: (key: string) => (work && key === GUEST_KEY ? JSON.stringify(work) : null) }, sessionStorage: { getItem: () => null } });
   const value = { user, students: [], classLoaded: true } as unknown as UserValue;
   const html = renderToString(
@@ -40,10 +44,19 @@ const render = (hash: string, user: AccountUser = GUEST_USER, schedule: Schedule
       ),
     ),
   );
+  return html;
+};
+
+/** What the page itself shows, without the menus. */
+const render = (...args: Parameters<typeof renderPage>): string => {
+  const html = renderPage(...args);
   return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 const closed = allModules.filter((m) => m.id !== 'czlowiek');
 
@@ -91,17 +104,93 @@ describe('closed modules', () => {
     expect(render('fiszki', GUEST_USER, NO_SCHEDULE, work)).not.toContain('#fiszki/praca');
   });
 
-  it('the grammar handbook names the closed rules without their formulas and tasks', () => {
-    render('dashboard');
-    const html = renderToString(createElement(GuestProviders, { allowedModules: ['czlowiek'] }, createElement(UserContext.Provider, { value: { user: GUEST_USER } as unknown as UserValue }, createElement(GrammarHandbook, { onClose: () => {} }))));
-    expect(html).toContain('#czlowiek/gramatyka');
-    for (const m of closed) expect(html).not.toMatch(new RegExp(`#${m.id}/gramatyka/`));
+  it('the grammar handbook names every rule, locks the closed ones and shows no formula of theirs', () => {
+    const html = render('repetytorium');
     const text = (s: string) => renderToString(createElement('i', null, s)).slice(3, -4);
-    const open = allModules.find((m) => m.id === 'czlowiek')!.grammarRules.flatMap((r) => r.formula || []);
-    const formulas = closed.flatMap((m) => m.grammarRules.flatMap((r) => r.formula || [])).filter((f) => !open.some((o) => o.includes(f)));
-    expect(open.some((f) => html.includes(text(f)))).toBe(true);
-    expect(formulas.length).toBeGreaterThan(0);
-    for (const f of formulas) expect(html).not.toContain(text(f));
+    const lock = `aria-label="${dictionaries.pl['hb.locked']}"`;
+    for (const e of handbookEntries) {
+      const row = html.split(`href="#repetytorium/${e.slug}"`)[1]?.split('</a>')[0] ?? '';
+      expect(row).toContain(text(e.title));
+      expect(row.includes(lock)).toBe(e.module.id !== 'czlowiek');
+      for (const s of [e.rule.formula, e.rule.ruleSummary, ...e.rule.examples.map((x) => x.english)]) if (s) expect(html).not.toContain(text(s));
+    }
+    expect(render('repetytorium', { ...learner, fullAccess: true })).not.toContain(lock);
+  });
+
+  it('a closed rule of the handbook shows the page of its module at its own address, an open one its notes', () => {
+    for (const e of handbookEntries) {
+      const address = `repetytorium/${e.slug}`;
+      if (e.module.id === 'czlowiek') expect(render(address)).not.toContain(LOCK);
+      else for (const user of [GUEST_USER, learner]) expect(render(address, user)).toBe(render(`${e.module.id}/gramatyka/${e.rule.id}`, user));
+      expect(renderPage(address).match(/aria-current="page"[^>]*>(?:<[^>]+>)*([^<]+)/)?.[1]).toBe(dictionaries.pl['nav.handbook']);
+    }
+  }, 30_000);
+
+  it('a rule of the handbook has its name once, its level, the way to its lesson or module and the notes of the lesson', () => {
+    const text = (s: string) => renderToString(createElement('i', null, s)).slice(3, -4);
+    const full = { ...learner, fullAccess: true };
+    // As on the live site: the dev server shows every lesson.
+    vi.stubEnv('DEV', false);
+    for (const e of handbookEntries) {
+      const html = render(`repetytorium/${e.slug}`, full);
+      expect(html.match(/<h1[^>]*>([^<]*)/)?.[1]).toBe(text(e.title));
+      expect(html.match(/<h1/g)).toHaveLength(1);
+      expect(html).toContain(dictionaries.pl[`hb.level.${e.level}`]);
+      expect(html).toContain('href="#repetytorium"');
+      const unit = learnersHaveUnits(e.module.id) ? unitOfTarget(e.module.id, `${e.module.id}/gramatyka/${e.rule.id}`)!.unit : undefined;
+      expect(html).toContain(dictionaries.pl[unit ? 'hb.lesson' : 'hb.module']);
+      const link = html.split(`href="#${e.module.id}/gramatyka/${e.rule.id}"`)[1];
+      expect(link.slice(link.indexOf('>') + 1, link.indexOf('</a>'))).toBe(text(unit ? `${e.module.titlePl} › ${unit.titlePl}` : e.module.titlePl));
+      const [beforeList, list] = html.split('<section id="cwiczenia"');
+      const rows = list.split('<li').slice(1);
+      expect(rows).toHaveLength(exercisesOf(e).length);
+      exercisesOf(e).forEach((x, i) => {
+        expect(rows[i]).toContain(`href="#${exerciseTarget(e.module.id, x)}"`);
+        expect(rows[i]).toContain(`Ćwiczenie ${i + 1}<`);
+        expect(rows[i].includes(dictionaries.pl['level.chipR'])).toBe(x.level === 'R');
+      });
+      const notes = beforeList.slice(beforeList.indexOf('</h2>') + 5).split(/(?=<section class="card)/).map((s) => s.slice(0, s.lastIndexOf('</section>')));
+      // No title between the heading for screen readers and the first card: the name has been said.
+      expect(notes[0]).toMatch(/^<section class="card/);
+      expect(notes.join('').length).toBeGreaterThan(400);
+      if (!unit) {
+        for (const s of [e.rule.ruleSummary, e.rule.maturaTrap, ...e.rule.examples.flatMap((x) => [x.english, x.polish])]) if (s) expect(html).toContain(text(s));
+        continue;
+      }
+      const lesson = render(`${e.module.id}/gramatyka/${e.rule.id}`, full);
+      for (const part of notes) expect(lesson.includes(part.replace(/<\/section>$/, ''))).toBe(true);
+    }
+  }, 30_000);
+
+  it('every exercise of the handbook has its place on the page its row opens', () => {
+    const full = { ...learner, fullAccess: true };
+    vi.stubEnv('DEV', false);
+    for (const e of handbookEntries)
+      for (const x of exercisesOf(e)) {
+        const target = exerciseTarget(e.module.id, x);
+        expect(render(target, full)).toContain(`id="${learnersHaveUnits(e.module.id) ? blockAnchor(target) : taskAnchor(x.id)}"`);
+      }
+  }, 30_000);
+
+  it('a rule whose lessons are not open to this user links to the module, not to a lesson', () => {
+    const entry = handbookEntries.find((e) => e.slug === 'present-continuous')!;
+    const page = (withLessons: boolean) => renderToString(createElement(GuestProviders, { allowedModules: ['czlowiek'] }, createElement(UserContext.Provider, { value: { user: GUEST_USER, students: [], classLoaded: true } as unknown as UserValue }, createElement(HandbookRulePage, { entry, withLessons }))));
+    vi.stubGlobal('window', { location: { hash: '' }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null } });
+    expect(page(true)).toMatch(/Lekcja:.*Człowiek › Charakter i wartości<\/a>/);
+    expect(page(false)).toMatch(/Moduł:.*>Człowiek<\/a>/);
+    expect(page(false)).not.toContain('Charakter i wartości');
+  });
+
+  it('the grammar handbook stands in the menu after the exam for a guest, a learner and a teacher, once', () => {
+    const title = dictionaries.pl['nav.handbook'];
+    for (const user of [GUEST_USER, learner, { ...learner, role: 'teacher' as const }]) {
+      const page = renderPage('dashboard', user);
+      const nav = page.slice(page.indexOf('<nav'), page.indexOf('</nav>'));
+      const at = [dictionaries.pl['exam.title'], title, allModules[0].titlePl].map((s) => nav.indexOf(s));
+      expect(at[0]).toBeGreaterThan(-1);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+      expect(page.split(title)).toHaveLength(2);
+    }
   });
 
   it('the exam map practises only what opens', () => {

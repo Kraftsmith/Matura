@@ -7,7 +7,7 @@ import { validateLanguageUseExercises } from './src/data/languageUseExercises.ts
 import { validateListeningSets } from './src/data/listening.ts'
 import { validateReadingSets } from './src/readingCheck.ts'
 
-/** Stops the build on an exercise or a set with a broken key, a writing task off the exam format or a topic without one, a broken topic-test task or oral task, a task missing from the lessons or standing in two, a mock exam off the CKE format, or a finished topic below the minimum; warns about the rest. */
+/** Stops the build on an exercise or a set with a broken key, a writing task off the exam format or a topic without one, a broken topic-test task or oral task, a task missing from the lessons or standing in two, a rule missing from the grammar handbook, a mock exam off the CKE format, or a finished topic below the minimum; warns about the rest. */
 const checkLanguageUseExercises = (): Plugin => ({
   name: 'check-language-use-exercises',
   async buildStart() {
@@ -18,13 +18,15 @@ const checkLanguageUseExercises = (): Plugin => ({
     const reading = validateReadingSets()
     if (reading.length) this.error(`Czytanie:\n${reading.join('\n')}`)
     // The topic data imports without extensions, so it is loaded through Vite rather than by the config itself.
-    const { module } = await runnerImport<{ coverageReport: () => { errors: string[]; warnings: string[] }; validateWriting: () => string[]; validateTopicTests: () => string[]; validateOral: () => string[]; validateUnits: (byModule?: undefined, complete?: undefined, modules?: undefined, pictureExists?: (src: string) => boolean) => { errors: string[]; warnings: string[] } }>('./src/coverageCheck.ts', { configFile: false, logLevel: 'silent' })
+    const { module } = await runnerImport<{ coverageReport: () => { errors: string[]; warnings: string[] }; validateWriting: () => string[]; validateTopicTests: () => string[]; validateOral: () => string[]; validateHandbook: () => string[]; validateUnits: (byModule?: undefined, complete?: undefined, modules?: undefined, pictureExists?: (src: string) => boolean) => { errors: string[]; warnings: string[] } }>('./src/coverageCheck.ts', { configFile: false, logLevel: 'silent' })
     const writing = module.validateWriting()
     if (writing.length) this.error(`Pisanie:\n${writing.join('\n')}`)
     const tests = module.validateTopicTests()
     if (tests.length) this.error(`Test tematu:\n${tests.join('\n')}`)
     const oral = module.validateOral()
     if (oral.length) this.error(`Mówienie:\n${oral.join('\n')}`)
+    const handbook = module.validateHandbook()
+    if (handbook.length) this.error(`Repetytorium gramatyczne:\n${handbook.join('\n')}`)
     const units = module.validateUnits(undefined, undefined, undefined, (src) => existsSync(new URL(`./public${src}`, import.meta.url)))
     if (units.errors.length) this.error(`Lekcje:\n${units.errors.join('\n')}`)
     if (units.warnings.length) this.warn(`Lekcje, czego jeszcze brakuje:\n${units.warnings.join('\n')}`)

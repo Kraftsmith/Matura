@@ -6,6 +6,7 @@ import type { ExamPlan, UserProfile } from '../users';
 import { useCanOpen } from '../access';
 import { LevelQuestion } from './LevelQuestion';
 import { NextStepBlock } from './NextStepBlock';
+import { pluralForm } from '../i18n';
 import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
 import { GrammarStatusChip } from './GrammarStatusChip';
@@ -46,7 +47,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
     if (window.confirm(t('dash.resetConfirmMine'))) resetUser(user.id);
   };
 
-  const attemptsLabel = (n: number) => (n === 1 ? t('dash.attempt', { n }) : t('dash.attempts', { n }));
+  const attemptsLabel = (n: number) => t(`dash.attempt${pluralForm(n)}`, { n });
 
   const plan = examLine(user, t);
 
@@ -168,7 +169,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
                   <span className="tabular-nums text-ink">
                     <b className="font-semibold">{mastered}</b> / {total}
                     <span className="ml-1 text-ink-2">({Math.round(pct)}%)</span>
-                    {own > 0 && <span className="ml-1 text-ink-2">{t('dash.ownInDeck', { n: own })}</span>}
+                    {own > 0 && <span className="ml-1 text-ink-2">{t(`dash.ownInDeck${pluralForm(own)}`, { n: own })}</span>}
                   </span>
                 </div>
                 <Meter value={pct} tone={mastered === total && total > 0 ? 'success' : 'primary'} label={`${t('dash.colWords')}: ${m.titlePl}`} />

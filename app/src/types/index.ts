@@ -21,6 +21,8 @@ export type SectionType =
   | 'design-system'
   /** Interface and translation languages. */
   | 'ustawienia'
+  /** The grammar handbook: the rules of every module in one list. */
+  | 'repetytorium'
   /** The teacher's calendar of lessons. */
   | 'kalendarz'
   /** The teacher's homework panel. */

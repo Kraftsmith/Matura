@@ -3,11 +3,14 @@ import { resultsOf } from '../../api/_lib/admin/results.js';
 import { allModules } from '../data/modulesData';
 import { courseTasks, moduleTaskCount } from '../maturaCoverage';
 import type { ModuleProgress } from '../progress-context';
-import { NEWEST_FIRST, dayText, momentText, nextSort, rowsOf, searchRows, sortRows, type PersonRow } from './people';
+import { dayText, momentText, rowsOf, textOfPerson, type PersonRow, type SortKey } from './people';
+import { nextSort, searchRows, sortRows as sortBy, type Sort } from './table';
 import type { AdminPerson } from './types';
 
 const person = (p: Partial<AdminPerson> = {}): AdminPerson => ({ id: 'a', name: 'Ola', email: 'ola@x.pl', role: 'student', signedUp: '2027-02-10T10:00:00.000Z', lastActive: null, exams: 0, modules: {}, ...p });
 const row = (id: string, p: Partial<PersonRow> = {}): PersonRow => ({ id, name: id, email: `${id}@x.pl`, role: 'student', signedUp: '2027-02-10T10:00:00.000Z', lastActive: null, exams: 0, exercises: 0, ...p });
+const NEWEST_FIRST: Sort<SortKey> = { key: 'signedUp', up: false };
+const sortRows = (rows: PersonRow[], sort: Sort<SortKey>) => sortBy(rows, sort, 'signedUp');
 const ids = (rows: PersonRow[]) => rows.map((r) => r.id).join(' ');
 
 describe('exercises done', () => {
@@ -59,10 +62,10 @@ describe('the order', () => {
     expect(ids(sortRows([row('old', { signedUp: '2027-01-01T00:00:00.000Z' }), row('new', { signedUp: '2027-02-01T00:00:00.000Z' })], NEWEST_FIRST))).toBe('new old');
   });
   it('turns round at the second press, a new column starts from its useful end', () => {
-    const once = nextSort(NEWEST_FIRST, 'exercises');
+    const once = nextSort(NEWEST_FIRST, 'exercises', false);
     expect(once).toEqual({ key: 'exercises', up: false });
-    expect(nextSort(once, 'exercises')).toEqual({ key: 'exercises', up: true });
-    expect(nextSort(once, 'name')).toEqual({ key: 'name', up: true });
+    expect(nextSort(once, 'exercises', false)).toEqual({ key: 'exercises', up: true });
+    expect(nextSort(once, 'name', true)).toEqual({ key: 'name', up: true });
   });
   it('sorts numbers as numbers, names by the Polish alphabet, never as the earliest', () => {
     const rows = [row('a', { exercises: 9, name: 'Żak', lastActive: null }), row('b', { exercises: 10, name: 'Łoś', lastActive: '2027-02-01T00:00:00.000Z' }), row('c', { exercises: 1, name: 'Lis', lastActive: '2027-02-03T00:00:00.000Z' })];
@@ -79,7 +82,7 @@ describe('the order', () => {
 describe('the search', () => {
   const rows = [row('1', { name: 'Aleksandra Zając', email: 'ola@example.com' }), row('2', { name: 'Łukasz Żak', email: 'l.zak@example.com' })];
   it('finds a part of the name or of the address, without Polish letters and in any case', () => {
-    expect([ids(searchRows(rows, 'zajac')), ids(searchRows(rows, 'LUKASZ')), ids(searchRows(rows, 'ola@ex')), ids(searchRows(rows, 'example')), ids(searchRows(rows, 'nikt')), ids(searchRows(rows, '  '))]).toEqual(['1', '2', '1', '1 2', '', '1 2']);
+    expect([ids(searchRows(rows, 'zajac', textOfPerson)), ids(searchRows(rows, 'LUKASZ', textOfPerson)), ids(searchRows(rows, 'ola@ex', textOfPerson)), ids(searchRows(rows, 'example', textOfPerson)), ids(searchRows(rows, 'nikt', textOfPerson)), ids(searchRows(rows, '  ', textOfPerson))]).toEqual(['1', '2', '1', '1 2', '', '1 2']);
   });
 });
 
