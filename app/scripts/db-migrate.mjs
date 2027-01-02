@@ -423,7 +423,7 @@ await sql`
     status text not null default 'sent' check (status in ('sent', 'delivered', 'clicked', 'failed')),
     -- Why it did not arrive: a key of REASONS.
     reason text,
-    -- Only when the account has moved to another address since: until then the address says whose the row is.
+    -- Only when the address does not say whose the row is: the account has moved to another one since, or has not confirmed this one yet.
     user_id text references users (id) on delete cascade
   )`;
 await sql`create index if not exists mail_log_sent_at on mail_log (sent_at)`;

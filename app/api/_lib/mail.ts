@@ -68,8 +68,15 @@ export const MAX_PER_HOUR = 3;
  */
 export const appUrl = (): string => process.env.APP_URL ?? 'http://localhost:3000';
 
-/** A site path ("/potwierdz?token=…") is used as is; anything else is an address inside the app ("verify/<token>"). */
-const linkTo = (path: string): string => (path.startsWith('/') ? `${appUrl()}${path}` : `${appUrl()}/app/#${path}`);
+/**
+ * A site path ("/potwierdz?token=…") is used as is; anything else is an address inside the app ("verify/<token>").
+ * `m` is the id of the log: the page that opens tells it back, and the mail counts as clicked (src/mailOpen.ts).
+ */
+const linkTo = (path: string, logId?: string): string => {
+  const mark = logId ? `m=${logId}` : '';
+  if (!path.startsWith('/')) return `${appUrl()}/app/${mark && `?${mark}`}#${path}`;
+  return `${appUrl()}${path}${mark && `${path.includes('?') ? '&' : '?'}${mark}`}`;
+};
 
 const isLocal = () => !process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'development';
 
@@ -80,7 +87,9 @@ export interface MailOptions {
   replyTo?: string;
   /** Tries a second time if the first fails; for the log it is one mail. */
   again?: boolean;
-  /** The id of the log: Resend gives it back with every event (./mailEvents.ts). */
+  /** Whose mail it is, when the address does not say so: a new address that is not confirmed yet. */
+  userId?: string;
+  /** The id of the log: Resend gives it back with every event (./mailEvents.ts), and the link carries it. */
   logId?: string;
 }
 
@@ -92,7 +101,7 @@ const send = async (kind: MailKind, to: string, lang: string, path?: string, var
     subject: raw.subject.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? ''),
     body: raw.body.replace(/\{(\w+)\}/g, (_, k: string) => escapeHtml(vars[k] ?? '')),
   };
-  const link = path ? linkTo(path) : undefined;
+  const link = path ? linkTo(path, options.logId) : undefined;
   const key = process.env.RESEND_API_KEY;
 
   if (!key) {
@@ -113,7 +122,7 @@ const send = async (kind: MailKind, to: string, lang: string, path?: string, var
 
 /** Every mail goes through here, so every one gets its row in the log (./mailLog.ts). */
 export const deliver = async (kind: MailKind, to: string, lang: string, path?: string, vars?: Record<string, string>, options?: MailOptions): Promise<void> => {
-  const id = await logMail(kind, to);
+  const id = await logMail(kind, to, options?.userId);
   const go = () => send(kind, to, lang, path, vars, { ...options, logId: id });
   try {
     await (options?.again ? go().catch(go) : go());

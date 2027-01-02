@@ -251,7 +251,7 @@ describe('the mail with the link', () => {
     expect(await state()).toBe('sent');
     expect(sent()).toHaveLength(1);
     expect(sent()[0]).toMatchObject({ to: 'nowa@x.pl', subject: 'Twój wynik próbnej matury' });
-    expect(sent()[0].text).toContain('https://matura.test/app/#probna-matura/wynik/');
+    expect(sent()[0].text).toMatch(/https:\/\/matura\.test\/app\/\?m=[\w-]{36}#probna-matura\/wynik\//);
     expect((await act('trial-open', { token: tokenOf(sent()[0].text) })).body.result.points).toBe(15);
     // The page asks again after a reload: no second mail.
     await submit();

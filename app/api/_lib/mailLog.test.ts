@@ -160,9 +160,11 @@ describe('the log and the account', () => {
   });
   it('takes along the mail to a new address that was never confirmed', async () => {
     await addUser('ola');
-    await account.POST(as('ola', 'account?action=change-email', { method: 'POST', body: JSON.stringify({ currentPassword: 'dobre-haslo-77', newEmail: 'nowa@x.pl' }) }));
-    await settled();
-    expect(await mails()).toHaveLength(2);
+    for (const newEmail of ['pomylka@x.pl', 'nowa@x.pl']) {
+      await account.POST(as('ola', 'account?action=change-email', { method: 'POST', body: JSON.stringify({ currentPassword: 'dobre-haslo-77', newEmail }) }));
+      await settled();
+    }
+    expect(await mails()).toHaveLength(4);
     expect((await account.DELETE(as('ola', 'account', { method: 'DELETE', body: JSON.stringify({ password: 'dobre-haslo-77' }) }))).status).toBe(200);
     expect(await mails()).toEqual([]);
   });

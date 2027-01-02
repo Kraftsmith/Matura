@@ -181,7 +181,7 @@ const changeEmail = async (req: Request, user: SessionUser) => {
   if (taken) {
     sendMail('exists', newEmail, lang, 'login');
   } else {
-    sendMail('newEmail', newEmail, lang, `verify/${await issueToken(user.id, 'change_email', EMAIL_HOURS, newEmail)}`);
+    sendMail('newEmail', newEmail, lang, `verify/${await issueToken(user.id, 'change_email', EMAIL_HOURS, newEmail)}`, undefined, { userId: user.id });
     sendMail('emailChanging', row.email as string, lang);
   }
   return json({ ok: true }, 202);
@@ -255,8 +255,6 @@ export const DELETE = guarded(async (req) => {
   // The trials made without signing in, under the confirmed address of the account.
   await db()`delete from trial_results t using users u where u.id = ${user.id} and u.email_verified_at is not null and t.email = lower(u.email)`;
   await db()`delete from mail_log m using users u where u.id = ${user.id} and u.email_verified_at is not null and m.user_id is null and m.email = lower(u.email)`;
-  // The mail to a new address that was never confirmed.
-  await db()`delete from mail_log m using auth_tokens t where t.user_id = ${user.id} and m.kind = 'newEmail' and m.email = lower(t.new_email)`;
   // Sessions, tokens, progress, the class link, notes, cards, lesson seats and homework ticks go with the account: every table cascades.
   await db()`delete from users where id = ${user.id}`;
   await forgetAddress(row.email as string);

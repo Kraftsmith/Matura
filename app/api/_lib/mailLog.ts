@@ -65,11 +65,11 @@ export const dropOldMails = async (): Promise<void> => {
  * A row for a mail that is about to go out; gives back its id. "Account deleted" has none: the address would stay
  * with us after the person asked to be forgotten.
  */
-export const logMail = (kind: MailKind, to: string): Promise<string | undefined> =>
+export const logMail = (kind: MailKind, to: string, userId?: string): Promise<string | undefined> =>
   quietly(async () => {
     if (kind === 'accountDeleted') return undefined;
     await dropOldMails();
-    const [row] = await db()`insert into mail_log (kind, email) values (${kind}, ${to.toLowerCase()}) returning id`;
+    const [row] = await db()`insert into mail_log (kind, email, user_id) values (${kind}, ${to.toLowerCase()}, ${userId ?? null}) returning id`;
     return row.id as string;
   });
 
@@ -84,6 +84,11 @@ export const markDelivered = async (id: string): Promise<void> => {
 /** What was turned down after it had been taken in counts as not delivered. The first reason Resend gives stays. */
 export const markBounced = async (id: string, reason: MailReason): Promise<void> => {
   await db()`update mail_log set status = 'failed', reason = ${reason} where id = ${id} and (status in ('sent', 'delivered') or reason = 'not_sent')`;
+};
+
+/** The link was opened, so the mail has arrived, whatever came before. */
+export const markClicked = async (id: string): Promise<void> => {
+  await db()`update mail_log set status = 'clicked', reason = null where id = ${id}`;
 };
 
 /** Our own request failed. Not over what Resend has said by then. */

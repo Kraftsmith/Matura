@@ -144,6 +144,32 @@ describe('what became of a mail', () => {
   });
 });
 
+describe('a link that was opened', () => {
+  const open = async (id: unknown) => (await POST(new Request('http://localhost/api/me?resource=mail-open', { method: 'POST', body: JSON.stringify({ id }) }))).status;
+  const linkOf = () => /href="([^"]+)"/.exec((JSON.parse((resend.mock.lastCall![1] as { body: string }).body) as { html: string }).html)?.[1];
+
+  it('carries the id of its mail, in the app and on the site, and the tag has the same', async () => {
+    vi.stubEnv('APP_URL', 'https://matura.test');
+    const { delivered } = await send();
+    expect(linkOf()).toBe(`https://matura.test/app/?m=${delivered.data.tags.mail}#verify/t`);
+    await pg.db.query('delete from mail_log');
+    await deliver('leadConfirm', 'ola@x.pl', 'pl', '/potwierdz?token=t');
+    const [{ id }] = await adminMails();
+    expect(linkOf()).toBe(`https://matura.test/potwierdz?token=t&m=${id}`);
+  });
+  it('makes the mail clicked for good, without signing in, and no other mail', async () => {
+    const { full, delivered } = await send();
+    await send('jan@x.pl');
+    await call(full);
+    expect(await open(delivered.data.tags.mail)).toBe(200);
+    for (const event of [delivered, full]) await call(event);
+    expect((await adminMails()).map((m) => [m.email, m.status, m.reason].join(' ')).sort()).toEqual(['jan@x.pl sent ', 'ola@x.pl clicked ']);
+  });
+  it('tells nothing about an id that is not there', async () => {
+    expect([await open('00000000-0000-4000-8000-000000000000'), await open('x'), await open(undefined)]).toEqual([200, 400, 400]);
+  });
+});
+
 it('reads the reason from the kind of the bounce, then from the words of the server', () => {
   const general = (words: string) => reasonOf({ type: 'Permanent', subType: 'General', message: words });
   expect(reasonOf({ type: 'Transient', subType: 'MessageTooLarge' })).toBe('too_large');
