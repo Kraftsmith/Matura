@@ -3,7 +3,7 @@ import { cleanAnswers, scoreTrial, TRIAL_ITEMS } from '../../api/_lib/trial/scor
 import { trial } from '../../api/_lib/trial/content';
 import { dictionaries } from '../i18n';
 import { takeLink } from './link';
-import { emailProblem, isNewTrial, lineKey, NEW_TRIAL, numberList, offerKeys, ownResult, ownResultLink, resultLink } from './words';
+import { emailProblem, isNewTrial, lineKey, NEW_TRIAL, offerKeys, ownResult, ownResultLink, resultLink } from './words';
 
 /** The result with these questions left out. */
 const without = (...blank: number[]) =>
@@ -47,10 +47,6 @@ describe('the offer', () => {
     expect(title(1, 2, 3, 4, 5, 6, 7, 8, 9)).toBe('Ucz się po kolei, od podstaw');
     expect(offerKeys(without(1, 6)).help).toBeUndefined();
   });
-});
-
-it('lists the numbers of questions', () => {
-  expect([[4], [14, 15], [7, 9, 11]].map((l) => numberList(l, 'i'))).toEqual(['4', '14 i 15', '7, 9 i 11']);
 });
 
 describe('an address', () => {

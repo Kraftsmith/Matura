@@ -104,8 +104,8 @@ const baseModules: MaturaModule[] = [
           stepName: 'Introduction',
           stepNamePl: 'Wprowadzenie', stepNameRu: 'Вступление',
           description: 'Określenie typu pomieszczenia i ogólnego wystroju.',
-          recommendedPhrases: ['In the photograph, I can see a bright, well-furnished living room...'],
-          modelExample: 'In the photograph, I can see a spacious modern living room decorated with stylish wooden furniture, bookshelves and houseplants.'
+          recommendedPhrases: ['In the picture, I can see a bright, well-furnished living room...'],
+          modelExample: 'In the picture, I can see a spacious modern living room decorated with stylish wooden furniture, bookshelves and houseplants.'
         },
         {
           stepName: 'Where & Details',
@@ -148,7 +148,7 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'The primary reason is undoubtedly financial. Sharing a flat allows young people to split steep monthly rents, internet bills, and utilities. In addition, living with peers prevents loneliness when moving away from home.'
         }
       ],
-      fullModelAnswer: 'The photograph presents a spacious and beautifully designed open-plan living room. In the foreground, a young woman is laying a solid timber dining table, while a young man is watering the plants by the window. The natural light, wooden floor and bookshelves create an inviting and comfortable living space. Personally, I would love to live in a flat like this because it feels like the beating heart of a home.'
+      fullModelAnswer: 'The picture presents a spacious and beautifully designed open-plan living room. In the foreground, a young woman is laying a solid timber dining table, while a young man is watering the plants by the window. The natural light, wooden floor and bookshelves create an inviting and comfortable living space. Personally, I would love to live in a flat like this because it feels like the beating heart of a home.'
     }, streetPicture, movingPicture],
     testQuestions: [
       {
@@ -482,8 +482,8 @@ const baseModules: MaturaModule[] = [
           stepName: 'Introduction',
           stepNamePl: 'Wprowadzenie', stepNameRu: 'Вступление',
           description: 'Opis grupy młodych pracowników w swobodnym otoczeniu.',
-          recommendedPhrases: ['The photograph depicts a team of professionals working on laptops...'],
-          modelExample: 'The photograph shows several young people working together on laptops in an informal rustic wooden setting.'
+          recommendedPhrases: ['The picture depicts a team of professionals working on laptops...'],
+          modelExample: 'The picture shows several young people working together on laptops in an informal rustic wooden setting.'
         }
       ],
       examQuestions: [
@@ -512,7 +512,7 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'Remote work saves time and money on commuting, yet it can also lead to social isolation and difficulties separating work hours from personal life.'
         }
       ],
-      fullModelAnswer: 'In this photograph, we see young remote workers gathered around a wooden table with their laptops open. The atmosphere is relaxed yet highly focused, representing the flexibility of modern agile workspaces.'
+      fullModelAnswer: 'In this picture, we see young remote workers gathered around a wooden table with their laptops open. The atmosphere is relaxed yet highly focused, representing the flexibility of modern agile workspaces.'
     }],
     testQuestions: [
       {
@@ -576,8 +576,8 @@ const baseModules: MaturaModule[] = [
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
           description: 'Ciepłe przedstawienie sceny rodzinnej.',
-          recommendedPhrases: ['This heartwarming photo shows family members cooking together...'],
-          modelExample: 'This heartwarming photo shows family members preparing food together in their kitchen.'
+          recommendedPhrases: ['This heartwarming picture shows family members cooking together...'],
+          modelExample: 'This heartwarming picture shows family members preparing food together in their kitchen.'
         }
       ],
       examQuestions: [
@@ -606,7 +606,7 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'Yes, because each generation grows up in different technological and cultural realities, though open communication can bridge this gap.'
         }
       ],
-      fullModelAnswer: 'In this photo, I can see three people in a modern kitchen. In the foreground, a young man in glasses and a dark apron is holding a spoon over a pot. Next to him, a young woman with long dark hair is holding a jar and smiling. In the background, another person in a blue shirt is busy at the worktop. They look relaxed and happy, so they might be family or close friends. I like this photo, because cooking together is a good way to spend time with people you love.'
+      fullModelAnswer: 'In this picture, I can see three people in a modern kitchen. In the foreground, a young man in glasses and a dark apron is holding a spoon over a pot. Next to him, a young woman with long dark hair is holding a jar and smiling. In the background, another person in a blue shirt is busy at the worktop. They look relaxed and happy, so they might be family or close friends. I like this picture, because cooking together is a good way to spend time with people you love.'
     }],
     testQuestions: [
       {
@@ -858,8 +858,8 @@ const baseModules: MaturaModule[] = [
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
           description: 'Przedstawienie osób i miejsca.',
-          recommendedPhrases: ['In this photo, two tourists are asking a young man for directions...'],
-          modelExample: 'In this photo, I can see two young tourists with a map who are asking another man for directions in a city square.'
+          recommendedPhrases: ['In this picture, two tourists are asking a young man for directions...'],
+          modelExample: 'In this picture, I can see two young tourists with a map who are asking another man for directions in a city square.'
         }
       ],
       examQuestions: [
@@ -888,7 +888,7 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'Yes, overtourism strains fragile historic architecture in cities like Venice and harms delicate natural ecosystems through pollution and overcrowding.'
         }
       ],
-      fullModelAnswer: 'In this photo, I can see three young men in a city square. Two of them are probably tourists, because they are carrying backpacks and looking at a map. One is wearing a blue cap and the other a black hat. They are asking the third man for directions. He is wearing a green sweatshirt and taking off his headphones, so that he can hear them better. They may have got lost. I think it is a good idea to ask local people for help when you travel on your own.'
+      fullModelAnswer: 'In this picture, I can see three young men in a city square. Two of them are probably tourists, because they are carrying backpacks and looking at a map. One is wearing a blue cap and the other a black hat. They are asking the third man for directions. He is wearing a green sweatshirt and taking off his headphones, so that he can hear them better. They may have got lost. I think it is a good idea to ask local people for help when you travel on your own.'
     }],
     testQuestions: [
       {
@@ -1234,8 +1234,8 @@ const baseModules: MaturaModule[] = [
           stepName: 'Introduction',
           stepNamePl: 'Wstęp', stepNameRu: 'Вступление',
           description: 'Przedstawienie osoby i urządzenia.',
-          recommendedPhrases: ['In this photo, a man is wearing a virtual reality headset...'],
-          modelExample: 'In this photo, I can see a man in a black T-shirt who is wearing a virtual reality headset and holding two controllers.'
+          recommendedPhrases: ['In this picture, a man is wearing a virtual reality headset...'],
+          modelExample: 'In this picture, I can see a man in a black T-shirt who is wearing a virtual reality headset and holding two controllers.'
         }
       ],
       examQuestions: [
@@ -1264,7 +1264,7 @@ const baseModules: MaturaModule[] = [
           modelAnswer: 'Without robust ethical safeguards and international regulation, autonomous systems could produce irreversible societal disruptions.'
         }
       ],
-      fullModelAnswer: 'In this photo, I can see a man who is using virtual reality equipment. He is wearing a black T-shirt and a VR headset, and he is holding a controller in each hand. We cannot see his eyes, but he seems to be concentrating hard. He is probably playing a game or testing a new app. The background is plain, so it is difficult to say where he is. I think this technology is exciting, and it could also be useful at school, for example in history or biology lessons.'
+      fullModelAnswer: 'In this picture, I can see a man who is using virtual reality equipment. He is wearing a black T-shirt and a VR headset, and he is holding a controller in each hand. We cannot see his eyes, but he seems to be concentrating hard. He is probably playing a game or testing a new app. The background is plain, so it is difficult to say where he is. I think this technology is exciting, and it could also be useful at school, for example in history or biology lessons.'
     }],
     testQuestions: [
       {

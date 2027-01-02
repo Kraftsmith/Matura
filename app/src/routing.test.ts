@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appUrl, pageTargets, parseHash, sectionFromSiteSlug, siteSectionSlug, siteUrl, toHash } from './routing';
+import { appUrl, opensPanel, pageTargets, parseHash, sectionFromSiteSlug, siteSectionSlug, siteUrl, toHash } from './routing';
 import { allModules } from './data/modulesData';
 import { listeningSetsByModule } from './data/listening';
 import { readingSetsByModule } from './data/reading';
@@ -130,6 +130,21 @@ describe('routes for the calendar and the lessons page', () => {
     expect(pageTargets(parseHash('#czlowiek/fiszki/od-nauczyciela'))).toEqual(['fiszki/czlowiek', 'czlowiek/fiszki']);
     expect(pageTargets(parseHash('#dashboard'))).toEqual([]);
     expect(pageTargets(parseHash('#kalendarz'))).toEqual([]);
+  });
+});
+
+describe('the admin panel', () => {
+  it('opens for the administrator only', () => {
+    expect(opensPanel('admin', { admin: true })).toBe(true);
+    expect(opensPanel('admin', {})).toBe(false);
+    expect(opensPanel('dashboard', { admin: true })).toBe(false);
+  });
+  it('has an address of its own and is no page of a module or of the site', () => {
+    expect(toHash(parseHash('#admin'))).toBe('admin');
+    expect(toHash(parseHash('#admin/anything'))).toBe('admin');
+    expect(toHash(parseHash('#admin/payments'))).toBe('admin/payments');
+    expect(pageTargets(parseHash('#admin'))).toEqual([]);
+    expect(siteUrl(parseHash('#admin'))).toBe('/app/#admin');
   });
 });
 

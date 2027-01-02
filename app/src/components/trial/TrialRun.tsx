@@ -4,10 +4,9 @@ import type { ExamItem, ExamTask } from '../../exam/types';
 import { pluralForm } from '../../i18n';
 import { TRIAL_PARTS, type Attempt } from '../../trial/attempt';
 import type { PublicTrial, TrialPart } from '../../trial/types';
-import { numberList } from '../../trial/words';
 import { useTrialRecording, type TrialSound } from '../../trial/useTrialRecording';
 import { useSettings } from '../../useSettings';
-import { Button, Dialog } from '../ui';
+import { Button, Dialog, InlineSelect } from '../ui';
 import { PAGE_TITLE, TrialPage } from './TrialShell';
 
 interface RunProps {
@@ -20,6 +19,7 @@ interface RunProps {
 }
 
 const LETTERS = 'ABCD';
+const questionId = (id: string) => `trial-${id}`;
 
 /** The exam: three parts in any order. Nothing here says what is right. */
 export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart, onHeard, onFinish }) => {
@@ -44,12 +44,20 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
     heading.current?.focus({ preventScroll: true });
   }, [part]);
 
-  const list = blank.map((x) => numberOf(x.item.id));
-  const listed = numberList(list, t('trial.and'));
-  const questions = (columns: string, row?: boolean) => (
+  // "Back to the questions" lands on the first one without an answer: the questions have no numbers to look for.
+  const firstBlank = useRef<string>(undefined);
+  useEffect(() => {
+    if (asking || !firstBlank.current) return;
+    const group = document.getElementById(questionId(firstBlank.current));
+    firstBlank.current = undefined;
+    group?.scrollIntoView({ block: 'center' });
+    (group?.matches('select') ? group : group?.querySelector('button'))?.focus({ preventScroll: true });
+  }, [asking, part]);
+
+  const questions = (columns: string) => (
     <ul className="divide-y divide-line-soft">
       {task.items.map((item) => (
-        <Question key={item.id} n={numberOf(item.id)} item={item} chosen={answers[item.id]} columns={columns} row={row} onPick={(letter) => onAnswer(item.id, letter)} />
+        <Question key={item.id} n={numberOf(item.id)} item={item} chosen={answers[item.id]} columns={columns} onPick={(letter) => onAnswer(item.id, letter)} />
       ))}
     </ul>
   );
@@ -122,22 +130,24 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
         {part === 'language' && (
           <section className="card p-6 sm:p-8">
             <Instruction task={task} />
-            <div lang="en" className="mt-4 mb-3 grid gap-3 text-lg leading-[34px]">
+            <div lang="en" className="mt-4 grid gap-5 text-lg leading-[34px]">
               {task.texts?.[0].body.split('\n\n').map((p) => (
                 <p key={p}>
-                  {p.split(/\[\[([\d.]+)\]\]/).map((bit, i) =>
-                    i % 2 ? (
-                      <b key={bit} className="inline-block min-w-16 border-b-2 border-ink-2 px-2 text-center font-semibold">
-                        {numberOf(bit)}
-                      </b>
-                    ) : (
-                      bit
-                    ),
-                  )}
+                  {/* A full stop or comma after a gap stays on its line. */}
+                  {p.split(/(\[\[[\d.]+\]\][.,]?)/).map((bit) => {
+                    const gap = /^\[\[([\d.]+)\]\](.?)$/.exec(bit);
+                    const item = gap && task.items.find((x) => x.id === gap[1]);
+                    if (!item) return bit;
+                    return (
+                      <span key={bit} className="whitespace-nowrap">
+                        <Gap n={numberOf(item.id)} item={item} chosen={answers[item.id]} onPick={(letter) => onAnswer(item.id, letter)} />
+                        {gap[2]}
+                      </span>
+                    );
+                  })}
                 </p>
               ))}
             </div>
-            <div className="border-t border-line-soft">{questions('min-[901px]:grid-cols-3', true)}</div>
           </section>
         )}
         <div className="flex justify-end">
@@ -154,6 +164,7 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
             <>
               <Button
                 onClick={() => {
+                  firstBlank.current = blank[0].item.id;
                   setAsking(false);
                   onPart(blank[0].part);
                 }}
@@ -166,7 +177,15 @@ export const TrialRun: React.FC<RunProps> = ({ trial, attempt, onAnswer, onPart,
             </>
           }
         >
-          <p>{t(blank.length === 1 ? 'trial.blankWhich1' : 'trial.blankWhich', { list: listed })}</p>
+          <ul>
+            {TRIAL_PARTS.map((p) => ({ p, n: blank.filter((x) => x.part === p).length }))
+              .filter(({ n }) => n > 0)
+              .map(({ p, n }) => (
+                <li key={p}>
+                  {t(`trial.${p}`)}: {n}
+                </li>
+              ))}
+          </ul>
         </Dialog>
       )}
     </TrialPage>
@@ -179,19 +198,14 @@ const Instruction: React.FC<{ task: ExamTask }> = ({ task }) => (
   </p>
 );
 
-const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: string; row?: boolean; onPick: (letter: string) => void }> = ({ n, item, chosen, columns, row, onPick }) => {
+const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: string; onPick: (letter: string) => void }> = ({ n, item, chosen, columns, onPick }) => {
   const { t } = useSettings();
   return (
-    <li className={row ? 'flex items-center gap-3 py-4' : 'py-5'}>
-      {row ? (
-        <b className="w-6 shrink-0 text-lg leading-[26px] font-semibold">{n}</b>
-      ) : (
-        <p lang="en" className="mb-3 text-lg leading-[26px]">
-          <b className="mr-2.5 font-semibold">{n}</b>
-          {item.prompt}
-        </p>
-      )}
-      <div role="group" aria-label={t('trial.question', { n })} className={`grid flex-1 gap-2 ${columns}`}>
+    <li className="py-5">
+      <p lang="en" className="mb-3 text-lg leading-[26px]">
+        {item.prompt}
+      </p>
+      <div id={questionId(item.id)} role="group" aria-label={t('trial.question', { n })} className={`grid gap-2 ${columns}`}>
         {item.options?.map((option, i) => {
           const letter = LETTERS[i];
           const on = chosen === letter;
@@ -211,6 +225,20 @@ const Question: React.FC<{ n: number; item: ExamItem; chosen?: string; columns: 
         })}
       </div>
     </li>
+  );
+};
+
+const Gap: React.FC<{ n: number; item: ExamItem; chosen?: string; onPick: (letter: string) => void }> = ({ n, item, chosen = '', onPick }) => {
+  const { t } = useSettings();
+  return (
+    <InlineSelect
+      id={questionId(item.id)}
+      label={t('trial.question', { n })}
+      value={chosen}
+      options={(item.options ?? []).map((text, i) => ({ value: LETTERS[i], text }))}
+      // Picking the chosen letter again takes it back (withAnswer): that is what the dash does.
+      onChange={(letter) => letter !== chosen && onPick(letter || chosen)}
+    />
   );
 };
 

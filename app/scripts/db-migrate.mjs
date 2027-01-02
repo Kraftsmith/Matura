@@ -396,4 +396,21 @@ await sql`
   )`;
 await sql`create index if not exists trial_steps_day on trial_steps (day)`;
 
+// The days a person was here, for the admin panel (Claude Doc "Панель администратора"): one row for a person and a Warsaw day.
+await sql`
+  create table if not exists activity_days (
+    user_id text not null references users (id) on delete cascade,
+    day date not null,
+    last_at timestamptz not null default now(),
+    primary key (user_id, day)
+  )`;
+await sql`create index if not exists activity_days_day on activity_days (day)`;
+
+// The first time a person without full access met something closed, for the admin panel: one row for a person, for ever.
+await sql`
+  create table if not exists paywall_hits (
+    user_id text primary key references users (id) on delete cascade,
+    hit_at timestamptz not null default now()
+  )`;
+
 console.log('Database is up to date.');

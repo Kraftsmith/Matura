@@ -65,14 +65,14 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
     expect(validateUnits(only, undefined, undefined, () => false, true).errors).toHaveLength(10);
   });
 
-  it('has nothing missing in Miejsce zamieszkania but the pictures, before it is marked as complete', () => {
+  it('has nothing missing in Miejsce zamieszkania', () => {
     const only = { 'miejsce-zamieszkania': unitsByModule['miejsce-zamieszkania'] };
     expect(validateUnits(only, ['miejsce-zamieszkania'])).toEqual({ errors: [], warnings: [] });
     const module = allModules.find((m) => m.id === 'miejsce-zamieszkania')!;
     expect(unitsOf('miejsce-zamieszkania').map((u) => unitDeck('miejsce-zamieszkania', u, module.flashcards).length)).toEqual([30, 31, 30]);
   });
 
-  it('has nothing missing in Edukacja but the pictures and recordings, before it is marked as complete', () => {
+  it('has nothing missing in Edukacja', () => {
     const only = { edukacja: unitsByModule.edukacja };
     expect(validateUnits(only, ['edukacja'])).toEqual({ errors: [], warnings: [] });
     const module = allModules.find((m) => m.id === 'edukacja')!;
@@ -90,7 +90,8 @@ describe('the lessons of a module (Spec - Lekcje w tematach §6)', () => {
   });
 
   it('opens the lessons to learners only in a complete module, to the teacher in every one', () => {
-    expect(parseHash('#czlowiek').section).toBe('lekcja');
+    expect(unitsComplete).toEqual(['czlowiek', 'miejsce-zamieszkania', 'edukacja']);
+    for (const id of unitsComplete) expect(parseHash(`#${id}`).section).toBe('lekcja');
     for (const id of Object.keys(unitsByModule).filter((m) => !unitsComplete.includes(m))) {
       expect(parseHash(`#${id}`).section).toBe('opis-foto');
       expect(parseHash(`#${id}`, true).section).toBe('lekcja');

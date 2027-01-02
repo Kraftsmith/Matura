@@ -248,8 +248,8 @@ const Result: React.FC<{ first: ExamReview; attempts: ExamMark[] }> = ({ first, 
   const { result, attempt, paper, learner } = review;
   const set = (patch: Partial<ExamReview>) => {
     setReview((r) => ({ ...r, ...patch }));
-    // The points of the class are on the teacher's other pages too.
-    if (learner) void refreshClass();
+    // The points are on other pages too: the class of the teacher, the homework of the learner.
+    void (learner ? refreshClass() : refresh());
   };
 
   const ai = useAiMarks(review, set, signedOut);

@@ -63,7 +63,7 @@ export const TeacherPaperItem: React.FC<{ paper: PaperCard; attempts: ExamStandi
       actions={
         <>
           {paper.released && assign.button}
-          {/* A learner does not see an unreleased paper: the teacher sits it first. */}
+          {/* A learner does not see an unreleased paper; a teacher can look at it and sit it. */}
           {(running || (!paper.released && paper.open)) && (
             <a href={running ? `#egzamin/proba/${running.id}` : `#egzamin/${paper.id}`} className={cardLink('secondary')}>
               {t(running ? 'exam.continue' : 'exam.sitIt')}

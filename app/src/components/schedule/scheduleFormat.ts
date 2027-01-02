@@ -7,7 +7,7 @@ import { isSpeakingSection } from '../../routing';
 import type { ChipTone } from '../ui';
 import { pluralForm, type I18nKey } from '../../i18n';
 import type { HomeworkItem, Lesson, LessonStatus, Participant } from '../../schedule';
-import { dayOf, formatDate } from '../../time';
+import { clockOf, dayOf, formatDate, formatMoment, today } from '../../time';
 import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
 
@@ -16,7 +16,14 @@ export const useLocale = () => {
   return uiLang === 'en' ? 'en-GB' : 'pl-PL';
 };
 
-type TFunction = ReturnType<typeof useSettings>['t'];
+/** "dziś, 19:00", or the day with its date. */
+export const useMoment = () => {
+  const { t } = useSettings();
+  const locale = useLocale();
+  return (iso: string) => (dayOf(iso) === today() ? `${t('dash.today')}, ${clockOf(iso)}` : formatMoment(iso, locale));
+};
+
+export type TFunction = ReturnType<typeof useSettings>['t'];
 type LabelItem = NonNullable<TargetLabel['item']>;
 
 /** "Present Continuous (Kiedy używamy, rozszerzony)": the name without its number or kind. */
@@ -27,6 +34,13 @@ const itemText = (t: TFunction, { text, textKey, notes = [] }: LabelItem): strin
 
 /** "Ćwiczenie 2 · Reakcje i opinie o ludziach" */
 export const itemName = (t: TFunction, item: LabelItem): string => [item.key && t(item.key, { n: item.n ?? '' }), itemText(t, item)].filter(Boolean).join(' · ');
+
+/** "Arkusz 1 (poziom podstawowy)": both levels have a paper 1. */
+export const freePaperNames = (t: TFunction, papers: { id: string; free: boolean }[]): string =>
+  papers
+    .filter((p) => p.free)
+    .map((p) => `${t('exam.paper', { n: Number(p.id.slice(1)) })} (${t(p.id[0] === 'r' ? 'exam.level.R' : 'exam.level.P')})`)
+    .join(', ');
 
 /** "Człowiek · Słownictwo · A rollercoaster of emotions", or the item's own text. */
 export const useItemLabel = () => {

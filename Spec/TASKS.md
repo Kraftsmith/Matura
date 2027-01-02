@@ -187,7 +187,7 @@
 Спека: [Spec - Lekcje w tematach.md](Spec%20-%20Lekcje%20w%20tematach.md), чеклист в §8. Реализация начата 26.12.2026.
 
 - [x] 10b.1. Człowiek: этапы 1–2 спеки. Уроки открыты ученикам 27.12.2026.
-- [ ] 10b.2. Остальные 13 модулей: этап 3. Miejsce zamieszkania написан, в каждом упражнении не меньше 5 вопросов, ждёт 10 картинок (28.12.2026). Edukacja написан, ждёт 2 картинок и 2 записей (28.12.2026); остальные 11 ждут решения владельца.
+- [ ] 10b.2. Остальные 13 модулей: этап 3. Miejsce zamieszkania написан, в каждом упражнении не меньше 5 вопросов, открыт ученикам 01.01.2027. Edukacja написан, открыт ученикам 01.01.2027; остальные 11 ждут решения владельца.
 
 ## 10c. Короткая пробная матура
 
@@ -201,11 +201,12 @@
 
 Спека: вкладки [Экзамен](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#0fbd2caf-c2dd) и [Writing](https://claude.ai/artifact/U1i5TDHdS4EKRupeEeGxb1#558a8edb-ee82), стори в [stories/egzamin](stories/egzamin/). Код и тексты готовы 30.12.2026. Ниже то, что осталось.
 
-- [ ] 10d.1. Учитель решает Arkusz 1 на время и проверяет ключ; исправить замечания, поставить `released: true`, поправить тексты лендинга ([стори 01](stories/egzamin/01-otworzyc-arkusz-1.md)).
+- [x] 10d.1. Arkusz 1 P и Arkusz 1 R открыты ученикам без проверки учителем: их решают ученики (31.12.2026, [стори 01](stories/egzamin/01-otworzyc-arkusz-1.md), [08](stories/egzamin/08-arkusz-1-r.md)). Лендинг не обещает оценку ИИ в пробном экзамене; в ответе «Czy ktoś sprawdzi mój tekst?» сказано, что её готовят.
 - [ ] 10d.2. ИИ для учителей с полным доступом: ключ `ANTHROPIC_API_KEY` в Vercel.
 - [ ] 10d.3. 30 работ с баллами учителя, без имён и вне репозитория; прогон `npm run ai:compare -- <папка> --send`. Норма: до 1 балла разницы в 80% работ, повторная проверка до 1 балла ([стори 02](stories/egzamin/02-ocena-ai-dla-nauczyciela.md)).
 - [ ] 10d.4. С юристом: договор с Anthropic, данные несовершеннолетних, срок хранения у поставщика; дополнить Politykę prywatności. Потом `WRITING_AI_LEARNERS=on` ([стори 03](stories/egzamin/03-ocena-ai-dla-ucznia.md)–[05](stories/egzamin/05-ocena-ai-w-modulach.md)) и ответ на лендинге о проверке текста.
-- [ ] 10d.5. Учитель решает Arkusz 2 и 3 P, 1 и 2 R (записи готовы 30.12.2026), потом выпуск (стори [06](stories/egzamin/06-arkusz-2-p.md)–[09](stories/egzamin/09-arkusz-2-r.md)).
+- [ ] 10d.5. Открыть Arkusz 2 и 3 P, 2 R (готовы 30.12.2026), когда решит владелец (стори [06](stories/egzamin/06-arkusz-2-p.md), [07](stories/egzamin/07-arkusz-3-p.md), [09](stories/egzamin/09-arkusz-2-r.md)).
+- [ ] 10d.6. До запуска оплаты вернуть Arkusz 1 R под подписку: `free: false` в `app/api/_lib/exam/papers/r1.ts`.
 
 ## 11. Решения, которые ещё не приняты
 

@@ -8,6 +8,7 @@ import { pluralForm, type I18nKey } from '../i18n';
 import { moduleContents } from '../moduleContents';
 import { emptyProgressState } from '../progress-context';
 import { defaultSectionOf, toHash } from '../routing';
+import { usePaywallHit } from '../paywallHit';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
 import { useUser } from '../useUser';
@@ -20,6 +21,7 @@ export const ClosedModule: React.FC<{ module: MaturaModule }> = ({ module }) => 
   const { t, uiLang } = useSettings();
   const { user } = useUser();
   const { state } = useProgress();
+  usePaywallHit(module.id);
   const { units, rows } = moduleContents(module);
   const plan = planById(user.role === 'teacher' ? 'teacher' : 'student')!;
   const free = allModules.find((m) => m.id === freeAccountModules[0]);

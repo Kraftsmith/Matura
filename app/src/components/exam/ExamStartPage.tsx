@@ -8,6 +8,7 @@ import { LEVEL_FACTS, PARTS, WRITING_WORDS } from '../../exam/facts';
 import type { ExamHome, PaperCard } from '../../exam/types';
 import { isGuest } from '../../guest/guestUser';
 import { sampleFile } from '../../listeningAudio';
+import { usePaywallHit } from '../../paywallHit';
 import { useSettings } from '../../useSettings';
 import { useUser } from '../../useUser';
 import { Button, buttonClass } from '../ui';
@@ -52,6 +53,22 @@ const SoundCheck: React.FC = () => {
 };
 
 /** #egzamin/p1: what waits in the paper and the button that starts the clock. */
+/** What a paper that takes a subscription says instead of the button to start it. */
+const ClosedExam: React.FC<{ paperId: string }> = ({ paperId }) => {
+  const { t } = useSettings();
+  const { user } = useUser();
+  usePaywallHit(paperId);
+  const plan = planById(user.role === 'teacher' ? 'teacher' : 'student');
+  return (
+    <>
+      <p>{t('exam.price', { price: formatPrice(plan?.monthly ?? 0) })}</p>
+      <a href="/cennik" className={buttonClass()}>
+        {t('closed.pricing')}
+      </a>
+    </>
+  );
+};
+
 export const ExamStartPage: React.FC<{ paper: PaperCard; home: ExamHome }> = ({ paper, home }) => {
   const { t } = useSettings();
   const { user } = useUser();
@@ -76,7 +93,6 @@ export const ExamStartPage: React.FC<{ paper: PaperCard; home: ExamHome }> = ({ 
   };
 
   const min = paper.minutes;
-  const plan = planById(user.role === 'teacher' ? 'teacher' : 'student');
   return (
     <div className="grid gap-8">
       <ExamHeader title={t('exam.paper', { n: paper.number })} note={t(`exam.written.${paper.level}`)} />
@@ -147,12 +163,7 @@ export const ExamStartPage: React.FC<{ paper: PaperCard; home: ExamHome }> = ({ 
                 </a>
               </>
             ) : (
-              <>
-                <p>{t('exam.price', { price: formatPrice(plan?.monthly ?? 0) })}</p>
-                <a href="/cennik" className={buttonClass()}>
-                  {t('closed.pricing')}
-                </a>
-              </>
+              <ClosedExam paperId={paper.id} />
             )}
           </section>
         </div>

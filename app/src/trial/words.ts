@@ -16,9 +16,6 @@ export const offerKeys = ({ band, weakest }: TrialResult): { title: I18nKey; hel
   help: weakest ? `trial.offer.help.${weakest}` : undefined,
 });
 
-/** "7, 9 i 11": numbers of questions in a sentence. */
-export const numberList = (list: number[], and: string): string => (list.length > 1 ? `${list.slice(0, -1).join(', ')} ${and} ${list.at(-1)}` : list.join(''));
-
 export const verdictKey = (band: TrialResult['band']): I18nKey => `trial.verdict.${band}`;
 
 /** What is wrong with an address before it is sent. The server has the last word. */

@@ -219,7 +219,7 @@ export const p3: ExamPaper = {
   level: 'P',
   number: 3,
   free: false,
-  // Shown to learners once a teacher has sat it against the clock.
+  // Hidden from learners until the owner opens it.
   released: false,
   tasks,
   keys,

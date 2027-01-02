@@ -1,5 +1,5 @@
 import { allModules } from './data/modulesData';
-import { normalise } from './text';
+import { plain } from './text';
 import type { GrammarRule, MaturaModule, TestQuestion } from './types';
 
 /**
@@ -20,9 +20,6 @@ export const handbookEntries: HandbookEntry[] = allModules.flatMap((module) =>
     tasks: module.testQuestions.filter((q) => q.grammarRef?.ruleId === rule.id),
   })),
 );
-
-/** Polish typed without its letters still finds the rule: "mowa zalezna", "przeszlosc". */
-const plain = (s: string) => normalise(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
 
 /** Rules whose title, structure, summary or examples contain the query; all of them for an empty query. */
 export const searchHandbook = (query: string, entries: HandbookEntry[] = handbookEntries): HandbookEntry[] => {

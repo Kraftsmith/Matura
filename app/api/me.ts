@@ -1,10 +1,15 @@
 import { TERMS_VERSION, dateOnly, loadAccount, validDate, validGoal, validLevel, validName, validTranslationLang, validUiLang } from './_lib/account.js';
+import { recordActivity } from './_lib/activity.js';
+import { recordPaywallHit } from './_lib/admin/payments.js';
+import { adminGet } from './_lib/admin/routes.js';
 import { runDigest } from './_lib/digest.js';
 import { badRequest, db, guarded, json, renewSession, requireUser, unauthorized } from './_lib/http.js';
 import { listNotifications, markRead } from './_lib/notify.js';
 import { isUuid, validInstant } from './_lib/schedule.js';
 
 // GET /api/me: the account. GET /api/me?resource=notifications, POST /api/me?resource=notifications-read: the bell.
+// POST /api/me?resource=paywall-hit: a closed module or exam was shown to the person.
+// GET /api/me?resource=admin-…: the admin panel (./_lib/admin/routes.ts), here because the Hobby plan has twelve functions.
 // The daily digest also comes in here: Vercel Cron calls GET /api/me with the CRON_SECRET (Spec - Powiadomienia §10).
 
 const DEFAULT_PAGE = 20;
@@ -19,9 +24,10 @@ const fromCron = (req: Request): boolean => {
 
 export const GET = guarded(async (req) => {
   if (fromCron(req)) return json(await runDigest());
+  const params = new URL(req.url).searchParams;
+  if (params.get('resource')?.startsWith('admin')) return adminGet(req, params);
   const user = await requireUser(req);
   if (!user) return unauthorized();
-  const params = new URL(req.url).searchParams;
 
   if (params.get('resource') === 'notifications') {
     const before = params.get('before') ?? undefined;
@@ -30,6 +36,7 @@ export const GET = guarded(async (req) => {
     return json(await listNotifications(user.id, before, limit));
   }
 
+  if (!params.has('resource')) await recordActivity(user.id);
   const renewed = await renewSession(req);
   return json({ user: await loadAccount(user.id) }, 200, renewed ? { 'set-cookie': renewed } : {});
 });
@@ -37,7 +44,12 @@ export const GET = guarded(async (req) => {
 export const POST = guarded(async (req) => {
   const user = await requireUser(req);
   if (!user) return unauthorized();
-  if (new URL(req.url).searchParams.get('resource') !== 'notifications-read') return badRequest();
+  const resource = new URL(req.url).searchParams.get('resource');
+  if (resource === 'paywall-hit') {
+    await recordPaywallHit(user.id);
+    return json({ ok: true });
+  }
+  if (resource !== 'notifications-read') return badRequest();
   const body = ((await req.json().catch(() => null)) ?? {}) as { ids?: unknown; all?: unknown };
   if (body.all === true) {
     await markRead(user.id, 'all');

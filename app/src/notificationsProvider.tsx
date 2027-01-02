@@ -45,7 +45,8 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
       setUnread(page.unread);
       setHasMore(page.notifications.length === PAGE);
       setStatus('ready');
-      if (fresh.length > 0 && Date.now() - loadedAt.current > QUIET_AFTER_LOAD_MS && window.location.hash !== '#powiadomienia') {
+      // Nor over the admin panel, which is in English only.
+      if (fresh.length > 0 && Date.now() - loadedAt.current > QUIET_AFTER_LOAD_MS && window.location.hash !== '#powiadomienia' && !window.location.hash.startsWith('#admin')) {
         setToast({ text: notificationText(fresh[0], t, locale), href: notificationHref(fresh[0]), more: fresh.length - 1 });
       }
     } catch (e) {
@@ -74,7 +75,14 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (!toast) return;
     const id = window.setTimeout(() => setToast(undefined), TOAST_MS);
-    return () => window.clearTimeout(id);
+    const onHashChange = () => {
+      if (window.location.hash.startsWith('#admin')) setToast(undefined);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, [toast]);
 
   // "(3) Matura English" in the tab while something is unread.

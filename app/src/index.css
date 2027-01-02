@@ -19,8 +19,9 @@
   }
 }
 
-/* The trial matura already wears the four colours of the design (ink, teal, ochre, white); the rest of the app follows later. */
-.trial-palette {
+/* The trial matura and the admin panel already wear the four colours of the design (ink, teal, ochre, white); the rest of the app follows later. */
+.trial-palette,
+.admin-palette {
   --color-primary: #126975;
   --color-primary-hover: #155762;
   --color-primary-tint: #E3EDEE;
@@ -32,6 +33,13 @@
   --color-error: #965A00;
   --color-warning: #965A00;
   --color-warning-tint: #F2EBE0;
+}
+
+.admin-palette {
+  --color-hero: #F6F6F6;
+  --color-side: #3E4146;
+  --color-side-2: #1E2228;
+  --color-side-line: #5D6064;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }

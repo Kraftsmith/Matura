@@ -1,6 +1,9 @@
 /** Lower-case, single-spaced, hyphens treated as spaces, so "rip-off" and "Rip off" both match. */
 export const normalise = (s: string) => s.toLowerCase().replace(/[-‐-―]/g, ' ').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 
+/** For a search: Polish typed without its letters still finds the word, "mowa zalezna", "zajac". */
+export const plain = (s: string) => normalise(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+
 /** Splits a paragraph into sentences; the ** markers of key words may stand at a sentence start. */
 export const splitSentences = (paragraph: string): string[] => paragraph.split(/(?<=[.!?]["”']?)\s+(?=["“']?(?:\*\*)?[A-Z])/);
 

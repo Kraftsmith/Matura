@@ -39,7 +39,8 @@ export const WritingMarks: React.FC<{ writing: ExamWriting; topicIndex?: 0 | 1; 
 
   return (
     <div className="grid gap-4">
-      <div className="divide-y divide-line-soft">
+      {/* What is chosen while the marks travel would be lost with the closing form. */}
+      <fieldset disabled={state === 'saving'} className="min-w-0 divide-y divide-line-soft">
         {content.map((title, i) => (
           <Scale key={i} title={title} names={names} meanings={level === 'P' ? [t('exam.bulletMeans0'), t('exam.bulletMeans1'), t('exam.bulletMeans2')] : ([0, 1, 2] as const).map((n) => t(i === 4 ? `exam.offMeans${n}` : `exam.contentMeans${n}`))} value={draft.content[i]} onChange={(v) => set((d) => ({ content: at(d.content, i, v) }))} />
         ))}
@@ -50,7 +51,7 @@ export const WritingMarks: React.FC<{ writing: ExamWriting; topicIndex?: 0 | 1; 
           LANGUAGE.map((k) => (
             <Scale key={k} title={t(TITLES[k])} meanings={(k === 'spojnosc' || (k === 'poprawnosc' && level === 'P') ? [0, 1, 2] : [0, 1, 2, 3]).map((n) => t(`exam.${k}.${level}${n}` as I18nKey))} value={draft[k]} onChange={(v) => set(() => ({ [k]: v }))} />
           ))}
-      </div>
+      </fieldset>
       {contentOnly && <p className="text-base leading-6">{t(level === 'P' ? 'write.hintContentOnlyP' : 'write.hintContentOnlyR')}</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line-soft pt-4">
         <p className="mr-auto text-base leading-6">
@@ -61,7 +62,7 @@ export const WritingMarks: React.FC<{ writing: ExamWriting; topicIndex?: 0 | 1; 
           )}
         </p>
         {onCancel && (
-          <Button variant="ghost" onClick={onCancel}>
+          <Button variant="ghost" disabled={state === 'saving'} onClick={onCancel}>
             {t('exam.cancel')}
           </Button>
         )}

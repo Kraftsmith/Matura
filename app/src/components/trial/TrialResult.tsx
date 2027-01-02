@@ -6,7 +6,7 @@ import { allModules } from '../../data/modulesData';
 import type { I18nKey } from '../../i18n';
 import { mailTrial, openTrial } from '../../trial/api';
 import type { TrialAdvice, TrialItemReview, TrialPart, TrialView } from '../../trial/types';
-import { emailProblem, lineKey, numberList, offerKeys, verdictKey } from '../../trial/words';
+import { emailProblem, lineKey, offerKeys, verdictKey } from '../../trial/words';
 import { useSettings } from '../../useSettings';
 import { Button, buttonClass } from '../ui';
 import { EmailField } from './EmailField';
@@ -109,7 +109,7 @@ export const TrialResultPage: React.FC<ResultProps> = ({ view, secret, signedIn,
                       {a.free && !fullAccess && <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-sm leading-5 text-primary">{t('trial.free')}</span>}
                     </span>
                     <span className="block text-ink-2">
-                      {a.titlePl}. {questionsText(t, a.questions)}
+                      {a.titlePl}
                     </span>
                   </span>
                   {a.free || fullAccess ? (
@@ -170,10 +170,6 @@ export const TrialResultPage: React.FC<ResultProps> = ({ view, secret, signedIn,
   );
 };
 
-type T = ReturnType<typeof useSettings>['t'];
-const questionsText = (t: T, list: number[]) =>
-  list.length === 1 ? t('trial.oneQuestion', { n: list[0] }) : t('trial.manyQuestions', { list: numberList(list, t('trial.and')) });
-
 /** The parts with mistakes are what the learner came for: the weakest one is open, the others one click away. */
 const PartReview: React.FC<{ part: TrialPart; score: string; items: TrialItemReview[]; open: boolean }> = ({ part, score, items, open }) => {
   const { t } = useSettings();
@@ -189,10 +185,7 @@ const PartReview: React.FC<{ part: TrialPart; score: string; items: TrialItemRev
       <ul className="divide-y divide-line-soft border-t border-line-soft">
         {items.map((x) => (
           <li key={x.id} className="grid gap-x-8 gap-y-2 py-4 min-[901px]:grid-cols-2">
-            <span lang="en" className="flex gap-3">
-              <b className="w-6 shrink-0 font-semibold">{x.n}</b>
-              {x.prompt}
-            </span>
+            <span lang="en">{x.prompt}</span>
             <div>
               {!x.correct && (
                 <p className="mb-1 flex gap-2 text-warning">

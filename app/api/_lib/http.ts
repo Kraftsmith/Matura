@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
+import { isAdmin } from './access.js';
 
 export const db = () => neon(process.env.DATABASE_URL as string);
 
@@ -117,6 +118,14 @@ export const requireUser = async (req: Request): Promise<SessionUser | null> => 
 export const requireTeacher = async (req: Request): Promise<SessionUser | null> => {
   const user = await requireUser(req);
   return user?.role === 'teacher' ? user : null;
+};
+
+/** The administrator, by the address of the signed-in account. The callers answer anybody else with `notFound()`. */
+export const requireAdmin = async (req: Request): Promise<SessionUser | null> => {
+  const user = await requireUser(req);
+  if (!user) return null;
+  const [row] = await db()`select email, email_verified_at from users where id = ${user.id}`;
+  return isAdmin(row) ? user : null;
 };
 
 /** The teacher, but only of a learner who joined their class. Anything else gets the same 404. */
