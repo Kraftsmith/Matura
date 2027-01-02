@@ -27,7 +27,7 @@ export type TFunction = ReturnType<typeof useSettings>['t'];
 type LabelItem = NonNullable<TargetLabel['item']>;
 
 /** "Present Continuous (Kiedy używamy, rozszerzony)": the name without its number or kind. */
-const itemText = (t: TFunction, { text, textKey, notes = [] }: LabelItem): string => {
+export const itemText = (t: TFunction, { text, textKey, notes = [] }: LabelItem): string => {
   const name = textKey ? t(textKey) : text;
   return notes.length > 0 ? `${name} (${notes.map((n) => (typeof n === 'string' ? n : t(n.key))).join(', ')})` : name;
 };

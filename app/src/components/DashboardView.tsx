@@ -1,10 +1,11 @@
 import React from 'react';
-import { BookOpenCheck, ClipboardCheck, Layers, LockKeyhole, MessagesSquare, Play, RotateCcw } from 'lucide-react';
+import { BookOpenCheck, ClipboardCheck, Layers, LockKeyhole, MessagesSquare, RotateCcw } from 'lucide-react';
 import type { MaturaModule, SectionType } from '../types';
 import { examLine } from '../examLine';
 import type { ExamPlan, UserProfile } from '../users';
 import { useCanOpen } from '../access';
 import { LevelQuestion } from './LevelQuestion';
+import { NextStepBlock } from './NextStepBlock';
 import { pluralForm } from '../i18n';
 import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
@@ -40,10 +41,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
   const canOpen = useCanOpen();
   const openRows = s.rows.filter((r) => canOpen(r.module.id));
   const reviewWords = openRows.reduce((n, r) => n + r.review, 0);
-  const lastModule = s.lastModule && canOpen(s.lastModule.id) ? s.lastModule : undefined;
   const anyProgress = s.startedModules > 0;
-
-  const nextModule = lastModule ?? openRows.find((r) => r.grammar !== 'passed' || r.mastered < r.total)?.module ?? openRows[0]?.module ?? modules[0];
 
   const handleReset = () => {
     if (window.confirm(t('dash.resetConfirmMine'))) resetUser(user.id);
@@ -60,20 +58,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
         {plan && <p className="mt-2 text-sm leading-5 text-ink-2">{plan}</p>}
         <NextLesson />
         {!user.level && <LevelQuestion />}
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button onClick={() => onOpen(nextModule.id, 'fiszki')}>
-            <Play className="h-4 w-4" />
-            {lastModule ? `${t('dash.continue')}: ${lastModule.titlePl}` : `${t('dash.start')}: ${nextModule.titlePl}`}
+        {anyProgress && (
+          <Button variant="ghost" size="sm" onClick={handleReset} className="mt-3 -ml-3">
+            <RotateCcw className="h-4 w-4" />
+            {t('dash.reset')}
           </Button>
-          {anyProgress && (
-            <Button variant="ghost" size="sm" onClick={handleReset}>
-              <RotateCcw className="h-4 w-4" />
-              {t('dash.reset')}
-            </Button>
-          )}
-        </div>
+        )}
       </div>
 
+      <NextStepBlock state={allStates[user.id]} level={user.level} />
       <HomeworkBlock />
       <ReturnOffer />
 

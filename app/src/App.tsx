@@ -157,7 +157,7 @@ export function App() {
     if (activeSection === 'zadania' && !isTeacher) navigate({ moduleId: DEFAULT_MODULE, section: 'zajecia' });
   }, [activeSection, isTeacher, guest, navigate]);
 
-  // Remember the module the learner worked in last, so the dashboard can offer "Kontynuuj".
+  // Remember the module the learner worked in last: the dashboard opens its list of modules at it.
   useEffect(() => {
     if (inModulePage && !isTeacher) touchModule(currentModuleId);
   }, [inModulePage, currentModuleId, touchModule, isTeacher]);
