@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { MaturaModule } from '../types';
 import { SEASON_END, formatPrice, freeAccountModules, planById } from '../data/access';
 import { allModules } from '../data/modulesData';
@@ -22,6 +22,10 @@ export const ClosedModule: React.FC<{ module: MaturaModule }> = ({ module }) => 
   const { user } = useUser();
   const { state } = useProgress();
   usePaywallHit(module.id);
+  // Opened from the middle of a list, the page would keep the scroll of the list.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [module.id]);
   const { units, rows } = moduleContents(module);
   const plan = planById(user.role === 'teacher' ? 'teacher' : 'student')!;
   const free = allModules.find((m) => m.id === freeAccountModules[0]);

@@ -35,7 +35,7 @@ import { readingSetsByModule } from './data/reading';
 import { MaturaView } from './components/MaturaView';
 import { WritingView } from './components/writing/WritingView';
 import { writingPromptsByModule } from './data/writingPrompts';
-import { GrammarHandbook } from './components/GrammarHandbook';
+import { HandbookPage } from './components/HandbookPage';
 import { DesignSystemShowcase } from './components/DesignSystemShowcase';
 import { ProfilePage } from './components/ProfilePage';
 import { SettingsPage } from './components/SettingsPage';
@@ -77,7 +77,6 @@ const ACCOUNT_PAGES: SectionType[] = ['profile', 'powiadomienia', 'zajecia', 'za
 
 export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [handbookOpen, setHandbookOpen] = useState(false);
   /** The oral exam is going on: it takes the whole screen, as the written one does. */
   const [oralRunning, setOralRunning] = useState(false);
   const { user, students, classLoaded, markSignedOut } = useUser();
@@ -120,6 +119,8 @@ export function App() {
     if (!mayLeave()) return;
     setRoute(next);
     window.location.hash = toHash(next);
+    // Its search stands at the top; Back does not pass here and keeps the place in the list.
+    if (next.section === 'repetytorium') window.scrollTo(0, 0);
   }, []);
 
   // Keep the address bar canonical (e.g. "#test" becomes "#czlowiek/gramatyka"): every page has its own shareable link.
@@ -168,6 +169,7 @@ export function App() {
   const handleOpenReview = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub', item: REVIEW_ITEM });
   const handleOpenHub = () => navigate({ moduleId: DEFAULT_MODULE, section: 'fiszki-hub' });
   const handleOpenExam = () => navigate({ moduleId: DEFAULT_MODULE, section: 'egzamin' });
+  const handleOpenHandbook = () => navigate({ moduleId: DEFAULT_MODULE, section: 'repetytorium' });
   const handleBackToClass = () => navigate({ moduleId: DEFAULT_MODULE, section: 'dashboard' });
   const handleOpenLesson = useCallback((id: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', lessonId: id }), [navigate]);
   const handleCalendar = useCallback((day: string | undefined, lessonId?: string) => navigate({ moduleId: DEFAULT_MODULE, section: 'kalendarz', item: day, lessonId }), [navigate]);
@@ -308,7 +310,6 @@ export function App() {
       {!oralRunning && (
       <Navbar
         activeSection={activeSection}
-        onOpenHandbook={() => setHandbookOpen(true)}
         onOpenSidebar={() => setSidebarOpen(true)}
         onSectionChange={handleSectionChange}
       />
@@ -324,6 +325,7 @@ export function App() {
           reviewCount={reviewCount}
           fiszkiActive={inFiszkiModule}
           examActive={activeSection === 'egzamin' || activeSection === 'matura'}
+          handbookActive={activeSection === 'repetytorium'}
           testScoresMap={testScoresMap}
           isTeacher={isTeacher}
           dashboardActive={activeSection === 'dashboard'}
@@ -336,6 +338,7 @@ export function App() {
           onSelectDashboard={handleBackToClass}
           onSelectFiszki={handleOpenHub}
           onSelectExam={handleOpenExam}
+          onSelectHandbook={handleOpenHandbook}
           onSelectSchedule={handleOpenSchedule}
           onSelectHomework={handleOpenHomework}
           isOpen={sidebarOpen}
@@ -495,13 +498,14 @@ export function App() {
 
           {activeSection === 'profile' && !guest && <ProfilePage />}
 
+          {activeSection === 'repetytorium' && <HandbookPage />}
+
           {activeSection === 'ustawienia' && <SettingsPage />}
 
           {activeSection === 'powiadomienia' && !guest && <NotificationsPage />}
         </main>
       </div>
 
-      {handbookOpen && <GrammarHandbook onClose={() => setHandbookOpen(false)} />}
     </div>
     </FlashcardDialogProvider>
   );

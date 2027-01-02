@@ -31,6 +31,8 @@ interface SidebarProps {
   fiszkiActive: boolean;
   /** The "Egzamin" section is open. */
   examActive: boolean;
+  /** The grammar handbook is open. */
+  handbookActive: boolean;
   testScoresMap: Record<string, number>;
   /** The teacher's menu: the panel with the calendar and the homework in it, then the modules; no progress of their own. */
   isTeacher: boolean;
@@ -44,6 +46,7 @@ interface SidebarProps {
   onSelectDashboard: () => void;
   onSelectFiszki: () => void;
   onSelectExam: () => void;
+  onSelectHandbook: () => void;
   onSelectSchedule: () => void;
   onSelectHomework: () => void;
   isOpen: boolean;
@@ -73,6 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   reviewCount,
   fiszkiActive,
   examActive,
+  handbookActive,
   testScoresMap,
   isTeacher,
   dashboardActive,
@@ -83,6 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectDashboard,
   onSelectFiszki,
   onSelectExam,
+  onSelectHandbook,
   onSelectSchedule,
   onSelectHomework,
   isOpen,
@@ -151,6 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {row(t('exam.title'), examActive, onSelectExam)}
             </>
           )}
+          {row(t('nav.handbook'), handbookActive, onSelectHandbook)}
 
           {modules.map((mod) => {
             const open = mod.id === currentModuleId;
