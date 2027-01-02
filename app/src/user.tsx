@@ -127,6 +127,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setStatus('guest');
   }, []);
 
+  /** A change of the signed-in account. The server's late answer after signing out must not bring the account back. */
+  const setAccount = useCallback((next: AccountUser) => setUser((current) => (current?.id === next.id ? next : current)), []);
+
   const setGuestAccount = useCallback((next: AccountUser) => {
     writeGuestLevel(next.level);
     setGuest(next);
@@ -233,11 +236,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value = useMemo<UserValue | null>(
     () =>
       user
-        ? { user, students, classLoaded, refreshClass, setAccount: setUser, signOut, markSignedOut }
+        ? { user, students, classLoaded, refreshClass, setAccount, signOut, markSignedOut }
         : status === 'guest'
           ? { user: guest, students: NO_STUDENTS, classLoaded: true, refreshClass: noop, setAccount: setGuestAccount, signOut: noop, markSignedOut: () => {} }
           : null,
-    [user, guest, status, students, classLoaded, refreshClass, setGuestAccount, signOut, markSignedOut],
+    [user, guest, status, students, classLoaded, refreshClass, setAccount, setGuestAccount, signOut, markSignedOut],
   );
 
   const hash = useHash();

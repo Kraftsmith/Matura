@@ -1,22 +1,21 @@
 import React from 'react';
-import { matura } from '../data/exam';
 import { BookOpenCheck, ClipboardCheck, Layers, LockKeyhole, MessagesSquare, Play, RotateCcw } from 'lucide-react';
 import type { MaturaModule, SectionType } from '../types';
-import { daysUntil, type ExamPlan, type UserProfile } from '../users';
+import { examLine } from '../examLine';
+import type { ExamPlan, UserProfile } from '../users';
 import { useCanOpen } from '../access';
-import { useUser } from '../useUser';
-import { isGuest } from '../guest/guestUser';
-import { PickLevelCard } from './LevelFilter';
+import { LevelQuestion } from './LevelQuestion';
 import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
-import { Avatar, GrammarStatusChip } from './GrammarStatusChip';
+import { GrammarStatusChip } from './GrammarStatusChip';
 import { CompletedTasks, OralMocks } from './CompletedTasks';
 import { HomeworkBlock } from './schedule/HomeworkBlock';
+import { NextLesson } from './schedule/NextLesson';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
 import { useTeacherCards } from '../useTeacherCards';
-import { EXERCISE_PASS_SCORE, GRAMMAR_PASS_SCORE } from '../progress-context';
-import { formatRelative, summarizeUser } from '../progressSummary';
+import { GRAMMAR_PASS_SCORE } from '../progress-context';
+import { summarizeUser } from '../progressSummary';
 import { ReturnOffer } from './SaveOffer';
 
 interface DashboardViewProps {
@@ -31,20 +30,17 @@ interface DashboardViewProps {
 
 const gridCols = 'md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)_15rem]';
 
-/** "Twoje postępy": the learner's own progress. The teacher reads a learner's on TeacherStudentPage. */
+/** "Pulpit": the learner's own progress. The teacher reads a learner's on TeacherStudentPage. */
 export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onOpen, onOpenDeck, onOpenReview }) => {
   const { allStates, resetUser } = useProgress();
-  const { t, uiLang } = useSettings();
-  const { user: account } = useUser();
+  const { t } = useSettings();
   const { cardsOf } = useTeacherCards();
   const s = summarizeUser(modules, allStates[user.id], cardsOf(user.id));
-  const guest = isGuest(user);
   const canOpen = useCanOpen();
   const openRows = s.rows.filter((r) => canOpen(r.module.id));
   const reviewWords = openRows.reduce((n, r) => n + r.review, 0);
   const lastModule = s.lastModule && canOpen(s.lastModule.id) ? s.lastModule : undefined;
   const anyProgress = s.startedModules > 0;
-  const locale = uiLang === 'en' ? 'en-GB' : 'pl-PL';
 
   const nextModule = lastModule ?? openRows.find((r) => r.grammar !== 'passed' || r.mastered < r.total)?.module ?? openRows[0]?.module ?? modules[0];
 
@@ -54,34 +50,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
 
   const attemptsLabel = (n: number) => (n === 1 ? t('dash.attempt', { n }) : t('dash.attempts', { n }));
 
-  const examDays = daysUntil(user.examDate);
-  const examLine = [
-    user.goal,
-    user.level && t(user.level === 'rozszerzona' ? 'profile.levelExtended' : 'profile.levelBasic'),
-    examDays !== undefined && t('profile.daysToExam', { n: examDays }),
-  ].filter(Boolean);
+  const plan = examLine(user, t);
 
   return (
     <div className="grid gap-8">
       <div className="-mx-4 -mt-4 bg-hero px-4 pt-6 pb-6 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
-        <p className="text-sm text-ink-2">{t('dash.subtitle', { year: matura.year })}</p>
-        <div className="flex items-center gap-3">
-          {!guest && <Avatar initials={user.initials} size="lg" />}
-          <h1 className="text-3xl leading-10 font-medium sm:text-4xl sm:leading-12">
-            {guest ? t('dash.title') : `${t('dash.title')}, ${user.name}`}
-          </h1>
-        </div>
-        {examLine.length > 0 && <p className="mt-2 text-base leading-6 font-semibold text-ink">{examLine.join(' · ')}</p>}
-        {!user.level && <PickLevelCard hasTeacher={!!account.teacher} className="mt-4 max-w-[72ch]" />}
-        <p className="mt-2 max-w-[72ch] text-base leading-6 text-ink-2">{t('dash.rules', { n: GRAMMAR_PASS_SCORE, e: EXERCISE_PASS_SCORE })}</p>
-        <p className="mt-1 text-sm leading-5 text-ink-2">
-          {t('dash.lastActivity')}: <b className="font-semibold text-ink">{formatRelative(s.lastActiveAt, t, locale)}</b>
-          {s.lastModule && (
-            <>
-              {' '}· {t('dash.lastModule')}: <b className="font-semibold text-ink">{s.lastModule.titlePl}</b>
-            </>
-          )}
-        </p>
+        <h1 className="text-[28px] leading-9 font-medium sm:text-4xl sm:leading-12">{t('dash.title')}</h1>
+        {plan && <p className="mt-2 text-sm leading-5 text-ink-2">{plan}</p>}
+        <NextLesson />
+        {!user.level && <LevelQuestion />}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => onOpen(nextModule.id, 'fiszki')}>
             <Play className="h-4 w-4" />

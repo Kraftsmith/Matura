@@ -3,7 +3,6 @@ export type UiLang = 'pl' | 'en';
 /** Interface strings. Learning content (rules, texts, tasks) is not translated here. */
 const pl = {
   // Navigation
-  'nav.progress': 'Postępy',
   'nav.handbook': 'Repetytorium gramatyczne',
   'nav.openModules': 'Otwórz listę modułów',
   'nav.home': 'Matura Angielski, strona główna',
@@ -21,7 +20,6 @@ const pl = {
   'side.topics': 'modułów',
   'side.close': 'Zamknij',
   'side.menu': 'Menu',
-  'side.myProgress': 'Twoje postępy',
   'side.flashcards': 'Fiszki',
   'side.toReview': '{n} do powtórki',
   'side.teacherPanel': 'Panel nauczyciela',
@@ -65,11 +63,15 @@ const pl = {
   'tab.writing': 'Wypowiedź pisemna',
 
   // Dashboard
-  'dash.title': 'Twoje postępy',
-  'dash.subtitle': 'Matura {year} · Formuła 2023',
-  'dash.rules': 'Słówka liczą się po oznaczeniu fiszki jako „Opanowane”. Gramatyka modułu jest zaliczona, gdy test z sekcji Gramatyka zakończy się wynikiem co najmniej {n}%. Ćwiczenie ze środków językowych jest zaliczone od {e}%.',
-  'dash.lastActivity': 'Ostatnia aktywność',
-  'dash.lastModule': 'ostatni moduł',
+  'dash.title': 'Pulpit',
+  'dash.levelQuestion': 'Na jakim poziomie zdajesz?',
+  'dash.levelBasic': 'Podstawowy',
+  'dash.levelExtended': 'Rozszerzony',
+  'dash.goal': 'cel {goal}',
+  'dash.toExam': 'do matury {days}',
+  'dash.toExamYear': 'do matury {year}: {days}',
+  'dash.day': '{n} dzień',
+  'dash.days': '{n} dni',
   'dash.continue': 'Kontynuuj',
   'dash.start': 'Zacznij',
   'dash.reset': 'Wyczyść postęp',
@@ -186,7 +188,6 @@ const pl = {
   'profile.goal': 'Twój cel',
   'profile.save': 'Zapisz',
   'profile.saved': 'Zapisano.',
-  'profile.daysToExam': 'Do matury: {n} dni',
   'profile.account': 'Konto',
   'profile.changeEmail': 'Zmień e-mail',
   'profile.currentEmail': 'Obecny adres: {email}',
@@ -726,6 +727,7 @@ const pl = {
   'zaj.noPast': 'Jeszcze nie było zajęć.',
   'zaj.homeworkFromLesson': 'Zadanie domowe z tych zajęć',
   'zaj.next': 'Następne zajęcia: {when}',
+  'zaj.nextLabel': 'Następne zajęcia:',
   'zaj.loadFailed': 'Nie udało się wczytać zajęć.',
 
   // Teacher's view of a learner
@@ -1639,7 +1641,6 @@ const pl = {
 export type I18nKey = keyof typeof pl;
 
 const en: Record<I18nKey, string> = {
-  'nav.progress': 'Progress',
   'nav.handbook': 'Grammar handbook',
   'nav.openModules': 'Open module list',
   'nav.home': 'Matura English, home page',
@@ -1656,7 +1657,6 @@ const en: Record<I18nKey, string> = {
   'side.topics': 'modules',
   'side.close': 'Close',
   'side.menu': 'Menu',
-  'side.myProgress': 'Your progress',
   'side.flashcards': 'Flashcards',
   'side.toReview': '{n} to review',
   'side.teacherPanel': 'Teacher panel',
@@ -1698,11 +1698,15 @@ const en: Record<I18nKey, string> = {
   'tab.srodki': 'Use of English',
   'tab.writing': 'Writing',
 
-  'dash.title': 'Your progress',
-  'dash.subtitle': 'Matura {year} · 2023 format',
-  'dash.rules': 'A word counts once its flashcard is marked "Mastered". A module\'s grammar is passed when the test in the Grammar section scores at least {n}%. A Use of English exercise is passed from {e}%.',
-  'dash.lastActivity': 'Last activity',
-  'dash.lastModule': 'last module',
+  'dash.title': 'Dashboard',
+  'dash.levelQuestion': 'Which level are you taking?',
+  'dash.levelBasic': 'Basic',
+  'dash.levelExtended': 'Extended',
+  'dash.goal': 'goal {goal}',
+  'dash.toExam': '{days} to the exam',
+  'dash.toExamYear': '{days} to the {year} exam',
+  'dash.day': '{n} day',
+  'dash.days': '{n} days',
   'dash.continue': 'Continue',
   'dash.start': 'Start',
   'dash.reset': 'Clear progress',
@@ -1818,7 +1822,6 @@ const en: Record<I18nKey, string> = {
   'profile.goal': 'Your goal',
   'profile.save': 'Save',
   'profile.saved': 'Saved.',
-  'profile.daysToExam': '{n} days to the exam',
   'profile.account': 'Account',
   'profile.changeEmail': 'Change email',
   'profile.currentEmail': 'Current address: {email}',
@@ -2345,6 +2348,7 @@ const en: Record<I18nKey, string> = {
   'zaj.noPast': 'No lessons yet.',
   'zaj.homeworkFromLesson': 'Homework from this lesson',
   'zaj.next': 'Next lesson: {when}',
+  'zaj.nextLabel': 'Next lesson:',
   'zaj.loadFailed': 'Could not load the lessons.',
 
   // Teacher's view of a learner

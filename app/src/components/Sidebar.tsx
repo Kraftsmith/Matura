@@ -145,7 +145,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           ) : (
             <>
-              {row(t('side.myProgress'), dashboardActive, onSelectDashboard)}
+              {row(t('dash.title'), dashboardActive, onSelectDashboard)}
               {scheduleRow && planRow(scheduleRow, onSelectSchedule)}
               {row(t('side.flashcards'), fiszkiActive, onSelectFiszki, reviewCount > 0 ? t('side.toReview', { n: reviewCount }) : undefined)}
               {row(t('exam.title'), examActive, onSelectExam)}

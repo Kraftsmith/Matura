@@ -5,7 +5,7 @@ import { moduleTaskCount } from '../../maturaCoverage';
 import type { ProgressState } from '../../progress-context';
 import { daysSince, formatRelative } from '../../progressSummary';
 import { byStart, type Lesson } from '../../schedule';
-import { clockOf, dayOf, formatDate, formatMoment, formatSpan, today } from '../../time';
+import { dayOf, formatDate, formatMoment, formatSpan, today } from '../../time';
 import type { MaturaModule } from '../../types';
 import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
@@ -16,7 +16,7 @@ import { useUser } from '../../useUser';
 import { Avatar } from '../GrammarStatusChip';
 import { MessageDialog } from '../messages/MessageDialog';
 import { useNotesStrings } from '../notes/notesStrings';
-import { namesOf, useLocale } from '../schedule/scheduleFormat';
+import { namesOf, useLocale, useMoment } from '../schedule/scheduleFormat';
 import { Button, Card, Chip, Meter, SectionTitle, Tabs, Toast, buttonClass, fieldClass } from '../ui';
 import { ClassInvite } from './ClassInvite';
 import { HomeworkDialog } from './HomeworkDialog';
@@ -32,13 +32,6 @@ const QUIET_DAYS = 7;
 const levelKey = (s: ClassStudent) => (s.level === 'rozszerzona' ? 'level.extended' : s.level ? 'level.basic' : 'level.unset');
 
 const lastActive = (state: ProgressState | undefined): string | undefined => state?.updatedAt;
-
-/** "dziś, 19:00", or the day with its date. */
-const useMoment = () => {
-  const { t } = useSettings();
-  const locale = useLocale();
-  return (iso: string) => (dayOf(iso) === today() ? `${t('dash.today')}, ${clockOf(iso)}` : formatMoment(iso, locale));
-};
 
 const StudentTile: React.FC<{ student: ClassStudent; state: ProgressState | undefined; modules: MaturaModule[]; next?: Lesson; work?: BoardWork; loaded: boolean; now: number; onAssign: () => void; onNote: () => void }> = ({ student, state, modules, next, work, loaded, now, onAssign, onNote }) => {
   const { t } = useSettings();
