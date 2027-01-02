@@ -7,6 +7,8 @@ import type { GrammarRule, MaturaModule, TestQuestion } from './types';
 export interface HandbookEntry {
   module: MaturaModule;
   rule: GrammarRule;
+  /** The last part of its address. */
+  slug: string;
   /** Its name and level in the list. */
   title: string;
   level: GrammarRule['level'];
@@ -22,7 +24,7 @@ export interface HandbookGroup {
 
 export type HandbookLevel = 'all' | 'P' | 'R';
 
-const entryOf = ({ ref, title, level, also }: CatalogueRule): HandbookEntry[] => {
+const entryOf = ({ ref, slug, title, level, also }: CatalogueRule): HandbookEntry[] => {
   const [moduleId, ruleId] = ref.split('/');
   const module = allModules.find((m) => m.id === moduleId);
   const rule = module?.grammarRules.find((r) => r.id === ruleId);
@@ -31,6 +33,7 @@ const entryOf = ({ ref, title, level, also }: CatalogueRule): HandbookEntry[] =>
     {
       module,
       rule,
+      slug,
       title,
       level,
       tasks: module.testQuestions.filter((q) => q.grammarRef?.ruleId === ruleId),
@@ -63,16 +66,23 @@ export const filterHandbook = (query: string, level: HandbookLevel = 'all'): Han
   );
 };
 
+/** The rule behind an address. */
+export const entryBySlug = (slug: string | undefined): HandbookEntry | undefined => (slug ? handbookEntries.find((e) => e.slug === slug) : undefined);
+
 /** The rules that contain the query; all of them for an empty one. */
 export const searchHandbook = (query: string): HandbookEntry[] => entriesOf(filterHandbook(query));
 
-/** What is wrong with the list: a rule of a module that is not in it, one that stands twice, a row that leads nowhere. */
+/** What is wrong with the list: a rule of a module that is not in it, one that stands twice, a row that leads nowhere, a bad or doubled address. */
 export const validateHandbook = (catalogue: CatalogueGroup[][] = handbookCatalogue, modules: Pick<MaturaModule, 'id' | 'grammarRules'>[] = allModules): string[] => {
-  const listed = catalogue.flat().flatMap((g) => g.parts.flatMap((p) => p.rules.map((r) => r.ref)));
+  const rows = catalogue.flat().flatMap((g) => g.parts.flatMap((p) => p.rules));
+  const listed = rows.map((r) => r.ref);
+  const slugs = [...new Map(rows.map((r) => [r.ref, r.slug])).values()];
   const existing = modules.flatMap((m) => m.grammarRules.map((r) => `${m.id}/${r.id}`));
   return [
     ...existing.filter((ref) => !listed.includes(ref)).map((ref) => `${ref} is not in the list`),
     ...listed.filter((ref) => !existing.includes(ref)).map((ref) => `${ref} does not exist`),
     ...new Set(listed.filter((ref, i) => listed.indexOf(ref) !== i).map((ref) => `${ref} stands twice`)),
+    ...slugs.filter((slug) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)).map((slug) => `"${slug}" is not an address`),
+    ...new Set(slugs.filter((slug, i) => slugs.indexOf(slug) !== i).map((slug) => `the address "${slug}" stands twice`)),
   ];
 };

@@ -169,49 +169,50 @@ const OrderTable: React.FC<{ order: AdjectiveOrder }> = ({ order }) => {
 };
 
 /** A rule on the page of the lesson: the exercise on it follows on the same page. */
-export const RuleBlock: React.FC<{ target: string; rule: GrammarRule }> = ({ target, rule }) => {
+export const RuleBlock: React.FC<{ target: string; rule: GrammarRule }> = ({ target, rule }) => (
+  <TaskBlock target={target} title={rule.lessonTitle ?? rule.title}>
+    <RuleNotes rule={rule} />
+  </TaskBlock>
+);
+
+/** The notes of a rule without its title: the lesson and the grammar handbook show the same. A tense has `TenseNotes`. */
+export const RuleNotes: React.FC<{ rule: GrammarRule }> = ({ rule }) => {
   const { t, tr } = useSettings();
+  if (rule.guide) return <GuideCard guide={rule.guide} />;
+  if (rule.adjectiveOrder) return <OrderTable order={rule.adjectiveOrder} />;
   return (
-    <TaskBlock target={target} title={rule.lessonTitle ?? rule.title}>
-      {rule.guide ? (
-        <GuideCard guide={rule.guide} />
-      ) : rule.adjectiveOrder ? (
-        <OrderTable order={rule.adjectiveOrder} />
-      ) : (
-        <section className="card grid gap-6 p-6">
-          <p className="max-w-[80ch] text-base leading-6 text-ink">{rule.ruleSummary}</p>
-          {rule.formula && (
-            <ul className="flex flex-wrap gap-2">
-              {rule.formula.split('|').map((part) => (
-                <li key={part} className="rounded-lg bg-primary-tint px-4 py-2.5 text-base leading-6 font-semibold text-ink">
-                  {part.trim()}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="grid gap-3">
-            <h3 className="text-xl leading-7 font-semibold">{t('unit.examples')}</h3>
-            <ul className="grid gap-x-10 gap-y-4 lg:grid-cols-2">
-              {rule.examples.map((e) => (
-                <li key={e.english} className="text-base leading-6">
-                  <span className="flex items-start gap-2">
-                    <span lang="en">{e.english}</span>
-                    {e.level === 'R' && <LevelChip level="R" />}
-                  </span>
-                  <span className="block text-ink-2">{tr(e.polish, e.russian)}</span>
-                  {e.note && <span className="block text-sm leading-5 text-ink-2">{e.note}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-          {rule.maturaTrap && (
-            <div className="grid gap-1 rounded-lg bg-warning-tint px-4 py-3">
-              <h3 className="text-xl leading-7 font-semibold">{t('unit.mistake')}</h3>
-              <p className="max-w-[80ch] text-base leading-6 text-ink">{rule.maturaTrap}</p>
-            </div>
-          )}
-        </section>
+    <section className="card grid gap-6 p-6">
+      <p className="max-w-[80ch] text-base leading-6 text-ink">{rule.ruleSummary}</p>
+      {rule.formula && (
+        <ul className="flex flex-wrap gap-2">
+          {rule.formula.split('|').map((part) => (
+            <li key={part} className="rounded-lg bg-primary-tint px-4 py-2.5 text-base leading-6 font-semibold text-ink">
+              {part.trim()}
+            </li>
+          ))}
+        </ul>
       )}
-    </TaskBlock>
+      <div className="grid gap-3">
+        <h3 className="text-xl leading-7 font-semibold">{t('unit.examples')}</h3>
+        <ul className="grid gap-x-10 gap-y-4 lg:grid-cols-2">
+          {rule.examples.map((e) => (
+            <li key={e.english} className="text-base leading-6">
+              <span className="flex items-start gap-2">
+                <span lang="en">{e.english}</span>
+                {e.level === 'R' && <LevelChip level="R" />}
+              </span>
+              <span className="block text-ink-2">{tr(e.polish, e.russian)}</span>
+              {e.note && <span className="block text-sm leading-5 text-ink-2">{e.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {rule.maturaTrap && (
+        <div className="grid gap-1 rounded-lg bg-warning-tint px-4 py-3">
+          <h3 className="text-xl leading-7 font-semibold">{t('unit.mistake')}</h3>
+          <p className="max-w-[80ch] text-base leading-6 text-ink">{rule.maturaTrap}</p>
+        </div>
+      )}
+    </section>
   );
 };

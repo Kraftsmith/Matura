@@ -48,6 +48,9 @@ describe('routes for the calendar and the lessons page', () => {
   it('parses the grammar handbook, which is a page of no module', () => {
     expect(parseHash('#repetytorium')).toMatchObject({ section: 'repetytorium' });
     expect(toHash(parseHash('#repetytorium'))).toBe('repetytorium');
+    expect(parseHash('#repetytorium/present-continuous')).toMatchObject({ section: 'repetytorium', item: 'present-continuous' });
+    expect(toHash(parseHash('#repetytorium/present-continuous'))).toBe('repetytorium/present-continuous');
+    for (const gone of ['#repetytorium/nie-ma', '#repetytorium/gram-1', '#repetytorium/']) expect(toHash(parseHash(gone))).toBe('repetytorium');
     expect(parseHash('#czlowiek/repetytorium').section).not.toBe('repetytorium');
   });
 

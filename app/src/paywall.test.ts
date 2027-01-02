@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { canOpenModule } from './access';
+import { HandbookRulePage } from './components/HandbookRulePage';
 import { moduleTargets, targetString } from './courseTargets';
 import { allModules } from './data/modulesData';
 import { GuestProviders } from './guest/GuestProviders';
@@ -15,7 +16,8 @@ import { NotificationsContext } from './notifications-context';
 import { ScheduleContext } from './schedule-context';
 import type { ScheduleValue } from './schedule-context';
 import { drawOralSet } from './speaking';
-import { unitsOf } from './units';
+import { learnersHaveUnits } from './data/courseUnits';
+import { unitOfTarget, unitsOf } from './units';
 import { UserContext, type UserValue } from './user-context';
 import type { AccountUser } from './users';
 import { handbookEntries } from './grammarHandbook';
@@ -49,7 +51,10 @@ const render = (...args: Parameters<typeof renderPage>): string => {
   return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 const closed = allModules.filter((m) => m.id !== 'czlowiek');
 
@@ -102,12 +107,58 @@ describe('closed modules', () => {
     const text = (s: string) => renderToString(createElement('i', null, s)).slice(3, -4);
     const lock = `aria-label="${dictionaries.pl['hb.locked']}"`;
     for (const e of handbookEntries) {
-      const row = html.split(`href="#${e.module.id}/gramatyka/${e.rule.id}"`)[1]?.split('</a>')[0] ?? '';
+      const row = html.split(`href="#repetytorium/${e.slug}"`)[1]?.split('</a>')[0] ?? '';
       expect(row).toContain(text(e.title));
       expect(row.includes(lock)).toBe(e.module.id !== 'czlowiek');
       for (const s of [e.rule.formula, e.rule.ruleSummary, ...e.rule.examples.map((x) => x.english)]) if (s) expect(html).not.toContain(text(s));
     }
     expect(render('repetytorium', { ...learner, fullAccess: true })).not.toContain(lock);
+  });
+
+  it('a closed rule of the handbook shows the page of its module at its own address, an open one its notes', () => {
+    for (const e of handbookEntries) {
+      const address = `repetytorium/${e.slug}`;
+      if (e.module.id === 'czlowiek') expect(render(address)).not.toContain(LOCK);
+      else for (const user of [GUEST_USER, learner]) expect(render(address, user)).toBe(render(`${e.module.id}/gramatyka/${e.rule.id}`, user));
+      expect(renderPage(address).match(/aria-current="page"[^>]*>(?:<[^>]+>)*([^<]+)/)?.[1]).toBe(dictionaries.pl['nav.handbook']);
+    }
+  }, 30_000);
+
+  it('a rule of the handbook has its name once, its level, the way to its lesson or module and the notes of the lesson', () => {
+    const text = (s: string) => renderToString(createElement('i', null, s)).slice(3, -4);
+    const full = { ...learner, fullAccess: true };
+    // As on the live site: the dev server shows every lesson.
+    vi.stubEnv('DEV', false);
+    for (const e of handbookEntries) {
+      const html = render(`repetytorium/${e.slug}`, full);
+      expect(html.match(/<h1[^>]*>([^<]*)/)?.[1]).toBe(text(e.title));
+      expect(html.match(/<h1/g)).toHaveLength(1);
+      expect(html).toContain(dictionaries.pl[`hb.level.${e.level}`]);
+      expect(html).toContain('href="#repetytorium"');
+      const unit = learnersHaveUnits(e.module.id) ? unitOfTarget(e.module.id, `${e.module.id}/gramatyka/${e.rule.id}`)!.unit : undefined;
+      expect(html).toContain(dictionaries.pl[unit ? 'hb.lesson' : 'hb.module']);
+      const link = html.split(`href="#${e.module.id}/gramatyka/${e.rule.id}"`)[1];
+      expect(link.slice(link.indexOf('>') + 1, link.indexOf('</a>'))).toBe(text(unit ? `${e.module.titlePl} › ${unit.titlePl}` : e.module.titlePl));
+      const notes = html.slice(html.indexOf('</h2>') + 5).split(/(?=<section class="card)/).map((s) => s.slice(0, s.lastIndexOf('</section>')));
+      // No title between the heading for screen readers and the first card: the name has been said.
+      expect(notes[0]).toMatch(/^<section class="card/);
+      expect(notes.join('').length).toBeGreaterThan(400);
+      if (!unit) {
+        for (const s of [e.rule.ruleSummary, e.rule.maturaTrap, ...e.rule.examples.flatMap((x) => [x.english, x.polish])]) if (s) expect(html).toContain(text(s));
+        continue;
+      }
+      const lesson = render(`${e.module.id}/gramatyka/${e.rule.id}`, full);
+      for (const part of notes) expect(lesson.includes(part.replace(/<\/section>$/, ''))).toBe(true);
+    }
+  }, 30_000);
+
+  it('a rule whose lessons are not open to this user links to the module, not to a lesson', () => {
+    const entry = handbookEntries.find((e) => e.slug === 'present-continuous')!;
+    const page = (withLessons: boolean) => renderToString(createElement(GuestProviders, { allowedModules: ['czlowiek'] }, createElement(UserContext.Provider, { value: { user: GUEST_USER, students: [], classLoaded: true } as unknown as UserValue }, createElement(HandbookRulePage, { entry, withLessons }))));
+    vi.stubGlobal('window', { location: { hash: '' }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null } });
+    expect(page(true)).toMatch(/Lekcja:.*Człowiek › Charakter i wartości<\/a>/);
+    expect(page(false)).toMatch(/Moduł:.*>Człowiek<\/a>/);
+    expect(page(false)).not.toContain('Charakter i wartości');
   });
 
   it('the grammar handbook stands in the menu after the exam for a guest, a learner and a teacher, once', () => {

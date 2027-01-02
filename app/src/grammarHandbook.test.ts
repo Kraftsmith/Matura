@@ -57,6 +57,21 @@ describe('the grammar handbook', () => {
     ]);
   });
 
+  it('stops the build on an address that is doubled or cannot stand in a link', () => {
+    const rules = handbookCatalogue[0][0].parts[0].rules;
+    const catalogue = (slugs: string[]) => [[{ title: 'x', parts: [{ rules: rules.map((r, i) => ({ ...r, slug: slugs[i] })) }] }]];
+    expect(validateHandbook(catalogue(['a-1', 'a-1']), [])).toContain('the address "a-1" stands twice');
+    expect(validateHandbook(catalogue(['a/b', 'Życie']), [])).toEqual(expect.arrayContaining(['"a/b" is not an address', '"Życie" is not an address']));
+  });
+
+  it('keeps the addresses people may have saved, whatever module a rule is in', () => {
+    expect(handbookEntries.map((e) => e.slug)).toEqual([
+      'present-continuous', 'present-perfect', 'past-perfect', 'future-perfect-continuous', 'gerund-infinitive', 'must-have-to', 'modals-in-the-past', 'used-to',
+      'first-conditional', 'mixed-conditionals', 'wish-if-only', 'its-high-time', 'there-is-there-are', 'relative-clauses', 'cleft-sentences',
+      'inversion-no-sooner-hardly', 'inversion-not-only-seldom', 'impersonal-passive', 'reporting-verbs', 'the-more-the-more', 'adjective-order', 'much-many-few-little',
+    ]);
+  });
+
   it('has an exercise for every rule', () => {
     expect(handbookEntries.filter((e) => e.tasks.length === 0).map((e) => `${e.module.id}/${e.rule.id}`)).toEqual([]);
   });

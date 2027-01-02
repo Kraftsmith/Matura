@@ -296,6 +296,12 @@ const pl = {
   'hb.empty': 'Nie ma takiego zagadnienia',
   'hb.emptyHint': 'Sprawdź pisownię albo wpisz inne słowo.',
   'hb.showAll': 'Pokaż wszystkie',
+  'hb.level.P': 'Poziom podstawowy',
+  'hb.level.R': 'Poziom rozszerzony',
+  'hb.level.P/R': 'Poziom podstawowy i rozszerzony',
+  'hb.lesson': 'Lekcja:',
+  'hb.module': 'Moduł:',
+  'hb.notes': 'Konspekt',
 
   // Test
   'test.header': 'Test sprawdzający',
@@ -1935,6 +1941,12 @@ const en: Record<I18nKey, string> = {
   'hb.empty': 'No such grammar point',
   'hb.emptyHint': 'Check the spelling or try another word.',
   'hb.showAll': 'Show all',
+  'hb.level.P': 'Basic level',
+  'hb.level.R': 'Extended level',
+  'hb.level.P/R': 'Basic and extended level',
+  'hb.lesson': 'Lesson:',
+  'hb.module': 'Module:',
+  'hb.notes': 'Notes',
 
   'test.header': 'Progress test',
   'test.count': '{n} {word} (word formation, key word transformations and translation of fragments).',

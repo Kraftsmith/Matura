@@ -17,14 +17,14 @@ const LEVELS: { value: HandbookLevel; label: I18nKey }[] = [
  * A rule of a module under subscription keeps its row: the lock says so, and its page names the price. The arrow marks
  * the open rules among the locked ones; with everything open there is nothing to tell apart.
  */
-const RuleRow: React.FC<{ entry: HandbookEntry }> = ({ entry: { module, rule, title, level } }) => {
+const RuleRow: React.FC<{ entry: HandbookEntry }> = ({ entry: { module, slug, title, level } }) => {
   const { t } = useSettings();
   const canOpen = useCanOpen();
   const open = canOpen(module.id);
   return (
     <li className="border-t border-line-soft">
       <a
-        href={`#${toHash({ moduleId: module.id, section: 'gramatyka', item: rule.id })}`}
+        href={`#${toHash({ moduleId: module.id, section: 'repetytorium', item: slug })}`}
         className="flex min-h-[52px] items-center gap-3 px-4 py-3 text-base leading-6 text-ink transition-colors hover:bg-hero focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:px-6"
       >
         <span className="min-w-0 flex-1">{title}</span>
@@ -114,7 +114,7 @@ export const HandbookPage: React.FC = () => {
                         {part.title && <h3 className="border-t border-line-soft px-4 pt-4 pb-2 text-base leading-6 font-semibold text-primary sm:px-6">{part.title}</h3>}
                         <ul>
                           {part.entries.map((entry) => (
-                            <RuleRow key={`${entry.module.id}/${entry.rule.id}`} entry={entry} />
+                            <RuleRow key={entry.slug} entry={entry} />
                           ))}
                         </ul>
                       </React.Fragment>

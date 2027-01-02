@@ -36,6 +36,8 @@ import { MaturaView } from './components/MaturaView';
 import { WritingView } from './components/writing/WritingView';
 import { writingPromptsByModule } from './data/writingPrompts';
 import { HandbookPage } from './components/HandbookPage';
+import { HandbookRulePage } from './components/HandbookRulePage';
+import { entryBySlug } from './grammarHandbook';
 import { DesignSystemShowcase } from './components/DesignSystemShowcase';
 import { ProfilePage } from './components/ProfilePage';
 import { SettingsPage } from './components/SettingsPage';
@@ -98,6 +100,9 @@ export function App() {
   const openModules = useMemo(() => allModules.filter((m) => canOpen(m.id)), [canOpen]);
   /** Any page of a module that takes a subscription, by whatever address: its contents and the price stand there instead. */
   const closed = !isStandalone(activeSection) && !canOpen(currentModuleId);
+  /** One rule of the grammar handbook. Closed with its module, whose page stands at the address then. */
+  const handbookRule = activeSection === 'repetytorium' ? entryBySlug(route.item) : undefined;
+  const ruleClosed = !!handbookRule && !canOpen(handbookRule.module.id);
   const inModulePage = !isStandalone(activeSection) && !route.fromHub && !closed;
   // In a module with lessons a task opens on the page of its lesson; the old pages stay for what is wider than one lesson.
   const withUnits = (unitsOn ?? learnersHaveUnits(currentModuleId)) && inModulePage && hasUnits(currentModuleId);
@@ -498,7 +503,9 @@ export function App() {
 
           {activeSection === 'profile' && !guest && <ProfilePage />}
 
-          {activeSection === 'repetytorium' && <HandbookPage />}
+          {activeSection === 'repetytorium' && !handbookRule && <HandbookPage />}
+          {handbookRule && !ruleClosed && <HandbookRulePage key={handbookRule.slug} entry={handbookRule} withLessons={unitsOn ?? learnersHaveUnits(handbookRule.module.id)} />}
+          {handbookRule && ruleClosed && <ClosedModule module={handbookRule.module} />}
 
           {activeSection === 'ustawienia' && <SettingsPage />}
 
