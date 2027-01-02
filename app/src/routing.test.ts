@@ -143,6 +143,7 @@ describe('the admin panel', () => {
     expect(toHash(parseHash('#admin'))).toBe('admin');
     expect(toHash(parseHash('#admin/anything'))).toBe('admin');
     expect(toHash(parseHash('#admin/payments'))).toBe('admin/payments');
+    expect(toHash(parseHash('#admin/emails'))).toBe('admin/emails');
     expect(pageTargets(parseHash('#admin'))).toEqual([]);
     expect(siteUrl(parseHash('#admin'))).toBe('/app/#admin');
   });

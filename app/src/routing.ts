@@ -115,7 +115,7 @@ export interface Route {
 }
 
 /** Pages of the admin panel besides the first one, Users. */
-const ADMIN_PAGES = ['payments'];
+const ADMIN_PAGES = ['payments', 'emails'];
 
 /** The admin panel opens for the administrator only; the server decides who that is. */
 export const opensPanel = (section: SectionType, user: { admin?: boolean }) => section === 'admin' && user.admin === true;
