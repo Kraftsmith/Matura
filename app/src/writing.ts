@@ -22,6 +22,7 @@ export type WordHintKey =
   | 'write.hintEmpty'
   | 'write.hintContentOnlyP'
   | 'write.hintShort'
+  | 'write.hintShortOne'
   | 'write.hintIn'
   | 'write.hintOverP'
   | 'write.hintContentOnlyR'
@@ -41,7 +42,7 @@ export const wordHint = (level: 'P' | 'R', n: number): WordHint => {
   if (n === 0) return { key: 'write.hintEmpty', tone: 'neutral' };
   if (level === 'P') {
     if (n < contentOnlyBelow.P) return { key: 'write.hintContentOnlyP', tone: 'error' };
-    if (n < min) return { key: 'write.hintShort', tone: 'warning', missing: min - n };
+    if (n < min) return { key: min - n === 1 ? 'write.hintShortOne' : 'write.hintShort', tone: 'warning', missing: min - n };
     if (n <= max) return { key: 'write.hintIn', tone: 'success' };
     return { key: 'write.hintOverP', tone: 'warning' };
   }

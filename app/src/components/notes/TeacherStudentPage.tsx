@@ -120,7 +120,7 @@ const TeacherStudentPage: React.FC<TeacherStudentPageProps> = ({ modules, studen
   const plan = [
     student.level ? nt('stud.level', { level: t(student.level === 'rozszerzona' ? 'level.extended' : 'level.basic') }) : t('level.unset'),
     student.goal && nt('stud.goal', { goal: student.goal }),
-    examDays !== undefined && nt('stud.examIn', { n: examDays }),
+    examDays !== undefined && nt(examDays === 1 ? 'stud.examInOne' : 'stud.examIn', { n: examDays }),
   ].filter(Boolean);
   const hideLabel = nt(hidden ? 'notes.show' : 'notes.hide');
   const loadFailed = failed && (
