@@ -14,7 +14,7 @@ describe('the name of a task in "Co dalej"', () => {
       for (const step of steps) {
         const label = stepLabel(tr(lang), step);
         expect(label?.name, step.target).toMatch(/^\S.*: \S/);
-        expect(label?.name, step.target).not.toMatch(/undefined|\{|^(.+): \1$/);
+        expect(label?.name, step.target).not.toMatch(/undefined|\{|^(.+): \1(:|$)/);
         // The module, and the lesson where learners see lessons.
         expect(label?.place.includes(' · '), step.target).toBe(!!step.unit);
       }
@@ -31,6 +31,7 @@ describe('the name of a task in "Co dalej"', () => {
     // In a lesson the text stands in the reading section, elsewhere in the vocabulary tab.
     expect(nameOf('czlowiek/slownictwo/czl-txt-1')?.name).toBe('Czytanie: First impressions');
     expect(nameOf('praca/slownictwo/praca-txt-1')?.name).toBe('Słownictwo: The interview');
+    expect(nameOf('praca/pisanie/praca-r')?.name).toBe('Wypowiedź pisemna: poziom rozszerzony');
     expect(nameOf('praca/sluchanie/praca-sl-1')?.name).toBe('Słuchanie: Praca w hotelu nad morzem');
     expect(nameOf('czlowiek/gramatyka/test/cw-gram-3-p-wybor')?.name).toBe('Gramatyka: Kolejność przymiotników');
     expect(nameOf('czlowiek/gramatyka/test/cw-gram-3-r-wybor')?.name).toBe('Gramatyka: Kolejność przymiotników (rozszerzony)');
