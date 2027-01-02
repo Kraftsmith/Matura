@@ -2,7 +2,6 @@ import React from 'react';
 import { Check, ClipboardList, LockKeyhole } from 'lucide-react';
 import { myHomeworkProgress, myItemStatus, selfTickable, workForItem } from '../../homework';
 import type { MyHomework } from '../../schedule';
-import { byStart } from '../../schedule';
 import { dayOf, formatDate, formatMoment } from '../../time';
 import { useNow } from '../../useNow';
 import { useProgress } from '../../useProgress';
@@ -112,19 +111,13 @@ export const MyHomeworkCard: React.FC<{ homework: MyHomework; compact?: boolean 
 
 /** The first thing on a learner's dashboard when homework is waiting. */
 export const HomeworkBlock: React.FC = () => {
-  const { t } = useSettings();
-  const locale = useLocale();
-  const { myLessons } = useSchedule();
   const open = useOpenHomework();
-  const now = useNow();
-  const next = myLessons.filter((l) => l.status === 'planned' && new Date(l.startsAt).getTime() > now).sort(byStart)[0];
   if (open.length === 0) return null;
   return (
     <section className="grid gap-3">
       {open.map((h) => (
         <MyHomeworkCard key={h.id} homework={h} compact />
       ))}
-      {next && <p className="text-sm leading-5 text-ink-2">{t('zaj.next', { when: formatMoment(next.startsAt, locale) })}</p>}
     </section>
   );
 };

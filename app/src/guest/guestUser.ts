@@ -32,11 +32,13 @@ export const readGuestUser = (): AccountUser => {
   }
 };
 
-export const writeGuestLevel = (level: ExamLevel | undefined): void => {
+/** False when the browser keeps nothing: the choice then lasts until the page is closed. */
+export const writeGuestLevel = (level: ExamLevel | undefined): boolean => {
   try {
     if (level) window.localStorage.setItem(GUEST_LEVEL_KEY, level);
     else window.localStorage.removeItem(GUEST_LEVEL_KEY);
+    return true;
   } catch {
-    /* storage unavailable: the choice lasts until the page is closed */
+    return false;
   }
 };

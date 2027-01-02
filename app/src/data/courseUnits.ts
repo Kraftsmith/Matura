@@ -196,7 +196,7 @@ export const unitsByModule: Record<string, CourseUnit[]> = {
 export const UNITS_LIVE: boolean = true;
 
 /** Modules whose lessons have all their content: from then on a section without a basic-level task or an exercise with fewer than five questions stops the build. */
-export const unitsComplete: string[] = ['czlowiek'];
+export const unitsComplete: string[] = ['czlowiek', 'miejsce-zamieszkania', 'edukacja'];
 
 /** Whether learners see the lessons of a module. The teacher sees those of every module. */
 export const learnersHaveUnits = (moduleId: string): boolean => UNITS_LIVE && unitsComplete.includes(moduleId);

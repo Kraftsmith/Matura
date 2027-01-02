@@ -73,11 +73,11 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenHandbook, o
               variant={activeSection === 'dashboard' ? 'secondary' : 'ghost'}
               size="sm"
               onClick={() => onSectionChange('dashboard')}
-              title={t('nav.progress')}
+              title={t('dash.title')}
               className="max-sm:!hidden"
             >
               <LayoutDashboard className="h-4 w-4" />
-              {t('nav.progress')}
+              {t('dash.title')}
             </Button>
           )}
 
