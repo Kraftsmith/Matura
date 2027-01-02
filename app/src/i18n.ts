@@ -64,6 +64,9 @@ const pl = {
 
   // Dashboard
   'dash.title': 'Pulpit',
+  'dash.levelQuestion': 'Na jakim poziomie zdajesz?',
+  'dash.levelBasic': 'Podstawowy',
+  'dash.levelExtended': 'Rozszerzony',
   'dash.goal': 'cel {goal}',
   'dash.toExam': 'do matury {days}',
   'dash.toExamYear': 'do matury {year}: {days}',
@@ -724,6 +727,7 @@ const pl = {
   'zaj.noPast': 'Jeszcze nie było zajęć.',
   'zaj.homeworkFromLesson': 'Zadanie domowe z tych zajęć',
   'zaj.next': 'Następne zajęcia: {when}',
+  'zaj.nextLabel': 'Następne zajęcia:',
   'zaj.loadFailed': 'Nie udało się wczytać zajęć.',
 
   // Teacher's view of a learner
@@ -1695,6 +1699,9 @@ const en: Record<I18nKey, string> = {
   'tab.writing': 'Writing',
 
   'dash.title': 'Dashboard',
+  'dash.levelQuestion': 'Which level are you taking?',
+  'dash.levelBasic': 'Basic',
+  'dash.levelExtended': 'Extended',
   'dash.goal': 'goal {goal}',
   'dash.toExam': '{days} to the exam',
   'dash.toExamYear': '{days} to the {year} exam',
@@ -2341,6 +2348,7 @@ const en: Record<I18nKey, string> = {
   'zaj.noPast': 'No lessons yet.',
   'zaj.homeworkFromLesson': 'Homework from this lesson',
   'zaj.next': 'Next lesson: {when}',
+  'zaj.nextLabel': 'Next lesson:',
   'zaj.loadFailed': 'Could not load the lessons.',
 
   // Teacher's view of a learner

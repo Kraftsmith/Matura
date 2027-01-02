@@ -7,13 +7,20 @@ import { isSpeakingSection } from '../../routing';
 import type { ChipTone } from '../ui';
 import { pluralForm, type I18nKey } from '../../i18n';
 import type { HomeworkItem, Lesson, LessonStatus, Participant } from '../../schedule';
-import { dayOf, formatDate } from '../../time';
+import { clockOf, dayOf, formatDate, formatMoment, today } from '../../time';
 import { useProgress } from '../../useProgress';
 import { useSettings } from '../../useSettings';
 
 export const useLocale = () => {
   const { uiLang } = useSettings();
   return uiLang === 'en' ? 'en-GB' : 'pl-PL';
+};
+
+/** "dziś, 19:00", or the day with its date. */
+export const useMoment = () => {
+  const { t } = useSettings();
+  const locale = useLocale();
+  return (iso: string) => (dayOf(iso) === today() ? `${t('dash.today')}, ${clockOf(iso)}` : formatMoment(iso, locale));
 };
 
 export type TFunction = ReturnType<typeof useSettings>['t'];

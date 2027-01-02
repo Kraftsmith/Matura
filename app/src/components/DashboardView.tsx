@@ -4,13 +4,13 @@ import type { MaturaModule, SectionType } from '../types';
 import { examLine } from '../examLine';
 import type { ExamPlan, UserProfile } from '../users';
 import { useCanOpen } from '../access';
-import { useUser } from '../useUser';
-import { PickLevelCard } from './LevelFilter';
+import { LevelQuestion } from './LevelQuestion';
 import { ExamPartsSummary } from './ExamPartsSummary';
 import { Button, Meter, SectionTitle, StatTile } from './ui';
 import { GrammarStatusChip } from './GrammarStatusChip';
 import { CompletedTasks, OralMocks } from './CompletedTasks';
 import { HomeworkBlock } from './schedule/HomeworkBlock';
+import { NextLesson } from './schedule/NextLesson';
 import { useProgress } from '../useProgress';
 import { useSettings } from '../useSettings';
 import { useTeacherCards } from '../useTeacherCards';
@@ -34,7 +34,6 @@ const gridCols = 'md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_minmax(0,1fr)_mi
 export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onOpen, onOpenDeck, onOpenReview }) => {
   const { allStates, resetUser } = useProgress();
   const { t } = useSettings();
-  const { user: account } = useUser();
   const { cardsOf } = useTeacherCards();
   const s = summarizeUser(modules, allStates[user.id], cardsOf(user.id));
   const canOpen = useCanOpen();
@@ -58,7 +57,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ modules, user, onO
       <div className="-mx-4 -mt-4 bg-hero px-4 pt-6 pb-6 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
         <h1 className="text-[28px] leading-9 font-medium sm:text-4xl sm:leading-12">{t('dash.title')}</h1>
         {plan && <p className="mt-2 text-sm leading-5 text-ink-2">{plan}</p>}
-        {!user.level && <PickLevelCard hasTeacher={!!account.teacher} className="mt-4 max-w-[72ch]" />}
+        <NextLesson />
+        {!user.level && <LevelQuestion />}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => onOpen(nextModule.id, 'fiszki')}>
             <Play className="h-4 w-4" />

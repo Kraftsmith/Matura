@@ -129,6 +129,10 @@ export const lessonEnd = (l: { startsAt: string; durationMin: number }): number 
 
 export const byStart = <T extends { startsAt: string }>(a: T, b: T) => a.startsAt.localeCompare(b.startsAt);
 
+/** The learner's nearest lesson that is still to come and not cancelled or moved. */
+export const nextLesson = (lessons: MyLesson[], now = Date.now()): MyLesson | undefined =>
+  lessons.filter((l) => l.status === 'planned' && new Date(l.startsAt).getTime() > now).sort(byStart)[0];
+
 /** A lesson still waiting for the teacher's word after it should have ended. */
 export const needsUpdate = (l: Lesson, now = Date.now()): boolean => l.status === 'planned' && lessonEnd(l) < now;
 
