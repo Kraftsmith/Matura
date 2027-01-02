@@ -397,7 +397,7 @@ const uncheck: Handler = async (_req, teacher, params) => {
 const LESSON_FRESH = '1 day';
 
 /**
- * "Zadaj" next to an exercise and "Zadaj lekcję": these pages, for these learners, for this date. They join the homework
+ * "Zadaj" next to an exercise: these pages, for these learners, for this date. They join the homework
  * the learners already have for that date, or start a new one (see planAssign). A learner who has a page for that date
  * already does not get it twice.
  */
