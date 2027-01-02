@@ -1,4 +1,5 @@
 import { waitUntil } from '@vercel/functions';
+import { logMail, markFailed } from './mailLog.js';
 import { addHit, hitCount } from './rateLimit.js';
 
 type Lang = 'pl' | 'en';
@@ -74,9 +75,11 @@ const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export interface MailOptions {
   /** Answers go to this address instead of the sender: the contact form's copy. */
   replyTo?: string;
+  /** Tries a second time if the first fails; for the log it is one mail. */
+  again?: boolean;
 }
 
-export const deliver = async (kind: MailKind, to: string, lang: string, path?: string, vars: Record<string, string> = {}, options: MailOptions = {}): Promise<void> => {
+const send = async (kind: MailKind, to: string, lang: string, path?: string, vars: Record<string, string> = {}, options: MailOptions = {}): Promise<void> => {
   const raw = TEMPLATES[lang === 'en' ? 'en' : 'pl'][kind];
   // A name typed by a user goes into the mail: it must not become markup.
   const template = {
@@ -101,6 +104,18 @@ export const deliver = async (kind: MailKind, to: string, lang: string, path?: s
     body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject: template.subject, html, text, ...(options.replyTo ? { reply_to: options.replyTo } : {}) }),
   });
   if (!res.ok) throw Object.assign(new Error('mail'), { code: `mail_${res.status}` });
+};
+
+/** Every mail goes through here, so every one gets its row in the log (./mailLog.ts). */
+export const deliver = async (kind: MailKind, to: string, lang: string, path?: string, vars?: Record<string, string>, options?: MailOptions): Promise<void> => {
+  const id = await logMail(kind, to);
+  const go = () => send(kind, to, lang, path, vars, options);
+  try {
+    await (options?.again ? go().catch(go) : go());
+  } catch (e) {
+    if (id) await markFailed(id, 'not_sent');
+    throw e;
+  }
 };
 
 /**

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { issueToken, joinClass, loadAccount, normalizeEmail } from './_lib/account.js';
 import { badRequest, clearSessionCookie, db, endOtherSessions, guarded, json, notFound, requireUser, tokenHash, unauthorized, type SessionUser } from './_lib/http.js';
 import { sendMail } from './_lib/mail.js';
+import { forgetAddress } from './_lib/mailLog.js';
 import { hashPassword, passwordProblem, verifyPassword } from './_lib/password.js';
 import { addHit, clientIp, hitCount } from './_lib/rateLimit.js';
 import { publicTrial } from './_lib/trial/score.js';
@@ -235,7 +236,10 @@ export const GET = guarded(async (req) => {
     where t.user_id = u.id or (t.email = lower(u.email) and u.email_verified_at is not null) order by t.created_at`;
   const activeDays = await sql`select to_char(day, 'YYYY-MM-DD') as day, last_at from activity_days where user_id = ${user.id} order by day`;
   const [paywallHit] = await sql`select hit_at from paywall_hits where user_id = ${user.id}`;
-  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, checkedTexts, oralMarks, trials, activeDays, firstPaywallHitAt: paywallHit?.hit_at ?? null }, 200, {
+  const mails = await sql`
+    select m.kind, m.email, m.sent_at, m.status, m.reason from mail_log m join users u on u.id = ${user.id}
+    where m.user_id = u.id or (m.user_id is null and m.email = lower(u.email) and u.email_verified_at is not null) order by m.sent_at`;
+  return json({ exportedAt: new Date().toISOString(), profile: await loadAccount(user.id), progress, exams, checkedTexts, oralMarks, trials, activeDays, mails, firstPaywallHitAt: paywallHit?.hit_at ?? null }, 200, {
     'content-disposition': 'attachment; filename="matura-english-dane.json"',
   });
 });
@@ -250,8 +254,12 @@ export const DELETE = guarded(async (req) => {
 
   // The trials made without signing in, under the confirmed address of the account.
   await db()`delete from trial_results t using users u where u.id = ${user.id} and u.email_verified_at is not null and t.email = lower(u.email)`;
+  await db()`delete from mail_log m using users u where u.id = ${user.id} and u.email_verified_at is not null and m.user_id is null and m.email = lower(u.email)`;
+  // The mail to a new address that was never confirmed.
+  await db()`delete from mail_log m using auth_tokens t where t.user_id = ${user.id} and m.kind = 'newEmail' and m.email = lower(t.new_email)`;
   // Sessions, tokens, progress, the class link, notes, cards, lesson seats and homework ticks go with the account: every table cascades.
   await db()`delete from users where id = ${user.id}`;
+  await forgetAddress(row.email as string);
   // A future lesson left with nobody in it is not a lesson any more; past ones stay in the teacher's record.
   await db()`delete from lessons l where l.status = 'planned' and l.starts_at > now() and not exists (select 1 from lesson_participants p where p.lesson_id = l.id)`;
   sendMail('accountDeleted', row.email as string, row.ui_lang as string);

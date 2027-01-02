@@ -35,6 +35,19 @@ export interface AdminPerson {
   modules: Record<string, ModuleResults>;
 }
 
+/** One mail to one person. What it said is not kept anywhere. */
+export interface AdminMail {
+  id: string;
+  /** English, whatever language the mail was in. */
+  name: string;
+  email: string;
+  /** ISO moment. */
+  sentAt: string;
+  status: 'sent' | 'delivered' | 'clicked' | 'failed';
+  /** Only with "failed". */
+  reason?: string;
+}
+
 export interface DayCount {
   /** The day in Warsaw, "YYYY-MM-DD". */
   day: string;

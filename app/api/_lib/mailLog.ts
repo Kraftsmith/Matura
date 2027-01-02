@@ -1,0 +1,87 @@
+import type { AdminMail } from '../../src/admin/types.js';
+import { db } from './http.js';
+import type { MailKind } from './mail.js';
+
+/**
+ * Which mail went to whom and whether it arrived, for the admin panel (Claude Doc "Панель администратора", AD-44.0…AD-50.0).
+ * Never the text, the subject (it can hold a name) or a link: they can sign a person in.
+ */
+
+/** In the privacy policy too (site/src/pages/polityka-prywatnosci.astro). */
+export const MAIL_LOG_DAYS = 90;
+
+/** What the panel calls each mail, whatever language it went out in. */
+const NAMES: Record<MailKind, string> = {
+  verify: 'Confirm your e-mail',
+  exists: 'Account already exists',
+  reset: 'Password change',
+  setPassword: 'Set your password',
+  newEmail: 'Confirm your new e-mail',
+  emailChanging: 'E-mail address is changing',
+  passwordChanged: 'Password changed',
+  accountDeleted: 'Account deleted',
+  invite: 'Class invitation',
+  leadConfirm: 'Confirm your subscription',
+  contactCopy: 'Contact form message',
+  teacherMessage: 'Message from your teacher',
+  homeworkDone: 'Homework done',
+  digest: 'Your daily summary',
+  trialResult: 'Your trial exam result',
+  aiReport: 'AI marks reported',
+};
+
+const REASONS = {
+  /** Our request to Resend failed: what happened to the mail is not known for sure. */
+  not_sent: 'Could not be sent',
+};
+export type MailReason = keyof typeof REASONS;
+
+/** The log must never stop a mail. */
+const quietly = async <T>(work: () => Promise<T>): Promise<T | undefined> => {
+  try {
+    return await work();
+  } catch (e) {
+    console.error('mail_log_error', (e as { code?: string }).code ?? 'unknown');
+    return undefined;
+  }
+};
+
+export const dropOldMails = async (): Promise<void> => {
+  await quietly(() => db()`delete from mail_log where sent_at < now() - make_interval(days => ${MAIL_LOG_DAYS})`);
+};
+
+/**
+ * A row for a mail that is about to go out; gives back its id. "Account deleted" has none: the address would stay
+ * with us after the person asked to be forgotten.
+ */
+export const logMail = (kind: MailKind, to: string): Promise<string | undefined> =>
+  quietly(async () => {
+    if (kind === 'accountDeleted') return undefined;
+    await dropOldMails();
+    const [row] = await db()`insert into mail_log (kind, email) values (${kind}, ${to.toLowerCase()}) returning id`;
+    return row.id as string;
+  });
+
+/** Not over "clicked": whoever opened the link has the mail. */
+export const markFailed = async (id: string, reason: MailReason): Promise<void> => {
+  await quietly(() => db()`update mail_log set status = 'failed', reason = ${reason} where id = ${id} and status <> 'clicked'`);
+};
+
+/** After the account is gone: a mail on its way at that moment may have written its row since the others were deleted. */
+export const forgetAddress = async (email: string): Promise<void> => {
+  await quietly(() => db()`delete from mail_log where user_id is null and email = ${email.toLowerCase()}`);
+};
+
+export const adminMails = async (): Promise<AdminMail[]> => {
+  const rows = await db()`
+    select id, kind, email, sent_at, status, reason from mail_log
+    where sent_at >= now() - make_interval(days => ${MAIL_LOG_DAYS}) order by sent_at desc, id`;
+  return rows.map((r) => ({
+    id: r.id as string,
+    name: NAMES[r.kind as MailKind] ?? (r.kind as string),
+    email: r.email as string,
+    sentAt: new Date(r.sent_at as string).toISOString(),
+    status: r.status as AdminMail['status'],
+    ...(r.reason ? { reason: REASONS[r.reason as MailReason] ?? (r.reason as string) } : {}),
+  }));
+};

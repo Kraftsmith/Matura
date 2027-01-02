@@ -59,7 +59,7 @@ describe('who gets the data', () => {
     await addUser('ewa', { role: 'teacher' });
     // Registered with an address of the list and never confirmed it.
     await addUser('fake', { verified: false });
-    for (const page of ['users', 'payments', 'people'])
+    for (const page of ['users', 'payments', 'people', 'mails'])
       for (const who of ['ola', 'ewa', 'fake', 'nobody', null]) expect(await get(who, `?resource=admin-${page}`)).toEqual({ status: 404, body: { error: 'not_found' } });
   });
   it('has no administrator without the variable', async () => {

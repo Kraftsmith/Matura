@@ -109,6 +109,8 @@ const verify = async (req: Request) => {
     if (taken) return linkGone();
     // Trials made without signing in, under the old address: they stay with the account.
     await sql`update trial_results t set user_id = u.id, email = null from users u where u.id = ${userId} and u.email_verified_at is not null and t.email = lower(u.email)`;
+    // So do the mails that went there.
+    await sql`update mail_log m set user_id = u.id from users u where u.id = ${userId} and u.email_verified_at is not null and m.user_id is null and m.email = lower(u.email)`;
     await sql`update users set email = ${newEmail} where id = ${userId}`;
     await endAllSessions(userId);
   } else {
