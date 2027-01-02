@@ -1,6 +1,8 @@
 import { handbookCatalogue, type CatalogueGroup, type CatalogueRule } from './data/handbookCatalogue';
 import { allModules } from './data/modulesData';
 import { plain } from './text';
+import type { I18nKey } from './i18n';
+import { testExercises, type TestExercise } from './testOrder';
 import type { GrammarRule, MaturaModule, TestQuestion } from './types';
 
 /** One grammar point of the handbook with the tasks that check it, in the order of the test. */
@@ -68,6 +70,14 @@ export const filterHandbook = (query: string, level: HandbookLevel = 'all'): Han
 
 /** The rule behind an address. */
 export const entryBySlug = (slug: string | undefined): HandbookEntry | undefined => (slug ? handbookEntries.find((e) => e.slug === slug) : undefined);
+
+/** The exercises on a rule in the order of its lesson, with the texts where at least one gap checks it. */
+export const exercisesOf = ({ module, rule }: Pick<HandbookEntry, 'module' | 'rule'>): TestExercise[] =>
+  testExercises(module).filter((e) => e.questions.some((q) => q.grammarRef?.ruleId === rule.id));
+
+/** What one does in an exercise: its type, or only the kind of answer where the questions are of several types. */
+export const exerciseKind = ({ questions, answer }: Pick<TestExercise, 'questions' | 'answer'>): I18nKey =>
+  questions.every((q) => q.type === questions[0].type) ? `type.${questions[0].type}` : `answer.${answer}`;
 
 /** The rules that contain the query; all of them for an empty one. */
 export const searchHandbook = (query: string): HandbookEntry[] => entriesOf(filterHandbook(query));

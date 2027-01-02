@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { handbookCatalogue } from './data/handbookCatalogue';
 import { allModules } from './data/modulesData';
-import { entriesOf, filterHandbook, handbook, handbookEntries, searchHandbook, validateHandbook } from './grammarHandbook';
+import { entriesOf, entryBySlug, exerciseKind, exercisesOf, filterHandbook, handbook, handbookEntries, searchHandbook, validateHandbook } from './grammarHandbook';
+import { dictionaries } from './i18n';
 
 describe('the grammar handbook', () => {
   it('lists every rule of every module once', () => {
@@ -70,6 +71,25 @@ describe('the grammar handbook', () => {
       'first-conditional', 'mixed-conditionals', 'wish-if-only', 'its-high-time', 'there-is-there-are', 'relative-clauses', 'cleft-sentences',
       'inversion-no-sooner-hardly', 'inversion-not-only-seldom', 'impersonal-passive', 'reporting-verbs', 'the-more-the-more', 'adjective-order', 'much-many-few-little',
     ]);
+  });
+
+  it('lists the exercises on a rule, also those inside a text with gaps, each with what one does in it', () => {
+    const list = (slug: string) => exercisesOf(entryBySlug(slug)!).map((e) => [e.level, dictionaries.pl[exerciseKind(e)], e.questions.length]);
+    expect(list('present-continuous')).toEqual([['P', 'Wybór wielokrotny', 5], ['P', 'Wybór wielokrotny', 5], ['P', 'Wybór wielokrotny', 5], ['R', 'Wybór wielokrotny', 5]]);
+    expect(list('gerund-infinitive')).toEqual([['P', 'Wybór wielokrotny', 5], ['P', 'wpisywanie odpowiedzi', 5]]);
+    expect(list('used-to')[0]).toEqual(['P', 'wybór odpowiedzi', 5]);
+    expect(list('past-perfect')[3]).toEqual(['P', 'Luka otwarta w tekście', 3]);
+    expect(handbookEntries.filter((e) => exercisesOf(e).some((x) => x.passage)).map((e) => e.slug)).toEqual([
+      'past-perfect', 'future-perfect-continuous', 'inversion-no-sooner-hardly', 'inversion-not-only-seldom', 'reporting-verbs', 'the-more-the-more', 'much-many-few-little',
+    ]);
+  });
+
+  it('leaves out no question on a rule', () => {
+    for (const e of handbookEntries) {
+      const listed = exercisesOf(e).flatMap((x) => x.questions);
+      expect(e.tasks.filter((q) => !listed.includes(q))).toEqual([]);
+      expect(new Set(listed).size).toBe(listed.length);
+    }
   });
 
   it('has an exercise for every rule', () => {

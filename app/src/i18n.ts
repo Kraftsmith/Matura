@@ -302,6 +302,10 @@ const pl = {
   'hb.lesson': 'Lekcja:',
   'hb.module': 'Moduł:',
   'hb.notes': 'Konspekt',
+  'hb.exercises': 'Ćwiczenia',
+  'plural.questionOne': 'pytanie',
+  'plural.questionFew': 'pytania',
+  'plural.questionMany': 'pytań',
 
   // Test
   'test.header': 'Test sprawdzający',
@@ -1947,6 +1951,10 @@ const en: Record<I18nKey, string> = {
   'hb.lesson': 'Lesson:',
   'hb.module': 'Module:',
   'hb.notes': 'Notes',
+  'hb.exercises': 'Exercises',
+  'plural.questionOne': 'question',
+  'plural.questionFew': 'questions',
+  'plural.questionMany': 'questions',
 
   'test.header': 'Progress test',
   'test.count': '{n} {word} (word formation, key word transformations and translation of fragments).',

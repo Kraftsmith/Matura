@@ -17,10 +17,12 @@ import { ScheduleContext } from './schedule-context';
 import type { ScheduleValue } from './schedule-context';
 import { drawOralSet } from './speaking';
 import { learnersHaveUnits } from './data/courseUnits';
-import { unitOfTarget, unitsOf } from './units';
+import { blockAnchor, unitOfTarget, unitsOf } from './units';
 import { UserContext, type UserValue } from './user-context';
 import type { AccountUser } from './users';
-import { handbookEntries } from './grammarHandbook';
+import { exercisesOf, handbookEntries } from './grammarHandbook';
+import { taskAnchor } from './grammarAnchors';
+import { exerciseTarget } from './testOrder';
 import { emptyModuleProgress, emptyProgressState, type ProgressState } from './progress-context';
 import { GuestProgressProvider } from './guest/guestProgress';
 import { GUEST_KEY } from './guest/guestStorage';
@@ -139,7 +141,15 @@ describe('closed modules', () => {
       expect(html).toContain(dictionaries.pl[unit ? 'hb.lesson' : 'hb.module']);
       const link = html.split(`href="#${e.module.id}/gramatyka/${e.rule.id}"`)[1];
       expect(link.slice(link.indexOf('>') + 1, link.indexOf('</a>'))).toBe(text(unit ? `${e.module.titlePl} › ${unit.titlePl}` : e.module.titlePl));
-      const notes = html.slice(html.indexOf('</h2>') + 5).split(/(?=<section class="card)/).map((s) => s.slice(0, s.lastIndexOf('</section>')));
+      const [beforeList, list] = html.split('<section id="cwiczenia"');
+      const rows = list.split('<li').slice(1);
+      expect(rows).toHaveLength(exercisesOf(e).length);
+      exercisesOf(e).forEach((x, i) => {
+        expect(rows[i]).toContain(`href="#${exerciseTarget(e.module.id, x)}"`);
+        expect(rows[i]).toContain(`Ćwiczenie ${i + 1}<`);
+        expect(rows[i].includes(dictionaries.pl['level.chipR'])).toBe(x.level === 'R');
+      });
+      const notes = beforeList.slice(beforeList.indexOf('</h2>') + 5).split(/(?=<section class="card)/).map((s) => s.slice(0, s.lastIndexOf('</section>')));
       // No title between the heading for screen readers and the first card: the name has been said.
       expect(notes[0]).toMatch(/^<section class="card/);
       expect(notes.join('').length).toBeGreaterThan(400);
@@ -150,6 +160,16 @@ describe('closed modules', () => {
       const lesson = render(`${e.module.id}/gramatyka/${e.rule.id}`, full);
       for (const part of notes) expect(lesson.includes(part.replace(/<\/section>$/, ''))).toBe(true);
     }
+  }, 30_000);
+
+  it('every exercise of the handbook has its place on the page its row opens', () => {
+    const full = { ...learner, fullAccess: true };
+    vi.stubEnv('DEV', false);
+    for (const e of handbookEntries)
+      for (const x of exercisesOf(e)) {
+        const target = exerciseTarget(e.module.id, x);
+        expect(render(target, full)).toContain(`id="${learnersHaveUnits(e.module.id) ? blockAnchor(target) : taskAnchor(x.id)}"`);
+      }
   }, 30_000);
 
   it('a rule whose lessons are not open to this user links to the module, not to a lesson', () => {
