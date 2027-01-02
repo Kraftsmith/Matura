@@ -4,12 +4,14 @@ import { recordPaywallHit } from './_lib/admin/payments.js';
 import { adminGet } from './_lib/admin/routes.js';
 import { runDigest } from './_lib/digest.js';
 import { badRequest, db, guarded, json, renewSession, requireUser, unauthorized } from './_lib/http.js';
+import { mailEvent } from './_lib/mailEvents.js';
 import { listNotifications, markRead } from './_lib/notify.js';
 import { isUuid, validInstant } from './_lib/schedule.js';
 
 // GET /api/me: the account. GET /api/me?resource=notifications, POST /api/me?resource=notifications-read: the bell.
 // POST /api/me?resource=paywall-hit: a closed module or exam was shown to the person.
 // GET /api/me?resource=admin-…: the admin panel (./_lib/admin/routes.ts), here because the Hobby plan has twelve functions.
+// POST /api/me?resource=mail-events: Resend tells what became of a mail (./_lib/mailEvents.ts).
 // The daily digest also comes in here: Vercel Cron calls GET /api/me with the CRON_SECRET (Spec - Powiadomienia §10).
 
 const DEFAULT_PAGE = 20;
@@ -42,9 +44,10 @@ export const GET = guarded(async (req) => {
 });
 
 export const POST = guarded(async (req) => {
+  const resource = new URL(req.url).searchParams.get('resource');
+  if (resource === 'mail-events') return mailEvent(req);
   const user = await requireUser(req);
   if (!user) return unauthorized();
-  const resource = new URL(req.url).searchParams.get('resource');
   if (resource === 'paywall-hit') {
     await recordPaywallHit(user.id);
     return json({ ok: true });

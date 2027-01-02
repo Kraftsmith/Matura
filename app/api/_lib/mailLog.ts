@@ -31,6 +31,17 @@ const NAMES: Record<MailKind, string> = {
 };
 
 const REASONS = {
+  no_mailbox: 'Mailbox does not exist',
+  mailbox_full: 'Mailbox is full',
+  too_large: 'The e-mail is too large',
+  content: 'Refused because of its content',
+  /** Resend does not write to an address that bounced or complained before. */
+  /** Resend took the mail and then could not send it. Final, unlike `not_sent`, which is only what our request saw. */
+  failed: 'Could not be sent',
+  blocked: 'Address blocked after earlier problems',
+  /** Turned down for good, for a reason that is none of the above. */
+  rejected: 'Refused by the mail server',
+  unknown: 'Reason unknown',
   /** Our request to Resend failed: what happened to the mail is not known for sure. */
   not_sent: 'Could not be sent',
 };
@@ -62,9 +73,22 @@ export const logMail = (kind: MailKind, to: string): Promise<string | undefined>
     return row.id as string;
   });
 
-/** Not over "clicked": whoever opened the link has the mail. */
+/**
+ * What Resend tells later (./mailEvents.ts) comes more than once and in any order, so a row only moves forward:
+ * sent, delivered, failed, clicked. A mail whose request broke off may still have gone out, so that one can turn out delivered.
+ */
+export const markDelivered = async (id: string): Promise<void> => {
+  await db()`update mail_log set status = 'delivered', reason = null where id = ${id} and (status = 'sent' or reason = 'not_sent')`;
+};
+
+/** What was turned down after it had been taken in counts as not delivered. The first reason Resend gives stays. */
+export const markBounced = async (id: string, reason: MailReason): Promise<void> => {
+  await db()`update mail_log set status = 'failed', reason = ${reason} where id = ${id} and (status in ('sent', 'delivered') or reason = 'not_sent')`;
+};
+
+/** Our own request failed. Not over what Resend has said by then. */
 export const markFailed = async (id: string, reason: MailReason): Promise<void> => {
-  await quietly(() => db()`update mail_log set status = 'failed', reason = ${reason} where id = ${id} and status <> 'clicked'`);
+  await quietly(() => db()`update mail_log set status = 'failed', reason = ${reason} where id = ${id} and status = 'sent'`);
 };
 
 /** After the account is gone: a mail on its way at that moment may have written its row since the others were deleted. */

@@ -56,6 +56,9 @@ const TEMPLATES: Record<Lang, Record<MailKind, Template>> = {
   },
 };
 
+/** The tag that carries the id of the log. */
+export const MAIL_TAG = 'mail';
+
 /** Mails to one address in an hour: our forms must not be a way to flood someone's inbox. */
 export const MAX_PER_HOUR = 3;
 
@@ -77,6 +80,8 @@ export interface MailOptions {
   replyTo?: string;
   /** Tries a second time if the first fails; for the log it is one mail. */
   again?: boolean;
+  /** The id of the log: Resend gives it back with every event (./mailEvents.ts). */
+  logId?: string;
 }
 
 const send = async (kind: MailKind, to: string, lang: string, path?: string, vars: Record<string, string> = {}, options: MailOptions = {}): Promise<void> => {
@@ -101,7 +106,7 @@ const send = async (kind: MailKind, to: string, lang: string, path?: string, var
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject: template.subject, html, text, ...(options.replyTo ? { reply_to: options.replyTo } : {}) }),
+    body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject: template.subject, html, text, ...(options.replyTo ? { reply_to: options.replyTo } : {}), ...(options.logId ? { tags: [{ name: MAIL_TAG, value: options.logId }] } : {}) }),
   });
   if (!res.ok) throw Object.assign(new Error('mail'), { code: `mail_${res.status}` });
 };
@@ -109,7 +114,7 @@ const send = async (kind: MailKind, to: string, lang: string, path?: string, var
 /** Every mail goes through here, so every one gets its row in the log (./mailLog.ts). */
 export const deliver = async (kind: MailKind, to: string, lang: string, path?: string, vars?: Record<string, string>, options?: MailOptions): Promise<void> => {
   const id = await logMail(kind, to);
-  const go = () => send(kind, to, lang, path, vars, options);
+  const go = () => send(kind, to, lang, path, vars, { ...options, logId: id });
   try {
     await (options?.again ? go().catch(go) : go());
   } catch (e) {
