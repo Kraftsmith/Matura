@@ -18,7 +18,7 @@ import { drawOralSet } from './speaking';
 import { unitsOf } from './units';
 import { UserContext, type UserValue } from './user-context';
 import type { AccountUser } from './users';
-import { GrammarHandbook } from './components/GrammarHandbook';
+import { handbookEntries } from './grammarHandbook';
 import { emptyModuleProgress, emptyProgressState, type ProgressState } from './progress-context';
 import { GuestProgressProvider } from './guest/guestProgress';
 import { GUEST_KEY } from './guest/guestStorage';
@@ -26,7 +26,7 @@ import { GUEST_KEY } from './guest/guestStorage';
 const LOCK = dictionaries.pl['closed.title'];
 const learner: AccountUser = { ...GUEST_USER, id: 'u1', name: 'Ania', fullAccess: false };
 
-const render = (hash: string, user: AccountUser = GUEST_USER, schedule: ScheduleValue = NO_SCHEDULE, work?: ProgressState): string => {
+const renderPage = (hash: string, user: AccountUser = GUEST_USER, schedule: ScheduleValue = NO_SCHEDULE, work?: ProgressState): string => {
   vi.stubGlobal('window', { location: { hash: `#${hash}` }, localStorage: { getItem: (key: string) => (work && key === GUEST_KEY ? JSON.stringify(work) : null) }, sessionStorage: { getItem: () => null } });
   const value = { user, students: [], classLoaded: true } as unknown as UserValue;
   const html = renderToString(
@@ -40,6 +40,12 @@ const render = (hash: string, user: AccountUser = GUEST_USER, schedule: Schedule
       ),
     ),
   );
+  return html;
+};
+
+/** What the page itself shows, without the menus. */
+const render = (...args: Parameters<typeof renderPage>): string => {
+  const html = renderPage(...args);
   return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 };
 
@@ -91,17 +97,29 @@ describe('closed modules', () => {
     expect(render('fiszki', GUEST_USER, NO_SCHEDULE, work)).not.toContain('#fiszki/praca');
   });
 
-  it('the grammar handbook names the closed rules without their formulas and tasks', () => {
-    render('dashboard');
-    const html = renderToString(createElement(GuestProviders, { allowedModules: ['czlowiek'] }, createElement(UserContext.Provider, { value: { user: GUEST_USER } as unknown as UserValue }, createElement(GrammarHandbook, { onClose: () => {} }))));
-    expect(html).toContain('#czlowiek/gramatyka');
-    for (const m of closed) expect(html).not.toMatch(new RegExp(`#${m.id}/gramatyka/`));
+  it('the grammar handbook names every rule, locks the closed ones and shows no formula of theirs', () => {
+    const html = render('repetytorium');
     const text = (s: string) => renderToString(createElement('i', null, s)).slice(3, -4);
-    const open = allModules.find((m) => m.id === 'czlowiek')!.grammarRules.flatMap((r) => r.formula || []);
-    const formulas = closed.flatMap((m) => m.grammarRules.flatMap((r) => r.formula || [])).filter((f) => !open.some((o) => o.includes(f)));
-    expect(open.some((f) => html.includes(text(f)))).toBe(true);
-    expect(formulas.length).toBeGreaterThan(0);
-    for (const f of formulas) expect(html).not.toContain(text(f));
+    const lock = `aria-label="${dictionaries.pl['hb.locked']}"`;
+    for (const e of handbookEntries) {
+      const row = html.split(`href="#${e.module.id}/gramatyka/${e.rule.id}"`)[1]?.split('</a>')[0] ?? '';
+      expect(row).toContain(text(e.title));
+      expect(row.includes(lock)).toBe(e.module.id !== 'czlowiek');
+      for (const s of [e.rule.formula, e.rule.ruleSummary, ...e.rule.examples.map((x) => x.english)]) if (s) expect(html).not.toContain(text(s));
+    }
+    expect(render('repetytorium', { ...learner, fullAccess: true })).not.toContain(lock);
+  });
+
+  it('the grammar handbook stands in the menu after the exam for a guest, a learner and a teacher, once', () => {
+    const title = dictionaries.pl['nav.handbook'];
+    for (const user of [GUEST_USER, learner, { ...learner, role: 'teacher' as const }]) {
+      const page = renderPage('dashboard', user);
+      const nav = page.slice(page.indexOf('<nav'), page.indexOf('</nav>'));
+      const at = [dictionaries.pl['exam.title'], title, allModules[0].titlePl].map((s) => nav.indexOf(s));
+      expect(at[0]).toBeGreaterThan(-1);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+      expect(page.split(title)).toHaveLength(2);
+    }
   });
 
   it('the exam map practises only what opens', () => {

@@ -101,7 +101,7 @@ export const InteractiveTestView: React.FC<InteractiveTestViewProps> = ({ module
               </h2>
             </>
           )}
-          <p className={`text-sm text-ink-2 ${embedded ? '' : 'mt-1'}`}>{t('test.count', { n: questions.length })}</p>
+          <p className={`text-sm text-ink-2 ${embedded ? '' : 'mt-1'}`}>{t('test.count', { n: questions.length, word: t(`plural.task${pluralForm(questions.length)}`) })}</p>
           <SaveWork active={Object.values(answers).some(Boolean)} className="mt-3" />
         </div>
 

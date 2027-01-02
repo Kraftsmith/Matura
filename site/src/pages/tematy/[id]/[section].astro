@@ -62,14 +62,14 @@ const [title, description] = TITLES[section];
       <section class="card p-6">
         <h3 class="text-xl font-bold">Lista słów</h3>
         <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-          {m.vocabularyList.slice(0, 12).map((w) => (
+          {m.flashcards.slice(0, 12).map((w) => (
             <div class="border-b border-line-soft py-1.5">
-              <dt class="font-bold">{w.english} <span class="ml-1 rounded bg-chip px-1 text-[10px] font-bold text-ink-2">{w.level}</span> <span class="text-xs font-normal text-ink-3">{w.category}</span></dt>
-              <dd class="text-sm text-ink-2">{w.polish}<span class="block text-xs italic text-ink-3">{w.example}</span></dd>
+              <dt class="font-bold">{w.front}</dt>
+              <dd class="text-sm text-ink-2">{w.backMeaningPl}<span class="block text-xs italic text-ink-3">{w.exampleSentence}</span></dd>
             </div>
           ))}
         </dl>
-        {c.words > 12 && <p class="mt-3 text-sm text-ink-3">…i jeszcze {c.words - 12} słów w pełnym dostępie.</p>}
+        {c.words > 12 && <p class="mt-3 text-sm text-ink-3">…i jeszcze {plural(c.words - 12, 'słowo', 'słowa', 'słów')} w pełnym dostępie.</p>}
       </section>
       <section>
         <h3 class="mb-3 text-xl font-bold">Teksty z lukami ({texts.length})</h3>
@@ -101,7 +101,7 @@ const [title, description] = TITLES[section];
               <span class="font-bold">Ćwiczenie {i + 1}: {EXERCISE_TYPE_LABEL[e.type]}</span>
               <span class="ml-2 rounded bg-chip px-1 text-[10px] font-bold text-ink-2">{e.level}</span>
               <span class="block text-sm text-ink-2">{e.functionLabel}</span>
-              <span class="block text-sm text-ink-2">{e.instruction} · {exerciseItemCount(e)} {exerciseItemCount(e) === 1 ? 'punkt' : exerciseItemCount(e) < 5 ? 'punkty' : 'punktów'}</span>
+              <span class="block text-sm text-ink-2">{e.instruction} · {plural(exerciseItemCount(e), 'punkt', 'punkty', 'punktów')}</span>
             </a>
           </li>
         ))}
@@ -194,7 +194,7 @@ const [title, description] = TITLES[section];
               <p class="text-xs font-bold uppercase text-ink-3">{p.type} · {levelLabel('P')} · {examFacts.ppWritingWords.value}</p>
               <h3 class="text-xl font-bold">{p.title}</h3>
               <p class="mt-2 text-ink-2">{p.taskPrompt}</p>
-              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {p.bulletPoints.length} punkty zadania, {p.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
+              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {plural(p.bulletPoints.length, 'punkt', 'punkty', 'punktów')} zadania, {plural(p.usefulPhrases.length, 'przydatny zwrot', 'przydatne zwroty', 'przydatnych zwrotów')}, plan i przykładowa odpowiedź, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
             </>
           ) : (
             <>
@@ -204,7 +204,7 @@ const [title, description] = TITLES[section];
               <ol class="mt-2 list-decimal space-y-1 pl-5 text-ink-2">
                 {p.topics.map((x) => <li><span class="font-semibold text-ink">{x.type}:</span> {x.title}</li>)}
               </ol>
-              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {p.usefulPhrases.length} przydatnych zwrotów, plan i przykładowa odpowiedź do każdego zadania, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
+              <p class="mt-3 text-sm text-ink-3">W pełnym dostępie: {plural(p.usefulPhrases.length, 'przydatny zwrot', 'przydatne zwroty', 'przydatnych zwrotów')}, plan i przykładowa odpowiedź do każdego zadania, edytor z licznikiem słów i samoocena według kryteriów CKE.</p>
             </>
           )}
         </section>
@@ -240,7 +240,7 @@ const [title, description] = TITLES[section];
     <FlashcardsIsland client:load moduleId={moduleId} allowedModules={allowed} />
   ) : (
     <div class="paywall-teaser card p-6">
-      <h3 class="text-xl font-bold">Talia „{m.titlePl}”: {c.cards} fiszek</h3>
+      <h3 class="text-xl font-bold">Talia „{m.titlePl}”: {plural(c.cards, 'fiszka', 'fiszki', 'fiszek')}</h3>
       <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {m.flashcards.slice(0, 12).map((f) => (
           <li class="rounded-lg border border-line p-3">
@@ -249,7 +249,7 @@ const [title, description] = TITLES[section];
           </li>
         ))}
       </ul>
-      {c.cards > 12 && <p class="mt-3 text-sm text-ink-3">…i jeszcze {c.cards - 12} fiszek w pełnym dostępie, z wymową, definicją po angielsku i przykładem.</p>}
+      {c.cards > 12 && <p class="mt-3 text-sm text-ink-3">…i jeszcze {plural(c.cards - 12, 'fiszka', 'fiszki', 'fiszek')} w pełnym dostępie, z wymową, definicją po angielsku i przykładem.</p>}
     </div>
   ))}
 

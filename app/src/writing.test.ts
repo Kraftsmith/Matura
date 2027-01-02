@@ -40,7 +40,8 @@ describe('the word counter', () => {
     expect(p(79)).toBe('write.hintContentOnlyP');
     expect(p(80)).toBe('write.hintShort');
     expect(wordHint('P', 80).missing).toBe(20);
-    expect(p(99)).toBe('write.hintShort');
+    expect(p(98)).toBe('write.hintShort');
+    expect(p(99)).toBe('write.hintShortOne');
     expect(p(100)).toBe('write.hintIn');
     expect(p(150)).toBe('write.hintIn');
     expect(p(151)).toBe('write.hintOverP');

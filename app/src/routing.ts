@@ -27,6 +27,7 @@ import { routeOf } from './userRoute';
  * #egzamin/proba/<attempt> (the exam itself), #egzamin/wynik/<attempt> (its result), #egzamin/odpowiedzi/p1 (a paper with its answers, for the teacher), #egzamin/ustny (the mock oral exam),
  * #fiszki (all decks), #fiszki/powtorka (review of all decks), #fiszki/<moduleId>[/<cardId>] (one deck),
  * #kalendarz[/<date>] (the teacher's week), #kalendarz/z/<lessonId> (one lesson), #zajecia (a learner's lessons and homework),
+ * #repetytorium (the grammar handbook),
  * #zadania (the homework of the class), #zadania/<homeworkId>/<studentId> (one learner's work on it).
  * An empty hash opens the dashboard.
  */
@@ -34,7 +35,7 @@ import { routeOf } from './userRoute';
 export const moduleSections: SectionType[] = ['opis-foto', 'rola', 'material', 'gramatyka', 'slownictwo', 'srodki', 'czytanie', 'sluchanie', 'pisanie', 'fiszki'];
 /** Section shown when a module is opened without an explicit section (the first tab). */
 export const DEFAULT_SECTION: SectionType = moduleSections[0];
-export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura', 'egzamin', 'admin'];
+export const standaloneSections: SectionType[] = ['dashboard', 'fiszki-hub', 'design-system', 'profile', 'ustawienia', 'kalendarz', 'zadania', 'zajecia', 'powiadomienia', 'matura', 'egzamin', 'repetytorium', 'admin'];
 /** 'lekcja' is a page of a module but not a task of the course: it has no homework address and no page on the site. */
 const validSections: SectionType[] = [...moduleSections, 'lekcja', ...standaloneSections];
 export const DEFAULT_MODULE = allModules[0].id;
