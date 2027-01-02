@@ -9,6 +9,7 @@ import { TextCheckCard } from './writing/TextCheckCard';
 import { useEssayWork } from '../useTaskWork';
 import { useSettings } from '../useSettings';
 import { countWords } from '../writing';
+import { pluralForm } from '../i18n';
 
 interface WritingTrainerViewProps {
   moduleId: string;
@@ -65,6 +66,7 @@ export const TopicPicker: React.FC<{ prompt: WritingPromptR; topicIndex: number;
 export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId, prompt, moduleTitle }) => {
   const { t } = useSettings();
   const { text, topicIndex, words, selfCheck, limits, hint, model, type, plan, save, pickTopic } = useEssayWork(moduleId, prompt);
+  const modelWords = countWords(model);
   const [showModel, setShowModel] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -194,7 +196,7 @@ export const WritingTrainerView: React.FC<WritingTrainerViewProps> = ({ moduleId
         </div>
         {showModel && (
           <>
-            <p className="text-sm leading-5 text-ink-2">{t('write.modelNote', { n: countWords(model) })}</p>
+            <p className="text-sm leading-5 text-ink-2">{t('write.modelNote', { words: t(`work.words${pluralForm(modelWords)}`, { n: modelWords }) })}</p>
             <div className="rounded-lg bg-hero p-5 text-base leading-7 whitespace-pre-line text-ink">{model}</div>
           </>
         )}

@@ -46,7 +46,7 @@ export const WorkLine: React.FC<{ work: ModuleWork }> = ({ work }) => {
     work.exercises.length > 0 && `${t('work.exercises')}: ${work.exercises.length}`,
     work.languageUse.length > 0 && `${t('work.srodki')}: ${work.languageUse.length}`,
     work.notes.length > 0 && `${t('work.notes')}: ${work.notes.length}`,
-    ...work.essays.map((e) => `${t('work.essay')} ${e.level}: ${t('work.words', { n: e.words })}`),
+    ...work.essays.map((e) => `${t('work.essay')} ${e.level}: ${t(`work.words${pluralForm(e.words)}`, { n: e.words })}`),
     ...work.speaking.map((w) => `${t(ORAL_LABEL[w.task])}: ${w.score}/${COMMUNICATION_MAX}`),
   ].filter(Boolean);
   return <p className="text-xs leading-4 text-ink-2">{parts.join(' · ')}</p>;
@@ -185,7 +185,7 @@ export const CompletedTasks: React.FC<{ rows: ModuleSummary[] }> = ({ rows }) =>
                 <Task
                   key={e.title}
                   title={`${t('work.essay')} ${e.level}: ${e.title}`}
-                  result={`${t('work.words', { n: e.words })} · ${formatRelative(e.at, t, locale)}`}
+                  result={`${t(`work.words${pluralForm(e.words)}`, { n: e.words })} · ${formatRelative(e.at, t, locale)}`}
                 >
                   <p className="mt-2 max-w-[72ch] text-sm leading-6 whitespace-pre-wrap text-ink">{e.text}</p>
                 </Task>

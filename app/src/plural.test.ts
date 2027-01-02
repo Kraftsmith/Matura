@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dictionaries, format, pluralForm, type I18nKey } from './i18n';
 import { wordHint } from './writing';
 
-const pl = (key: I18nKey, vars: Record<string, number>) => format(dictionaries.pl[key], vars);
+const pl = (key: I18nKey, vars: Record<string, string | number>) => format(dictionaries.pl[key], vars);
 const NUMBERS = [1, 2, 5, 12, 21, 22];
 
 describe('Polish forms after a number', () => {
@@ -27,13 +27,19 @@ describe('Polish forms after a number', () => {
       ['1 nieprzeczytane', '2 nieprzeczytane', '5 nieprzeczytanych', '12 nieprzeczytanych', '21 nieprzeczytanych', '22 nieprzeczytane'].map((s) => `Powiadomienia, ${s}`),
     ],
     ['tasks of a paper', (n) => `${n} ${pl(`plural.task${pluralForm(n)}`, {})}`, ['1 zadanie', '2 zadania', '5 zadań', '12 zadań', '21 zadań', '22 zadania']],
+    ['words of a text', (n) => pl(`work.words${pluralForm(n)}`, { n }), ['1 słowo', '2 słowa', '5 słów', '12 słów', '21 słów', '22 słowa']],
   ])('%s', (_, text, expected) => {
     expect(NUMBERS.map(text)).toEqual(expected);
   });
 
+  it('the count of a test and of a model text take the same forms', () => {
+    expect(pl('test.count', { n: 92, word: pl(`plural.task${pluralForm(92)}`, {}) })).toMatch(/^92 zadania \(/);
+    expect(pl('write.modelNote', { words: pl(`work.words${pluralForm(122)}`, { n: 122 }) })).toContain('nie przez CKE: 122 słowa.');
+  });
+
   it('one day is "dzień"', () => {
-    expect(pl('profile.dayToExam', { n: 1 })).toBe('Do matury: 1 dzień');
-    expect(pl('profile.daysToExam', { n: 2 })).toBe('Do matury: 2 dni');
+    expect(pl('dash.day', { n: 1 })).toBe('1 dzień');
+    expect(pl('dash.days', { n: 2 })).toBe('2 dni');
     expect(pl('matura.dayLeft', { n: 1 })).toBe('za 1 dzień');
     expect(pl('matura.daysLeft', { n: 21 })).toBe('za 21 dni');
   });
