@@ -35,7 +35,6 @@ const pl = {
   'closed.free': 'Moduł „{title}” jest darmowy.',
   'closed.openFree': 'Otwórz „{title}”',
   'closed.contents': 'Co jest w module',
-  'closed.inModule': 'Ćwiczenia w module „{title}”: pełny dostęp',
   'closed.decks': 'Pełny dostęp otwiera więcej talii: {n}.',
   'closed.homework': 'To zadanie otwiera pełny dostęp. Powiedz o tym nauczycielowi albo zobacz, co jest w module i ile kosztuje dostęp.',
   'closed.card': 'Otworzysz ją z pełnym dostępem.',
@@ -286,11 +285,14 @@ const pl = {
   'gram.backToRules': 'Wróć do reguł',
   'gram.otherGroup': 'Słownictwo i słowotwórstwo',
 
-  // Grammar handbook (the drawer)
-  'hb.desc': 'Zagadnienia gramatyczne ze wszystkich modułów i ćwiczenia do każdego z nich.',
+  // Grammar handbook
   'hb.search': 'Szukaj zagadnienia',
-  'hb.searchPlaceholder': 'np. used to, inwersja, passive',
-  'hb.empty': 'Nie ma takiego zagadnienia. Spróbuj innego słowa.',
+  'hb.searchPlaceholder': 'Szukaj, np. used to, inwersja, passive',
+  'hb.level': 'Poziom',
+  'hb.locked': 'W abonamencie',
+  'hb.empty': 'Nie ma takiego zagadnienia',
+  'hb.emptyHint': 'Sprawdź pisownię albo wpisz inne słowo.',
+  'hb.showAll': 'Pokaż wszystkie',
 
   // Test
   'test.header': 'Test sprawdzający',
@@ -1672,7 +1674,6 @@ const en: Record<I18nKey, string> = {
   'closed.free': 'The module “{title}” is free.',
   'closed.openFree': 'Open “{title}”',
   'closed.contents': 'What is in the module',
-  'closed.inModule': 'Exercises in the module “{title}”: full access',
   'closed.decks': 'Full access opens more decks: {n}.',
   'closed.homework': 'This task needs full access. Tell your teacher, or see what is in the module and what the access costs.',
   'closed.card': 'It opens with full access.',
@@ -1919,10 +1920,13 @@ const en: Record<I18nKey, string> = {
   'gram.backToRules': 'Back to the rules',
   'gram.otherGroup': 'Vocabulary and word formation',
 
-  'hb.desc': 'The grammar points of every module and the exercises for each of them.',
   'hb.search': 'Search the grammar points',
-  'hb.searchPlaceholder': 'e.g. used to, inversion, passive',
-  'hb.empty': 'No such grammar point. Try another word.',
+  'hb.searchPlaceholder': 'Search, e.g. used to, inversion, passive',
+  'hb.level': 'Level',
+  'hb.locked': 'With a subscription',
+  'hb.empty': 'No such grammar point',
+  'hb.emptyHint': 'Check the spelling or try another word.',
+  'hb.showAll': 'Show all',
 
   'test.header': 'Progress test',
   'test.count': '{n} tasks (word formation, key word transformations and translation of fragments).',
