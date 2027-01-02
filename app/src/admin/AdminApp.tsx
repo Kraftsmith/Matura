@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AdminHeader } from './AdminHeader';
+import { MailsPage } from './MailsPage';
 import { PaymentsPage } from './PaymentsPage';
 import { UsersPage } from './UsersPage';
 
@@ -10,6 +11,7 @@ import { UsersPage } from './UsersPage';
 const PAGES = [
   { item: undefined, title: 'Users', Page: UsersPage },
   { item: 'payments', title: 'Payments', Page: PaymentsPage },
+  { item: 'emails', title: 'E-mails', Page: MailsPage },
 ];
 
 /** `item`: the page, from the address (routing.ts). */

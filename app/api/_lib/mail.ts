@@ -1,4 +1,5 @@
 import { waitUntil } from '@vercel/functions';
+import { logMail, markFailed } from './mailLog.js';
 import { addHit, hitCount } from './rateLimit.js';
 
 type Lang = 'pl' | 'en';
@@ -55,6 +56,9 @@ const TEMPLATES: Record<Lang, Record<MailKind, Template>> = {
   },
 };
 
+/** The tag that carries the id of the log. */
+export const MAIL_TAG = 'mail';
+
 /** Mails to one address in an hour: our forms must not be a way to flood someone's inbox. */
 export const MAX_PER_HOUR = 3;
 
@@ -64,8 +68,15 @@ export const MAX_PER_HOUR = 3;
  */
 export const appUrl = (): string => process.env.APP_URL ?? 'http://localhost:3000';
 
-/** A site path ("/potwierdz?token=…") is used as is; anything else is an address inside the app ("verify/<token>"). */
-const linkTo = (path: string): string => (path.startsWith('/') ? `${appUrl()}${path}` : `${appUrl()}/app/#${path}`);
+/**
+ * A site path ("/potwierdz?token=…") is used as is; anything else is an address inside the app ("verify/<token>").
+ * `m` is the id of the log: the page that opens tells it back, and the mail counts as clicked (src/mailOpen.ts).
+ */
+const linkTo = (path: string, logId?: string): string => {
+  const mark = logId ? `m=${logId}` : '';
+  if (!path.startsWith('/')) return `${appUrl()}/app/${mark && `?${mark}`}#${path}`;
+  return `${appUrl()}${path}${mark && `${path.includes('?') ? '&' : '?'}${mark}`}`;
+};
 
 const isLocal = () => !process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'development';
 
@@ -74,9 +85,15 @@ const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export interface MailOptions {
   /** Answers go to this address instead of the sender: the contact form's copy. */
   replyTo?: string;
+  /** Tries a second time if the first fails; for the log it is one mail. */
+  again?: boolean;
+  /** Whose mail it is, when the address does not say so: a new address that is not confirmed yet. */
+  userId?: string;
+  /** The id of the log: Resend gives it back with every event (./mailEvents.ts), and the link carries it. */
+  logId?: string;
 }
 
-export const deliver = async (kind: MailKind, to: string, lang: string, path?: string, vars: Record<string, string> = {}, options: MailOptions = {}): Promise<void> => {
+const send = async (kind: MailKind, to: string, lang: string, path?: string, vars: Record<string, string> = {}, options: MailOptions = {}): Promise<void> => {
   const raw = TEMPLATES[lang === 'en' ? 'en' : 'pl'][kind];
   // A name typed by a user goes into the mail: it must not become markup.
   const template = {
@@ -84,7 +101,7 @@ export const deliver = async (kind: MailKind, to: string, lang: string, path?: s
     subject: raw.subject.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? ''),
     body: raw.body.replace(/\{(\w+)\}/g, (_, k: string) => escapeHtml(vars[k] ?? '')),
   };
-  const link = path ? linkTo(path) : undefined;
+  const link = path ? linkTo(path, options.logId) : undefined;
   const key = process.env.RESEND_API_KEY;
 
   if (!key) {
@@ -98,9 +115,21 @@ export const deliver = async (kind: MailKind, to: string, lang: string, path?: s
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject: template.subject, html, text, ...(options.replyTo ? { reply_to: options.replyTo } : {}) }),
+    body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject: template.subject, html, text, ...(options.replyTo ? { reply_to: options.replyTo } : {}), ...(options.logId ? { tags: [{ name: MAIL_TAG, value: options.logId }] } : {}) }),
   });
   if (!res.ok) throw Object.assign(new Error('mail'), { code: `mail_${res.status}` });
+};
+
+/** Every mail goes through here, so every one gets its row in the log (./mailLog.ts). */
+export const deliver = async (kind: MailKind, to: string, lang: string, path?: string, vars?: Record<string, string>, options?: MailOptions): Promise<void> => {
+  const id = await logMail(kind, to, options?.userId);
+  const go = () => send(kind, to, lang, path, vars, { ...options, logId: id });
+  try {
+    await (options?.again ? go().catch(go) : go());
+  } catch (e) {
+    if (id) await markFailed(id, 'not_sent');
+    throw e;
+  }
 };
 
 /**

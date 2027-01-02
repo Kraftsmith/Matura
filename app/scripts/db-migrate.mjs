@@ -413,4 +413,20 @@ await sql`
     hit_at timestamptz not null default now()
   )`;
 
+// Every mail we sent and whether it arrived, for the admin panel (api/_lib/mailLog.ts): no text, no link. Rows go after 90 days.
+await sql`
+  create table if not exists mail_log (
+    id uuid primary key default gen_random_uuid(),
+    kind text not null,
+    email text not null,
+    sent_at timestamptz not null default now(),
+    status text not null default 'sent' check (status in ('sent', 'delivered', 'clicked', 'failed')),
+    -- Why it did not arrive: a key of REASONS.
+    reason text,
+    -- Only when the address does not say whose the row is: the account has moved to another one since, or has not confirmed this one yet.
+    user_id text references users (id) on delete cascade
+  )`;
+await sql`create index if not exists mail_log_sent_at on mail_log (sent_at)`;
+await sql`create index if not exists mail_log_email on mail_log (email)`;
+
 console.log('Database is up to date.');

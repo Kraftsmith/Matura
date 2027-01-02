@@ -45,6 +45,7 @@ Add a learner to a class from the start with `--student-of teacher`. Without `RE
 | `DATABASE_URL` | Postgres |
 | `APP_URL` | Base of every link in mail. Never taken from the request |
 | `RESEND_API_KEY`, `MAIL_FROM` | Sending mail; needs a verified domain |
+| `RESEND_WEBHOOK_SECRET` | Signing secret (`whsec_…`) of the Resend webhook that calls `/api/me?resource=mail-events` with what became of each mail; events `email.delivered`, `email.bounced`, `email.failed`, `email.suppressed`. Unset: the address is closed and mails stay "Sent" in the admin panel |
 | `FULL_ACCESS_EMAILS` | Addresses with full access until payments exist, separated by commas. Unset: every account opens only the free module |
 | `ADMIN_EMAILS` | Addresses whose accounts open the admin panel at `/app#admin`, separated by commas; the address must be confirmed. Unset: nobody does |
 | `CONTACT_TO` | Where the contact form's copy goes; unset means the message is only stored |

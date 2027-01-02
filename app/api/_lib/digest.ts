@@ -1,5 +1,6 @@
 import { db } from './http.js';
 import { deliver } from './mail.js';
+import { dropOldMails } from './mailLog.js';
 import { notify, roughStanding, type Kind } from './notify.js';
 import { addHit, hitCount } from './rateLimit.js';
 import { TIME_ZONE, addDays, todayInWarsaw, uuidArray } from './schedule.js';
@@ -98,6 +99,8 @@ export const runDigest = async (): Promise<{ ok: true; skipped?: true; mails: nu
   // The cron may fire twice, and a hand run must not send the day's mail again.
   if ((await hitCount(key, 36 * 60)) > 0) return { ok: true, skipped: true, mails: 0 };
   await addHit(key);
+  // Also on a day without a single mail.
+  await dropOldMails();
   const tomorrow = addDays(today, 1);
   const dayAfter = addDays(today, 2);
 

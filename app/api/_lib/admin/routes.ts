@@ -1,4 +1,5 @@
 import { json, notFound, requireAdmin } from '../http.js';
+import { adminMails } from '../mailLog.js';
 import { adminPayments } from './payments.js';
 import { adminPeople } from './people.js';
 import { adminUsers } from './users.js';
@@ -9,5 +10,6 @@ export const adminGet = async (req: Request, params: URLSearchParams): Promise<R
   if (params.get('resource') === 'admin-users') return json(await adminUsers());
   if (params.get('resource') === 'admin-payments') return json(await adminPayments());
   if (params.get('resource') === 'admin-people') return json({ people: await adminPeople() });
+  if (params.get('resource') === 'admin-mails') return json({ mails: await adminMails() });
   return notFound();
 };
